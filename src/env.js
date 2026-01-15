@@ -14,6 +14,11 @@ export const env = createEnv({
 		BETTER_AUTH_GITHUB_CLIENT_ID: z.string(),
 		BETTER_AUTH_GITHUB_CLIENT_SECRET: z.string(),
 		DATABASE_URL: z.string().url(),
+		RESEND_API_KEY: z.string(),
+		RESEND_FROM_EMAIL: z.string().email(),
+		WEB_PUSH_PUBLIC_KEY: z.string(),
+		WEB_PUSH_PRIVATE_KEY: z.string(),
+		WEB_PUSH_SUBJECT: z.string(),
 		NODE_ENV: z
 			.enum(["development", "test", "production"])
 			.default("development"),
@@ -25,7 +30,7 @@ export const env = createEnv({
 	 * `NEXT_PUBLIC_`.
 	 */
 	client: {
-		// NEXT_PUBLIC_CLIENTVAR: z.string(),
+		NEXT_PUBLIC_WEB_PUSH_PUBLIC_KEY: z.string(),
 	},
 
 	/**
@@ -38,6 +43,13 @@ export const env = createEnv({
 		BETTER_AUTH_GITHUB_CLIENT_SECRET:
 			process.env.BETTER_AUTH_GITHUB_CLIENT_SECRET,
 		DATABASE_URL: process.env.DATABASE_URL,
+		RESEND_API_KEY: process.env.RESEND_API_KEY,
+		RESEND_FROM_EMAIL: process.env.RESEND_FROM_EMAIL,
+		WEB_PUSH_PUBLIC_KEY: process.env.WEB_PUSH_PUBLIC_KEY,
+		WEB_PUSH_PRIVATE_KEY: process.env.WEB_PUSH_PRIVATE_KEY,
+		WEB_PUSH_SUBJECT: process.env.WEB_PUSH_SUBJECT,
+		NEXT_PUBLIC_WEB_PUSH_PUBLIC_KEY:
+			process.env.NEXT_PUBLIC_WEB_PUSH_PUBLIC_KEY,
 		NODE_ENV: process.env.NODE_ENV,
 	},
 	/**

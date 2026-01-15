@@ -1,4 +1,6 @@
-import { postRouter } from "@/server/api/routers/post";
+import { alertRouter } from "@/server/api/routers/alert";
+import { deliveryRouter } from "@/server/api/routers/delivery";
+import { targetRouter } from "@/server/api/routers/target";
 import { createCallerFactory, createTRPCRouter } from "@/server/api/trpc";
 
 /**
@@ -7,7 +9,9 @@ import { createCallerFactory, createTRPCRouter } from "@/server/api/trpc";
  * All routers added in /api/routers should be manually added here.
  */
 export const appRouter = createTRPCRouter({
-	post: postRouter,
+	alert: alertRouter,
+	delivery: deliveryRouter,
+	target: targetRouter,
 });
 
 // export type definition of API
@@ -17,7 +21,6 @@ export type AppRouter = typeof appRouter;
  * Create a server-side caller for the tRPC API.
  * @example
  * const trpc = createCaller(createContext);
- * const res = await trpc.post.all();
- *       ^? Post[]
+ * const res = await trpc.alert.getAll();
  */
 export const createCaller = createCallerFactory(appRouter);
