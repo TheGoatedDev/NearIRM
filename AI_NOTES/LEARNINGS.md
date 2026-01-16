@@ -1,0 +1,623 @@
+# Learnings
+
+Insights, discoveries, and hard-won knowledge from building NEAR IRM.
+
+---
+
+## UI/UX Learnings
+
+### [2026-01-16] Reduced Card Padding Improves UI Density
+
+**What:**  
+Reduced Card component padding from `p-6` (24px) to `p-4` (16px) for a more compact, modern appearance.
+
+**Context:**  
+Default Shadcn Card components use generous padding which works well for content-light interfaces, but creates excessive whitespace in data-dense dashboards with multiple cards.
+
+**Why It Matters:**
+- More content visible above the fold
+- Better use of screen real estate
+- Modern apps trend toward tighter spacing
+- Improved mobile experience (less scrolling)
+- Visual consistency with tighter information density
+
+**Application:**  
+Updated padding across all Card sub-components:
+- `Card`: `py-6` → `py-4`, `gap-6` → `gap-4`
+- `CardHeader`: `px-6` → `px-4`, `[.border-b]:pb-6` → `[.border-b]:pb-4`
+- `CardContent`: `px-6` → `px-4`
+- `CardFooter`: `px-6` → `px-4`, `[.border-t]:pt-6` → `[.border-t]:pt-4`
+
+**Example:**
+
+```tsx
+// Card component now uses tighter spacing automatically
+<Card>
+  <CardHeader>
+    <CardTitle>Dashboard Stats</CardTitle>
+  </CardHeader>
+  <CardContent>
+    {/* 16px padding instead of 24px */}
+  </CardContent>
+</Card>
+```
+
+**Result:** Cards feel modern and efficient without being cramped. Dashboard can show more information without sacrificing readability.
+
+---
+
+### [2026-01-15] Card Nesting Creates Visual Clutter
+
+**What:**  
+Nesting `<Card>` components inside other `<Card>` components creates excessive visual depth and clutters the interface.
+
+**Context:**  
+Early dashboard designs had cards within cards for grouping related content. This looked busy and reduced usable space.
+
+**Why It Matters:**
+- Excessive visual hierarchy makes UIs harder to scan
+- Nested shadows and borders compete for attention
+- Reduces content space (each layer adds padding)
+- Poor mobile experience with limited screen real estate
+
+**Application:**  
+Use alternative grouping methods:
+- Background color differences (`bg-muted`, `bg-accent`)
+- Separators (`<Separator />`)
+- Border accents (left or top borders)
+- Whitespace and padding
+
+**Example:**
+
+Good:
+```tsx
+<Card>
+  <CardContent className="space-y-4">
+    <div className="p-4 rounded-lg bg-muted">
+      <p>Section 1</p>
+    </div>
+    <Separator />
+    <div className="p-4 rounded-lg bg-muted">
+      <p>Section 2</p>
+    </div>
+  </CardContent>
+</Card>
+```
+
+Bad:
+```tsx
+<Card>
+  <CardContent>
+    <Card> {/* Don't do this */}
+      <CardContent>...</CardContent>
+    </Card>
+  </CardContent>
+</Card>
+```
+
+---
+
+### [2026-01-15] CSS Variables Enable True Dark Mode
+
+**What:**  
+Using CSS variables for colors (instead of hardcoded values) allows seamless dark mode switching.
+
+**Context:**  
+Tailwind v4 with Shadcn UI uses HSL CSS variables that change based on theme.
+
+**Why It Matters:**
+- Single source of truth for colors
+- Automatic theme adaptation
+- No need for conditional classes
+- Easier to maintain consistency
+
+**Application:**  
+Always use semantic color tokens:
+- `bg-background` instead of `bg-white`
+- `text-foreground` instead of `text-black`
+- `border-border` instead of `border-gray-200`
+
+**Example:**
+
+```tsx
+// ✅ Adapts to theme automatically
+<div className="bg-background text-foreground border-border">
+
+// ❌ Breaks in dark mode
+<div className="bg-white text-gray-900 border-gray-200">
+```
+
+---
+
+### [2026-01-15] Shadcn Components Are Not NPM Dependencies
+
+**What:**  
+Shadcn UI components are copy-pasted into your project, not installed as npm packages.
+
+**Context:**  
+When running `pnpx shadcn@latest add [component]`, the component code is copied to `src/components/ui/`.
+
+**Why It Matters:**
+- You have full control to modify components
+- No version lock-in or dependency conflicts
+- Can customize without forking
+- Trade-off: Manual updates required
+
+**Application:**
+- Components in `src/components/ui/` are part of YOUR codebase
+- Feel free to modify them for project needs
+- Document significant changes
+- Re-run CLI command to update to latest version (review changes)
+
+**Example:**
+
+```bash
+# Adds component to src/components/ui/button.tsx
+pnpx shadcn@latest add button
+
+# You can then modify it directly
+# It's your code now, not a dependency
+```
+
+---
+
+## Development Workflow
+
+### [2026-01-16] Document As You Go Prevents Context Loss
+
+**What:**  
+Taking notes during development (not after) preserves context that would otherwise be forgotten.
+
+**Context:**  
+When you solve a hard problem and immediately move on, the "why" behind the solution is lost.
+
+**Why It Matters:**
+- 6 months later, you won't remember the reasoning
+- Prevents repeating past mistakes
+- Makes onboarding easier
+- AI assistants can provide better help with context
+
+**Application:**
+
+During work:
+- Drop questions into `QUESTIONS.md` as they arise
+- Note decisions for later documentation
+- Take quick notes about insights
+
+After work (single pass):
+1. Update `LEARNINGS.md` with discoveries
+2. Add decisions to `DECISIONS_LOG.md`
+3. Resolve questions in `QUESTIONS.md`
+4. Update topic files (e.g., UI.md)
+5. Refresh `MASTER_INDEX.md`
+
+**Example:**
+
+Session notes template:
+```markdown
+## Session Summary [2026-01-16]
+
+**Worked on:** Adding delivery management
+
+**Decisions:**
+- Used tRPC for API layer (type safety)
+
+**Learned:**
+- Drizzle ORM requires explicit relations for joins
+
+**Questions:**
+- How to handle soft deletes in multi-tenant setup?
+```
+
+---
+
+## Technical Insights
+
+### [2026-01-16] Drizzle Relations Enable Clean Joins
+
+**What:**  
+Drizzle's relational query API allows fetching related data without writing manual JOINs.
+
+**Context:**  
+When building the alert deliveries feature, needed to fetch alerts with their delivery status and target information.
+
+**Why It Matters:**
+- Avoids N+1 query problems
+- Type-safe nested data structures
+- Cleaner code than manual JOINs
+- Automatic eager loading
+
+**Application:**
+
+Define relations in schema:
+```typescript
+export const alertsRelations = relations(alerts, ({ many }) => ({
+  deliveries: many(alertDeliveries),
+}));
+
+export const alertDeliveriesRelations = relations(
+  alertDeliveries,
+  ({ one }) => ({
+    target: one(notificationTargets),
+    alert: one(alerts)
+  })
+);
+```
+
+Query with relations:
+```typescript
+const alertsWithDeliveries = await db.query.alerts.findMany({
+  with: {
+    deliveries: {
+      with: { target: true }
+    }
+  }
+});
+```
+
+**Result:** Single query fetches everything, properly typed, no manual JOIN syntax.
+
+---
+
+### [2026-01-16] tRPC Middleware Centralizes Authorization
+
+**What:**  
+Creating a `orgGuard` middleware in tRPC centralizes organization access control checks.
+
+**Context:**  
+Every API endpoint needs to verify the user has access to the requested organization. Without centralization, this check would be duplicated in every procedure.
+
+**Why It Matters:**
+- Single source of truth for authorization logic
+- Impossible to forget the check (enforced by middleware)
+- Cleaner procedure code (auth handled upstream)
+- Easy to update authorization logic globally
+
+**Application:**
+
+Create middleware:
+```typescript
+export const orgGuard = publicProcedure
+  .input(z.object({ organizationId: z.string() }))
+  .use(async ({ input, next, ctx }) => {
+    // Verify user is member of organization
+    if (!isMember) {
+      throw new TRPCError({ code: "FORBIDDEN" });
+    }
+    return next();
+  });
+```
+
+Use in procedures:
+```typescript
+router({
+  list: orgGuard.query(async ({ input }) => {
+    // organizationId is guaranteed valid here
+  })
+});
+```
+
+**Result:** Zero authorization bugs, clean separation of concerns.
+
+---
+
+### [2026-01-16] Better Auth Organization Plugin Handles Multi-Tenancy
+
+**What:**  
+Better Auth's organization plugin automatically manages organization membership, active organization, and invitations.
+
+**Context:**  
+Building multi-tenant features without wanting to implement all the membership logic ourselves.
+
+**Why It Matters:**
+- Handles complex membership logic (invite, accept, leave, roles)
+- Tracks active organization in session
+- Provides React hooks for client-side state
+- Database schema auto-generated
+
+**Application:**
+
+Enable in auth config:
+```typescript
+import { organization } from "better-auth/plugins";
+
+plugins: [organization()]
+```
+
+Use in components:
+```typescript
+const { data: activeOrg } = authClient.useActiveOrganization();
+const { data: orgs } = authClient.useListOrganizations();
+
+// Switch organization
+await authClient.organization.setActive({ organizationId });
+```
+
+**Result:** Full multi-tenancy with ~10 lines of setup code.
+
+---
+
+### [2026-01-16] React Query Invalidation Pattern for Mutations
+
+**What:**  
+After mutations, invalidate related queries to trigger automatic refetch.
+
+**Context:**  
+Creating an alert should update the alerts list immediately, but we don't want to manually refetch.
+
+**Why It Matters:**
+- UI stays in sync with server state
+- No manual refetch logic needed
+- Optimistic updates possible
+- Cache invalidation handled automatically
+
+**Application:**
+
+```typescript
+const utils = api.useUtils();
+
+const createAlert = api.alert.create.useMutation({
+  onSuccess: () => {
+    // Invalidate all alert list queries
+    utils.alert.list.invalidate();
+    
+    // Or invalidate specific query
+    utils.alert.list.invalidate({ organizationId });
+  }
+});
+```
+
+**Pattern:**
+1. Mutation runs
+2. `onSuccess` callback fires
+3. Invalidate related queries
+4. React Query refetches automatically
+5. UI updates with fresh data
+
+**Result:** UI always shows current data without manual refetch logic.
+
+---
+
+### [2026-01-16] Cascade Deletes Prevent Orphaned Records
+
+**What:**  
+Setting `onDelete: "cascade"` on foreign keys ensures child records are deleted when parent is removed.
+
+**Context:**  
+When an organization is deleted, all related alerts, targets, and deliveries should also be removed.
+
+**Why It Matters:**
+- Prevents orphaned data
+- No manual cleanup queries needed
+- Database enforces referential integrity
+- Simpler application code
+
+**Application:**
+
+```typescript
+organizationId: varchar("organization_id", { length: 24 })
+  .notNull()
+  .references(() => organization.id, { onDelete: "cascade" })
+```
+
+**Result:** Deleting an organization automatically removes:
+- All alerts
+- All notification targets  
+- All delivery records
+- All members
+
+**Caution:** Make sure this is desired behavior. Consider soft deletes for audit trails.
+
+---
+
+### [2026-01-16] JSON Columns for Flexible Configuration
+
+**What:**  
+Using JSON columns for notification target configuration allows different schemas per target type.
+
+**Context:**  
+Email targets need `{ to: string }`, Slack needs `{ webhookUrl: string }`, etc. A fixed schema doesn't work.
+
+**Why It Matters:**
+- Different target types have different config needs
+- No need for separate tables per type
+- Easy to add new target types
+- Flexible schema evolution
+
+**Application:**
+
+Schema:
+```typescript
+config: json("config").notNull()
+```
+
+Type-safe access:
+```typescript
+type EmailConfig = { to: string };
+type SlackConfig = { webhookUrl: string };
+
+const target = await db.query.notificationTargets.findFirst();
+
+if (target.type === "email") {
+  const config = target.config as EmailConfig;
+  await sendEmail(config.to);
+}
+```
+
+**Trade-offs:**
+- ✅ Flexibility
+- ✅ Easy to extend
+- ❌ No database-level validation
+- ❌ Need runtime type checks
+
+**Result:** Can add new notification types without schema migrations.
+
+---
+
+### [2026-01-16] Component Props Pattern for Data Flow
+
+**What:**  
+Parent components fetch data and pass to children, rather than each component fetching independently.
+
+**Context:**  
+Dashboard needs alerts, targets, and deliveries. Each section could fetch its own data, but this creates loading states and duplicated queries.
+
+**Why It Matters:**
+- Single loading state for entire page
+- No duplicate API calls
+- Parent coordinates data fetching
+- Sections remain pure (just UI)
+
+**Application:**
+
+Parent fetches:
+```typescript
+export function DashboardContent() {
+  const alertsQuery = api.alert.list.useQuery({ organizationId });
+  const targetsQuery = api.target.list.useQuery({ organizationId });
+  
+  return (
+    <>
+      <AlertsSection 
+        alerts={alertsQuery.data} 
+        isLoading={alertsQuery.isPending} 
+      />
+      <TargetsSection 
+        targets={targetsQuery.data}
+        isLoading={targetsQuery.isPending}
+      />
+    </>
+  );
+}
+```
+
+Child renders:
+```typescript
+export function AlertsSection({ alerts, isLoading }) {
+  if (isLoading) return <Skeleton />;
+  return <AlertsList alerts={alerts} />;
+}
+```
+
+**Result:** Cleaner component hierarchy, easier testing, coordinated loading.
+
+---
+
+### [2026-01-16] Index on organizationId is Critical
+
+**What:**  
+Every table with `organizationId` MUST have an index on that column.
+
+**Context:**  
+Every query filters by organization for multi-tenant isolation. Without an index, queries become slow as data grows.
+
+**Why It Matters:**
+- Organization scoping is in every query
+- Without index = full table scan
+- Performance degrades linearly with total data
+- Index makes queries O(log n) instead of O(n)
+
+**Application:**
+
+Always add index:
+```typescript
+export const alerts = mysqlTable(
+  "alert",
+  {
+    organizationId: varchar("organization_id", { length: 24 })
+      .notNull()
+      .references(() => organization.id),
+    // ... other columns
+  },
+  (t) => [
+    index("alert_org_idx").on(t.organizationId) // CRITICAL
+  ]
+);
+```
+
+**Verification:**
+```sql
+EXPLAIN SELECT * FROM alert WHERE organization_id = 'xxx';
+-- Should show "Using index" in Extra column
+```
+
+**Result:** Queries remain fast even with millions of records across all organizations.
+
+---
+
+### [2026-01-16] Enum vs String for Status Fields
+
+**What:**  
+Use MySQL enums for status fields with fixed values rather than VARCHAR.
+
+**Context:**  
+Alert severity and delivery status have fixed, known values.
+
+**Why It Matters:**
+- Database enforces valid values
+- TypeScript types auto-inferred as union
+- Smaller storage (1-2 bytes vs string length)
+- Can index efficiently
+- Prevents typos at database level
+
+**Application:**
+
+Define enum:
+```typescript
+export const severity = mysqlEnum("severity", [
+  "low",
+  "medium", 
+  "high",
+  "critical"
+]);
+
+// Use in table
+severity: severity.notNull()
+```
+
+TypeScript type:
+```typescript
+type Severity = "low" | "medium" | "high" | "critical";
+// Auto-inferred from enum definition
+```
+
+**Trade-offs:**
+- ✅ Type safety + DB validation
+- ✅ Better performance
+- ❌ Schema migration needed to add values
+- ❌ Can't use string literals easily
+
+**When to use:**
+- Use enum: Fixed set of values (status, severity, type)
+- Use varchar: User-defined values (names, tags)
+
+---
+
+## Learning Templates
+
+### Template for New Learnings
+
+```markdown
+### [YYYY-MM-DD] Learning Title
+
+**What:**  
+Brief description of what was learned.
+
+**Context:**  
+Where/when this came up.
+
+**Why It Matters:**  
+Impact and importance.
+
+**Application:**  
+How to use this knowledge.
+
+**Example:**  
+Concrete code or scenario.
+```
+
+---
+
+## Archive
+
+*(Outdated learnings will be moved here with notes on what changed)*

@@ -7,18 +7,33 @@ export const env = createEnv({
 	 * isn't built with invalid env vars.
 	 */
 	server: {
+		// Better Auth
 		BETTER_AUTH_SECRET:
 			process.env.NODE_ENV === "production"
 				? z.string()
 				: z.string().optional(),
-		BETTER_AUTH_GITHUB_CLIENT_ID: z.string(),
-		BETTER_AUTH_GITHUB_CLIENT_SECRET: z.string(),
+
+		// SMTP
+		// Note: SMTP_SECURE should be true for port 465 (implicit SSL), false for port 587 (STARTTLS) or port 1025 (plain/dev)
+		SMTP_HOST: z.string(),
+		SMTP_PORT: z.coerce.number().default(587),
+		SMTP_USER: z.string(),
+		SMTP_PASS: z.string(),
+		SMTP_FROM: z.email(),
+		SMTP_SECURE: z
+			.string()
+			.default("false")
+			.transform((val) => val === "true"),
+
+		// Database
 		DATABASE_URL: z.string().url(),
-		RESEND_API_KEY: z.string(),
-		RESEND_FROM_EMAIL: z.string().email(),
+
+		// Web Push
 		WEB_PUSH_PUBLIC_KEY: z.string(),
 		WEB_PUSH_PRIVATE_KEY: z.string(),
 		WEB_PUSH_SUBJECT: z.string(),
+
+		// Environment
 		NODE_ENV: z
 			.enum(["development", "test", "production"])
 			.default("development"),
@@ -39,12 +54,13 @@ export const env = createEnv({
 	 */
 	runtimeEnv: {
 		BETTER_AUTH_SECRET: process.env.BETTER_AUTH_SECRET,
-		BETTER_AUTH_GITHUB_CLIENT_ID: process.env.BETTER_AUTH_GITHUB_CLIENT_ID,
-		BETTER_AUTH_GITHUB_CLIENT_SECRET:
-			process.env.BETTER_AUTH_GITHUB_CLIENT_SECRET,
+		SMTP_HOST: process.env.SMTP_HOST,
+		SMTP_PORT: process.env.SMTP_PORT,
+		SMTP_USER: process.env.SMTP_USER,
+		SMTP_PASS: process.env.SMTP_PASS,
+		SMTP_FROM: process.env.SMTP_FROM,
+		SMTP_SECURE: process.env.SMTP_SECURE,
 		DATABASE_URL: process.env.DATABASE_URL,
-		RESEND_API_KEY: process.env.RESEND_API_KEY,
-		RESEND_FROM_EMAIL: process.env.RESEND_FROM_EMAIL,
 		WEB_PUSH_PUBLIC_KEY: process.env.WEB_PUSH_PUBLIC_KEY,
 		WEB_PUSH_PRIVATE_KEY: process.env.WEB_PUSH_PRIVATE_KEY,
 		WEB_PUSH_SUBJECT: process.env.WEB_PUSH_SUBJECT,

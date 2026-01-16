@@ -1,10 +1,9 @@
 import { createId } from "@paralleldrive/cuid2";
 import { and, eq } from "drizzle-orm";
 import { z } from "zod";
-
-import { createTRPCRouter, protectedProcedure } from "@/server/api/trpc";
-import { notificationTargets } from "@/server/db/schema";
 import { requireOrgMember } from "@/server/api/routers/org-guard";
+import { createTRPCRouter, protectedProcedure } from "@/server/api/trpc";
+import { notificationTargets } from "@/server/db/schema/notifications";
 
 const targetConfigSchema = z.discriminatedUnion("type", [
 	z.object({
@@ -52,11 +51,7 @@ export const targetRouter = createTRPCRouter({
 			}),
 		)
 		.query(async ({ ctx, input }) => {
-			await requireOrgMember(
-				ctx.db,
-				ctx.session.user.id,
-				input.organizationId,
-			);
+			await requireOrgMember(ctx.db, ctx.session.user.id, input.organizationId);
 
 			return ctx.db.query.notificationTargets.findMany({
 				where: eq(notificationTargets.organizationId, input.organizationId),
@@ -66,11 +61,7 @@ export const targetRouter = createTRPCRouter({
 	create: protectedProcedure
 		.input(createTargetSchema)
 		.mutation(async ({ ctx, input }) => {
-			await requireOrgMember(
-				ctx.db,
-				ctx.session.user.id,
-				input.organizationId,
-			);
+			await requireOrgMember(ctx.db, ctx.session.user.id, input.organizationId);
 
 			await ctx.db.insert(notificationTargets).values({
 				id: createId(),
@@ -90,11 +81,7 @@ export const targetRouter = createTRPCRouter({
 			}),
 		)
 		.mutation(async ({ ctx, input }) => {
-			await requireOrgMember(
-				ctx.db,
-				ctx.session.user.id,
-				input.organizationId,
-			);
+			await requireOrgMember(ctx.db, ctx.session.user.id, input.organizationId);
 
 			await ctx.db
 				.delete(notificationTargets)

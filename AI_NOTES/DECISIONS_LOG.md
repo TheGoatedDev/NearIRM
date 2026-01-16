@@ -1,0 +1,632 @@
+# Decisions Log
+
+Historical record of important architectural and technical decisions.
+
+---
+
+## Active Decisions
+
+### [2026-01-15] Shadcn UI as Component Library
+
+**Context:**  
+Needed a component library for the NEAR IRM project that would provide:
+- High-quality, accessible components
+- Full customization control
+- Dark mode support
+- Integration with Tailwind CSS
+
+**Options Considered:**
+
+1. **Shadcn UI (copy-paste components)**
+   - ✅ Full control over component code
+   - ✅ No dependency lock-in
+   - ✅ Easy to customize
+   - ✅ Built on Radix UI (accessibility)
+   - ❌ Requires manual updates for new versions
+
+2. **Material UI (MUI)**
+   - ✅ Comprehensive component library
+   - ✅ Well-documented
+   - ❌ Heavy bundle size
+   - ❌ Opinionated styling harder to override
+   - ❌ Less Tailwind-friendly
+
+3. **Chakra UI**
+   - ✅ Good DX
+   - ✅ Built-in dark mode
+   - ❌ CSS-in-JS approach conflicts with Tailwind
+   - ❌ Adds runtime overhead
+
+**Decision:**  
+Chose **Shadcn UI** with New York style variant.
+
+**Rationale:**
+- Provides full control over component code (can modify directly)
+- Perfectly integrates with Tailwind CSS
+- Built on Radix UI for excellent accessibility
+- No npm dependency - components live in our codebase
+- Easy to extend and customize for project needs
+
+**Consequences:**  
+- Components in `src/components/ui/` are part of our codebase
+- Updates require manual re-addition via CLI
+- Full flexibility to modify components as needed
+
+---
+
+### [2026-01-15] Tailwind CSS v4 for Styling
+
+**Context:**  
+Need a styling solution that supports:
+- Rapid development
+- Dark mode
+- Responsive design
+- Maintainable at scale
+
+**Options Considered:**
+
+1. **Tailwind CSS v4**
+   - ✅ Utility-first, fast development
+   - ✅ Built-in dark mode via CSS variables
+   - ✅ Excellent tooling (IntelliSense)
+   - ✅ Minimal runtime overhead
+   - ❌ Requires learning utility classes
+
+2. **CSS Modules**
+   - ✅ Scoped styles
+   - ✅ No learning curve
+   - ❌ More verbose
+   - ❌ Dark mode requires manual theming
+
+3. **Styled Components / Emotion**
+   - ✅ Component-scoped styles
+   - ❌ Runtime CSS-in-JS overhead
+   - ❌ SSR complexity
+   - ❌ Conflicts with Tailwind
+
+**Decision:**  
+Chose **Tailwind CSS v4** with CSS variables for theming.
+
+**Rationale:**
+- Perfect match with Shadcn UI components
+- CSS variables enable seamless dark mode
+- Utility-first approach speeds up development
+- Excellent tooling and community support
+- Zero runtime overhead
+
+**Consequences:**
+- All styling uses Tailwind utility classes
+- Theme colors defined as CSS variables in `globals.css`
+- Requires discipline to avoid utility class bloat
+
+---
+
+### [2026-01-15] Poppins as Primary Font
+
+**Context:**  
+Needed a professional, modern typeface for the application.
+
+**Options Considered:**
+
+1. **Poppins**
+   - ✅ Modern geometric sans-serif
+   - ✅ Excellent readability
+   - ✅ Professional appearance
+   - ✅ Good weight variety (400-700)
+
+2. **Inter**
+   - ✅ Designed for UI
+   - ✅ Excellent at small sizes
+   - ❌ Very common (less distinctive)
+
+3. **System Fonts**
+   - ✅ Zero load time
+   - ✅ Native look
+   - ❌ Inconsistent across platforms
+   - ❌ Less distinctive
+
+**Decision:**  
+Chose **Poppins** with weights 400, 500, 600, 700.
+
+**Rationale:**
+- Modern, professional appearance
+- Excellent readability at all sizes
+- Distinctive enough to give the app character
+- Good weight variety for hierarchy
+
+**Consequences:**
+- Font loaded via Next.js `next/font/google`
+- Applied globally via CSS variable `--font-poppins`
+
+---
+
+### [2026-01-15] Flat Layout Hierarchy (No Card Nesting)
+
+**Context:**  
+Early designs showed excessive visual depth with cards inside cards, creating cluttered UI.
+
+**Options Considered:**
+
+1. **Allow Card Nesting**
+   - ✅ Easy to implement
+   - ❌ Creates visual clutter
+   - ❌ Reduces content space
+   - ❌ Poor mobile experience
+
+2. **Strict Flat Hierarchy**
+   - ✅ Cleaner, more spacious UI
+   - ✅ Better mobile experience
+   - ✅ Easier to scan
+   - ❌ Requires alternative grouping methods
+
+**Decision:**  
+**Prohibit card nesting entirely.** Maximum 1 level of visual containment.
+
+**Rationale:**
+- Excessive nesting creates visual noise
+- Flat hierarchies are easier to scan
+- Better mobile experience with less padding overhead
+- Forces thoughtful information architecture
+
+**Alternatives for Grouping:**
+- Background color differences (`bg-muted`)
+- Separators (`<Separator />`)
+- Border accents (left/top borders)
+- Whitespace and padding
+
+**Consequences:**
+- Documented as critical rule in UI.md
+- All components must follow flat hierarchy
+- Developers must use alternative grouping methods
+
+---
+
+### [2026-01-16] AI_NOTES System Implementation
+
+**Context:**  
+Need persistent knowledge management across AI sessions to maintain context about decisions, learnings, and project patterns.
+
+**Options Considered:**
+
+1. **Inline Code Comments**
+   - ✅ Close to code
+   - ❌ Gets outdated quickly
+   - ❌ Hard to find cross-cutting concerns
+   - ❌ No central index
+
+2. **README Files**
+   - ✅ Familiar format
+   - ❌ Limited structure
+   - ❌ No cross-referencing
+   - ❌ Grows unwieldy
+
+3. **AI_NOTES System**
+   - ✅ Structured knowledge base
+   - ✅ Cross-referenced topics
+   - ✅ Persistent across sessions
+   - ✅ Searchable and indexed
+   - ❌ Requires maintenance discipline
+
+**Decision:**  
+Implement full **AI_NOTES system** with required files:
+- MASTER_INDEX.md
+- DECISIONS_LOG.md (this file)
+- LEARNINGS.md
+- QUESTIONS.md
+- QUICK_REFERENCE.md
+- Topic-specific files (e.g., UI.md)
+
+**Rationale:**
+- Provides persistent context for AI assistants
+- Centralizes knowledge that would otherwise be lost
+- Makes onboarding and context-switching easier
+- Documents "why" behind decisions
+
+**Consequences:**
+- Requires regular maintenance
+- Must update after significant work
+- Need to maintain cross-references
+
+---
+
+### [2026-01-16] tRPC for API Layer
+
+**Context:**  
+Needed a type-safe API layer for communication between Next.js frontend and backend. Critical requirements:
+- End-to-end type safety
+- No code generation overhead
+- React Query integration
+- Organization scoping middleware support
+
+**Options Considered:**
+
+1. **tRPC**
+   - ✅ End-to-end type safety (TypeScript)
+   - ✅ No code generation needed
+   - ✅ Built-in React Query integration
+   - ✅ Middleware support for auth/org scoping
+   - ✅ Excellent DX with autocomplete
+   - ❌ Requires monorepo or shared types
+
+2. **REST with OpenAPI**
+   - ✅ Standard, widely understood
+   - ✅ Language-agnostic
+   - ❌ Requires code generation for types
+   - ❌ Types can drift from implementation
+   - ❌ More boilerplate
+
+3. **GraphQL**
+   - ✅ Flexible querying
+   - ✅ Type system built-in
+   - ❌ Significant complexity overhead
+   - ❌ Caching complexity
+   - ❌ Overkill for CRUD operations
+
+**Decision:**  
+Chose **tRPC** for the API layer.
+
+**Rationale:**
+- Types automatically inferred from implementation (never drift)
+- React Query integration gives us caching, loading states, optimistic updates
+- Middleware pattern perfect for organization scoping (`orgGuard`)
+- Minimal boilerplate compared to REST or GraphQL
+- Excellent developer experience with IDE autocomplete
+
+**Consequences:**
+- All API calls go through tRPC procedures
+- `orgGuard` middleware enforces organization access control
+- Client-side hooks auto-generated from server procedures
+- Requires monorepo structure (frontend + backend in same project)
+
+**Outcome:**  
+Working excellently. Type safety catches errors at compile time, and React Query integration handles all the complex state management.
+
+---
+
+### [2026-01-16] Better Auth for Authentication
+
+**Context:**  
+Needed authentication system with:
+- Passwordless (magic link) authentication
+- Organization/multi-tenant support
+- Session management
+- MySQL compatibility
+
+**Options Considered:**
+
+1. **Better Auth**
+   - ✅ Modern, TypeScript-first
+   - ✅ Built-in organization plugin
+   - ✅ Magic link support
+   - ✅ Drizzle ORM integration
+   - ✅ Flexible plugin system
+   - ❌ Newer library (less battle-tested)
+
+2. **NextAuth.js (Auth.js)**
+   - ✅ Very popular, battle-tested
+   - ✅ Many providers
+   - ❌ No built-in organization support
+   - ❌ Complex to extend
+   - ❌ Prisma-focused (less flexible ORM support)
+
+3. **Clerk**
+   - ✅ Full-featured, hosted
+   - ✅ Organization support
+   - ❌ Expensive for production
+   - ❌ Vendor lock-in
+   - ❌ Less control over auth flow
+
+**Decision:**  
+Chose **Better Auth** with organization and magic link plugins.
+
+**Rationale:**
+- Built-in organization plugin handles multi-tenancy perfectly
+- Magic link authentication = better UX (no passwords)
+- Integrates seamlessly with Drizzle ORM
+- Full control over auth flow and data storage
+- Modern TypeScript-first API
+
+**Consequences:**
+- All authentication goes through Better Auth
+- Organization membership tracked automatically
+- Session includes `activeOrganizationId` for current context
+- Users can belong to multiple organizations
+- Magic link emails sent via Resend SMTP
+
+**Outcome:**  
+Excellent choice. Organization plugin handles all the multi-tenancy complexity, and magic link authentication is smoother than expected.
+
+---
+
+### [2026-01-16] Drizzle ORM over Prisma
+
+**Context:**  
+Needed a type-safe ORM for MySQL database access.
+
+**Options Considered:**
+
+1. **Drizzle ORM**
+   - ✅ SQL-like query builder (less magic)
+   - ✅ Extremely lightweight
+   - ✅ Zero runtime overhead
+   - ✅ Better TypeScript inference
+   - ✅ Schema-first or database-first
+   - ❌ Smaller ecosystem than Prisma
+
+2. **Prisma**
+   - ✅ Very popular, large ecosystem
+   - ✅ Great DX with Prisma Studio
+   - ✅ Excellent migrations
+   - ❌ Heavy runtime overhead
+   - ❌ Less flexible query API
+   - ❌ Schema language (not TypeScript)
+
+3. **TypeORM**
+   - ✅ Mature, stable
+   - ✅ Decorator-based
+   - ❌ Less type-safe than modern ORMs
+   - ❌ Verbose decorators
+   - ❌ ActiveRecord pattern (less idiomatic)
+
+**Decision:**  
+Chose **Drizzle ORM**.
+
+**Rationale:**
+- SQL-like API is transparent (you know what SQL it generates)
+- Zero runtime overhead (just query building)
+- TypeScript schema = better IDE support
+- Better Auth has excellent Drizzle adapter
+- Relational queries without JOIN complexity
+- Lightweight (no heavy runtime like Prisma)
+
+**Consequences:**
+- Schema defined in TypeScript files
+- Migrations generated from schema changes
+- Drizzle Studio available for DB exploration
+- Queries feel like SQL (low learning curve)
+
+**Outcome:**  
+Very happy with this choice. The lightweight nature and SQL-like API make debugging easy, and type inference is excellent.
+
+---
+
+### [2026-01-16] CUID2 for ID Generation
+
+**Context:**  
+Needed a collision-resistant ID generation strategy for database primary keys.
+
+**Options Considered:**
+
+1. **CUID2**
+   - ✅ Collision-resistant
+   - ✅ Sortable by creation time
+   - ✅ URL-safe (no special characters)
+   - ✅ Compact (24 characters)
+   - ✅ More secure than CUID v1
+   - ❌ Not as widely recognized as UUID
+
+2. **UUID v4**
+   - ✅ Standard, universally recognized
+   - ✅ Built into most databases
+   - ❌ Longer (36 characters with dashes)
+   - ❌ Not sortable by time
+   - ❌ Not URL-friendly (has dashes)
+
+3. **Auto-increment Integer**
+   - ✅ Simple, compact
+   - ✅ Built into MySQL
+   - ❌ Predictable (security concern)
+   - ❌ Difficult to merge databases
+   - ❌ Exposes record count
+
+**Decision:**  
+Chose **CUID2** for application tables.
+
+**Rationale:**
+- Sortable IDs enable time-based queries without timestamps
+- URL-safe = can use directly in routes
+- 24 characters = shorter than UUID but still collision-resistant
+- More secure than CUID v1 (better entropy)
+- Better Auth uses 36-char IDs (we accept mixed formats)
+
+**Consequences:**
+- Application tables use 24-character CUID2 IDs
+- Better Auth tables use 36-character IDs (generated by plugin)
+- Foreign keys match source table ID format
+- IDs generated via `@paralleldrive/cuid2` package
+
+**Outcome:**  
+Working well. Compact IDs are nice for URLs, and sortability is a bonus for debugging.
+
+---
+
+### [2026-01-16] Multi-Tenant via Organization Scoping
+
+**Context:**  
+Application needs to support multiple organizations with complete data isolation.
+
+**Options Considered:**
+
+1. **Organization Column + Middleware**
+   - ✅ Single database, simple infrastructure
+   - ✅ Shared resources (cost-effective)
+   - ✅ Easy to implement
+   - ❌ Requires careful query filtering
+   - ❌ Risk of data leakage if forgotten
+
+2. **Database per Organization**
+   - ✅ Complete isolation (very secure)
+   - ✅ Easy to backup individual orgs
+   - ❌ High operational complexity
+   - ❌ Expensive (many databases)
+   - ❌ Difficult to query across orgs
+
+3. **Schema per Organization**
+   - ✅ Good isolation
+   - ✅ Single database connection
+   - ❌ MySQL schema management complexity
+   - ❌ Limited scalability
+   - ❌ Migration complexity
+
+**Decision:**  
+Chose **organization column + middleware enforcement** (Option 1).
+
+**Rationale:**
+- Most cost-effective for early stage
+- Middleware (`orgGuard`) enforces access control centrally
+- Better Auth organization plugin handles membership
+- Indexes on `organizationId` ensure performance
+- CASCADE deletes ensure clean data removal
+- Can migrate to database-per-tenant later if needed
+
+**Consequences:**
+- Every tenant-scoped table has `organizationId` column
+- All queries MUST filter by organization (enforced by middleware)
+- `orgGuard` middleware validates user has access to organization
+- Organization deletion cascades to all child records
+- Indexes on `organizationId` required for performance
+
+**Outcome:**  
+Working as expected. The middleware pattern catches access control bugs early, and the centralized enforcement gives us confidence.
+
+---
+
+### [2026-01-16] Shadcn Sidebar Component for Navigation
+
+**Context:**  
+Needed a navigation system that works well on both desktop and mobile, with organization switching.
+
+**Options Considered:**
+
+1. **Shadcn Sidebar Component**
+   - ✅ Built-in responsive behavior
+   - ✅ Collapsible on desktop
+   - ✅ Sheet/drawer on mobile
+   - ✅ Integrates with Shadcn ecosystem
+   - ✅ Customizable but opinionated
+
+2. **Custom Navigation**
+   - ✅ Full control
+   - ✅ No dependencies
+   - ❌ Need to implement responsive behavior
+   - ❌ More code to maintain
+   - ❌ Reinventing the wheel
+
+3. **Headless UI Disclosure/Menu**
+   - ✅ Unstyled, flexible
+   - ❌ Need to implement responsive logic
+   - ❌ More setup required
+   - ❌ Doesn't match Shadcn design language
+
+**Decision:**  
+Chose **Shadcn Sidebar component**.
+
+**Rationale:**
+- Handles responsive behavior out of the box
+- Collapsible sidebar on desktop (icon-only mode)
+- Sheet/drawer on mobile automatically
+- Perfect for organization switcher in header
+- Matches our existing Shadcn UI components
+- Well-documented and maintained
+
+**Consequences:**
+- `AppSidebar` component handles all navigation
+- Organization switcher lives in sidebar header
+- User menu in sidebar footer
+- Navigation items scroll independently
+- Mobile menu triggered by `SidebarTrigger`
+
+**Outcome:**  
+Excellent component. The responsive behavior is flawless, and the organization switcher integration is exactly what we needed.
+
+---
+
+### [2026-01-16] Component Split for Dashboard
+
+**Context:**  
+Main dashboard was becoming a monolithic component with multiple concerns (alerts, targets, deliveries, stats).
+
+**Options Considered:**
+
+1. **Split into Feature Components**
+   - ✅ Each section is a separate component
+   - ✅ Easier to test individually
+   - ✅ Better code organization
+   - ✅ Can reuse sections elsewhere
+   - ❌ More files to manage
+
+2. **Keep Monolithic**
+   - ✅ Everything in one place
+   - ✅ Fewer files
+   - ❌ Hard to navigate large file
+   - ❌ Mixing concerns (stats, CRUD, UI)
+   - ❌ Difficult to test
+
+**Decision:**  
+Split into feature-based components:
+- `dashboard-content.tsx` - Layout and data fetching
+- `stats-cards.tsx` - Metrics display
+- `alerts-section.tsx` - Alert management
+- `targets-section.tsx` - Target management
+- `deliveries-section.tsx` - Delivery tracking
+- `org-switcher.tsx` - Organization selection
+
+**Rationale:**
+- Single Responsibility Principle (each component has one job)
+- Easier to understand individual sections
+- Can test components in isolation
+- Sections can be reused in different layouts
+- Parent component just handles data fetching and layout
+
+**Consequences:**
+- Dashboard Content fetches all data, passes down as props
+- Each section receives only the data it needs
+- Mutations invalidate queries in parent
+- Props explicitly typed for each section
+
+**Outcome:**  
+Much better organization. Each file is now < 150 lines and focused on one concern.
+
+---
+
+## Decision Templates
+
+### Template for New Decisions
+
+```markdown
+### [YYYY-MM-DD] Decision Title
+
+**Context:**  
+Why this decision was needed.
+
+**Options Considered:**
+
+1. **Option A**
+   - ✅ Pro
+   - ❌ Con
+
+2. **Option B**
+   - ✅ Pro
+   - ❌ Con
+
+**Decision:**  
+What we chose.
+
+**Rationale:**  
+Why we chose it.
+
+**Consequences:**  
+What this means going forward.
+
+**Outcome:** *(Add later after implementation)*  
+What actually happened.
+
+**Retrospective:** *(Add later during review)*  
+Would we decide differently now?
+```
+
+---
+
+## Archive
+
+*(Outdated or superseded decisions will be moved here with date)*
