@@ -1,17 +1,17 @@
 import { TRPCError } from "@trpc/server";
 import { and, eq } from "drizzle-orm";
 
-import { organizationMember } from "@/server/db/schema";
+import { member } from "@/server/db/schema/better-auth";
 
 export const requireOrgMember = async (
 	dbInstance: typeof import("@/server/db").db,
 	userId: string,
 	organizationId: string,
 ) => {
-	const membership = await dbInstance.query.organizationMember.findFirst({
+	const membership = await dbInstance.query.member.findFirst({
 		where: and(
-			eq(organizationMember.organizationId, organizationId),
-			eq(organizationMember.userId, userId),
+			eq(member.organizationId, organizationId),
+			eq(member.userId, userId),
 		),
 	});
 

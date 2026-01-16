@@ -1,4 +1,4 @@
-import { Resend } from "resend";
+import nodemailer from "nodemailer";
 import webpush from "web-push";
 
 import { env } from "@/env";
@@ -23,23 +23,30 @@ const ensureVapidConfigured = () => {
 	vapidConfigured = true;
 };
 
-const resend = new Resend(env.RESEND_API_KEY);
+// SMTP transporter for magic link emails
+const smtpTransporter = nodemailer.createTransport({
+	host: env.SMTP_HOST,
+	port: env.SMTP_PORT,
+	secure: env.SMTP_SECURE,
+	auth: {
+		user: env.SMTP_USER,
+		pass: env.SMTP_PASS,
+	},
+});
 
-export const sendEmailResend = async (params: {
+export const sendEmailSMTP = async (params: {
 	to: string;
 	subject: string;
-	text: string;
+	html?: string;
+	text?: string;
 }) => {
-	const { error } = await resend.emails.send({
-		from: env.RESEND_FROM_EMAIL,
+	await smtpTransporter.sendMail({
+		from: env.SMTP_FROM,
 		to: params.to,
 		subject: params.subject,
+		html: params.html,
 		text: params.text,
 	});
-
-	if (error) {
-		throw new Error(error.message);
-	}
 };
 
 export const sendSlackWebhook = async (

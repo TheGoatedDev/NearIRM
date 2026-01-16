@@ -1,16 +1,18 @@
 import { createId } from "@paralleldrive/cuid2";
 import { and, desc, eq } from "drizzle-orm";
 import { z } from "zod";
-
+import { requireOrgMember } from "@/server/api/routers/org-guard";
 import { createTRPCRouter, protectedProcedure } from "@/server/api/trpc";
-import { alertDeliveries, notificationTargets } from "@/server/db/schema";
 import {
-	sendEmailResend,
+	alertDeliveries,
+	notificationTargets,
+} from "@/server/db/schema/notifications";
+import {
+	sendEmailSMTP,
 	sendGenericWebhook,
 	sendSlackWebhook,
 	sendWebPush,
 } from "@/server/notifications/senders";
-import { requireOrgMember } from "@/server/api/routers/org-guard";
 
 const deliveryListInput = z.object({
 	organizationId: z.string().min(1),
@@ -43,23 +45,21 @@ const targetConfigSchema = z.discriminatedUnion("type", [
 ]);
 
 export const deliveryRouter = createTRPCRouter({
-	list: protectedProcedure.input(deliveryListInput).query(async ({ ctx, input }) => {
-		await requireOrgMember(
-			ctx.db,
-			ctx.session.user.id,
-			input.organizationId,
-		);
+	list: protectedProcedure
+		.input(deliveryListInput)
+		.query(async ({ ctx, input }) => {
+			await requireOrgMember(ctx.db, ctx.session.user.id, input.organizationId);
 
-		return ctx.db.query.alertDeliveries.findMany({
-			where: input.alertId
-				? and(
-						eq(alertDeliveries.organizationId, input.organizationId),
-						eq(alertDeliveries.alertId, input.alertId),
-					)
-				: eq(alertDeliveries.organizationId, input.organizationId),
-			orderBy: [desc(alertDeliveries.createdAt)],
-		});
-	}),
+			return ctx.db.query.alertDeliveries.findMany({
+				where: input.alertId
+					? and(
+							eq(alertDeliveries.organizationId, input.organizationId),
+							eq(alertDeliveries.alertId, input.alertId),
+						)
+					: eq(alertDeliveries.organizationId, input.organizationId),
+				orderBy: [desc(alertDeliveries.createdAt)],
+			});
+		}),
 
 	send: protectedProcedure
 		.input(
@@ -69,11 +69,7 @@ export const deliveryRouter = createTRPCRouter({
 			}),
 		)
 		.mutation(async ({ ctx, input }) => {
-			await requireOrgMember(
-				ctx.db,
-				ctx.session.user.id,
-				input.organizationId,
-			);
+			await requireOrgMember(ctx.db, ctx.session.user.id, input.organizationId);
 
 			const alert = await ctx.db.query.alerts.findFirst({
 				where: (alert, { and, eq }) =>
@@ -110,7 +106,7 @@ export const deliveryRouter = createTRPCRouter({
 					});
 
 					if (parsed.type === "email") {
-						await sendEmailResend({
+						await sendEmailSMTP({
 							to: parsed.config.email,
 							subject: `${payload.severity.toUpperCase()}: ${payload.title}`,
 							text: payload.body,

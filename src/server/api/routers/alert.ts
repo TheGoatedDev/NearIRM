@@ -1,10 +1,9 @@
 import { createId } from "@paralleldrive/cuid2";
 import { desc, eq } from "drizzle-orm";
 import { z } from "zod";
-
-import { createTRPCRouter, protectedProcedure } from "@/server/api/trpc";
-import { alerts } from "@/server/db/schema";
 import { requireOrgMember } from "@/server/api/routers/org-guard";
+import { createTRPCRouter, protectedProcedure } from "@/server/api/trpc";
+import { alerts } from "@/server/db/schema/alerts";
 
 const alertSeveritySchema = z.enum(["low", "medium", "high", "critical"]);
 
@@ -16,11 +15,7 @@ export const alertRouter = createTRPCRouter({
 			}),
 		)
 		.query(async ({ ctx, input }) => {
-			await requireOrgMember(
-				ctx.db,
-				ctx.session.user.id,
-				input.organizationId,
-			);
+			await requireOrgMember(ctx.db, ctx.session.user.id, input.organizationId);
 
 			return ctx.db.query.alerts.findMany({
 				where: eq(alerts.organizationId, input.organizationId),
@@ -36,11 +31,7 @@ export const alertRouter = createTRPCRouter({
 			}),
 		)
 		.query(async ({ ctx, input }) => {
-			await requireOrgMember(
-				ctx.db,
-				ctx.session.user.id,
-				input.organizationId,
-			);
+			await requireOrgMember(ctx.db, ctx.session.user.id, input.organizationId);
 
 			return ctx.db.query.alerts.findFirst({
 				where: (alert, { and, eq }) =>
@@ -61,11 +52,7 @@ export const alertRouter = createTRPCRouter({
 			}),
 		)
 		.mutation(async ({ ctx, input }) => {
-			await requireOrgMember(
-				ctx.db,
-				ctx.session.user.id,
-				input.organizationId,
-			);
+			await requireOrgMember(ctx.db, ctx.session.user.id, input.organizationId);
 
 			await ctx.db.insert(alerts).values({
 				id: createId(),
