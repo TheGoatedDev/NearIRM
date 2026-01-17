@@ -1113,3 +1113,125 @@ Concrete code or scenario.
 ## Archive
 
 *(Outdated learnings will be moved here with notes on what changed)*
+
+---
+
+## Testing Learnings
+
+### [2026-01-17] Playwright + Testcontainers for E2E Test Isolation
+
+**What:**  
+Using Testcontainers for E2E testing provides true database isolation by spinning up a fresh MySQL container for each test run, eliminating the need for manual test database setup or complex cleanup logic.
+
+**Context:**  
+When setting up Playwright E2E tests for NEAR IRM, needed to ensure tests wouldn't interfere with development database or leave behind test data. Testcontainers provides a Docker-based solution that starts a MySQL container, runs migrations, executes tests, and destroys everything automatically.
+
+**Why It Matters:**
+- **True isolation**: Fresh database every run prevents test pollution
+- **Zero maintenance**: No separate test database to configure or manage
+- **CI-friendly**: GitHub Actions supports Docker out of the box
+- **Matches production**: Uses same MySQL version as production
+- **Safe parallel execution**: Each test run gets its own container on a random port
+- **Automatic cleanup**: Container destroyed after tests, no orphaned data
+
+**Application:**  
+Set up Testcontainers in Playwright's global setup:
+
+```typescript
+// e2e/utils/container.ts
+import { MySqlContainer } from "@testcontainers/mysql";
+
+export async function startMySqlContainer() {
+  const container = await new MySqlContainer("mysql:8.0")
+    .withDatabase("test_db")
+    .withUsername("test_user")
+    .withUserPassword("test_password")
+    .withExposedPorts(3306)
+    .start();
+  
+  return container;
+}
+
+// e2e/setup/global-setup.ts
+async function globalSetup() {
+  const container = await startMySqlContainer();
+  const databaseUrl = getDatabaseUrl();
+  
+  // Run migrations against container
+  await migrate(db, { migrationsFolder });
+  
+  // Create test user and auth state
+  await setupTestAuth();
+}
+```
+
+**Key Insights:**
+1. **Container lifecycle**: Start in global-setup.ts, stop in global-teardown.ts
+2. **Environment variables**: Set `DATABASE_URL` dynamically from container details
+3. **Startup time**: ~5-10 seconds per test run (acceptable for E2E tests)
+4. **Docker requirement**: Developers need Docker Desktop running locally
+5. **Parallel workers**: Testcontainers allows 4 parallel workers (vs 1 with shared DB)
+6. **No cleanup needed**: Don't write `afterEach` cleanup - container is destroyed anyway
+
+**Example - Complete Test:**
+
+```typescript
+import { test, expect } from "../fixtures/test-helpers";
+
+test("should create alert", async ({ page }) => {
+  await page.goto("/");
+  
+  // Create alert
+  await page.fill('[name="title"]', 'Test Alert');
+  await page.click('button[type="submit"]');
+  
+  // Verify in database (uses container DB)
+  const alerts = await db.select().from(schema.alerts);
+  expect(alerts).toHaveLength(1);
+  
+  // No cleanup needed - container destroyed after test run
+});
+```
+
+**Configuration:**
+
+```typescript
+// playwright.config.ts
+export default defineConfig({
+  globalSetup: "./e2e/setup/global-setup.ts",
+  globalTeardown: "./e2e/setup/global-teardown.ts",
+  workers: 4, // Safe with Testcontainers
+});
+```
+
+**CI/CD Integration:**
+GitHub Actions provides Docker by default, so Testcontainers works without additional setup:
+
+```yaml
+- name: Run Playwright tests
+  run: pnpm test:e2e
+  # Testcontainers automatically starts MySQL container
+```
+
+**Trade-offs:**
+- ✅ True isolation and zero maintenance
+- ✅ Safe parallel execution
+- ✅ Automatic cleanup
+- ✅ Production parity
+- ❌ Requires Docker Desktop locally
+- ❌ ~5-10 second startup overhead
+- ❌ Additional dependency (@testcontainers/mysql)
+
+**When to use:**
+- E2E tests (run less frequently than unit tests)
+- Integration tests needing real database
+- Any scenario where test isolation is critical
+
+**When NOT to use:**
+- Unit tests (too slow for fast feedback loop)
+- Tests that can use in-memory databases
+- Environments without Docker
+
+**Result:** Complete test isolation with minimal configuration. Tests are independent, reproducible, and safe to run in parallel. No manual database setup or cleanup required.
+
+---

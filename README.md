@@ -411,6 +411,88 @@ Organization has new plan features
 
 ---
 
+## Testing
+
+### E2E Testing with Playwright
+
+The project uses Playwright for end-to-end testing with Testcontainers for database isolation.
+
+#### Prerequisites
+
+- **Docker Desktop** must be running (required by Testcontainers)
+- Development server must be running on `http://localhost:3000`
+
+#### Running Tests
+
+```bash
+# Run all E2E tests
+pnpm test:e2e
+
+# Run tests with UI mode (interactive)
+pnpm test:e2e:ui
+
+# Run tests in headed mode (see browser)
+pnpm test:e2e:headed
+
+# Debug tests
+pnpm test:e2e:debug
+
+# View last test report
+pnpm test:e2e:report
+```
+
+#### How It Works
+
+1. **Testcontainers** starts a fresh MySQL 8.0 container
+2. **Migrations** run automatically against the container
+3. **Test user** and organization created with authentication state
+4. **Tests execute** in parallel against the container database
+5. **Container stops** and is destroyed after tests complete
+
+**Key Benefits:**
+- Fresh database for every test run
+- No manual database setup required
+- True test isolation
+- Safe parallel execution
+- Automatic cleanup
+
+#### Test Structure
+
+```
+e2e/
+├── fixtures/          # Custom test helpers
+├── setup/             # Global setup/teardown
+├── tests/             # Test files
+│   ├── auth.spec.ts
+│   ├── dashboard.spec.ts
+│   └── billing.spec.ts
+└── utils/             # Database and test data utilities
+```
+
+#### Writing Tests
+
+Tests use Playwright's test framework with custom fixtures:
+
+```typescript
+import { test, expect } from "../fixtures/test-helpers";
+
+test("should load dashboard", async ({ page }) => {
+  await page.goto("/");
+  // Test authenticated user can access dashboard
+  await expect(page).not.toHaveURL(/\/auth/);
+});
+```
+
+#### CI/CD
+
+Tests run automatically on GitHub Actions for:
+- Pushes to `main` branch
+- Pull requests
+
+See [`.github/workflows/playwright.yml`](./.github/workflows/playwright.yml) for configuration.
+
+---
+
 ## Security
 
 - **Organization Scoping**: `orgGuard` middleware validates access

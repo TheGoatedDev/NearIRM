@@ -1062,3 +1062,115 @@ Would we decide differently now?
 ## Archive
 
 *(Outdated or superseded decisions will be moved here with date)*
+
+---
+
+## Testing Decisions
+
+### [2026-01-17] Playwright with Testcontainers for E2E Testing
+
+**Context:**  
+Needed an E2E testing solution for NEAR IRM that could:
+- Test authentication flows and protected routes
+- Verify multi-tenant data isolation
+- Test billing and subscription features
+- Run safely in CI/CD without interfering with development
+- Provide true test isolation without manual database cleanup
+
+**Options Considered:**
+
+1. **Playwright + Separate Test Database**
+   - ✅ Familiar pattern (manual test DB setup)
+   - ✅ Playwright excellent for E2E testing
+   - ❌ Manual database configuration required
+   - ❌ Risk of test data pollution between runs
+   - ❌ Requires cleanup logic after each test
+   - ❌ Shared state can cause flaky tests
+   - ❌ Need to document database setup for team
+
+2. **Playwright + Testcontainers (MySQL)**
+   - ✅ Fresh database for every test run
+   - ✅ Zero manual configuration needed
+   - ✅ True test isolation (automatic cleanup)
+   - ✅ Safe parallel execution
+   - ✅ Matches production MySQL version exactly
+   - ✅ CI-friendly (GitHub Actions has Docker)
+   - ⚠️ Requires Docker Desktop locally (~5-10s startup time)
+   - ⚠️ Additional dependency
+
+3. **Cypress**
+   - ✅ Mature ecosystem
+   - ✅ Time-travel debugging
+   - ❌ Slower than Playwright
+   - ❌ Still need database isolation solution
+   - ❌ Less modern API than Playwright
+   - ❌ Configuration more complex
+
+4. **Jest + Testing Library (Component Tests Only)**
+   - ✅ Fast unit tests
+   - ✅ No browser overhead
+   - ❌ Cannot test authentication flows
+   - ❌ Cannot test actual routing
+   - ❌ Mocking complexity for real scenarios
+   - ❌ Doesn't verify end-to-end behavior
+
+**Decision:**  
+Chose **Playwright + Testcontainers** for E2E testing with automatic database isolation.
+
+**Rationale:**
+- Testcontainers provides true isolation without manual database setup
+- Fresh MySQL container for each test run eliminates cleanup complexity
+- Playwright's modern API and speed superior to alternatives
+- GitHub Actions supports Docker by default (no extra CI configuration)
+- Container destruction after tests guarantees no orphaned data
+- Parallel execution is safe (each run gets own container on random port)
+- ~5-10s container startup time acceptable for E2E tests (run less frequently)
+- Docker Desktop requirement reasonable for development workflow
+
+**Implementation Details:**
+- MySQL 8.0 container started in global-setup.ts
+- Drizzle migrations run automatically against container
+- Test user and organization created with auth state
+- Playwright uses stored authentication state (no re-login per test)
+- 4 parallel workers enabled (Testcontainers provides isolation)
+- Container stopped and destroyed in global-teardown.ts
+
+**Test Structure:**
+```
+e2e/
+├── fixtures/          # Custom test helpers
+├── setup/            # Global setup/teardown
+├── tests/            # Test files
+└── utils/            # Database and test data utilities
+```
+
+**Access Pattern:**
+- Tests get `DATABASE_URL` dynamically from container
+- No .env.test file needed for database
+- Auth state stored once, reused across tests
+- Container lifecycle managed automatically
+
+**Consequences:**
+- ✅ Developers need Docker Desktop running
+- ✅ Zero manual test database configuration
+- ✅ Tests are truly isolated and reproducible
+- ✅ Safe to run in parallel
+- ✅ No cleanup code needed in tests
+- ✅ CI works without extra setup
+- ⚠️ Container startup adds ~5-10s to test runs
+- ⚠️ Team must have Docker Desktop installed
+
+**Related Files:**
+- `playwright.config.ts` - Playwright configuration
+- `e2e/setup/global-setup.ts` - Container start + migrations
+- `e2e/setup/global-teardown.ts` - Container stop
+- `e2e/utils/container.ts` - Testcontainers setup
+- `.github/workflows/playwright.yml` - CI configuration
+
+**Outcome:**  
+*To be updated after team usage and CI runs*
+
+**Retrospective:**  
+*To be added after 3-6 months of usage*
+
+---
