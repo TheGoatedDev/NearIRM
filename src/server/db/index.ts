@@ -1,10 +1,9 @@
 import { drizzle } from "drizzle-orm/mysql2";
 import { createPool, type Pool } from "mysql2/promise";
-import * as betterAuthSchema from "./schema/better-auth";
-import * as alertsSchema from "./schema/alerts";
-import * as notificationsSchema from "./schema/notifications";
-
 import { env } from "@/env";
+import * as alertsSchema from "./schema/alerts";
+import * as betterAuthSchema from "./schema/better-auth";
+import * as notificationsSchema from "./schema/notifications";
 
 /**
  * Cache the database connection in development. This avoids creating a new connection on every HMR

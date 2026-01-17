@@ -11,8 +11,7 @@ import {
 	varchar,
 } from "drizzle-orm/mysql-core";
 import { alerts } from "./alerts";
-import { user } from "./better-auth";
-import { organization } from "./better-auth";
+import { organization, user } from "./better-auth";
 
 // ============================================================================
 // Notification Tables
