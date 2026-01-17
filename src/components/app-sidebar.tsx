@@ -77,7 +77,7 @@ export function AppSidebar({ user, onSignOut }: AppSidebarProps) {
 			<SidebarHeader>
 				<SidebarMenu>
 					<SidebarMenuItem>
-						<SidebarMenuButton asChild size="lg">
+						<SidebarMenuButton asChild size="lg" tooltip="IRM Alerts">
 							<Link href="/">
 								<div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
 									<Bell className="size-4" />
@@ -104,6 +104,7 @@ export function AppSidebar({ user, onSignOut }: AppSidebarProps) {
 								<SidebarMenuItem key={item.title}>
 									<SidebarMenuButton
 										asChild
+										tooltip={item.title}
 										isActive={
 											pathname === item.href ||
 											pathname === item.href.replace("/#", "#")

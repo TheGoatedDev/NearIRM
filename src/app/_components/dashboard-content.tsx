@@ -79,7 +79,7 @@ export function DashboardContent({
 					</div>
 				</header>
 
-				<main className="flex-1 space-y-6 p-6">
+				<main className="flex min-h-0 flex-1 flex-col gap-6 p-6">
 					{!organizationId ? (
 						<div className="flex flex-col items-center justify-center py-16 text-center">
 							<h2 className="font-semibold text-xl">Welcome to IRM Alerts</h2>

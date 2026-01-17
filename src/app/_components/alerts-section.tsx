@@ -117,16 +117,14 @@ export function AlertsSection({
 
 	return (
 		<Card id="alerts">
-			<CardHeader>
-				<CardTitle className="flex items-center gap-2">
-					Alerts
-					<Badge className="ml-2" variant="secondary">
-						{alertRows.length}
-					</Badge>
-				</CardTitle>
-			</CardHeader>
-			<CardContent>
-				<Tabs className="space-y-4" defaultValue="all">
+			<Tabs className="space-y-4" defaultValue="all">
+				<CardHeader className="flex flex-row items-center justify-between">
+					<CardTitle className="flex items-center gap-2">
+						Alerts
+						<Badge className="ml-2" variant="secondary">
+							{alertRows.length}
+						</Badge>
+					</CardTitle>
 					<TabsList>
 						<TabsTrigger value="all">All Alerts</TabsTrigger>
 						<TabsTrigger value="create">
@@ -134,7 +132,8 @@ export function AlertsSection({
 							Create
 						</TabsTrigger>
 					</TabsList>
-
+				</CardHeader>
+				<CardContent>
 					<TabsContent className="space-y-4" value="all">
 						{alertsQuery.isPending ? (
 							<div className="space-y-2">
@@ -280,8 +279,8 @@ export function AlertsSection({
 							{createAlert.isPending ? "Creating..." : "Create alert"}
 						</Button>
 					</TabsContent>
-				</Tabs>
-			</CardContent>
+				</CardContent>
+			</Tabs>
 		</Card>
 	);
 }
