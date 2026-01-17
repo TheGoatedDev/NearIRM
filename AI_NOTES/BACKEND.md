@@ -247,7 +247,20 @@ Provides type-safe session data throughout the application.
 
 ### Overview
 
-The application uses the `@better-auth/stripe` plugin for organization-based subscription billing. Each organization has its own Stripe customer and can subscribe to different pricing tiers.
+The application uses the `@better-auth/stripe` plugin for organization-based subscription billing with a **2-tier paid model** (Basic + Pro) and **30-day free trials**. Each organization has its own Stripe customer and can subscribe after completing a trial period.
+
+### Subscription Model (Updated 2026-01-17)
+
+**Tiers:**
+- **Basic**: Entry-level paid subscription ($19/month) with 30-day trial
+- **Pro**: Advanced features ($49/month) with 30-day trial
+- **No free tier**: Users must subscribe after trial expires
+
+**Trial Behavior:**
+- New organizations can start a 30-day trial of either plan
+- Full access to all features during trial (Pro-level)
+- After trial: must choose Basic or Pro to continue
+- Better Auth automatically prevents multiple trials per user
 
 ### Configuration
 
@@ -272,16 +285,55 @@ export const auth = betterAuth({
         enabled: true,
         customerType: "organization",
         plans: [
-          { name: "free", priceId: undefined },
-          { name: "pro", priceId: "price_pro_monthly" },
-          { name: "pro-annual", priceId: "price_pro_annual" },
-          { name: "enterprise", priceId: "price_enterprise_monthly" },
+          {
+            name: "basic",
+            priceId: "price_basic_monthly",
+            freeTrial: {
+              days: 30,
+              onTrialStart: async (subscription) => {
+                // Send welcome email with trial info
+                await sendTrialStartEmail(subscription.referenceId);
+              },
+              onTrialEnd: async ({ subscription }) => {
+                console.log("Trial ended for org:", subscription.referenceId);
+              },
+              onTrialExpired: async (subscription) => {
+                // Send trial expired email
+                await sendTrialExpiredEmail(subscription.referenceId);
+              }
+            }
+          },
+          {
+            name: "pro",
+            priceId: "price_pro_monthly",
+            freeTrial: {
+              days: 30,
+              onTrialStart: async (subscription) => {
+                await sendTrialStartEmail(subscription.referenceId);
+              },
+              onTrialEnd: async ({ subscription }) => {
+                console.log("Trial ended for org:", subscription.referenceId);
+              },
+              onTrialExpired: async (subscription) => {
+                await sendTrialExpiredEmail(subscription.referenceId);
+              }
+            }
+          }
         ],
       },
+      organization: {
+        enabled: true
+      }
     }),
   ],
 });
 ```
+
+**Key Features:**
+- `freeTrial.days`: Sets trial duration (30 days)
+- `onTrialStart`: Fires when user starts trial (send welcome email)
+- `onTrialEnd`: Fires when trial period ends naturally
+- `onTrialExpired`: Fires when trial expires without conversion
 
 **Client:** `src/server/better-auth/client.ts`
 
@@ -305,6 +357,7 @@ Handles Stripe webhook events for subscription updates:
 - `customer.subscription.created`
 - `customer.subscription.updated`
 - `customer.subscription.deleted`
+- `customer.subscription.trial_will_end` (custom handling for 3-day reminder)
 - `checkout.session.completed`
 - `invoice.paid`
 - `invoice.payment_failed`
@@ -314,10 +367,14 @@ export async function POST(req: Request) {
   const body = await req.text();
   const signature = (await headers()).get("stripe-signature");
 
-  await auth.api.stripeWebhook({
-    body,
-    signature,
-  });
+  // Let Better Auth handle its webhooks
+  await auth.api.stripeWebhook({ body, signature });
+
+  // Custom handling for trial reminder
+  const event = stripeClient.webhooks.constructEvent(body, signature, env.STRIPE_WEBHOOK_SECRET);
+  if (event.type === "customer.subscription.trial_will_end") {
+    await sendTrialReminderEmail(organizationId);
+  }
 
   return new Response("OK", { status: 200 });
 }
@@ -329,28 +386,57 @@ The Stripe plugin automatically creates these tables:
 
 **stripeCustomer**
 - Links organizations to Stripe customer IDs
-- Created automatically on organization sign-up
+- Created automatically when user initiates trial/subscription
 
 **subscription**
-- Stores subscription details (plan, status, period)
+- Stores subscription details (plan, status, period, trial dates)
+- Fields: `trialStart`, `trialEnd`, `status`, `plan`
 - Updated via webhooks
 
-### Subscription Flow
+### Subscription Flow (Updated)
 
 ```
 1. User creates organization
    ↓
-2. Stripe customer created automatically
+2. Dashboard shows "Start Free Trial" button
    ↓
-3. User clicks "Upgrade to Pro"
+3. User clicks "Start Trial" → Chooses Basic or Pro
    ↓
-4. Redirect to Stripe Checkout
+4. Redirect to Stripe Checkout with trial config
    ↓
-5. User completes payment
+5. User completes checkout (payment method optional)
    ↓
-6. Webhook updates subscription in database
+6. Webhook creates subscription with status="trialing"
    ↓
-7. Organization now has Pro features
+7. Organization has full access for 30 days
+   ↓
+8. After 30 days:
+   - With payment method → Subscription becomes "active"
+   - Without payment method → Subscription "canceled"
+   - Access blocked if no active subscription
+```
+
+### Access Control
+
+**Middleware:** `src/server/api/routers/org-guard.ts`
+
+Two guards available:
+1. **orgGuard**: Validates org membership only (for read operations)
+2. **orgGuardWithSubscription**: Validates membership + active subscription (for write operations)
+
+```typescript
+// Read operations: allow viewing even after trial expires
+list: orgGuard.query(async ({ ctx, input }) => {
+  return ctx.db.query.alerts.findMany(...);
+});
+
+// Write operations: require active subscription or trial
+create: orgGuardWithSubscription
+  .input(schema)
+  .mutation(async ({ ctx, input }) => {
+    // Subscription verified by middleware
+    await ctx.db.insert(alerts).values(...);
+  });
 ```
 
 ### UI Components
@@ -358,9 +444,17 @@ The Stripe plugin automatically creates these tables:
 **Location:** `src/components/billing/subscription-manager.tsx`
 
 Provides UI for:
-- Viewing available plans
-- Upgrading/downgrading subscriptions
-- Accessing Stripe billing portal
+- **Trial status banner**: Shows days remaining with progress bar
+- **Trial expired warning**: Prompts user to subscribe
+- **Plan selection**: Basic vs Pro with feature comparison
+- **"Start Free Trial" button**: For new organizations
+- **Billing portal access**: Manage payment methods and invoices
+
+Features:
+- Displays trial countdown
+- Shows current plan badge
+- Disables upgrade button for current plan
+- Clear pricing and feature comparison
 
 ```typescript
 import { SubscriptionManager } from "@/components/billing/subscription-manager";
@@ -383,14 +477,26 @@ import { SubscriptionManager } from "@/components/billing/subscription-manager";
 3. Login: `stripe login`
 4. Forward webhooks: `stripe listen --forward-to localhost:3000/api/stripe/webhook`
 5. Copy webhook secret to `.env`
+6. Use test card: `4242 4242 4242 4242`
+7. Use Stripe test clock to simulate trial expiration
 
 ### Testing Checklist
 
-- [ ] Create organization → Verify Stripe customer created
-- [ ] Upgrade to Pro → Verify Checkout redirect
-- [ ] Complete test payment → Verify subscription active
-- [ ] Access billing portal → Verify portal opens
-- [ ] Cancel subscription → Verify webhook updates DB
+- [ ] New organization created → No subscription yet
+- [ ] "Start Free Trial" button appears
+- [ ] Click trial button → Stripe Checkout opens
+- [ ] Complete checkout → Subscription created with status="trialing"
+- [ ] Trial countdown shows correct days remaining
+- [ ] Better Auth `onTrialStart` hook fires
+- [ ] Full access to all features during trial
+- [ ] Trial reminder email sent 3 days before expiration
+- [ ] Trial expiration → Write operations blocked
+- [ ] Read operations still work after expiration
+- [ ] "Upgrade" prompt shown after expiration
+- [ ] Upgrade to Basic → Access restored
+- [ ] Upgrade to Pro → Access restored
+- [ ] Cancel subscription → Access blocked
+- [ ] Better Auth prevents multiple trials
 
 ### Pricing Configuration
 
@@ -398,11 +504,11 @@ import { SubscriptionManager } from "@/components/billing/subscription-manager";
 
 1. Products > Create Product
 2. Add prices for each plan:
-   - Pro Monthly: $29/month
-   - Pro Annual: $290/year
-   - Enterprise: $99/month
-3. Copy price IDs (e.g., `price_1234567890`)
-4. Update in `src/server/better-auth/config.ts`
+   - Basic: $19/month
+   - Pro: $49/month
+3. Enable 30-day trial in Stripe product settings
+4. Copy price IDs (e.g., `price_1234567890`)
+5. Update in `src/server/better-auth/config.ts`
 
 ### Security Considerations
 

@@ -32,12 +32,13 @@ This knowledge base contains accumulated insights, decisions, and context for th
 ### 🟢 Backend Architecture
 **File:** [BACKEND.md](./BACKEND.md)  
 **Status:** Up-to-date  
-**Last Updated:** 2026-01-16  
+**Last Updated:** 2026-01-17  
 **Coverage:**
 - tRPC API structure (routers: alert, target, delivery)
 - Better Auth implementation (magic link, organization, **Stripe billing**)
 - Organization scoping middleware (`orgGuard`)
 - Notification system (email, webpush, slack, webhook)
+- React Email templates for transactional emails
 - **Subscription billing (organization-based, Stripe integration)**
 - Multi-tenancy strategy
 - Type safety patterns

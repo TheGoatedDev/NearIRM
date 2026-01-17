@@ -7,8 +7,11 @@ import { magicLink, organization } from "better-auth/plugins";
 import Stripe from "stripe";
 import { and, eq, inArray } from "drizzle-orm";
 import { env } from "@/env";
+import { MagicLinkEmail } from "@/emails/magic-link-email";
+import { TrialExpiredEmail } from "@/emails/trial-expired-email";
+import { TrialStartedEmail } from "@/emails/trial-started-email";
 import { db } from "@/server/db";
-import { sendEmailSMTP } from "@/server/notifications/senders";
+import { sendEmailTemplate } from "@/server/notifications/senders";
 import { schema } from "../db";
 import { member, subscription } from "../db/schema/better-auth";
 
@@ -37,71 +40,49 @@ export const auth = betterAuth({
 				// Query database for organizations where user is owner
 				const ownedOrgs = await db.query.member.findMany({
 					where: and(eq(member.userId, user.id), eq(member.role, "owner")),
-					with: {
-						organization: true,
-					},
 				});
 
-				// If no owned orgs, allow creation
+				// First org: always allow (they'll start trial via UI)
 				if (ownedOrgs.length === 0) {
 					return true;
 				}
 
-				// Get all organization IDs
+				// Additional orgs: require active subscription
 				const orgIds = ownedOrgs.map((m) => m.organizationId);
-
-				// Query subscriptions for all these organizations
-				// Note: referenceId is stored as text, matching organization IDs
 				const subscriptions = await db
 					.select()
 					.from(subscription)
 					.where(inArray(subscription.referenceId, orgIds))
 					.execute();
 
-				// Create a set of org IDs that have paid (non-free) active subscriptions
-				const paidOrgIds = new Set(
-					subscriptions
-						.filter((sub) => sub.plan !== "free" && sub.status === "active")
-						.map((sub) => sub.referenceId),
+				const hasActiveSubscription = subscriptions.some(
+					(sub) => sub.status === "active" || sub.status === "trialing",
 				);
 
-				// Count free tier organizations (no subscription or free plan)
-				const freeOrgCount = ownedOrgs.filter((m) => {
-					const orgId = m.organizationId;
-					return !paidOrgIds.has(orgId);
-				}).length;
-
-				// Block creation if user already has 2+ free orgs
-				if (freeOrgCount >= 2) {
+				if (!hasActiveSubscription) {
 					throw new APIError("FORBIDDEN", {
 						message:
-							"You've reached the limit of 2 free organizations. Upgrade an existing organization to create more.",
+							"Start a trial on your existing organization to create more organizations.",
 					});
 				}
 
 				return true;
 			},
+			organizationHooks: {
+				afterCreateOrganization: async ({ organization }) => {
+					// Organization created - user needs to initiate trial via UI
+					console.log(
+						`Org created: ${organization.id} - user should start trial`,
+					);
+				},
+			},
 		}),
 		magicLink({
 			sendMagicLink: async ({ email, url }) => {
-				await sendEmailSMTP({
+				await sendEmailTemplate({
 					to: email,
 					subject: "Sign in to IRM Alerts",
-					html: `
-						<div style="font-family: sans-serif; max-width: 600px; margin: 0 auto;">
-							<h2>Sign in to IRM Alerts</h2>
-							<p>Click the link below to sign in to your account:</p>
-							<p>
-								<a href="${url}" style="display: inline-block; padding: 12px 24px; background-color: #0070f3; color: white; text-decoration: none; border-radius: 5px;">
-									Sign In
-								</a>
-							</p>
-							<p style="color: #666; font-size: 14px;">
-								This link will expire in 10 minutes. If you didn't request this email, you can safely ignore it.
-							</p>
-						</div>
-					`,
-					text: `Sign in to IRM Alerts\n\nClick this link to sign in: ${url}\n\nThis link will expire in 10 minutes.`,
+					template: MagicLinkEmail({ url }),
 				});
 			},
 			expiresIn: 60 * 10, // 10 minutes
@@ -116,20 +97,84 @@ export const auth = betterAuth({
 				customerType: "organization",
 				plans: [
 					{
-						name: "free",
-						priceId: undefined, // No price ID for free plan
+						name: "basic",
+						priceId: "price_basic_monthly", // TODO: Replace with actual Stripe price ID from Dashboard
+						freeTrial: {
+							days: 30,
+							onTrialStart: async (subscription) => {
+								// Send welcome email with trial info
+								const trialEndsAt = new Date(
+									Date.now() + 30 * 24 * 60 * 60 * 1000,
+								);
+								const billingUrl = `${env.BETTER_AUTH_URL}/billing`;
+
+								await sendEmailTemplate({
+									to: subscription.referenceId, // TODO: Get org owner email
+									subject:
+										"Welcome to IRM Alerts - Your 30-Day Trial Has Started!",
+									template: TrialStartedEmail({
+										planName: "Basic",
+										trialEndsAt,
+										billingUrl,
+									}),
+								});
+							},
+							onTrialEnd: async ({ subscription }) => {
+								console.log("Trial ended for org:", subscription.referenceId);
+							},
+							onTrialExpired: async (subscription) => {
+								// Send trial expired email
+								const billingUrl = `${env.BETTER_AUTH_URL}/billing`;
+
+								await sendEmailTemplate({
+									to: subscription.referenceId, // TODO: Get org owner email
+									subject: "Your IRM Alerts Trial Has Expired",
+									template: TrialExpiredEmail({
+										planName: "Basic",
+										billingUrl,
+									}),
+								});
+							},
+						},
 					},
 					{
 						name: "pro",
-						priceId: "price_pro_monthly", // Replace with your actual Stripe price ID
-					},
-					{
-						name: "pro-annual",
-						priceId: "price_pro_annual", // Replace with your actual Stripe price ID
-					},
-					{
-						name: "enterprise",
-						priceId: "price_enterprise_monthly", // Replace with your actual Stripe price ID
+						priceId: "price_pro_monthly", // TODO: Replace with actual Stripe price ID from Dashboard
+						freeTrial: {
+							days: 30,
+							onTrialStart: async (subscription) => {
+								const trialEndsAt = new Date(
+									Date.now() + 30 * 24 * 60 * 60 * 1000,
+								);
+								const billingUrl = `${env.BETTER_AUTH_URL}/billing`;
+
+								await sendEmailTemplate({
+									to: subscription.referenceId, // TODO: Get org owner email
+									subject:
+										"Welcome to IRM Alerts Pro - Your 30-Day Trial Has Started!",
+									template: TrialStartedEmail({
+										planName: "Pro",
+										trialEndsAt,
+										billingUrl,
+									}),
+								});
+							},
+							onTrialEnd: async ({ subscription }) => {
+								console.log("Trial ended for org:", subscription.referenceId);
+							},
+							onTrialExpired: async (subscription) => {
+								const billingUrl = `${env.BETTER_AUTH_URL}/billing`;
+
+								await sendEmailTemplate({
+									to: subscription.referenceId, // TODO: Get org owner email
+									subject: "Your IRM Alerts Pro Trial Has Expired",
+									template: TrialExpiredEmail({
+										planName: "Pro",
+										billingUrl,
+									}),
+								});
+							},
+						},
 					},
 				],
 			},

@@ -1,8 +1,11 @@
 import { createId } from "@paralleldrive/cuid2";
 import { and, eq } from "drizzle-orm";
 import { z } from "zod";
-import { requireOrgMember } from "@/server/api/routers/org-guard";
-import { createTRPCRouter, protectedProcedure } from "@/server/api/trpc";
+import {
+	orgGuard,
+	orgGuardWithSubscription,
+} from "@/server/api/routers/org-guard";
+import { createTRPCRouter } from "@/server/api/trpc";
 import { notificationTargets } from "@/server/db/schema/notifications";
 
 const targetConfigSchema = z.discriminatedUnion("type", [
@@ -44,36 +47,26 @@ const createTargetSchema = z
 	.and(targetConfigSchema);
 
 export const targetRouter = createTRPCRouter({
-	list: protectedProcedure
-		.input(
-			z.object({
-				organizationId: z.string().min(1),
-			}),
-		)
-		.query(async ({ ctx, input }) => {
-			await requireOrgMember(ctx.db, ctx.session.user.id, input.organizationId);
+	list: orgGuard.query(async ({ ctx, input }) => {
+		return ctx.db.query.notificationTargets.findMany({
+			where: eq(notificationTargets.organizationId, input.organizationId),
+		});
+	}),
 
-			return ctx.db.query.notificationTargets.findMany({
-				where: eq(notificationTargets.organizationId, input.organizationId),
-			});
-		}),
-
-	create: protectedProcedure
+	create: orgGuardWithSubscription
 		.input(createTargetSchema)
 		.mutation(async ({ ctx, input }) => {
-			await requireOrgMember(ctx.db, ctx.session.user.id, input.organizationId);
-
 			await ctx.db.insert(notificationTargets).values({
 				id: createId(),
 				organizationId: input.organizationId,
 				name: input.name,
 				type: input.type,
 				config: input.config,
-				createdById: ctx.session.user.id,
+				createdById: ctx.user!.id,
 			});
 		}),
 
-	delete: protectedProcedure
+	delete: orgGuardWithSubscription
 		.input(
 			z.object({
 				organizationId: z.string().min(1),
@@ -81,8 +74,6 @@ export const targetRouter = createTRPCRouter({
 			}),
 		)
 		.mutation(async ({ ctx, input }) => {
-			await requireOrgMember(ctx.db, ctx.session.user.id, input.organizationId);
-
 			await ctx.db
 				.delete(notificationTargets)
 				.where(

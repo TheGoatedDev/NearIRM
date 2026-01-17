@@ -1,4 +1,6 @@
+import { render } from "@react-email/components";
 import nodemailer from "nodemailer";
+import type { ReactElement } from "react";
 import webpush from "web-push";
 
 import { env } from "@/env";
@@ -46,6 +48,27 @@ export const sendEmailSMTP = async (params: {
 		subject: params.subject,
 		html: params.html,
 		text: params.text,
+	});
+};
+
+export const sendEmailTemplate = async (params: {
+	to: string;
+	subject: string;
+	template: ReactElement;
+	text?: string;
+}) => {
+	const html = await render(params.template);
+	const text =
+		params.text ??
+		(await render(params.template, {
+			plainText: true,
+		}));
+
+	await sendEmailSMTP({
+		to: params.to,
+		subject: params.subject,
+		html,
+		text,
 	});
 };
 

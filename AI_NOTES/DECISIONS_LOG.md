@@ -6,6 +6,173 @@ Historical record of important architectural and technical decisions.
 
 ## Active Decisions
 
+### [2026-01-17] 2-Tier Subscription Model with 30-Day Trials
+
+**Context:**  
+Needed to implement a sustainable monetization strategy that:
+- Encourages users to try the product risk-free
+- Converts trial users to paying customers
+- Eliminates the free tier to ensure revenue generation
+- Provides clear value differentiation between tiers
+
+**Options Considered:**
+
+1. **Keep 3-tier model (Free/Pro/Enterprise)**
+   - ✅ Users familiar with existing structure
+   - ✅ Free tier reduces friction
+   - ❌ Free tier users rarely convert
+   - ❌ High support costs for non-paying users
+   - ❌ Difficult to justify enterprise pricing
+
+2. **2-tier paid model (Basic/Pro) with trials**
+   - ✅ Clear value proposition for each tier
+   - ✅ 30-day trial reduces signup friction
+   - ✅ Better Auth handles trial management automatically
+   - ✅ All users eventually become paying customers
+   - ✅ Simpler pricing reduces decision paralysis
+   - ⚠️ Requires users to commit after trial
+
+3. **Freemium with feature limitations**
+   - ✅ Permanent free tier attracts users
+   - ❌ Complex feature gating logic
+   - ❌ Support burden for free users
+   - ❌ Unclear upgrade value proposition
+
+**Decision:**  
+Implemented **2-tier paid model (Basic $19/Pro $49) with 30-day trials** using Better Auth's built-in trial management.
+
+**Rationale:**
+- Better Auth's `freeTrial` property handles all trial logic automatically
+- 30-day trial is industry standard (enough time to evaluate)
+- No free tier means predictable revenue from all users
+- Clear pricing tiers ($19 vs $49) with obvious feature differences
+- Trial-to-paid conversion tracking is built-in
+- Automatic trial prevention prevents abuse
+- Webhook hooks (`onTrialStart`, `onTrialEnd`, `onTrialExpired`) enable lifecycle emails
+
+**Implementation Details:**
+- **Basic Plan**: $19/month, 30-day trial
+  - Up to 100 alerts/month
+  - 5 notification targets
+  - Email & Webhook notifications
+  - 30-day delivery history
+
+- **Pro Plan**: $49/month, 30-day trial
+  - Unlimited alerts
+  - Unlimited targets
+  - All notification types
+  - Unlimited history
+  - Priority support
+
+**Trial Flow:**
+1. User creates organization (no subscription yet)
+2. UI shows "Start Free Trial" button
+3. User chooses Basic or Pro plan
+4. Stripe Checkout with `trial_period_days: 30`
+5. Subscription created with `status: "trialing"`
+6. Better Auth `onTrialStart` hook sends welcome email
+7. Full access for 30 days
+8. 3 days before expiration: `trial_will_end` webhook sends reminder
+9. After 30 days: subscription becomes active (if payment method) or canceled
+10. Access control: `orgGuardWithSubscription` blocks write operations without active subscription
+
+**Access Control Strategy:**
+- **Read operations**: Use `orgGuard` (allow viewing even after trial expires)
+- **Write operations**: Use `orgGuardWithSubscription` (require active subscription)
+- Rationale: Users can see their data but can't create new alerts/targets without paying
+
+**Organization Creation Logic:**
+- First organization: Always allowed (user will start trial via UI)
+- Additional organizations: Require active subscription on existing org
+- Prevents users from creating unlimited trial organizations
+
+**Consequences:**
+- ✅ All users become paying customers eventually
+- ✅ Predictable recurring revenue
+- ✅ Better Auth handles complex trial logic
+- ✅ Automatic trial abuse prevention
+- ✅ Clear upgrade prompts in UI
+- ⚠️ Must migrate existing free tier users
+- ⚠️ Need to handle trial expiration gracefully in UI
+- ⚠️ Require Stripe products configured with correct price IDs
+
+**Migration Strategy:**
+- Delete existing free subscriptions (users get fresh 30-day trial)
+- Email notification explaining new pricing model
+- Pro/Enterprise users automatically converted to new tiers
+- Migration script: `migrations/2-tier-subscription-migration.sql`
+
+**Related Files:**
+- `src/server/better-auth/config.ts` - Trial configuration with hooks
+- `src/server/api/routers/org-guard.ts` - Access control middleware
+- `src/components/billing/subscription-manager.tsx` - Trial UI and progress
+- `src/app/api/stripe/webhook/route.ts` - Custom trial reminder webhook
+- `src/server/api/utils/subscription-helpers.ts` - Trial status utilities
+- `AI_NOTES/BACKEND.md` - Updated subscription documentation
+
+**Best Practices Followed:**
+- Used Better Auth's `freeTrial` property (not custom implementation)
+- Leveraged trial hooks for lifecycle management
+- Extended existing `orgGuard` (not created new middleware)
+- Let Better Auth handle webhook events (only intercepted for custom logic)
+- Stripe checkout handles trial configuration automatically
+
+**Outcome:**  
+*To be updated after implementation and user feedback*
+
+**Retrospective:**  
+*To be added after 3-6 months of operation*
+
+---
+
+### [2026-01-17] React Email Templates for Transactional Emails
+
+**Context:**  
+Inline HTML strings were embedded across auth, billing, and alert delivery flows, making email content hard to maintain and inconsistent across templates.
+
+**Options Considered:**
+
+1. **Keep inline HTML strings**
+   - ✅ Zero new dependencies
+   - ✅ Fast to ship
+   - ❌ Hard to reuse styles or layout
+   - ❌ Easy to introduce HTML mistakes
+   - ❌ Poor readability and maintainability
+
+2. **React Email templates rendered to HTML**
+   - ✅ Component reuse and typed props
+   - ✅ Consistent layout and copy
+   - ✅ Easy HTML + plain text rendering
+   - ✅ Fits existing React/Next.js stack
+   - ⚠️ Adds new dependency
+
+3. **MJML templates**
+   - ✅ Email-specific markup and tooling
+   - ❌ Adds a parallel templating system
+   - ❌ Less aligned with React stack
+
+**Decision:**  
+Adopt **React Email templates** rendered to HTML and plain text, while keeping SMTP delivery via Nodemailer.
+
+**Rationale:**
+- React components are easier to refactor and reuse
+- `render(..., { plainText: true })` provides text fallback without extra manual work
+- Works with existing SMTP sender and avoids switching providers
+
+**Consequences:**
+- New templates live in `src/emails/`
+- SMTP sender now supports React template rendering
+- Email copy centralized and easier to update
+
+**Related Files:**
+- `src/emails/` - Email templates
+- `src/server/notifications/senders.ts` - Template rendering helper
+- `src/server/better-auth/config.ts` - Magic link and trial emails
+- `src/app/api/stripe/webhook/route.ts` - Trial reminder email
+- `src/server/api/routers/delivery.ts` - Alert delivery email
+
+---
+
 ### [2026-01-17] Comprehensive README Instead of Minimal Stub
 
 **Context:**  

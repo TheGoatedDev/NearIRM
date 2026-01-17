@@ -48,6 +48,32 @@ Updated padding across all Card sub-components:
 
 ## Backend/Integration Learnings
 
+### [2026-01-17] React Email Rendering Provides HTML + Text in One Pass
+
+**What:**  
+React Email templates can be rendered to HTML and plain text using the `render` helper, making it straightforward to support both formats for SMTP delivery.
+
+**Context:**  
+While replacing inline HTML emails, needed a consistent way to generate both HTML and text versions without duplicating copy.
+
+**Why It Matters:**
+- Improves email client compatibility (text-only fallbacks)
+- Keeps email copy centralized in a single component
+- Reduces template maintenance overhead
+
+**Application:**  
+Use a template renderer that produces HTML and text from the same component:
+
+```typescript
+const html = await render(<MyEmail />);
+const text = await render(<MyEmail />, { plainText: true });
+```
+
+**Example:**  
+The SMTP helper now renders React Email components and passes both `html` and `text` to Nodemailer. Add `BETTER_AUTH_URL` to env validation when using billing links in emails.
+
+---
+
 ### [2026-01-17] Better-Auth Client Returns Errors in Response, Not Exceptions
 
 **What:**  
