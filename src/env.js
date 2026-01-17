@@ -33,6 +33,10 @@ export const env = createEnv({
 		WEB_PUSH_PRIVATE_KEY: z.string(),
 		WEB_PUSH_SUBJECT: z.string(),
 
+		// Stripe
+		STRIPE_SECRET_KEY: z.string(),
+		STRIPE_WEBHOOK_SECRET: z.string(),
+
 		// Environment
 		NODE_ENV: z
 			.enum(["development", "test", "production"])
@@ -46,6 +50,7 @@ export const env = createEnv({
 	 */
 	client: {
 		NEXT_PUBLIC_WEB_PUSH_PUBLIC_KEY: z.string(),
+		NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: z.string(),
 	},
 
 	/**
@@ -64,8 +69,12 @@ export const env = createEnv({
 		WEB_PUSH_PUBLIC_KEY: process.env.WEB_PUSH_PUBLIC_KEY,
 		WEB_PUSH_PRIVATE_KEY: process.env.WEB_PUSH_PRIVATE_KEY,
 		WEB_PUSH_SUBJECT: process.env.WEB_PUSH_SUBJECT,
+		STRIPE_SECRET_KEY: process.env.STRIPE_SECRET_KEY,
+		STRIPE_WEBHOOK_SECRET: process.env.STRIPE_WEBHOOK_SECRET,
 		NEXT_PUBLIC_WEB_PUSH_PUBLIC_KEY:
 			process.env.NEXT_PUBLIC_WEB_PUSH_PUBLIC_KEY,
+		NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY:
+			process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY,
 		NODE_ENV: process.env.NODE_ENV,
 	},
 	/**

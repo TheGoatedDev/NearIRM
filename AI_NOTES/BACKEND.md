@@ -189,7 +189,14 @@ router({
    - Active organization tracking
    - User-organization membership
 
-3. **Custom ID Generation**
+3. **Stripe Plugin**
+   - Organization-based subscription billing
+   - Multiple pricing tiers (Free, Pro, Pro-Annual, Enterprise)
+   - Automatic Stripe customer creation on organization sign-up
+   - Webhook handling for subscription events
+   - Billing portal access for subscription management
+
+4. **Custom ID Generation**
    - Uses `@paralleldrive/cuid2` for all IDs
    - Ensures consistent 24-character IDs across tables
 
@@ -208,6 +215,22 @@ const { data: session } = authClient.useSession();
 
 // Sign out
 await authClient.signOut();
+
+// Upgrade subscription
+await authClient.subscription.upgrade({
+  plan: "pro",
+  customerType: "organization",
+  referenceId: organizationId,
+  successUrl: "/dashboard?success=true",
+  cancelUrl: "/pricing",
+});
+
+// Access billing portal
+await authClient.subscription.billingPortal({
+  customerType: "organization",
+  referenceId: organizationId,
+  returnUrl: "/settings/billing",
+});
 ```
 
 ### Session Type
@@ -217,6 +240,176 @@ export type Session = typeof auth.$Infer.Session;
 ```
 
 Provides type-safe session data throughout the application.
+
+---
+
+## Stripe Billing Integration
+
+### Overview
+
+The application uses the `@better-auth/stripe` plugin for organization-based subscription billing. Each organization has its own Stripe customer and can subscribe to different pricing tiers.
+
+### Configuration
+
+**Server:** `src/server/better-auth/config.ts`
+
+```typescript
+import { stripe } from "@better-auth/stripe";
+import Stripe from "stripe";
+
+const stripeClient = new Stripe(env.STRIPE_SECRET_KEY, {
+  apiVersion: "2025-12-15.clover",
+});
+
+export const auth = betterAuth({
+  // ... other config
+  plugins: [
+    stripe({
+      stripeClient,
+      stripeWebhookSecret: env.STRIPE_WEBHOOK_SECRET,
+      createCustomerOnSignUp: true,
+      subscription: {
+        enabled: true,
+        customerType: "organization",
+        plans: [
+          { name: "free", priceId: undefined },
+          { name: "pro", priceId: "price_pro_monthly" },
+          { name: "pro-annual", priceId: "price_pro_annual" },
+          { name: "enterprise", priceId: "price_enterprise_monthly" },
+        ],
+      },
+    }),
+  ],
+});
+```
+
+**Client:** `src/server/better-auth/client.ts`
+
+```typescript
+import { stripeClient } from "@better-auth/stripe/client";
+
+export const authClient = createAuthClient({
+  plugins: [
+    stripeClient({
+      subscription: true,
+    }),
+  ],
+});
+```
+
+### Webhook Handling
+
+**Location:** `src/app/api/stripe/webhook/route.ts`
+
+Handles Stripe webhook events for subscription updates:
+- `customer.subscription.created`
+- `customer.subscription.updated`
+- `customer.subscription.deleted`
+- `checkout.session.completed`
+- `invoice.paid`
+- `invoice.payment_failed`
+
+```typescript
+export async function POST(req: Request) {
+  const body = await req.text();
+  const signature = (await headers()).get("stripe-signature");
+
+  await auth.api.stripeWebhook({
+    body,
+    signature,
+  });
+
+  return new Response("OK", { status: 200 });
+}
+```
+
+### Database Tables
+
+The Stripe plugin automatically creates these tables:
+
+**stripeCustomer**
+- Links organizations to Stripe customer IDs
+- Created automatically on organization sign-up
+
+**subscription**
+- Stores subscription details (plan, status, period)
+- Updated via webhooks
+
+### Subscription Flow
+
+```
+1. User creates organization
+   ↓
+2. Stripe customer created automatically
+   ↓
+3. User clicks "Upgrade to Pro"
+   ↓
+4. Redirect to Stripe Checkout
+   ↓
+5. User completes payment
+   ↓
+6. Webhook updates subscription in database
+   ↓
+7. Organization now has Pro features
+```
+
+### UI Components
+
+**Location:** `src/components/billing/subscription-manager.tsx`
+
+Provides UI for:
+- Viewing available plans
+- Upgrading/downgrading subscriptions
+- Accessing Stripe billing portal
+
+```typescript
+import { SubscriptionManager } from "@/components/billing/subscription-manager";
+
+<SubscriptionManager />
+```
+
+### Environment Variables
+
+| Variable | Purpose | Example |
+|----------|---------|---------|
+| `STRIPE_SECRET_KEY` | Stripe API secret key | `sk_test_...` |
+| `STRIPE_WEBHOOK_SECRET` | Webhook signature verification | `whsec_...` |
+| `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` | Client-side Stripe key | `pk_test_...` |
+
+### Local Development
+
+1. Get Stripe test keys from Dashboard > Developers > API Keys
+2. Install Stripe CLI: `brew install stripe/stripe-cli/stripe`
+3. Login: `stripe login`
+4. Forward webhooks: `stripe listen --forward-to localhost:3000/api/stripe/webhook`
+5. Copy webhook secret to `.env`
+
+### Testing Checklist
+
+- [ ] Create organization → Verify Stripe customer created
+- [ ] Upgrade to Pro → Verify Checkout redirect
+- [ ] Complete test payment → Verify subscription active
+- [ ] Access billing portal → Verify portal opens
+- [ ] Cancel subscription → Verify webhook updates DB
+
+### Pricing Configuration
+
+**In Stripe Dashboard:**
+
+1. Products > Create Product
+2. Add prices for each plan:
+   - Pro Monthly: $29/month
+   - Pro Annual: $290/year
+   - Enterprise: $99/month
+3. Copy price IDs (e.g., `price_1234567890`)
+4. Update in `src/server/better-auth/config.ts`
+
+### Security Considerations
+
+- Webhook signature verification prevents unauthorized events
+- Secret key never exposed to client
+- Organization membership validated before billing actions
+- HTTPS required for production webhooks
 
 ---
 

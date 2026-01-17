@@ -44,9 +44,11 @@ const severityOptions = ["low", "medium", "high", "critical"] as const;
 
 const severityColors: Record<(typeof severityOptions)[number], string> = {
 	low: "bg-severity-low/20 text-severity-low-foreground border-severity-low/30",
-	medium: "bg-severity-medium/20 text-severity-medium-foreground border-severity-medium/30",
+	medium:
+		"bg-severity-medium/20 text-severity-medium-foreground border-severity-medium/30",
 	high: "bg-severity-high/20 text-severity-high-foreground border-severity-high/30",
-	critical: "bg-severity-critical/20 text-severity-critical-foreground border-severity-critical/30",
+	critical:
+		"bg-severity-critical/20 text-severity-critical-foreground border-severity-critical/30",
 };
 
 const severityDescriptions: Record<(typeof severityOptions)[number], string> = {

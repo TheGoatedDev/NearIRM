@@ -8,8 +8,7 @@ import {
 	timestamp,
 	varchar,
 } from "drizzle-orm/mysql-core";
-import { user } from "./better-auth";
-import { organization } from "./better-auth";
+import { organization, user } from "./better-auth";
 
 // ============================================================================
 // Enums

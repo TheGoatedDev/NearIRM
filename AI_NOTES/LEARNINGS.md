@@ -46,6 +46,194 @@ Updated padding across all Card sub-components:
 
 ---
 
+## Backend/Integration Learnings
+
+### [2026-01-16] Better-Auth Stripe Plugin Organization-Based Billing
+
+**What:**  
+The @better-auth/stripe plugin supports `customerType: "organization"` which automatically scopes Stripe customers and subscriptions to organizations instead of individual users.
+
+**Context:**  
+While implementing Stripe billing, discovered that the plugin has built-in support for organization-based billing, which is critical for our multi-tenant architecture.
+
+**Why It Matters:**
+- Ensures one subscription per organization (not per user)
+- Automatically uses `referenceId` (organization ID) to identify customers
+- Simplifies billing logic - no need to manually aggregate user subscriptions
+- Matches our existing organization-scoped data model
+
+**Application:**
+```typescript
+stripe({
+  stripeClient,
+  subscription: {
+    enabled: true,
+    customerType: "organization", // Key setting for org-based billing
+    plans: [...]
+  }
+})
+```
+
+When calling from client:
+```typescript
+authClient.subscription.upgrade({
+  plan: "pro",
+  customerType: "organization",
+  referenceId: activeOrgId, // Organization ID
+  // ...
+})
+```
+
+**Example:**
+- User creates organization → Stripe customer created automatically
+- User upgrades org to Pro → Subscription attached to org's Stripe customer
+- All org members benefit from the subscription (not individual billing)
+
+---
+
+### [2026-01-16] Stripe API Version Handling in TypeScript
+
+**What:**  
+Stripe SDK strictly types the `apiVersion` parameter, requiring exact string literal types that match released API versions.
+
+**Context:**  
+When initializing Stripe client, TypeScript error: `Type '"2024-11-20.acacia"' is not assignable to type '"2025-12-15.clover"'`
+
+**Why It Matters:**
+- Stripe SDK version determines available API version strings
+- Using wrong version string causes TypeScript errors
+- API versions affect webhook payload structure and available features
+- Mismatch between SDK version and API version can cause runtime issues
+
+**Application:**
+- Check `stripe` package version: `pnpm list stripe`
+- Use API version compatible with installed SDK version
+- For stripe@20.2.0, use `"2025-12-15.clover"`
+- Consider pinning Stripe SDK version to avoid surprises
+
+**Example:**
+```typescript
+// ❌ Wrong - old API version
+const stripeClient = new Stripe(key, {
+  apiVersion: "2024-11-20.acacia"
+});
+
+// ✅ Correct - matches SDK expectations
+const stripeClient = new Stripe(key, {
+  apiVersion: "2025-12-15.clover"
+});
+```
+
+---
+
+### [2026-01-16] Better-Auth Schema Generation Requires Environment Variables
+
+**What:**  
+Running `pnpm auth:generate` loads the Better-Auth config file, which imports `env.js`, requiring all environment variables to be set even for schema generation.
+
+**Context:**  
+When adding Stripe plugin and running schema generation, got error: "Invalid environment variables: STRIPE_SECRET_KEY expected string, received undefined"
+
+**Why It Matters:**
+- Schema generation isn't isolated from runtime config
+- Need placeholder values in `.env` even for development tasks
+- Can't generate schema without valid environment setup
+- Affects developer onboarding and CI/CD pipelines
+
+**Application:**
+- Always add placeholder env vars when adding new plugins
+- Update `.env.example` alongside code changes
+- Use dummy/placeholder values for local schema generation
+- Consider using `SKIP_ENV_VALIDATION` flag if available (but risky)
+
+**Example:**
+```bash
+# In .env - even placeholders work for schema generation
+STRIPE_SECRET_KEY="sk_test_placeholder"
+STRIPE_WEBHOOK_SECRET="whsec_placeholder"
+NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY="pk_test_placeholder"
+```
+
+Then run:
+```bash
+pnpm auth:generate
+```
+
+---
+
+### [2026-01-16] Better-Auth Stripe Client Plugin Typing Check
+
+**What:**  
+The Stripe client plugin now compiles cleanly with `createAuthClient` from `better-auth/react` without requiring a type assertion.
+
+**Context:**  
+Earlier integration attempts showed a type incompatibility, but after re-checking the setup and removing the cast, TypeScript reports no errors.
+
+**Why It Matters:**
+- Keeps the client config aligned with Better Auth documentation
+- Preserves type safety on the client
+- Avoids `any` workarounds that can hide regressions
+
+**Application:**
+```typescript
+export const authClient = createAuthClient({
+  plugins: [
+    organizationClient(),
+    magicLinkClient(),
+    stripeClient({
+      subscription: true,
+    }),
+  ],
+});
+```
+
+**Gotchas:**
+- If a future package update reintroduces typing errors, re-check versions before adding casts
+
+---
+
+### [2026-01-16] Stripe Free Plans Use `undefined` Not `null` for priceId
+
+**What:**  
+When configuring a free plan in Better-Auth Stripe plugin, use `priceId: undefined` instead of `priceId: null` to avoid TypeScript errors.
+
+**Context:**  
+TypeScript error: "Type 'null' is not assignable to type 'string | undefined'"
+
+**Why It Matters:**
+- Type system expects `string | undefined`, not nullable type
+- `null` and `undefined` have different semantics in TypeScript
+- Using wrong type causes compilation errors
+- Free plans legitimately have no Stripe price ID
+
+**Application:**
+```typescript
+plans: [
+  {
+    name: "free",
+    priceId: undefined, // ✅ Correct
+  },
+  {
+    name: "pro",
+    priceId: "price_123", // Actual Stripe price ID
+  },
+]
+```
+
+**Example:**
+```typescript
+// ❌ Wrong
+{ name: "free", priceId: null }
+
+// ✅ Correct
+{ name: "free", priceId: undefined }
+
+// ✅ Also correct (TypeScript infers undefined)
+{ name: "free" }  // priceId is optional
+```
+
+---
+
 ### [2026-01-15] Card Nesting Creates Visual Clutter
 
 **What:**  

@@ -30,17 +30,20 @@ import { api } from "@/trpc/react";
 const statusConfig = {
 	pending: {
 		icon: Clock,
-		className: "bg-status-pending/20 text-status-pending-foreground border-status-pending/30",
+		className:
+			"bg-status-pending/20 text-status-pending-foreground border-status-pending/30",
 		label: "Pending",
 	},
 	sent: {
 		icon: CheckCircle,
-		className: "bg-status-success/20 text-status-success-foreground border-status-success/30",
+		className:
+			"bg-status-success/20 text-status-success-foreground border-status-success/30",
 		label: "Sent",
 	},
 	failed: {
 		icon: XCircle,
-		className: "bg-status-error/20 text-status-error-foreground border-status-error/30",
+		className:
+			"bg-status-error/20 text-status-error-foreground border-status-error/30",
 		label: "Failed",
 	},
 } as const;

@@ -1,3 +1,4 @@
+import { stripeClient } from "@better-auth/stripe/client";
 import {
 	magicLinkClient,
 	organizationClient,
@@ -5,7 +6,13 @@ import {
 import { createAuthClient } from "better-auth/react";
 
 export const authClient = createAuthClient({
-	plugins: [organizationClient(), magicLinkClient()],
+	plugins: [
+		organizationClient(),
+		magicLinkClient(),
+		stripeClient({
+			subscription: true,
+		}),
+	],
 });
 
 export type Session = typeof authClient.$Infer.Session;

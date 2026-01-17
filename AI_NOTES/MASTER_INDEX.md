@@ -1,6 +1,6 @@
 # Master Index - NEAR IRM Knowledge Base
 
-**Last Updated:** 2026-01-16 (Session: Updated card padding, documented UI density improvements)
+**Last Updated:** 2026-01-16 (Session: Validated Stripe integration against Better Auth docs and project rules)
 
 ## Overview
 
@@ -33,14 +33,15 @@ This knowledge base contains accumulated insights, decisions, and context for th
 **Last Updated:** 2026-01-16  
 **Coverage:**
 - tRPC API structure (routers: alert, target, delivery)
-- Better Auth implementation (magic link, organization plugin)
+- Better Auth implementation (magic link, organization, **Stripe billing**)
 - Organization scoping middleware (`orgGuard`)
 - Notification system (email, webpush, slack, webhook)
+- **Subscription billing (organization-based, Stripe integration)**
 - Multi-tenancy strategy
 - Type safety patterns
 - Error handling
 
-**Key Topics:** tRPC, Better Auth, Multi-tenancy, Notifications, API Security
+**Key Topics:** tRPC, Better Auth, Stripe, Subscriptions, Multi-tenancy, Notifications, API Security
 
 ---
 

@@ -6,6 +6,76 @@ Historical record of important architectural and technical decisions.
 
 ## Active Decisions
 
+### [2026-01-16] Better-Auth Stripe Integration for Billing
+
+**Context:**  
+Needed to implement subscription billing for the NEAR IRM project with:
+- Organization-based subscriptions (not user-based)
+- Multiple pricing tiers (Free, Pro, Enterprise)
+- Stripe Checkout integration
+- Customer billing portal access
+- Webhook handling for subscription events
+
+**Options Considered:**
+
+1. **Better-Auth Stripe Plugin (@better-auth/stripe)**
+   - ✅ Seamless integration with existing Better-Auth setup
+   - ✅ Built-in organization-based billing support
+   - ✅ Automatic schema generation for subscription tables
+   - ✅ Webhook handling out of the box
+   - ✅ Type-safe API for subscription management
+   - ⚠️ Tied to Better-Auth ecosystem
+
+2. **Direct Stripe SDK Integration**
+   - ✅ Maximum flexibility and control
+   - ✅ Direct access to all Stripe features
+   - ❌ Significant development time required
+   - ❌ Need to build webhook handling from scratch
+   - ❌ Need to manage customer/subscription tables manually
+   - ❌ More boilerplate code
+
+3. **Third-party billing libraries (e.g., Polar, Stigg)**
+   - ✅ Additional features beyond payments
+   - ❌ Additional dependency and learning curve
+   - ❌ May not integrate well with Better-Auth
+   - ❌ Potentially higher costs
+
+**Decision:**  
+Chose **@better-auth/stripe plugin** with organization-based billing.
+
+**Rationale:**
+- Minimizes development time with pre-built integration
+- Perfect fit for our existing Better-Auth + organization setup
+- Type-safe subscription management on client and server
+- Automatic database schema generation reduces manual work
+- Built-in webhook handling reduces error-prone custom code
+- Organization-scoped billing matches our multi-tenant architecture
+
+**Implementation Details:**
+- Stripe API version: `2025-12-15.clover`
+- Customer type: `organization` (one subscription per org)
+- Plans configured: Free (no price), Pro, Pro-Annual, Enterprise
+- Webhook endpoint: `/api/stripe/webhook`
+- Environment variables: `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY`
+- Auto-creates Stripe customer on organization sign-up
+- UI component: `SubscriptionManager` for plan upgrades and billing portal
+
+**Consequences:**
+- ✅ Rapid implementation (completed in single session)
+- ✅ Type-safe subscription APIs available throughout app
+- ✅ Database schema automatically updated with subscription tables
+- ⚠️ Placeholder price IDs need replacing with actual Stripe product prices
+- ⚠️ Webhook secret required for local testing (use Stripe CLI or ngrok)
+
+**Related Files:**
+- [`src/env.js`](../src/env.js) - Environment variable validation
+- [`src/server/better-auth/config.ts`](../src/server/better-auth/config.ts) - Server-side Stripe plugin config
+- [`src/server/better-auth/client.ts`](../src/server/better-auth/client.ts) - Client-side Stripe plugin
+- [`src/app/api/stripe/webhook/route.ts`](../src/app/api/stripe/webhook/route.ts) - Webhook handler
+- [`src/components/billing/subscription-manager.tsx`](../src/components/billing/subscription-manager.tsx) - UI component
+
+---
+
 ### [2026-01-15] Shadcn UI as Component Library
 
 **Context:**  
