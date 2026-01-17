@@ -6,6 +6,71 @@ Historical record of important architectural and technical decisions.
 
 ## Active Decisions
 
+### [2026-01-17] Comprehensive README Instead of Minimal Stub
+
+**Context:**  
+The project had a minimal README (`# .`) which provided no information about what the project does, how to set it up, or how to use it.
+
+**Options Considered:**
+
+1. **Keep Minimal README**
+   - ✅ No maintenance burden
+   - ❌ No onboarding for new developers
+   - ❌ Forces people to read code to understand project
+   - ❌ No deployment guidance
+
+2. **Comprehensive README with all details**
+   - ✅ Clear entry point for anyone
+   - ✅ Quick start guide for setup
+   - ✅ Environment variables documented
+   - ✅ Deployment checklist
+   - ⚠️ Risk of duplication with AI_NOTES
+   - ⚠️ Needs maintenance when things change
+
+3. **Brief README with link to AI_NOTES**
+   - ✅ Low maintenance
+   - ❌ AI_NOTES are internal documentation (not user-facing)
+   - ❌ No quick start for external contributors
+
+**Decision:**  
+Created **comprehensive README** with practical information (setup, deployment, usage) while linking to AI_NOTES for deeper architectural context.
+
+**Rationale:**
+- README serves different audience than AI_NOTES
+- README = "how to use it" (external, practical)
+- AI_NOTES = "why we built it this way" (internal, context)
+- Clear separation prevents duplication
+- Links between them connect the layers
+- README should enable someone to get started in minutes
+- AI_NOTES should enable someone to understand decisions over time
+
+**Implementation Details:**
+- Features section with emojis for visual scanning
+- Environment variables table with "where to get" column
+- Quick start with step-by-step commands
+- Project structure with annotations
+- Core concepts section to explain domain terminology
+- Development section with all available scripts
+- Stripe setup guide for local development
+- Deployment checklist for production
+- Tech stack breakdown by category
+- Architecture flows for key processes
+- Links to AI_NOTES for deeper dives
+
+**Consequences:**
+- New developers can get started without asking questions
+- DevOps has clear deployment requirements
+- Contributors understand the tech stack
+- External users see professional documentation
+- AI_NOTES remain focused on "why" and context
+- README needs updates when adding major features
+
+**Related Files:**
+- `README.md` - The comprehensive documentation
+- `AI_NOTES/MASTER_INDEX.md` - Links to README for external entry point
+
+---
+
 ### [2026-01-17] Stretch Deliveries Card to Page Bottom
 
 **Context:**  

@@ -13,7 +13,7 @@ The NEAR IRM backend is built on a modern, type-safe stack:
 - **Authentication**: Better Auth with magic link support
 - **Database**: MySQL with Drizzle ORM
 - **Multi-tenancy**: Organization-based isolation
-- **Notifications**: Email (SMTP via Resend), Webpush, Slack, Webhook support
+- **Notifications**: Email (SMTP), Webpush, Slack, Webhook support
 
 ---
 
@@ -430,7 +430,7 @@ export async function sendEmailSMTP({
 }): Promise<void>
 ```
 
-**Provider:** Resend  
+**Provider:** Any SMTP provider (Gmail, SendGrid, Mailgun, AWS SES, etc.)  
 **Features:**
 - HTML and plain text support
 - Uses environment variables for configuration
@@ -525,8 +525,12 @@ index("table_org_idx").on(t.organizationId)
 | `DATABASE_URL` | MySQL connection string | `mysql://user:pass@localhost:3306/db` |
 | `BETTER_AUTH_SECRET` | Auth encryption secret | Random 32+ character string |
 | `BETTER_AUTH_URL` | Auth callback URL | `http://localhost:3000` |
-| `RESEND_API_KEY` | Email delivery | `re_...` |
-| `RESEND_FROM_EMAIL` | Sender email address | `alerts@example.com` |
+| `SMTP_HOST` | Email server host | `smtp.gmail.com` |
+| `SMTP_PORT` | Email server port | `587` (STARTTLS) or `465` (SSL) |
+| `SMTP_USER` | Email username | Your SMTP username |
+| `SMTP_PASS` | Email password | Your SMTP password |
+| `SMTP_FROM` | Sender email address | `alerts@example.com` |
+| `SMTP_SECURE` | Use SSL (true for 465) | `false` (for 587/STARTTLS) |
 
 ### Validation
 
@@ -761,7 +765,7 @@ for (const target of targets) {
 | Type errors after schema change | Restart TypeScript server, regenerate types |
 | 403 errors on API calls | Verify user is member of organization |
 | Database connection fails | Check `DATABASE_URL`, ensure MySQL is running |
-| Email not sending | Verify `RESEND_API_KEY` and sender domain |
+| Email not sending | Verify SMTP credentials and host configuration |
 | tRPC procedure not found | Check router is exported and added to app router |
 
 ---

@@ -233,7 +233,7 @@ Key env vars (defined in `.env`):
 
 | Variable | Purpose |
 |----------|---------|
-| `DATABASE_URL` | PostgreSQL connection string |
+| `DATABASE_URL` | MySQL connection string |
 | `BETTER_AUTH_SECRET` | Auth secret key |
 | `BETTER_AUTH_URL` | Auth callback URL |
 | `NEXT_PUBLIC_APP_URL` | Public app URL |
@@ -254,6 +254,6 @@ Key env vars (defined in `.env`):
 
 ## Notes
 
-**Last Updated:** 2026-01-16
+**Last Updated:** 2026-01-17
 
 **Maintenance Rule:** If you look something up twice, add it here. If an entry hasn't been used in 3 months, remove it.

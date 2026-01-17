@@ -1,10 +1,12 @@
 # Master Index - NEAR IRM Knowledge Base
 
-**Last Updated:** 2026-01-16 (Session: Validated Stripe integration against Better Auth docs and project rules)
+**Last Updated:** 2026-01-17 (Session: Created comprehensive README.md)
 
 ## Overview
 
 This knowledge base contains accumulated insights, decisions, and context for the NEAR IRM (Incident Response Management) project. All documentation follows the AI_NOTES system for persistent knowledge across sessions.
+
+**External Documentation:** See [README.md](../README.md) for project setup, quick start, and deployment guide.
 
 ---
 
@@ -98,7 +100,7 @@ This knowledge base contains accumulated insights, decisions, and context for th
 - **Frontend:** Next.js 16 (App Router), React Server Components
 - **Styling:** Tailwind CSS v4, Shadcn UI
 - **Backend:** tRPC, Better Auth
-- **Database:** PostgreSQL with Drizzle ORM
+- **Database:** MySQL with Drizzle ORM
 - **Package Manager:** pnpm
 
 **Purpose:** Multi-tenant incident response management system with alerts, deliveries, and targets.

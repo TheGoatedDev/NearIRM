@@ -985,6 +985,80 @@ card/content: `flex min-h-0 flex-1 flex-col`
 
 ---
 
+### [2026-01-17] Comprehensive README Structure for Multi-Feature Projects
+
+**What:**  
+A comprehensive README should serve multiple audiences (new developers, contributors, DevOps, stakeholders) with clear sections for features, quick start, architecture, and links to deeper documentation.
+
+**Context:**  
+Created a full README for NEAR IRM from scratch, reviewing the codebase structure, AI_NOTES documentation, and actual implementation to ensure accuracy.
+
+**Why It Matters:**
+- First impression for anyone encountering the project
+- Reduces onboarding friction for new developers
+- Documents deployment requirements for DevOps
+- Provides quick reference for common tasks
+- Links to deeper internal documentation (AI_NOTES)
+
+**Application:**  
+Structure a README with these sections:
+
+1. **Title & Brief Description** - What it is in one sentence
+2. **Features** - Bullet list with emojis for visual scanning
+3. **Quick Start** - Step-by-step setup with environment variables
+4. **Project Structure** - Annotated directory tree
+5. **Core Concepts** - Explain domain-specific terminology
+6. **Development** - Scripts, workflows, common tasks
+7. **Deployment** - Production setup checklist
+8. **Tech Stack** - Comprehensive list of technologies
+9. **Architecture** - Visual flows for key processes
+10. **Links to Deep Documentation** - Point to AI_NOTES for details
+
+**Key Insights:**
+- Environment variable tables are critical (what, why, where to get)
+- Visual flows (auth, alerts, subscriptions) help understanding
+- Separate "Core Concepts" section prevents jargon confusion
+- Link to AI_NOTES instead of duplicating deep documentation
+- Keep README focused on "getting started" and "how to use"
+- Let AI_NOTES handle the "why" and architectural deep-dives
+
+**Example Structure:**
+
+```markdown
+# Project Name
+
+Brief description
+
+## Features
+🎯 Feature 1
+🚨 Feature 2
+
+## Quick Start
+1. Clone
+2. Install
+3. Configure
+4. Run
+
+## Project Structure
+(Annotated tree)
+
+## Core Concepts
+Domain terminology
+
+## Development
+Scripts and workflows
+
+## Tech Stack
+What we use
+
+## Documentation
+Links to AI_NOTES
+```
+
+**Result:** Complete README that serves as effective entry point while keeping deeper knowledge in AI_NOTES system.
+
+---
+
 ## Learning Templates
 
 ### Template for New Learnings
