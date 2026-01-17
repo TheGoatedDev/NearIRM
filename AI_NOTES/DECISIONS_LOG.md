@@ -6,6 +6,136 @@ Historical record of important architectural and technical decisions.
 
 ## Active Decisions
 
+### [2026-01-17] Stretch Deliveries Card to Page Bottom
+
+**Context:**  
+The Deliveries card on the dashboard did not extend to the bottom of the page, leaving unused vertical space below it.
+
+**Options Considered:**
+
+1. **Set a fixed/min height on the Deliveries card**
+   - ✅ Simple change
+   - ❌ Breaks on different viewport sizes
+2. **Make the dashboard layout flex and let Deliveries grow**
+   - ✅ Responsive across screen sizes
+   - ✅ Uses natural layout flow
+   - ❌ Requires adjusting parent layout classes
+
+**Decision:**  
+Convert the dashboard `main` container to a flex column and make the Deliveries card/content `flex-1` with `min-h-0` so it grows to the page bottom.
+
+**Outcome:**  
+Pending user validation.
+
+**Retrospective:**  
+TBD.
+
+**Related Files:**
+- `src/app/_components/dashboard-content.tsx`
+- `src/app/_components/deliveries-section.tsx`
+
+---
+
+### [2026-01-17] Align Alerts Header Controls with Targets Pattern
+
+**Context:**  
+The Alerts card used Tabs inside the content area, while the Targets card places its primary action in the header. The UI needed consistent control placement between these cards.
+
+**Options Considered:**
+
+1. **Keep tabs in content area**
+   - ✅ No structural changes
+   - ❌ Inconsistent with Targets action placement
+2. **Move tabs to card header (match Targets)**
+   - ✅ Consistent layout and visual hierarchy
+   - ✅ Actions are immediately discoverable
+   - ❌ Requires rearranging the Tabs layout
+
+**Decision:**  
+Moved the Alerts tabs (All Alerts/Create) into the card header and aligned them with the title, matching the Targets header action placement.
+
+**Outcome:**  
+Pending user validation.
+
+**Retrospective:**  
+TBD.
+
+**Related Files:**
+- `src/app/_components/alerts-section.tsx`
+
+---
+
+### [2026-01-17] Free Organization Limit Enforcement
+
+**Context:**  
+Needed to limit users to a maximum of 2 free-tier organizations to:
+- Prevent abuse of free tier
+- Encourage upgrades to paid plans
+- Ensure fair resource usage across users
+- Maintain sustainable business model
+
+**Options Considered:**
+
+1. **Better-Auth `allowUserToCreateOrganization` Hook**
+   - ✅ Built into Better-Auth organization plugin
+   - ✅ Server-side validation (secure)
+   - ✅ Runs before organization creation
+   - ✅ Clean integration with existing auth flow
+   - ✅ Returns boolean for allow/deny
+   - ❌ Cannot customize error message directly
+
+2. **Custom tRPC Middleware**
+   - ✅ More control over error messages
+   - ✅ Can add complex business logic
+   - ❌ Would need to intercept Better-Auth calls
+   - ❌ More complex implementation
+   - ❌ Duplicates validation logic
+
+3. **Frontend-Only Validation**
+   - ✅ Immediate user feedback
+   - ✅ No API call needed
+   - ❌ Easily bypassed (insecure)
+   - ❌ Can't be relied upon alone
+   - ❌ Validation logic in multiple places
+
+**Decision:**  
+Implemented **Better-Auth `allowUserToCreateOrganization` hook** with enhanced frontend error handling.
+
+**Rationale:**
+- Secure server-side enforcement prevents bypassing
+- Native Better-Auth integration requires minimal code
+- Can enhance with frontend checks later for UX
+- Follows the principle of validating at the source
+- Subscription data already available in database
+
+**Implementation Details:**
+- Hook queries `member` table for user's owned organizations
+- Joins with `subscription` table to check plan status
+- Counts organizations without paid subscriptions as "free"
+- Returns `false` when user already owns 2+ free orgs
+- Frontend catches error and displays user-friendly message
+
+**Edge Cases Handled:**
+- User with 0 orgs: Can create 2 free orgs
+- User with 1 free org: Can create 1 more
+- User with 2 free orgs: Cannot create more (error shown)
+- User with paid orgs: Only free orgs count toward limit
+- User upgrades org: Frees up a slot immediately
+- User deletes org: Can create again if below limit
+
+**Consequences:**
+- Users are incentivized to upgrade organizations
+- Prevents unlimited free organization creation
+- Clear upgrade path communicated in error message
+- No breaking changes to existing functionality
+
+**Related Files:**
+- `src/server/better-auth/config.ts` - Hook implementation
+- `src/server/db/schema/better-auth.ts` - Subscription relations
+- `src/app/_components/org-switcher.tsx` - Error handling
+
+---
+
 ### [2026-01-16] Better-Auth Stripe Integration for Billing
 
 **Context:**  

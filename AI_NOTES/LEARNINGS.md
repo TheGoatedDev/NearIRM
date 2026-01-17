@@ -48,7 +48,191 @@ Updated padding across all Card sub-components:
 
 ## Backend/Integration Learnings
 
-### [2026-01-16] Better-Auth Stripe Plugin Organization-Based Billing
+### [2026-01-17] Better-Auth Client Returns Errors in Response, Not Exceptions
+
+**What:**  
+Better-Auth client methods return a response object with `{ data, error }` structure instead of throwing exceptions. This means you must check `result.error` before assuming success.
+
+**Context:**  
+When implementing organization creation limits, initially expected the client to throw an exception on error. Instead, the client returns successfully with an error object in the response, causing success toasts to show even when operations fail.
+
+**Why It Matters:**
+- Prevents false success messages to users
+- Ensures proper error handling flow
+- Follows Better-Auth's error handling pattern
+- Critical for proper UX when operations fail
+
+**Application:**  
+Always check the response for errors before proceeding:
+
+```typescript
+// ❌ Wrong - assumes success if no exception thrown
+try {
+  await authClient.organization.create({ name, slug });
+  toast.success("Organization created"); // Shows even on error!
+} catch (error) {
+  toast.error("Failed");
+}
+
+// ✅ Correct - check response.error first
+try {
+  const result = await authClient.organization.create({ name, slug });
+  
+  if (result.error) {
+    toast.error(result.error.message);
+    return; // Exit early
+  }
+  
+  toast.success("Organization created");
+} catch (error) {
+  toast.error("Failed");
+}
+```
+
+**Error Object Structure:**
+```typescript
+{
+  code: "YOUVE_REACHED_THE_LIMIT_OF_2_FREE_ORGANIZATIONS_UPGRADE_AN_EXISTING_ORGANIZATION_TO_CREATE_MORE",
+  message: "You've reached the limit of 2 free organizations. Upgrade an existing organization to create more."
+}
+```
+
+**Key Insights:**
+1. **Check `result.error` first:** Don't assume success just because no exception was thrown
+2. **Error has message:** `result.error.message` contains the user-friendly error text
+3. **Return early:** Use `return` after showing error to prevent success code from running
+4. **Keep catch block:** Still handle actual exceptions (network errors, etc.)
+5. **Applies to all methods:** `create`, `update`, `delete`, etc. all follow this pattern
+
+**Example - Complete Pattern:**
+
+```typescript
+const result = await authClient.organization.create({ name, slug });
+
+// 1. Check for API error in response
+if (result.error) {
+  toast.error(result.error.message);
+  return;
+}
+
+// 2. Check for missing data
+if (!result.data) {
+  toast.error("No data returned");
+  return;
+}
+
+// 3. Success path only runs if no errors
+toast.success("Created successfully");
+```
+
+**Related Files:**
+- `src/app/_components/org-switcher.tsx` - Organization creation handler
+
+---
+
+### [2026-01-17] Better-Auth Organization Hooks for Business Logic
+
+**What:**  
+Discovered that Better-Auth provides `allowUserToCreateOrganization` hook for implementing custom business rules before organization creation. **Important: Must throw APIError instead of returning false for proper error handling.**
+
+**Context:**  
+Needed to limit users to 2 free organizations. Initially considered building custom middleware or frontend validation, but Better-Auth provides a cleaner integration point. Initial implementation returned `false`, which didn't properly propagate errors to the client.
+
+**Why It Matters:**
+- Validates at the source (organization creation)
+- Runs server-side (secure, cannot be bypassed)
+- APIError provides custom error messages to client
+- Access to full user object and database
+- Better-Auth handles the error response automatically
+
+**Application:**  
+The hook is added to the organization plugin config:
+
+```typescript
+import { APIError } from "better-auth/api";
+
+organization({
+  allowUserToCreateOrganization: async (user) => {
+    // Query owned organizations
+    const ownedOrgs = await db.query.member.findMany({
+      where: and(eq(member.userId, user.id), eq(member.role, "owner")),
+      with: { organization: true }
+    });
+    
+    // Check subscription status
+    const subscriptions = await db.select()
+      .from(subscription)
+      .where(inArray(subscription.referenceId, orgIds));
+    
+    // Count free orgs and throw error if limit reached
+    if (freeOrgCount >= 2) {
+      throw new APIError("FORBIDDEN", {
+        message: "You've reached the limit of 2 free organizations. Upgrade an existing organization to create more."
+      });
+    }
+    
+    return true;
+  }
+})
+```
+
+**Key Insights:**
+1. **Database Access:** Hook has full access to the database instance
+2. **Async Support:** Can perform complex queries and external API calls
+3. **Throw APIError:** Use `throw new APIError()` instead of returning `false` for custom messages
+4. **Error Codes:** Use appropriate HTTP status codes (FORBIDDEN, BAD_REQUEST, etc.)
+5. **Error Propagation:** Error message is automatically sent to client
+6. **Performance:** Consider caching if this becomes a bottleneck
+7. **Relations Required:** Need proper Drizzle relations for efficient queries
+
+**Critical Gotcha:**  
+❌ **Don't return `false`** - This doesn't properly propagate error messages to the client, and may result in success toasts being shown even when creation fails.
+
+✅ **Do throw APIError** - This ensures the error is properly caught on the client side with your custom message.
+
+```typescript
+// ❌ Wrong - doesn't provide custom error message
+if (limitReached) {
+  return false;
+}
+
+// ✅ Correct - throws error with custom message
+if (limitReached) {
+  throw new APIError("FORBIDDEN", {
+    message: "Custom error message here"
+  });
+}
+```
+
+**Another Gotcha:**  
+The `subscription.referenceId` is stored as TEXT, not a foreign key, so you need to query it separately using `inArray()` rather than using Drizzle's relation query syntax.
+
+**Example:**
+
+```typescript
+// ❌ This won't work - referenceId isn't a proper foreign key
+const ownedOrgs = await db.query.member.findMany({
+  with: {
+    organization: {
+      with: { subscription: true } // Won't join properly
+    }
+  }
+});
+
+// ✅ This works - separate query with inArray
+const orgIds = ownedOrgs.map(m => m.organizationId);
+const subscriptions = await db.select()
+  .from(subscription)
+  .where(inArray(subscription.referenceId, orgIds));
+```
+
+**Related Hooks:**
+- `beforeCreateOrganization` - Modify organization data before creation
+- `afterCreateOrganization` - Side effects after creation
+- `beforeUpdateOrganization` - Validate updates
+- `afterUpdateOrganization` - Sync changes
+
+---### [2026-01-16] Better-Auth Stripe Plugin Organization-Based Billing
 
 **What:**  
 The @better-auth/stripe plugin supports `customerType: "organization"` which automatically scopes Stripe customers and subscriptions to organizations instead of individual users.
@@ -778,6 +962,26 @@ type Severity = "low" | "medium" | "high" | "critical";
 **When to use:**
 - Use enum: Fixed set of values (status, severity, type)
 - Use varchar: User-defined values (names, tags)
+
+---
+
+### [2026-01-17] Use flex growth for full-height dashboard cards
+
+**What:**  
+Use a flex column layout with `min-h-0` on the parent and `flex-1` on the card to let a section reach the bottom of the page without fixed heights.
+
+**Context:**  
+Dashboard Deliveries card needed to extend to the bottom of the page while remaining responsive.
+
+**Why It Matters:**  
+Avoids brittle fixed heights and ensures the layout adapts cleanly to different viewport sizes.
+
+**Application:**  
+Make the dashboard `main` container a flex column and set the Deliveries card/content to grow.
+
+**Example:**  
+`main`: `flex min-h-0 flex-1 flex-col`  
+card/content: `flex min-h-0 flex-1 flex-col`
 
 ---
 

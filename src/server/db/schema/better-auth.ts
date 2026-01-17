@@ -177,10 +177,17 @@ export const accountRelations = relations(account, ({ one }) => ({
 	}),
 }));
 
-export const organizationRelations = relations(organization, ({ many }) => ({
-	members: many(member),
-	invitations: many(invitation),
-}));
+export const organizationRelations = relations(
+	organization,
+	({ many, one }) => ({
+		members: many(member),
+		invitations: many(invitation),
+		subscription: one(subscription, {
+			fields: [organization.id],
+			references: [subscription.referenceId],
+		}),
+	}),
+);
 
 export const memberRelations = relations(member, ({ one }) => ({
 	organization: one(organization, {
@@ -201,5 +208,12 @@ export const invitationRelations = relations(invitation, ({ one }) => ({
 	user: one(user, {
 		fields: [invitation.inviterId],
 		references: [user.id],
+	}),
+}));
+
+export const subscriptionRelations = relations(subscription, ({ one }) => ({
+	organization: one(organization, {
+		fields: [subscription.referenceId],
+		references: [organization.id],
 	}),
 }));

@@ -79,7 +79,7 @@ export function DeliveriesSection({
 	const failedCount = deliveryRows.filter((d) => d.status === "failed").length;
 
 	return (
-		<Card id="deliveries">
+		<Card className="flex min-h-0 flex-1 flex-col" id="deliveries">
 			<CardHeader className="flex flex-row items-center justify-between">
 				<CardTitle className="flex items-center gap-2">
 					Deliveries
@@ -108,7 +108,7 @@ export function DeliveriesSection({
 					</SelectContent>
 				</Select>
 			</CardHeader>
-			<CardContent>
+			<CardContent className="flex min-h-0 flex-1 flex-col">
 				{deliveriesQuery.isPending ? (
 					<div className="space-y-2">
 						{[...Array(3)].map((_, i) => (
