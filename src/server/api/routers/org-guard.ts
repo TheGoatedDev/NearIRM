@@ -1,7 +1,9 @@
 import { TRPCError } from "@trpc/server";
 import { and, eq } from "drizzle-orm";
+import { z } from "zod";
 
-import { member } from "@/server/db/schema/better-auth";
+import { member, subscription } from "@/server/db/schema/better-auth";
+import { publicProcedure } from "../trpc";
 
 export const requireOrgMember = async (
 	dbInstance: typeof import("@/server/db").db,
@@ -21,3 +23,58 @@ export const requireOrgMember = async (
 
 	return membership;
 };
+
+// Existing orgGuard - validates org membership only
+export const orgGuard = publicProcedure
+	.input(z.object({ organizationId: z.string() }))
+	.use(async ({ input, next, ctx }) => {
+		if (!ctx.session?.user?.id) {
+			throw new TRPCError({ code: "UNAUTHORIZED" });
+		}
+
+		await requireOrgMember(
+			await import("@/server/db").then((m) => m.db),
+			ctx.session.user.id,
+			input.organizationId,
+		);
+
+		return next({
+			ctx: { ...ctx, user: ctx.session.user, organizationId: input.organizationId },
+		});
+	});
+
+// New: subscription-enforced guard for write operations
+export const orgGuardWithSubscription = orgGuard.use(
+	async ({ input, next, ctx }) => {
+		const orgId = input.organizationId;
+		const dbInstance = await import("@/server/db").then((m) => m.db);
+
+		// Check subscription status
+		const sub = await dbInstance.query.subscription.findFirst({
+			where: eq(subscription.referenceId, orgId),
+		});
+
+		const hasAccess =
+			sub &&
+			(sub.status === "active" ||
+				(sub.status === "trialing" &&
+					sub.trialEnd &&
+					sub.trialEnd > new Date()));
+
+		if (!hasAccess) {
+			throw new TRPCError({
+				code: "FORBIDDEN",
+				message:
+					"This organization requires an active subscription. Please start a trial or upgrade.",
+			});
+		}
+
+		return next({
+			ctx: {
+				...ctx,
+				organizationId: orgId,
+				subscription: sub,
+			},
+		});
+	},
+);
