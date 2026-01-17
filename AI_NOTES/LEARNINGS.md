@@ -1116,6 +1116,37 @@ Concrete code or scenario.
 
 ---
 
+## Session Summary [2026-01-17]
+
+**What I worked on:**  
+Complete Playwright E2E testing setup with Testcontainers for database isolation.
+
+**Decisions made:**
+- Use Playwright + Testcontainers (not separate test database)
+- Use `drizzle-kit push` for schema (no migrations folder yet)
+- Skip authentication state persistence tests (focus on functionality)
+- Created TESTING.md for comprehensive testing documentation
+
+**Learned:**
+- Testcontainers startup ~5-10s acceptable for E2E tests
+- Auth state persistence complex with Better Auth (session validation needs app connection)
+- Playwright browser installation required: `pnpm exec playwright install chromium`
+- ES modules require `fileURLToPath(import.meta.url)` for `__dirname`
+
+**Questions that came up:**
+- Should we use Testcontainers? → Yes, isolation benefits outweigh startup time
+
+**Questions resolved:**
+- How to handle migrations? → Use `drizzle-kit push` with DATABASE_URL from container
+- How to fix auth state? → Skip auth state tests, focus on page functionality tests
+
+**Worth adding to QUICK_REFERENCE:**
+- E2E test commands added
+- Test file locations added
+- Test troubleshooting added
+
+---
+
 ## Testing Learnings
 
 ### [2026-01-17] Playwright + Testcontainers for E2E Test Isolation

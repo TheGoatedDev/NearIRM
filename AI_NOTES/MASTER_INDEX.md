@@ -1,16 +1,36 @@
 # Master Index - NEAR IRM Knowledge Base
 
-**Last Updated:** 2026-01-17 (Session: Created comprehensive README.md)
+**Last Updated:** 2026-01-17 (Session: Playwright E2E Testing Setup Complete)
 
 ## Overview
 
 This knowledge base contains accumulated insights, decisions, and context for the NEAR IRM (Incident Response Management) project. All documentation follows the AI_NOTES system for persistent knowledge across sessions.
 
-**External Documentation:** See [README.md](../README.md) for project setup, quick start, and deployment guide.
+**External Documentation:** 
+- [README.md](../README.md) - Project setup, quick start, and deployment guide
+- [TESTING.md](../TESTING.md) - Comprehensive testing documentation
 
 ---
 
 ## Knowledge Domains
+
+### 🟢 Testing & Quality Assurance
+**File:** [TESTING.md](../TESTING.md)  
+**Status:** Up-to-date  
+**Last Updated:** 2026-01-17  
+**Coverage:**
+- Playwright E2E testing setup
+- Testcontainers for database isolation
+- Why E2E tests over unit tests
+- Test structure and organization
+- Running tests locally and in CI
+- Writing new tests
+- Troubleshooting guide
+- Performance considerations
+
+**Key Topics:** E2E Testing, Playwright, Testcontainers, CI/CD, Test Isolation
+
+---
 
 ### 🟢 UI Framework & Design Language
 **File:** [UI.md](./UI.md)  
@@ -77,12 +97,16 @@ This knowledge base contains accumulated insights, decisions, and context for th
 | [UI.md](./UI.md) | UI framework documentation | 🟢 Current |
 | [BACKEND.md](./BACKEND.md) | Backend architecture | 🟢 Current |
 | [DATABASE.md](./DATABASE.md) | Database design | 🟢 Current |
+| [../TESTING.md](../TESTING.md) | Testing guide | 🟢 Current |
 
 ---
 
 ## Cross-References
 
 ### Related Topics
+- **TESTING.md** ↔️ **BACKEND.md**: Testing tRPC APIs and Better Auth flows
+- **TESTING.md** ↔️ **DATABASE.md**: Testcontainers for database isolation
+- **TESTING.md** ↔️ **DECISIONS_LOG.md**: Why we chose Playwright + Testcontainers
 - **UI.md** ↔️ **QUICK_REFERENCE.md**: Common UI patterns and Shadcn commands
 - **BACKEND.md** ↔️ **DATABASE.md**: API layer uses database schema
 - **DECISIONS_LOG.md** ↔️ **BACKEND.md**: Why we chose tRPC, Better Auth, etc.
@@ -91,6 +115,7 @@ This knowledge base contains accumulated insights, decisions, and context for th
 - **LEARNINGS.md** ↔️ **BACKEND.md**: tRPC patterns, middleware insights
 - **LEARNINGS.md** ↔️ **DATABASE.md**: Query patterns, performance tips
 - **LEARNINGS.md** ↔️ **UI.md**: Hard-won UI/UX insights
+- **LEARNINGS.md** ↔️ **TESTING.md**: Testcontainers insights, E2E patterns
 
 ---
 
@@ -102,6 +127,7 @@ This knowledge base contains accumulated insights, decisions, and context for th
 - **Styling:** Tailwind CSS v4, Shadcn UI
 - **Backend:** tRPC, Better Auth
 - **Database:** MySQL with Drizzle ORM
+- **Testing:** Playwright E2E with Testcontainers
 - **Package Manager:** pnpm
 
 **Purpose:** Multi-tenant incident response management system with alerts, deliveries, and targets.

@@ -36,6 +36,17 @@ Fast lookup guide for frequently needed information.
 | Push to database | `pnpm db:push` | Apply changes to DB |
 | Run Drizzle Studio | `pnpm db:studio` | Visual DB explorer |
 
+### Testing (Playwright)
+
+| Task | Command | Notes |
+|------|---------|-------|
+| Run all E2E tests | `pnpm test:e2e` | Requires Docker + dev server |
+| Run with UI | `pnpm test:e2e:ui` | Interactive test UI |
+| Run headed | `pnpm test:e2e:headed` | See browser during tests |
+| Debug tests | `pnpm test:e2e:debug` | Step-through debugging |
+| View report | `pnpm test:e2e:report` | HTML test report |
+| Run Chromium only | `pnpm test:e2e:chromium` | Single browser |
+
 ---
 
 ## File Locations
@@ -54,6 +65,9 @@ Fast lookup guide for frequently needed information.
 | Shadcn Config | `components.json` |
 | Environment Types | `src/env.js` |
 | Hooks | `src/hooks/` |
+| E2E Tests | `e2e/tests/` |
+| Test Setup | `e2e/setup/` |
+| Test Utils | `e2e/utils/` |
 
 ---
 
@@ -69,6 +83,8 @@ Fast lookup guide for frequently needed information.
 | tRPC Docs | https://trpc.io/docs | API type safety |
 | Drizzle ORM | https://orm.drizzle.team | Database ORM |
 | Better Auth | https://better-auth.com | Authentication |
+| Playwright Docs | https://playwright.dev | E2E testing |
+| Testcontainers | https://testcontainers.com | Database testing |
 
 ---
 
@@ -82,6 +98,9 @@ Fast lookup guide for frequently needed information.
 | CSS not updating | Clear `.next` folder, restart dev server |
 | Database out of sync | Run `pnpm db:push` |
 | Port 3000 already in use | Kill process: `lsof -ti:3000 \| xargs kill -9` |
+| Tests fail: Docker not running | Start Docker Desktop app |
+| Tests fail: Dev server not running | Run `pnpm dev` in separate terminal |
+| Tests timeout | Check dev server logs, verify database connection |
 
 ---
 
