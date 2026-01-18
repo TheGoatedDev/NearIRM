@@ -28,9 +28,9 @@ export const TrialStartedEmail = ({
 }: TrialStartedEmailProps) => {
 	return (
 		<BaseEmail
+			footer={`Trial ends on ${formatEmailDate(trialEndsAt)}.`}
 			preview={`Your ${appName} ${planName} trial has started`}
 			title="Your 30-day trial is live"
-			footer={`Trial ends on ${formatEmailDate(trialEndsAt)}.`}
 		>
 			<Text style={{ margin: "0 0 16px", color: "#374151", fontSize: "14px" }}>
 				Welcome to {appName}! Your {planName} trial is now active with full

@@ -62,7 +62,7 @@ export const targetRouter = createTRPCRouter({
 				name: input.name,
 				type: input.type,
 				config: input.config,
-				createdById: ctx.user!.id,
+				createdById: ctx.user?.id,
 			});
 		}),
 

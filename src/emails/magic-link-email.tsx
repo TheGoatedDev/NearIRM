@@ -17,12 +17,15 @@ const buttonStyle = {
 	textDecoration: "none",
 };
 
-export const MagicLinkEmail = ({ url, appName = "IRM Alerts" }: MagicLinkEmailProps) => {
+export const MagicLinkEmail = ({
+	url,
+	appName = "IRM Alerts",
+}: MagicLinkEmailProps) => {
 	return (
 		<BaseEmail
+			footer="This link expires in 10 minutes. If you did not request this email, you can ignore it."
 			preview={`Sign in to ${appName}`}
 			title={`Sign in to ${appName}`}
-			footer="This link expires in 10 minutes. If you did not request this email, you can ignore it."
 		>
 			<Text style={{ margin: "0 0 16px", color: "#374151", fontSize: "14px" }}>
 				Use the button below to securely sign in to your account.

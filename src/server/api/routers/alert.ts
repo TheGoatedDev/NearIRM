@@ -51,7 +51,7 @@ export const alertRouter = createTRPCRouter({
 				title: input.title,
 				body: input.body,
 				severity: input.severity,
-				createdById: ctx.user!.id,
+				createdById: ctx.user?.id,
 			});
 		}),
 });

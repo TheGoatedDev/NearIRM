@@ -1,6 +1,6 @@
+import { eq } from "drizzle-orm";
 import { db } from "@/server/db";
 import { subscription } from "@/server/db/schema/better-auth";
-import { eq } from "drizzle-orm";
 
 export async function getSubscriptionStatus(organizationId: string) {
 	const sub = await db.query.subscription.findFirst({
@@ -22,9 +22,7 @@ export async function getSubscriptionStatus(organizationId: string) {
 
 	const daysLeftInTrial =
 		isTrialing && sub.trialEnd
-			? Math.ceil(
-					(sub.trialEnd.getTime() - Date.now()) / (1000 * 60 * 60 * 24),
-				)
+			? Math.ceil((sub.trialEnd.getTime() - Date.now()) / (1000 * 60 * 60 * 24))
 			: null;
 
 	const hasAccess = sub.status === "active" || isTrialing;

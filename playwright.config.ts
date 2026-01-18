@@ -1,6 +1,6 @@
-import { defineConfig, devices } from "@playwright/test";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { defineConfig, devices } from "@playwright/test";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -76,4 +76,6 @@ export default defineConfig({
 
 	/* Test output directories */
 	outputDir: "e2e/test-results",
+
+	/* Dev server is started in globalSetup with the correct database URL */
 });

@@ -39,7 +39,11 @@ export const orgGuard = publicProcedure
 		);
 
 		return next({
-			ctx: { ...ctx, user: ctx.session.user, organizationId: input.organizationId },
+			ctx: {
+				...ctx,
+				user: ctx.session.user,
+				organizationId: input.organizationId,
+			},
 		});
 	});
 

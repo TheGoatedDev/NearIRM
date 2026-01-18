@@ -1,9 +1,9 @@
 import { headers } from "next/headers";
-import { auth } from "@/server/better-auth/config";
-import { TrialReminderEmail } from "@/emails/trial-reminder-email";
-import { sendEmailTemplate } from "@/server/notifications/senders";
 import Stripe from "stripe";
+import { TrialReminderEmail } from "@/emails/trial-reminder-email";
 import { env } from "@/env";
+import { auth } from "@/server/better-auth/config";
+import { sendEmailTemplate } from "@/server/notifications/senders";
 
 const stripeClient = new Stripe(env.STRIPE_SECRET_KEY, {
 	apiVersion: "2025-12-15.clover",

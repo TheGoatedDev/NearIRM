@@ -1,79 +1,51 @@
-import { createId } from "@paralleldrive/cuid2";
+/**
+ * Test data generators for E2E tests.
+ *
+ * Provides functions to generate unique, predictable test data
+ * for authentication flows and other test scenarios.
+ */
 
 /**
- * Generate a unique test email
+ * Generate unique test email with timestamp suffix.
+ * Ensures no collisions across test runs.
  */
-export function generateTestEmail() {
-	return `test-${createId()}@example.com`;
+export function generateTestEmail(prefix = "test"): string {
+	const timestamp = Date.now();
+	const random = Math.random().toString(36).substring(2, 8);
+	return `${prefix}+${timestamp}${random}@e2e-test.local`;
 }
 
 /**
- * Generate a unique test user name
+ * Generate auth test credentials with unique email.
  */
-export function generateTestUserName() {
-	return `Test User ${createId().slice(0, 8)}`;
-}
-
-/**
- * Generate a unique organization name
- */
-export function generateOrgName() {
-	return `Test Org ${createId().slice(0, 8)}`;
-}
-
-/**
- * Generate a unique organization slug
- */
-export function generateOrgSlug() {
-	return `test-org-${createId()}`;
-}
-
-/**
- * Generate test user data
- */
-export function generateTestUserData() {
+export function generateAuthTestCredentials(prefix = "auth") {
 	return {
-		id: createId(),
-		name: generateTestUserName(),
-		email: generateTestEmail(),
-		emailVerified: true,
+		email: generateTestEmail(prefix),
+		password: "TestPassword123!",
+		name: `Test User ${Date.now()}`,
 	};
 }
 
 /**
- * Generate test organization data
+ * Generate weak password for validation tests.
  */
-export function generateTestOrgData() {
-	return {
-		id: createId(),
-		name: generateOrgName(),
-		slug: generateOrgSlug(),
-	};
+export function generateWeakPassword(): string {
+	return "short";
 }
 
 /**
- * Generate test alert data
+ * Generate a valid but fake verification token.
  */
-export function generateTestAlertData(organizationId: string, createdById: string) {
-	return {
-		id: createId(),
-		organizationId,
-		title: `Test Alert ${createId().slice(0, 8)}`,
-		body: "This is a test alert body",
-		severity: "medium" as const,
-		createdById,
-	};
+export function generateFakeToken(): string {
+	return `fake-token-${Math.random().toString(36).substring(2, 15)}`;
 }
 
 /**
- * Generate test target data (notification target)
+ * Standard test user for authenticated tests.
+ * Used in global setup to create a user for session storage.
  */
-export function generateTestTargetData(organizationId: string) {
-	return {
-		id: createId(),
-		organizationId,
-		name: `Test Target ${createId().slice(0, 8)}`,
-		type: "email" as const,
-		config: JSON.stringify({ email: generateTestEmail() }),
-	};
-}
+export const STANDARD_TEST_USER = {
+	email: "e2e-standard@test.local",
+	password: "E2ETestPassword123!",
+	name: "E2E Standard User",
+};

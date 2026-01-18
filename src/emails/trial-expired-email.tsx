@@ -29,7 +29,8 @@ export const TrialExpiredEmail = ({
 			title="Your trial has expired"
 		>
 			<Text style={{ margin: "0 0 16px", color: "#374151", fontSize: "14px" }}>
-				Your 30-day {planName} trial has ended. Subscribe to keep using {appName}
+				Your 30-day {planName} trial has ended. Subscribe to keep using{" "}
+				{appName}
 				without interruption.
 			</Text>
 			<Button href={billingUrl} style={buttonStyle}>

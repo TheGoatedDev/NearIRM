@@ -104,11 +104,11 @@ export function AppSidebar({ user, onSignOut }: AppSidebarProps) {
 								<SidebarMenuItem key={item.title}>
 									<SidebarMenuButton
 										asChild
-										tooltip={item.title}
 										isActive={
 											pathname === item.href ||
 											pathname === item.href.replace("/#", "#")
 										}
+										tooltip={item.title}
 									>
 										<Link href={item.href}>
 											<item.icon />
