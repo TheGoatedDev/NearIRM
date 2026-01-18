@@ -47,9 +47,9 @@ jobs:
       WEB_PUSH_PRIVATE_KEY: UUxI4O8-FbRouAf7-1Qq3sbBFJ1fALv4U6CzTU5TXwY
       WEB_PUSH_SUBJECT: mailto:test@e2e-test.local
       NEXT_PUBLIC_WEB_PUSH_PUBLIC_KEY: BEl62iUYgUivxIkv69yViEuiBIa-Ib9-SkvMeAtA3LFgDzkrxZJjSgSnfckjBJuBkr3qBUYIHBQFLXYp5Nksh8U
-      STRIPE_SECRET_KEY: sk_test_placeholder
+      STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
       STRIPE_WEBHOOK_SECRET: whsec_placeholder
-      NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: pk_test_placeholder
+      NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: ${{ secrets.STRIPE_PUBLISHABLE_KEY }}
 
     steps:
       - name: Checkout code
