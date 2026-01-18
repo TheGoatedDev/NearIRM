@@ -42,6 +42,36 @@ async function waitForServer(
 	throw new Error(`Server at ${url} did not become ready within ${timeout}ms`);
 }
 
+/**
+ * Get the test environment variables needed for the app to run.
+ * These are used for both db:push and the dev server.
+ */
+function getTestEnv(databaseUrl: string): NodeJS.ProcessEnv {
+	return {
+		...process.env,
+		DATABASE_URL: databaseUrl,
+		NODE_ENV: "test",
+		BETTER_AUTH_SECRET: "e2e-test-secret-at-least-32-chars-long",
+		BETTER_AUTH_URL: "http://localhost:3000",
+		SMTP_HOST: "localhost",
+		SMTP_PORT: "1025",
+		SMTP_USER: "test",
+		SMTP_PASS: "test",
+		SMTP_FROM: "test@e2e-test.local",
+		SMTP_SECURE: "false",
+		// Web push keys (placeholder values for testing)
+		WEB_PUSH_PUBLIC_KEY:
+			"BEl62iUYgUivxIkv69yViEuiBIa-Ib9-SkvMeAtA3LFgDzkrxZJjSgSnfckjBJuBkr3qBUYIHBQFLXYp5Nksh8U",
+		WEB_PUSH_PRIVATE_KEY: "UUxI4O8-FbRouAf7-1Qq3sbBFJ1fALv4U6CzTU5TXwY",
+		WEB_PUSH_SUBJECT: "mailto:test@e2e-test.local",
+		NEXT_PUBLIC_WEB_PUSH_PUBLIC_KEY:
+			"BEl62iUYgUivxIkv69yViEuiBIa-Ib9-SkvMeAtA3LFgDzkrxZJjSgSnfckjBJuBkr3qBUYIHBQFLXYp5Nksh8U",
+		STRIPE_SECRET_KEY: "sk_test_placeholder",
+		STRIPE_WEBHOOK_SECRET: "whsec_placeholder",
+		NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: "pk_test_placeholder",
+	};
+}
+
 export default async function globalSetup() {
 	console.log("\n🚀 Starting E2E test environment...\n");
 
@@ -83,13 +113,14 @@ export default async function globalSetup() {
 		// Set environment variable for the test process
 		process.env.DATABASE_URL = databaseUrl;
 
+		// Get the full test environment (needed for db:push and dev server)
+		const testEnv = getTestEnv(databaseUrl);
+
 		// Run migrations on the test database using pnpm
+		// Note: db:push loads Next.js env validation, so we need all env vars
 		console.log("📊 Running database migrations...");
 		execFileSync("pnpm", ["db:push"], {
-			env: {
-				...process.env,
-				DATABASE_URL: databaseUrl,
-			},
+			env: testEnv,
 			stdio: "inherit",
 		});
 		console.log("✅ Database migrations complete");
@@ -97,27 +128,7 @@ export default async function globalSetup() {
 		// Start the dev server with the test database URL
 		console.log("🌐 Starting Next.js dev server...");
 		const serverProcess = spawn("pnpm", ["dev"], {
-			env: {
-				...process.env,
-				DATABASE_URL: databaseUrl,
-				NODE_ENV: "test",
-				BETTER_AUTH_SECRET: "e2e-test-secret-at-least-32-chars-long",
-				BETTER_AUTH_URL: "http://localhost:3000",
-				SMTP_HOST: "localhost",
-				SMTP_PORT: "1025",
-				SMTP_USER: "test",
-				SMTP_PASS: "test",
-				SMTP_FROM: "test@e2e-test.local",
-				SMTP_SECURE: "false",
-				// Web push keys (placeholder values for testing)
-				WEB_PUSH_PUBLIC_KEY: "BEl62iUYgUivxIkv69yViEuiBIa-Ib9-SkvMeAtA3LFgDzkrxZJjSgSnfckjBJuBkr3qBUYIHBQFLXYp5Nksh8U",
-				WEB_PUSH_PRIVATE_KEY: "UUxI4O8-FbRouAf7-1Qq3sbBFJ1fALv4U6CzTU5TXwY",
-				WEB_PUSH_SUBJECT: "mailto:test@e2e-test.local",
-				NEXT_PUBLIC_WEB_PUSH_PUBLIC_KEY: "BEl62iUYgUivxIkv69yViEuiBIa-Ib9-SkvMeAtA3LFgDzkrxZJjSgSnfckjBJuBkr3qBUYIHBQFLXYp5Nksh8U",
-				STRIPE_SECRET_KEY: "sk_test_placeholder",
-				STRIPE_WEBHOOK_SECRET: "whsec_placeholder",
-				NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: "pk_test_placeholder",
-			},
+			env: testEnv,
 			stdio: ["ignore", "pipe", "pipe"],
 			detached: true,
 		});
