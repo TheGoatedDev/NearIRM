@@ -1,6 +1,10 @@
 import { test, expect } from "../fixtures/test-helpers";
 
-test.describe("Billing and Subscription", () => {
+// ⚠️ DEPRECATED: These are smoke tests only
+// Real billing tests would need Stripe test mode integration.
+// TODO: Add billing workflow tests once Stripe test integration is set up.
+
+test.describe("Billing and Subscription - Smoke Tests Only", () => {
 	test.beforeEach(async ({ page }) => {
 		await page.goto("/");
 		await page.waitForLoadState("networkidle");
@@ -24,7 +28,7 @@ test.describe("Billing and Subscription", () => {
 		// This is a basic test that verifies the page structure
 		const body = await page.textContent("body");
 		expect(body).toBeTruthy();
-		
+
 		// Verify we can interact with the page
 		const result = await page.evaluate(() => {
 			return document.readyState === "complete";
@@ -34,7 +38,7 @@ test.describe("Billing and Subscription", () => {
 
 	test("should render without JavaScript errors", async ({ page }) => {
 		const errors: string[] = [];
-		
+
 		page.on("console", (msg) => {
 			if (msg.type() === "error") {
 				errors.push(msg.text());
@@ -46,12 +50,12 @@ test.describe("Billing and Subscription", () => {
 
 		// Filter out non-critical errors
 		const criticalErrors = errors.filter(
-			(err) => 
-				!err.includes("DevTools") && 
+			(err) =>
+				!err.includes("DevTools") &&
 				!err.includes("Warning") &&
-				!err.includes("Stripe")  // Stripe test mode warnings are OK
+				!err.includes("Stripe"), // Stripe test mode warnings are OK
 		);
-		
+
 		expect(criticalErrors.length).toBe(0);
 	});
 });

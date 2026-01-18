@@ -46,6 +46,19 @@ Fast lookup guide for frequently needed information.
 | Debug tests | `pnpm test:e2e:debug` | Step-through debugging |
 | View report | `pnpm test:e2e:report` | HTML test report |
 | Run Chromium only | `pnpm test:e2e:chromium` | Single browser |
+| Run specific test file | `pnpm test:e2e alert-workflows` | Run only alert tests |
+
+**New Test Files (2026-01-17):**
+- `e2e/tests/alert-workflows.spec.ts` - Alert creation and management (6 tests)
+- `e2e/tests/target-workflows.spec.ts` - Target CRUD operations (13 tests)  
+- `e2e/tests/dashboard-integration.spec.ts` - Full dashboard workflows (9 tests)
+- `e2e/tests/alert-sending.spec.ts` - Alert delivery workflows (7 tests)
+- `e2e/tests/error-handling.spec.ts` - Edge cases and error states (12 tests)
+
+**Deprecated Test Files:**
+- `e2e/tests/auth.spec.ts` - Smoke tests only
+- `e2e/tests/dashboard.spec.ts` - Smoke tests only  
+- `e2e/tests/billing.spec.ts` - Smoke tests only
 
 ---
 

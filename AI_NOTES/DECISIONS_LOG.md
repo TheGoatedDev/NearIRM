@@ -1168,9 +1168,117 @@ e2e/
 - `.github/workflows/playwright.yml` - CI configuration
 
 **Outcome:**  
-*To be updated after team usage and CI runs*
+Infrastructure works well (Testcontainer setup reliable), but actual tests were smoke tests only. See follow-up decision below.
 
 **Retrospective:**  
-*To be added after 3-6 months of usage*
+Good infrastructure doesn't guarantee good tests. Need to focus on test quality and coverage, not just setup.
+
+---
+
+### [2026-01-17] Fix E2E Test Architecture: Database-Driven Tests (Option A)
+
+**Context:**  
+Comprehensive review of E2E test suite revealed critical issues:
+- Tests only verify pages load (smoke tests)
+- No user interactions or workflows tested
+- Test database disconnected from dev server
+- Weak assertions that always pass
+- False confidence from 12 passing tests
+
+**Problem:**
+Current architecture creates test user in Testcontainer MySQL, but dev server uses local database from `.env`. Auth state references non-existent user. Tests can never truly test authenticated flows or database operations.
+
+**Options Considered:**
+
+1. **Option A: Database-Driven E2E Tests (True Integration)**
+   - ✅ Tests actually interact with backend
+   - ✅ True end-to-end testing
+   - ✅ Catches real integration bugs
+   - ✅ Infrastructure already exists (Testcontainers)
+   - ✅ Multi-tenancy testing requires database
+   - ⚠️ Requires dev server restart per test run
+   - ⚠️ More complex setup
+   - ⚠️ Slower startup (~5-10s container + server)
+
+2. **Option B: UI-Focused E2E Tests (with MSW mocks)**
+   - ✅ Simpler setup (no database container)
+   - ✅ Faster execution
+   - ✅ UI-focused testing
+   - ❌ Doesn't test backend integration
+   - ❌ Requires mocking layer (MSW)
+   - ❌ Misses database/API bugs
+   - ❌ Defeats purpose of having Testcontainers
+
+3. **Option C: Hybrid API Integration Tests + Focused E2E**
+   - ✅ Business logic tested in isolation (fast)
+   - ✅ UI tested for rendering (simple)
+   - ✅ Best of both worlds
+   - ❌ Two test suites to maintain
+   - ❌ Need to decide test boundaries
+   - ⚠️ More complex overall structure
+
+**Decision:**  
+Choose **Option A: Database-Driven E2E Tests** to fix the architecture and enable true integration testing.
+
+**Reasoning:**
+- Infrastructure already in place (Testcontainers working)
+- Multi-tenant app requires database-level testing
+- Want to catch integration bugs, not just UI rendering
+- Complexity is manageable - mainly configuration changes
+- Startup time acceptable for E2E test runs
+- True E2E value justifies setup complexity
+
+**Implementation Plan:**
+
+1. **Fix Database Connection** (Immediate)
+   - Export DATABASE_URL from Testcontainer in global setup
+   - Ensure dev server uses test database during test runs
+   - Verify auth state works against test database
+
+2. **Fix Reliability Issues** (Immediate)
+   - Remove `waitForTimeout(2000)` - use proper waits
+   - Fix CI DATABASE_URL placeholder
+   - Add proper async handling
+
+3. **Implement Critical Path Tests** (Short Term)
+   - Alert creation workflow
+   - Target management workflow
+   - Dashboard data display
+   - Use specific assertions and real interactions
+
+4. **Expand Coverage** (Medium Term)
+   - All core features (alerts, targets, deliveries)
+   - Multi-tenancy isolation tests
+   - Billing/subscription workflows
+   - Error handling
+
+**Consequences:**
+- ✅ Tests will actually test functionality
+- ✅ Will catch real integration bugs
+- ✅ Multi-tenancy can be properly validated
+- ✅ Higher confidence in deployments
+- ⚠️ Tests require Docker + longer startup
+- ⚠️ More complex setup for new developers
+
+**Validation Criteria for New Tests:**
+- ✅ Tests user behavior (not just page loads)
+- ✅ Uses specific assertions (expected elements/text)
+- ✅ Verifies workflows (complete actions)
+- ✅ Handles async correctly (no arbitrary waits)
+- ✅ Is deterministic (consistent pass/fail)
+- ✅ Tests something meaningful (catches real bugs)
+
+**Related Files:**
+- `e2e/fixtures/auth.setup.ts` - Fix waitForTimeout, connect to correct DB
+- `e2e/tests/*.spec.ts` - Replace smoke tests with real workflows
+- `.github/workflows/playwright.yml` - Fix DATABASE_URL configuration
+- `TESTING.md` - Document current limitations and improvements
+- Plan file: `~/.cursor/plans/e2e_test_reliability_review_*.plan.md`
+
+**Outcome:**  
+*To be updated after implementation*
+
+**Retrospective:**  
+*To be added after test improvements are complete and running in CI*
 
 ---

@@ -417,7 +417,7 @@ Organization has new plan features
 
 The project uses Playwright for end-to-end testing with Testcontainers for database isolation.
 
-**For complete testing documentation, see [TESTING.md](./TESTING.md)**
+**For complete testing documentation, see [TESTING.md](./AI_NOTES/TESTING.md)**
 
 #### Quick Start
 
@@ -453,7 +453,7 @@ pnpm test:e2e:report
 - Safe parallel execution
 - Automatic cleanup
 
-**See [TESTING.md](./TESTING.md) for:**
+**See [TESTING.md](./AI_NOTES/TESTING.md) for:**
 - Why we chose E2E testing over unit tests
 - How Testcontainers eliminates setup friction
 - Writing new tests

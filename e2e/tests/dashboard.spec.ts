@@ -1,6 +1,11 @@
 import { test, expect } from "../fixtures/test-helpers";
 
-test.describe("Dashboard", () => {
+// ⚠️ DEPRECATED: These are smoke tests only
+// These tests verify pages load but don't test actual functionality.
+// See alert-workflows.spec.ts, target-workflows.spec.ts, and dashboard-integration.spec.ts
+// for proper E2E tests with real user workflows.
+
+test.describe("Dashboard - Smoke Tests Only", () => {
 	test.beforeEach(async ({ page }) => {
 		await page.goto("/");
 		await page.waitForLoadState("networkidle");
@@ -31,7 +36,7 @@ test.describe("Dashboard", () => {
 
 		// Try to interact with the page
 		await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
-		
+
 		// Page should still be responsive
 		const finalUrl = page.url();
 		expect(finalUrl).toBeTruthy();
@@ -47,7 +52,7 @@ test.describe("Dashboard", () => {
 
 	test("should load without console errors", async ({ page }) => {
 		const errors: string[] = [];
-		
+
 		page.on("console", (msg) => {
 			if (msg.type() === "error") {
 				errors.push(msg.text());
@@ -60,9 +65,9 @@ test.describe("Dashboard", () => {
 		// Should not have critical console errors
 		// Note: Some warnings are acceptable in development
 		const criticalErrors = errors.filter(
-			(err) => !err.includes("DevTools") && !err.includes("Warning")
+			(err) => !err.includes("DevTools") && !err.includes("Warning"),
 		);
-		
+
 		expect(criticalErrors.length).toBe(0);
 	});
 });

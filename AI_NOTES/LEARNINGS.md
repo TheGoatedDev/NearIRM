@@ -1149,6 +1149,112 @@ Complete Playwright E2E testing setup with Testcontainers for database isolation
 
 ## Testing Learnings
 
+### [2026-01-17] E2E Test Suite Reliability & Validity Issues
+
+**What:**  
+Comprehensive review of the Playwright E2E test suite revealed critical reliability and validity issues: tests are smoke tests only, don't test actual functionality, have weak assertions, and suffer from database disconnection between test setup and dev server.
+
+**Context:**  
+After implementing Playwright + Testcontainers setup, reviewed test suite to assess coverage and reliability. Found that while infrastructure is solid, actual tests only verify "pages load" without testing any user interactions or workflows.
+
+**Why It Matters:**
+- **False confidence**: 12 passing tests give false sense of security
+- **Zero feature coverage**: No tests for alerts, targets, deliveries, billing workflows
+- **Missing integration**: Test database and dev server use different databases
+- **Weak assertions**: `expect(body).toBeTruthy()` passes even for error pages
+- **Production risk**: Features could be completely broken and tests would still pass
+
+**Critical Issues Found:**
+
+1. **Database Disconnection**
+   - Global setup creates test user in Testcontainer MySQL
+   - Dev server uses local database from `.env`
+   - Auth state references user that doesn't exist in dev server's DB
+   - Result: Auth setup is elaborate but ineffective
+
+2. **Smoke Tests Masquerading as E2E Tests**
+   - Test names claim functionality (e.g., "should display auth form")
+   - Actual tests just check page loads and has content
+   - Comments admit "Full authentication flow testing would require connecting the test database to the dev server"
+
+3. **Generic Assertions That Always Pass**
+   - `expect(title).toBeTruthy()` - any title passes (even error pages)
+   - `expect(body!.length).toBeGreaterThan(100)` - any content passes
+   - `expect(content).toBeTruthy()` - would pass for "500 Internal Server Error"
+
+4. **Reliability Anti-Patterns**
+   - `waitForTimeout(2000)` - hard-coded delay, flaky on slow CI
+   - Placeholder DATABASE_URL in CI workflow
+   - No test isolation strategy for parallel execution (not an issue yet since tests don't modify data)
+
+**Application:**  
+Chose **Option A: Database-Driven E2E Tests** for improvement:
+
+```typescript
+// Fix: Connect dev server to test database
+// e2e/setup/global-setup.ts
+async function globalSetup() {
+  // 1. Start Testcontainer
+  const container = await startMySqlContainer();
+  const databaseUrl = getDatabaseUrl();
+  
+  // 2. Export DATABASE_URL for dev server
+  process.env.DATABASE_URL = databaseUrl;
+  
+  // 3. Start dev server with test database
+  // (Dev server will now use same DB as test setup)
+  
+  // 4. Create test user in that database
+  await setupTestAuth();
+}
+
+// Example of valid E2E test:
+test("should create alert and display in list", async ({ page }) => {
+  await page.goto("/");
+  
+  // Specific assertion for UI state
+  await expect(page.getByText("No alerts yet")).toBeVisible();
+  
+  // User interaction
+  await page.getByRole("button", { name: "Create Alert" }).click();
+  
+  // Form submission
+  await page.getByLabel("Title").fill("Production Outage");
+  await page.getByLabel("Severity").selectOption("high");
+  await page.getByRole("button", { name: "Create" }).click();
+  
+  // Verify outcome with specific assertions
+  await expect(page.getByRole("heading", { name: "Production Outage" })).toBeVisible();
+});
+```
+
+**Key Insights:**
+
+1. **Infrastructure vs Tests**: Good infrastructure (Testcontainers) doesn't guarantee good tests
+2. **Test Names Matter**: Misleading names create false confidence
+3. **Specific Assertions Required**: Generic checks like `toBeTruthy()` catch almost nothing
+4. **Database Connection Critical**: For true E2E tests, all components must share same database
+5. **Test What Matters**: Page loads are cheap to verify but low value; user workflows are expensive but high value
+
+**Validation Criteria for E2E Tests:**
+- ✅ Tests user behavior (not just page loads)
+- ✅ Uses specific assertions (checks for expected elements/text)
+- ✅ Verifies workflows (completes actions start to finish)
+- ✅ Handles async correctly (no arbitrary waits)
+- ✅ Is deterministic (passes/fails consistently)
+- ✅ Tests something meaningful (would catch real bugs)
+
+**Mistakes to Avoid:**
+- ❌ Don't use `expect(content).toBeTruthy()` - too generic
+- ❌ Don't use `waitForTimeout()` - use `waitForSelector()` or `waitForLoadState()`
+- ❌ Don't create elaborate test setup that doesn't connect to system under test
+- ❌ Don't write tests that would pass even if features are broken
+- ❌ Don't rely on test names to indicate what's tested - read the assertions
+
+**Result:** Plan created to fix reliability issues, connect database properly, and implement 3-5 critical path tests with real user workflows. Current test value: 2/10. Target value: 8/10.
+
+---
+
 ### [2026-01-17] Playwright + Testcontainers for E2E Test Isolation
 
 **What:**  
