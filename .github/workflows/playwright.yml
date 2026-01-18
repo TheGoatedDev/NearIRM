@@ -30,53 +30,10 @@ jobs:
       - name: Install Playwright Browsers
         run: pnpm exec playwright install --with-deps chromium
 
-      - name: Start development server
-        run: |
-          pnpm dev &
-          echo "Dev server started in background"
-        env:
-          # Required environment variables for the app
-          DATABASE_URL: "mysql://placeholder:placeholder@localhost:3306/placeholder"
-          BETTER_AUTH_SECRET: ${{ secrets.BETTER_AUTH_SECRET || 'test-secret-min-32-chars-long-for-testing' }}
-          BETTER_AUTH_URL: "http://localhost:3000"
-          SMTP_HOST: "localhost"
-          SMTP_PORT: "1025"
-          SMTP_USER: "test"
-          SMTP_PASS: "test"
-          SMTP_FROM: "test@example.com"
-          SMTP_SECURE: "false"
-          WEB_PUSH_PUBLIC_KEY: "test-public-key"
-          WEB_PUSH_PRIVATE_KEY: "test-private-key"
-          WEB_PUSH_SUBJECT: "mailto:test@example.com"
-          STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY || 'sk_test_placeholder' }}
-          STRIPE_WEBHOOK_SECRET: ${{ secrets.STRIPE_WEBHOOK_SECRET || 'whsec_test_placeholder' }}
-          NEXT_PUBLIC_WEB_PUSH_PUBLIC_KEY: "test-public-key"
-          NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: ${{ secrets.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY || 'pk_test_placeholder' }}
-          NODE_ENV: "test"
-
-      - name: Wait for development server
-        run: npx wait-on http://localhost:3000 -t 60000
-
+      # No need to start the server manually!
+      # Global setup handles: Testcontainer → Dev Server → Migrations → Auth
       - name: Run Playwright tests
         run: pnpm test:e2e
-        env:
-          # Same environment variables needed for tests
-          BETTER_AUTH_SECRET: ${{ secrets.BETTER_AUTH_SECRET || 'test-secret-min-32-chars-long-for-testing' }}
-          BETTER_AUTH_URL: "http://localhost:3000"
-          SMTP_HOST: "localhost"
-          SMTP_PORT: "1025"
-          SMTP_USER: "test"
-          SMTP_PASS: "test"
-          SMTP_FROM: "test@example.com"
-          SMTP_SECURE: "false"
-          WEB_PUSH_PUBLIC_KEY: "test-public-key"
-          WEB_PUSH_PRIVATE_KEY: "test-private-key"
-          WEB_PUSH_SUBJECT: "mailto:test@example.com"
-          STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY || 'sk_test_placeholder' }}
-          STRIPE_WEBHOOK_SECRET: ${{ secrets.STRIPE_WEBHOOK_SECRET || 'whsec_test_placeholder' }}
-          NEXT_PUBLIC_WEB_PUSH_PUBLIC_KEY: "test-public-key"
-          NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: ${{ secrets.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY || 'pk_test_placeholder' }}
-          NODE_ENV: "test"
 
       - name: Upload Playwright Report
         uses: actions/upload-artifact@v4
