@@ -18,9 +18,9 @@ export const AlertDeliveryEmail = ({
 
 	return (
 		<BaseEmail
+			footer={`Organization: ${organizationId}`}
 			preview={`${normalizedSeverity}: ${title}`}
 			title={`${normalizedSeverity} Alert`}
-			footer={`Organization: ${organizationId}`}
 		>
 			<Text style={{ margin: "0 0 12px", color: "#111827", fontSize: "16px" }}>
 				{title}

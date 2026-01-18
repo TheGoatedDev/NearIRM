@@ -58,13 +58,13 @@ export function OrgSwitcher() {
 			const name = orgName.trim();
 			const slug = orgSlug.trim() || name.toLowerCase().replace(/\s+/g, "-");
 			const result = await authClient.organization.create({ name, slug });
-			
+
 			// Check if there's an error in the response
 			if (result.error) {
 				toast.error(result.error.message || "Failed to create organization");
 				return;
 			}
-			
+
 			setOrgName("");
 			setOrgSlug("");
 			setDialogOpen(false);
@@ -73,7 +73,9 @@ export function OrgSwitcher() {
 		} catch (error) {
 			// Display the error message from the server
 			const errorMessage =
-				error instanceof Error ? error.message : "Failed to create organization";
+				error instanceof Error
+					? error.message
+					: "Failed to create organization";
 			toast.error(errorMessage);
 		} finally {
 			setIsCreating(false);

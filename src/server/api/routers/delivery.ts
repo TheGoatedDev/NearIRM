@@ -1,11 +1,11 @@
 import { createId } from "@paralleldrive/cuid2";
 import { and, desc, eq } from "drizzle-orm";
 import { z } from "zod";
+import { AlertDeliveryEmail } from "@/emails/alert-delivery-email";
 import {
 	orgGuard,
 	orgGuardWithSubscription,
 } from "@/server/api/routers/org-guard";
-import { AlertDeliveryEmail } from "@/emails/alert-delivery-email";
 import { createTRPCRouter } from "@/server/api/trpc";
 import {
 	alertDeliveries,

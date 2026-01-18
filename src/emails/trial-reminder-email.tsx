@@ -26,9 +26,9 @@ export const TrialReminderEmail = ({
 }: TrialReminderEmailProps) => {
 	return (
 		<BaseEmail
+			footer={`Trial ends on ${formatEmailDate(trialEndsAt)}.`}
 			preview={`${appName} trial ends soon`}
 			title="Your trial ends in 3 days"
-			footer={`Trial ends on ${formatEmailDate(trialEndsAt)}.`}
 		>
 			<Text style={{ margin: "0 0 16px", color: "#374151", fontSize: "14px" }}>
 				Your trial is almost over. Add a payment method or choose a plan to keep

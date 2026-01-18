@@ -1,122 +1,157 @@
-import { startMySqlContainer, getDatabaseUrl } from "../utils/container";
-import { startDevServer } from "../utils/server";
-import { createPool } from "mysql2/promise";
+/**
+ * Global setup for E2E tests.
+ *
+ * Starts a MySQL container using Testcontainers, runs migrations,
+ * and starts the Next.js dev server with the correct database URL.
+ */
+
+import { execFileSync, spawn } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
-import { exec } from "node:child_process";
-import { promisify } from "node:util";
+import {
+	MySqlContainer,
+	type StartedMySqlContainer,
+} from "@testcontainers/mysql";
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const projectRoot = path.resolve(__dirname, "../..");
-const execAsync = promisify(exec);
+// Store container reference for teardown
+let mysqlContainer: StartedMySqlContainer | null = null;
 
 /**
- * Global setup runs before all tests.
- *
- * Order of operations is critical:
- * 1. Start MySQL Testcontainer (creates database)
- * 2. Start Next.js dev server with Testcontainer's DATABASE_URL
- * 3. Run drizzle-kit push (creates tables)
- * 4. Create test user and session in database
- * 5. Save auth state for tests
+ * Wait for the dev server to be ready by polling the URL.
  */
-async function globalSetup() {
-	console.log("\n🚀 Running global setup...\n");
+async function waitForServer(
+	url: string,
+	timeout = 120000,
+	interval = 1000,
+): Promise<void> {
+	const startTime = Date.now();
 
-	// Step 1: Start MySQL container
-	await startMySqlContainer();
-	const databaseUrl = getDatabaseUrl();
-	console.log(`📍 Database URL: ${databaseUrl}`);
+	while (Date.now() - startTime < timeout) {
+		try {
+			const response = await fetch(url, { method: "HEAD" });
+			if (response.ok || response.status === 404) {
+				// Server is responding (404 is fine - means server is up)
+				return;
+			}
+		} catch {
+			// Server not ready yet
+		}
+		await new Promise((resolve) => setTimeout(resolve, interval));
+	}
 
-	// Store database URL in process.env for subsequent operations
-	process.env.DATABASE_URL = databaseUrl;
+	throw new Error(`Server at ${url} did not become ready within ${timeout}ms`);
+}
 
-	// Step 2: Write DATABASE_URL to .env.local so Next.js uses the Testcontainer URL
-	// .env.local has highest precedence and is always loaded by Next.js
-	const envLocalPath = path.join(projectRoot, ".env.local");
-	fs.writeFileSync(envLocalPath, `DATABASE_URL="${databaseUrl}"\n`);
-	console.log(`📝 Wrote DATABASE_URL to ${envLocalPath}`);
+export default async function globalSetup() {
+	console.log("\n🚀 Starting E2E test environment...\n");
 
-	// Step 3: Start dev server with the correct DATABASE_URL
-	// This ensures the app connects to the same database where test data exists
-	const testEnv = getTestEnvironment(databaseUrl);
-	await startDevServer({
-		env: testEnv,
-		port: 3000,
-		timeout: 120000, // 2 minutes for cold start
-	});
+	// Check if we should use external database (for CI or local override)
+	if (process.env.E2E_SKIP_CONTAINER === "true") {
+		console.log("📦 Using external database (E2E_SKIP_CONTAINER=true)");
 
-	// Step 4: Run database migrations
-	console.log("📦 Running database schema push...");
-	const pool = createPool({ uri: databaseUrl });
+		// Load DATABASE_URL from .env file for external database mode
+		const envPath = path.join(process.cwd(), ".env");
+		if (fs.existsSync(envPath)) {
+			const envContent = fs.readFileSync(envPath, "utf-8");
+			const dbUrlMatch = envContent.match(/DATABASE_URL="?([^"\n]+)"?/);
+			if (dbUrlMatch?.[1]) {
+				process.env.DATABASE_URL = dbUrlMatch[1];
+				console.log("✅ Loaded DATABASE_URL from .env");
+			}
+		}
+
+		return;
+	}
 
 	try {
-		await execAsync(
-			`DATABASE_URL="${databaseUrl}" npx drizzle-kit push --config=drizzle.config.ts`,
+		// Start MySQL container
+		console.log("🐳 Starting MySQL container...");
+		mysqlContainer = await new MySqlContainer("mysql:8.0")
+			.withDatabase("near_irm_test")
+			.withUsername("test")
+			.withUserPassword("testpassword")
+			.withRootPassword("rootpassword")
+			.start();
+
+		// Use the container's connection URI helper
+		const databaseUrl = mysqlContainer.getConnectionUri();
+
+		console.log(
+			`✅ MySQL container started on port ${mysqlContainer.getPort()}`,
 		);
-		console.log("✅ Schema pushed to database");
-	} catch (error) {
-		console.error("❌ Schema push failed:", error);
-		throw error;
-	} finally {
-		await pool.end();
-	}
 
-	// Step 5: Create .auth directory if it doesn't exist
-	const authDir = path.resolve(__dirname, "../.auth");
-	if (!fs.existsSync(authDir)) {
-		fs.mkdirSync(authDir, { recursive: true });
-	}
+		// Set environment variable for the test process
+		process.env.DATABASE_URL = databaseUrl;
 
-	// Step 6: Set up authentication state
-	const setupAuth = (await import("../fixtures/auth.setup")).default;
-	await setupAuth({
-		projects: [
-			{
-				use: {
-					baseURL: "http://localhost:3000",
-				},
+		// Run migrations on the test database using pnpm
+		console.log("📊 Running database migrations...");
+		execFileSync("pnpm", ["db:push"], {
+			env: {
+				...process.env,
+				DATABASE_URL: databaseUrl,
 			},
-		],
-	} as any);
+			stdio: "inherit",
+		});
+		console.log("✅ Database migrations complete");
 
-	console.log("\n✅ Global setup complete\n");
+		// Start the dev server with the test database URL
+		console.log("🌐 Starting Next.js dev server...");
+		const serverProcess = spawn("pnpm", ["dev"], {
+			env: {
+				...process.env,
+				DATABASE_URL: databaseUrl,
+				NODE_ENV: "test",
+				BETTER_AUTH_SECRET: "e2e-test-secret-at-least-32-chars-long",
+				BETTER_AUTH_URL: "http://localhost:3000",
+				SMTP_HOST: "localhost",
+				SMTP_PORT: "1025",
+				SMTP_USER: "test",
+				SMTP_PASS: "test",
+				SMTP_FROM: "test@e2e-test.local",
+				SMTP_SECURE: "false",
+				// Web push keys (placeholder values for testing)
+				WEB_PUSH_PUBLIC_KEY: "BEl62iUYgUivxIkv69yViEuiBIa-Ib9-SkvMeAtA3LFgDzkrxZJjSgSnfckjBJuBkr3qBUYIHBQFLXYp5Nksh8U",
+				WEB_PUSH_PRIVATE_KEY: "UUxI4O8-FbRouAf7-1Qq3sbBFJ1fALv4U6CzTU5TXwY",
+				WEB_PUSH_SUBJECT: "mailto:test@e2e-test.local",
+				NEXT_PUBLIC_WEB_PUSH_PUBLIC_KEY: "BEl62iUYgUivxIkv69yViEuiBIa-Ib9-SkvMeAtA3LFgDzkrxZJjSgSnfckjBJuBkr3qBUYIHBQFLXYp5Nksh8U",
+				STRIPE_SECRET_KEY: "sk_test_placeholder",
+				STRIPE_WEBHOOK_SECRET: "whsec_placeholder",
+				NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: "pk_test_placeholder",
+			},
+			stdio: ["ignore", "pipe", "pipe"],
+			detached: true,
+		});
+
+		// Log server output for debugging
+		serverProcess.stdout?.on("data", (data) => {
+			const line = data.toString().trim();
+			if (line) console.log(`[Server] ${line}`);
+		});
+		serverProcess.stderr?.on("data", (data) => {
+			const line = data.toString().trim();
+			if (line) console.log(`[Server] ${line}`);
+		});
+
+		// Store container and server info for teardown
+		const containerInfo = {
+			containerId: mysqlContainer.getId(),
+			databaseUrl,
+			serverPid: serverProcess.pid,
+		};
+
+		const infoPath = path.join(process.cwd(), "e2e/.container-info.json");
+		fs.writeFileSync(infoPath, JSON.stringify(containerInfo, null, 2));
+
+		// Wait for the server to be ready
+		console.log("⏳ Waiting for server to be ready...");
+		await waitForServer("http://localhost:3000", 120000);
+		console.log("✅ Dev server is ready");
+
+		console.log("\n✨ E2E environment ready!\n");
+	} catch (error) {
+		console.error("❌ Failed to start E2E environment:", error);
+		throw error;
+	}
 }
 
-/**
- * Build environment variables for the test server.
- * Uses test-safe placeholder values for services we don't exercise in E2E tests.
- */
-function getTestEnvironment(databaseUrl: string): Record<string, string> {
-	return {
-		// Core
-		NODE_ENV: "test",
-		DATABASE_URL: databaseUrl,
-
-		// Better Auth
-		BETTER_AUTH_SECRET: "test-secret-at-least-32-characters-long",
-		BETTER_AUTH_URL: "http://localhost:3000",
-
-		// SMTP (placeholder - we don't send real emails in tests)
-		SMTP_HOST: "localhost",
-		SMTP_PORT: "1025",
-		SMTP_USER: "test",
-		SMTP_PASS: "test",
-		SMTP_FROM: "test@example.com",
-		SMTP_SECURE: "false",
-
-		// Web Push (placeholder - we don't send real push notifications in tests)
-		WEB_PUSH_PUBLIC_KEY: "test-public-key",
-		WEB_PUSH_PRIVATE_KEY: "test-private-key",
-		WEB_PUSH_SUBJECT: "mailto:test@example.com",
-		NEXT_PUBLIC_WEB_PUSH_PUBLIC_KEY: "test-public-key",
-
-		// Stripe (placeholder - we don't charge real cards in tests)
-		STRIPE_SECRET_KEY: "sk_test_placeholder",
-		STRIPE_WEBHOOK_SECRET: "whsec_test_placeholder",
-		NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: "pk_test_placeholder",
-	};
-}
-
-export default globalSetup;
+export { mysqlContainer };

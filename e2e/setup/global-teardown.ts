@@ -1,37 +1,82 @@
+/**
+ * Global teardown for E2E tests.
+ *
+ * Stops the dev server, MySQL container, and cleans up resources.
+ */
+
+import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
-import { stopMySqlContainer } from "../utils/container";
-import { stopDevServer } from "../utils/server";
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const projectRoot = path.resolve(__dirname, "../..");
+export default async function globalTeardown() {
+	console.log("\n🧹 Cleaning up E2E test environment...\n");
 
-/**
- * Global teardown runs after all tests.
- *
- * Cleanup order:
- * 1. Stop the dev server
- * 2. Stop MySQL Testcontainer
- * 3. Clean up temporary files
- */
-async function globalTeardown() {
-	console.log("\n🧹 Running global teardown...\n");
-
-	// Stop dev server first
-	await stopDevServer();
-
-	// Stop MySQL container
-	await stopMySqlContainer();
-
-	// Clean up .env.local (contains Testcontainer DATABASE_URL)
-	const envLocalPath = path.join(projectRoot, ".env.local");
-	if (fs.existsSync(envLocalPath)) {
-		fs.unlinkSync(envLocalPath);
-		console.log(`🗑️  Cleaned up ${envLocalPath}`);
+	// Check if we're using external database
+	if (process.env.E2E_SKIP_CONTAINER === "true") {
+		console.log("📦 Using external database - no cleanup needed");
+		return;
 	}
 
-	console.log("\n✅ Global teardown complete\n");
-}
+	try {
+		// Read container info
+		const infoPath = path.join(process.cwd(), "e2e/.container-info.json");
 
-export default globalTeardown;
+		if (fs.existsSync(infoPath)) {
+			const containerInfo = JSON.parse(fs.readFileSync(infoPath, "utf-8"));
+
+			// Stop the dev server process
+			if (containerInfo.serverPid) {
+				console.log(`🌐 Stopping dev server (PID: ${containerInfo.serverPid})...`);
+				try {
+					// Kill the process group (negative PID kills the group)
+					process.kill(-containerInfo.serverPid, "SIGTERM");
+					console.log("✅ Dev server stopped");
+				} catch {
+					// Process might already be stopped
+					try {
+						// Try killing just the process
+						process.kill(containerInfo.serverPid, "SIGTERM");
+						console.log("✅ Dev server stopped");
+					} catch {
+						console.log("⚠️ Dev server already stopped");
+					}
+				}
+			}
+
+			// Stop the container by ID using docker CLI
+			if (containerInfo.containerId) {
+				console.log(
+					`🐳 Stopping MySQL container ${containerInfo.containerId.slice(0, 12)}...`,
+				);
+
+				try {
+					execFileSync("docker", ["stop", containerInfo.containerId], {
+						stdio: "pipe",
+					});
+					execFileSync("docker", ["rm", containerInfo.containerId], {
+						stdio: "pipe",
+					});
+					console.log("✅ Container stopped and removed");
+				} catch {
+					// Container might already be stopped
+					console.log("⚠️ Container already stopped or removed");
+				}
+			}
+
+			// Clean up the info file
+			fs.unlinkSync(infoPath);
+		}
+
+		// Clean up .env.test (if it exists from old runs)
+		const envTestPath = path.join(process.cwd(), ".env.test");
+		if (fs.existsSync(envTestPath)) {
+			fs.unlinkSync(envTestPath);
+			console.log("✅ Removed .env.test");
+		}
+
+		console.log("\n✨ Cleanup complete!\n");
+	} catch (error) {
+		console.error("⚠️ Error during cleanup:", error);
+		// Don't throw - cleanup errors shouldn't fail the test run
+	}
+}

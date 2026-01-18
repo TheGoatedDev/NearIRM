@@ -1,17 +1,20 @@
 import { stripe } from "@better-auth/stripe";
 import { createId } from "@paralleldrive/cuid2";
 import { betterAuth } from "better-auth";
-import { APIError } from "better-auth/api";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
+import { APIError } from "better-auth/api";
 import { magicLink, organization } from "better-auth/plugins";
-import Stripe from "stripe";
 import { and, eq, inArray } from "drizzle-orm";
-import { env } from "@/env";
+import Stripe from "stripe";
 import { MagicLinkEmail } from "@/emails/magic-link-email";
+import { PasswordResetEmail } from "@/emails/password-reset-email";
 import { TrialExpiredEmail } from "@/emails/trial-expired-email";
 import { TrialStartedEmail } from "@/emails/trial-started-email";
+import { VerifyEmailEmail } from "@/emails/verify-email-email";
+import { env } from "@/env";
 import { db } from "@/server/db";
 import { sendEmailTemplate } from "@/server/notifications/senders";
+import { hashPassword, verifyPassword } from "@/server/utils/password";
 import { schema } from "../db";
 import { member, subscription } from "../db/schema/better-auth";
 
@@ -32,6 +35,34 @@ export const auth = betterAuth({
 		database: {
 			generateId: () => createId(),
 		},
+	},
+
+	emailAndPassword: {
+		enabled: true,
+		minPasswordLength: 8,
+		requireEmailVerification: true,
+		password: {
+			hash: hashPassword,
+			verify: async ({ password, hash }) => verifyPassword(password, hash),
+		},
+		sendResetPassword: async ({ user, url }) => {
+			await sendEmailTemplate({
+				to: user.email,
+				subject: "Reset your password",
+				template: PasswordResetEmail({ url }),
+			});
+		},
+	},
+
+	emailVerification: {
+		sendVerificationEmail: async ({ user, url }) => {
+			await sendEmailTemplate({
+				to: user.email,
+				subject: "Verify your email address",
+				template: VerifyEmailEmail({ url }),
+			});
+		},
+		sendOnSignUp: true,
 	},
 
 	plugins: [
