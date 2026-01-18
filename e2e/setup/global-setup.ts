@@ -1,20 +1,51 @@
 /**
  * Global setup for E2E tests.
  *
- * Starts a MySQL container using Testcontainers, runs migrations,
- * and starts the Next.js dev server with the correct database URL.
+ * Reads DATABASE_URL from environment, runs migrations,
+ * and starts the Next.js dev server.
+ *
+ * For local dev: Use existing MySQL with DATABASE_URL in .env or .env.test
+ * For CI: GitHub Actions service container provides MySQL
  */
 
 import { execFileSync, spawn } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
-import {
-	MySqlContainer,
-	type StartedMySqlContainer,
-} from "@testcontainers/mysql";
 
-// Store container reference for teardown
-let mysqlContainer: StartedMySqlContainer | null = null;
+/**
+ * Load DATABASE_URL from environment or config files.
+ * Priority: process.env → .env.test → .env
+ */
+function loadDatabaseUrl(): string {
+	// First, check environment variable (set by CI or explicitly)
+	if (process.env.DATABASE_URL) {
+		return process.env.DATABASE_URL;
+	}
+
+	// Try reading from .env.test
+	const envTestPath = path.join(process.cwd(), ".env.test");
+	if (fs.existsSync(envTestPath)) {
+		const content = fs.readFileSync(envTestPath, "utf-8");
+		const match = content.match(/DATABASE_URL="?([^"\n]+)"?/);
+		if (match?.[1]) {
+			return match[1];
+		}
+	}
+
+	// Try reading from .env
+	const envPath = path.join(process.cwd(), ".env");
+	if (fs.existsSync(envPath)) {
+		const content = fs.readFileSync(envPath, "utf-8");
+		const match = content.match(/DATABASE_URL="?([^"\n]+)"?/);
+		if (match?.[1]) {
+			return match[1];
+		}
+	}
+
+	throw new Error(
+		"DATABASE_URL not found. Please set it in environment, .env.test, or .env file.",
+	);
+}
 
 /**
  * Wait for the dev server to be ready by polling the URL.
@@ -75,40 +106,10 @@ function getTestEnv(databaseUrl: string): NodeJS.ProcessEnv {
 export default async function globalSetup() {
 	console.log("\n🚀 Starting E2E test environment...\n");
 
-	// Check if we should use external database (for CI or local override)
-	if (process.env.E2E_SKIP_CONTAINER === "true") {
-		console.log("📦 Using external database (E2E_SKIP_CONTAINER=true)");
-
-		// Load DATABASE_URL from .env file for external database mode
-		const envPath = path.join(process.cwd(), ".env");
-		if (fs.existsSync(envPath)) {
-			const envContent = fs.readFileSync(envPath, "utf-8");
-			const dbUrlMatch = envContent.match(/DATABASE_URL="?([^"\n]+)"?/);
-			if (dbUrlMatch?.[1]) {
-				process.env.DATABASE_URL = dbUrlMatch[1];
-				console.log("✅ Loaded DATABASE_URL from .env");
-			}
-		}
-
-		return;
-	}
-
 	try {
-		// Start MySQL container
-		console.log("🐳 Starting MySQL container...");
-		mysqlContainer = await new MySqlContainer("mysql:8.0")
-			.withDatabase("near_irm_test")
-			.withUsername("test")
-			.withUserPassword("testpassword")
-			.withRootPassword("rootpassword")
-			.start();
-
-		// Use the container's connection URI helper
-		const databaseUrl = mysqlContainer.getConnectionUri();
-
-		console.log(
-			`✅ MySQL container started on port ${mysqlContainer.getPort()}`,
-		);
+		// Load DATABASE_URL from environment or config files
+		const databaseUrl = loadDatabaseUrl();
+		console.log("✅ Found DATABASE_URL");
 
 		// Set environment variable for the test process
 		process.env.DATABASE_URL = databaseUrl;
@@ -143,15 +144,13 @@ export default async function globalSetup() {
 			if (line) console.log(`[Server] ${line}`);
 		});
 
-		// Store container and server info for teardown
-		const containerInfo = {
-			containerId: mysqlContainer.getId(),
-			databaseUrl,
+		// Store server info for teardown
+		const serverInfo = {
 			serverPid: serverProcess.pid,
 		};
 
-		const infoPath = path.join(process.cwd(), "e2e/.container-info.json");
-		fs.writeFileSync(infoPath, JSON.stringify(containerInfo, null, 2));
+		const infoPath = path.join(process.cwd(), "e2e/.server-info.json");
+		fs.writeFileSync(infoPath, JSON.stringify(serverInfo, null, 2));
 
 		// Wait for the server to be ready
 		console.log("⏳ Waiting for server to be ready...");
@@ -164,5 +163,3 @@ export default async function globalSetup() {
 		throw error;
 	}
 }
-
-export { mysqlContainer };
