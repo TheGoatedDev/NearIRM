@@ -11,6 +11,46 @@ jobs:
     timeout-minutes: 60
     runs-on: ubuntu-latest
 
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: rootpassword
+          MYSQL_DATABASE: near_irm_test
+          MYSQL_USER: test
+          MYSQL_PASSWORD: testpassword
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
+
+      mailhog:
+        image: mailhog/mailhog:latest
+        ports:
+          - 1025:1025
+          - 8025:8025
+
+    env:
+      DATABASE_URL: mysql://test:testpassword@localhost:3306/near_irm_test
+      BETTER_AUTH_SECRET: e2e-test-secret-at-least-32-chars-long
+      BETTER_AUTH_URL: http://localhost:3000
+      SMTP_HOST: localhost
+      SMTP_PORT: "1025"
+      SMTP_USER: test
+      SMTP_PASS: test
+      SMTP_FROM: test@e2e-test.local
+      SMTP_SECURE: "false"
+      WEB_PUSH_PUBLIC_KEY: BEl62iUYgUivxIkv69yViEuiBIa-Ib9-SkvMeAtA3LFgDzkrxZJjSgSnfckjBJuBkr3qBUYIHBQFLXYp5Nksh8U
+      WEB_PUSH_PRIVATE_KEY: UUxI4O8-FbRouAf7-1Qq3sbBFJ1fALv4U6CzTU5TXwY
+      WEB_PUSH_SUBJECT: mailto:test@e2e-test.local
+      NEXT_PUBLIC_WEB_PUSH_PUBLIC_KEY: BEl62iUYgUivxIkv69yViEuiBIa-Ib9-SkvMeAtA3LFgDzkrxZJjSgSnfckjBJuBkr3qBUYIHBQFLXYp5Nksh8U
+      STRIPE_SECRET_KEY: sk_test_placeholder
+      STRIPE_WEBHOOK_SECRET: whsec_placeholder
+      NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: pk_test_placeholder
+
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -30,8 +70,7 @@ jobs:
       - name: Install Playwright Browsers
         run: pnpm exec playwright install --with-deps chromium
 
-      # No need to start the server manually!
-      # Global setup handles: Testcontainer → Dev Server → Migrations → Auth
+      # Global setup handles: Dev Server → Migrations → Auth
       - name: Run Playwright tests
         run: pnpm test:e2e
 

@@ -17,27 +17,13 @@ import * as betterAuthSchema from "../../src/server/db/schema/better-auth";
 let pool: Pool | null = null;
 
 /**
- * Get the DATABASE_URL from environment or test config files.
- * Test workers don't inherit env vars from global setup, so we need to
- * read from the files created during setup.
+ * Get the DATABASE_URL from environment or config files.
+ * Priority: process.env → .env.test → .env
  */
 function getDatabaseUrl(): string {
 	// First, check environment variable
 	if (process.env.DATABASE_URL) {
 		return process.env.DATABASE_URL;
-	}
-
-	// Try reading from .container-info.json (created by global setup)
-	const containerInfoPath = path.join(process.cwd(), "e2e/.container-info.json");
-	if (fs.existsSync(containerInfoPath)) {
-		try {
-			const info = JSON.parse(fs.readFileSync(containerInfoPath, "utf-8"));
-			if (info.databaseUrl) {
-				return info.databaseUrl;
-			}
-		} catch {
-			// Fall through to next option
-		}
 	}
 
 	// Try reading from .env.test
@@ -50,8 +36,18 @@ function getDatabaseUrl(): string {
 		}
 	}
 
+	// Try reading from .env
+	const envPath = path.join(process.cwd(), ".env");
+	if (fs.existsSync(envPath)) {
+		const content = fs.readFileSync(envPath, "utf-8");
+		const match = content.match(/DATABASE_URL="?([^"\n]+)"?/);
+		if (match?.[1]) {
+			return match[1];
+		}
+	}
+
 	throw new Error(
-		"DATABASE_URL not found - ensure global setup has run (check .env.test or e2e/.container-info.json)"
+		"DATABASE_URL not found. Please set it in environment, .env.test, or .env file.",
 	);
 }
 
