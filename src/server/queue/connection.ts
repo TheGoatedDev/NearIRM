@@ -27,6 +27,17 @@ export const workerConnection = new Redis({
 	enableOfflineQueue: true, // Workers tolerate disconnection
 });
 
+// Error handlers to prevent crashes when Redis is unavailable
+redisConnection.on("error", (err) => {
+	// Log errors but don't crash the process
+	console.error("Redis connection error (queue):", err.message);
+});
+
+workerConnection.on("error", (err) => {
+	// Log errors but don't crash the process
+	console.error("Redis connection error (worker):", err.message);
+});
+
 /**
  * Check Redis health using PING command.
  *
