@@ -30,10 +30,13 @@ Decimal phases appear between their surrounding integers in numeric order.
   3. User can create a team within their organization
   4. User can add and remove members from teams
   5. User can belong to multiple teams and see all their memberships
-**Plans**: TBD
+**Plans**: 4 plans
 
 Plans:
-- [ ] TBD during phase planning
+- [ ] 01-01-PLAN.md — Redis/BullMQ infrastructure and health endpoint
+- [ ] 01-02-PLAN.md — Team database schema (teams, members, audit log)
+- [ ] 01-03-PLAN.md — Teams tRPC router with CRUD operations
+- [ ] 01-04-PLAN.md — Phase verification (queue test, API test)
 
 ### Phase 2: Alert Ingestion
 **Goal**: Alerts from Grafana and custom webhooks are reliably ingested, deduplicated, and normalized
@@ -107,7 +110,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Infrastructure & Teams | 0/TBD | Not started | - |
+| 1. Infrastructure & Teams | 0/4 | Ready | - |
 | 2. Alert Ingestion | 0/TBD | Not started | - |
 | 3. Schedules & User Preferences | 0/TBD | Not started | - |
 | 4. Notification Policies | 0/TBD | Not started | - |
