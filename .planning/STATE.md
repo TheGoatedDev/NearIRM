@@ -10,27 +10,27 @@ See: .planning/PROJECT.md (updated 2026-01-24)
 ## Current Position
 
 Phase: 1 of 5 (Infrastructure & Teams)
-Plan: 2 of 4
+Plan: 3 of 4
 Status: In progress
-Last activity: 2026-01-24 — Completed 01-01-PLAN.md (Redis/BullMQ Infrastructure)
+Last activity: 2026-01-24 — Completed 01-03-PLAN.md (Teams tRPC Router)
 
-Progress: [██░░░░░░░░] 10% (2 of ~20 total plans across all phases)
+Progress: [███░░░░░░░] 15% (3 of ~20 total plans across all phases)
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 2
+- Total plans completed: 3
 - Average duration: 2.5min
-- Total execution time: 5min
+- Total execution time: 7.5min
 
 **By Phase:**
 
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
-| 01-infrastructure-teams | 2/4 | 5min | 2.5min |
+| 01-infrastructure-teams | 3/4 | 7.5min | 2.5min |
 
 **Recent Trend:**
-- Last 5 plans: 01-01 (3min), 01-02 (2min)
+- Last 5 plans: 01-01 (3min), 01-02 (2min), 01-03 (2.5min)
 - Trend: Consistent velocity
 
 *Updated after each plan completion*
@@ -52,6 +52,9 @@ Recent decisions affecting current work:
 - 01-02: No cascade delete on audit log foreign keys - preserve audit trail even if users deleted
 - 01-02: Archive pattern via isArchived boolean instead of soft delete
 - 01-02: Unique constraint enforced at database level for team membership
+- 01-03: Drizzle transactions for atomic multi-table operations (team + member + audit)
+- 01-03: Helper function pattern for consistent audit log creation
+- 01-03: Admin protection via count queries before removal/demotion
 
 ### Pending Todos
 
@@ -66,6 +69,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-01-24T23:00:05Z
-Stopped at: Completed 01-01-PLAN.md - Redis/BullMQ Infrastructure
+Last session: 2026-01-24T23:02:30Z
+Stopped at: Completed 01-03-PLAN.md - Teams tRPC Router
 Resume file: None
