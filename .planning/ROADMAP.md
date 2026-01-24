@@ -12,7 +12,7 @@ This roadmap delivers a complete incident response management system from infras
 
 Decimal phases appear between their surrounding integers in numeric order.
 
-- [ ] **Phase 1: Infrastructure & Teams** - Redis/BullMQ foundation and team management
+- [x] **Phase 1: Infrastructure & Teams** - Redis/BullMQ foundation and team management
 - [ ] **Phase 2: Alert Ingestion** - Webhook receivers and alert normalization
 - [ ] **Phase 3: Schedules & User Preferences** - On-call rotations and notification preferences
 - [ ] **Phase 4: Notification Policies** - Policy-based alert routing and escalation rules
@@ -33,10 +33,10 @@ Decimal phases appear between their surrounding integers in numeric order.
 **Plans**: 4 plans
 
 Plans:
-- [ ] 01-01-PLAN.md — Redis/BullMQ infrastructure and health endpoint
-- [ ] 01-02-PLAN.md — Team database schema (teams, members, audit log)
-- [ ] 01-03-PLAN.md — Teams tRPC router with CRUD operations
-- [ ] 01-04-PLAN.md — Phase verification (queue test, API test)
+- [x] 01-01-PLAN.md — Redis/BullMQ infrastructure and health endpoint
+- [x] 01-02-PLAN.md — Team database schema (teams, members, audit log)
+- [x] 01-03-PLAN.md — Teams tRPC router with CRUD operations
+- [x] 01-04-PLAN.md — Phase verification (queue test, API test)
 
 ### Phase 2: Alert Ingestion
 **Goal**: Alerts from Grafana and custom webhooks are reliably ingested, deduplicated, and normalized
@@ -110,8 +110,8 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Infrastructure & Teams | 0/4 | Ready | - |
-| 2. Alert Ingestion | 0/TBD | Not started | - |
+| 1. Infrastructure & Teams | 4/4 | ✓ Complete | 2026-01-24 |
+| 2. Alert Ingestion | 0/TBD | Ready | - |
 | 3. Schedules & User Preferences | 0/TBD | Not started | - |
 | 4. Notification Policies | 0/TBD | Not started | - |
 | 5. Alert Lifecycle & Escalation | 0/TBD | Not started | - |
