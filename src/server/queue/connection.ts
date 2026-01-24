@@ -1,0 +1,42 @@
+import Redis from "ioredis";
+import { env } from "@/env.js";
+
+/**
+ * Redis connection for Queue instances (producers).
+ * Fast-fail configuration for queue operations.
+ */
+export const redisConnection = new Redis({
+	host: env.REDIS_HOST,
+	port: env.REDIS_PORT,
+	password: env.REDIS_PASSWORD,
+	maxRetriesPerRequest: 20, // Fast-fail for queue operations
+	enableReadyCheck: true,
+	enableOfflineQueue: false, // Queues should fail quickly if Redis unavailable
+});
+
+/**
+ * Redis connection for Worker instances (consumers).
+ * Persistent configuration that tolerates temporary disconnections.
+ */
+export const workerConnection = new Redis({
+	host: env.REDIS_HOST,
+	port: env.REDIS_PORT,
+	password: env.REDIS_PASSWORD,
+	maxRetriesPerRequest: null, // Workers wait indefinitely for Redis
+	enableReadyCheck: true,
+	enableOfflineQueue: true, // Workers tolerate disconnection
+});
+
+/**
+ * Check Redis health using PING command.
+ *
+ * @returns Promise that resolves to true if Redis responds with PONG
+ */
+export async function checkRedisHealth(): Promise<boolean> {
+	try {
+		const result = await redisConnection.ping();
+		return result === "PONG";
+	} catch {
+		return false;
+	}
+}
