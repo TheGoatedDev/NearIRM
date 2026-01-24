@@ -38,6 +38,11 @@ export const env = createEnv({
 		STRIPE_SECRET_KEY: z.string(),
 		STRIPE_WEBHOOK_SECRET: z.string(),
 
+		// Redis (for BullMQ job queue)
+		REDIS_HOST: z.string().default("localhost"),
+		REDIS_PORT: z.coerce.number().default(6379),
+		REDIS_PASSWORD: z.string().optional(),
+
 		// Environment
 		NODE_ENV: z
 			.enum(["development", "test", "production"])
@@ -73,6 +78,9 @@ export const env = createEnv({
 		WEB_PUSH_SUBJECT: process.env.WEB_PUSH_SUBJECT,
 		STRIPE_SECRET_KEY: process.env.STRIPE_SECRET_KEY,
 		STRIPE_WEBHOOK_SECRET: process.env.STRIPE_WEBHOOK_SECRET,
+		REDIS_HOST: process.env.REDIS_HOST,
+		REDIS_PORT: process.env.REDIS_PORT,
+		REDIS_PASSWORD: process.env.REDIS_PASSWORD,
 		NEXT_PUBLIC_WEB_PUSH_PUBLIC_KEY:
 			process.env.NEXT_PUBLIC_WEB_PUSH_PUBLIC_KEY,
 		NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY:

@@ -4,6 +4,7 @@ import { env } from "@/env";
 import * as alertsSchema from "./schema/alerts";
 import * as betterAuthSchema from "./schema/better-auth";
 import * as notificationsSchema from "./schema/notifications";
+import * as teamsSchema from "./schema/teams";
 
 /**
  * Cache the database connection in development. This avoids creating a new connection on every HMR
@@ -17,6 +18,7 @@ export const schema = {
 	...betterAuthSchema,
 	...alertsSchema,
 	...notificationsSchema,
+	...teamsSchema,
 };
 
 const conn = globalForDb.conn ?? createPool({ uri: env.DATABASE_URL });
