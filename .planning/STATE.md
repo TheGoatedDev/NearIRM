@@ -12,7 +12,7 @@ See: .planning/PROJECT.md (updated 2026-01-24)
 Phase: 1 of 5 (Infrastructure & Teams)
 Plan: 2 of 4
 Status: In progress
-Last activity: 2026-01-24 — Completed 01-02-PLAN.md (Teams Database Schema)
+Last activity: 2026-01-24 — Completed 01-01-PLAN.md (Redis/BullMQ Infrastructure)
 
 Progress: [██░░░░░░░░] 10% (2 of ~20 total plans across all phases)
 
@@ -46,6 +46,9 @@ Recent decisions affecting current work:
 - Phase 1: Standard vs Important notification tiers (User controls urgency without per-alert configuration)
 - Phase 1: Policy-based routing over direct assignment (Enables automation and reduces manual intervention)
 - Phase 1: No SMS in v1 (Carrier integration complexity, other channels sufficient)
+- 01-01: Dual Redis connections for queues vs workers (Different retry requirements)
+- 01-01: 5 retry attempts with exponential backoff (Balance reliability with failure visibility)
+- 01-01: Keep completed jobs 1 hour, failed jobs indefinitely (Debugging vs storage tradeoff)
 - 01-02: No cascade delete on audit log foreign keys - preserve audit trail even if users deleted
 - 01-02: Archive pattern via isArchived boolean instead of soft delete
 - 01-02: Unique constraint enforced at database level for team membership
@@ -63,6 +66,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-01-24T22:59:40Z
-Stopped at: Completed 01-02-PLAN.md - Teams Database Schema
+Last session: 2026-01-24T23:00:05Z
+Stopped at: Completed 01-01-PLAN.md - Redis/BullMQ Infrastructure
 Resume file: None
