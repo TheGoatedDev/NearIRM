@@ -1,7 +1,0 @@
-{"location":"senders.ts:27","message":"SMTP config at transporter creation","data":{"host":"localhost","port":1025,"secure":false,"rawSecure":"false","hasUser":true,"hasPass":true},"timestamp":1768516974383,"sessionId":"debug-session","hypothesisId":"A,B,D,F"}
-{"location":"senders.ts:27","message":"SMTP config at transporter creation","data":{"host":"localhost","port":1025,"secure":false,"rawSecure":"false","hasUser":true,"hasPass":true},"timestamp":1768516990692,"sessionId":"debug-session","hypothesisId":"A,B,D,F"}
-{"location":"config.ts:29","message":"magicLink sendMagicLink called","data":{"email":"test@test.com","urlLength":103},"timestamp":1768516991008,"sessionId":"debug-session","hypothesisId":"E"}
-{"location":"senders.ts:37","message":"sendEmailSMTP called - entry","data":{"to":"test@test.com","subject":"Sign in to IRM Alerts","from":"noreply@example.com","hasHtml":true,"hasText":true},"timestamp":1768516991009,"sessionId":"debug-session","hypothesisId":"E"}
-{"location":"senders.ts:42","message":"Before sendMail call","data":{"transporterExists":true},"timestamp":1768516991009,"sessionId":"debug-session","hypothesisId":"E"}
-{"location":"senders.ts:50","message":"sendMail SUCCESS","data":{"to":"test@test.com"},"timestamp":1768516991274,"sessionId":"debug-session","hypothesisId":"E"}
-{"location":"senders.ts:27","message":"SMTP config at transporter creation","data":{"host":"localhost","port":1025,"secure":false,"rawSecure":"false","hasUser":true,"hasPass":true},"timestamp":1768516991317,"sessionId":"debug-session","hypothesisId":"A,B,D,F"}
