@@ -11,6 +11,18 @@ async function runTest() {
 
   // Test 1: Redis health
   console.log('1. Testing Redis connection...');
+
+  // Wait for connection to be ready (enableOfflineQueue is false)
+  await new Promise<void>((resolve, reject) => {
+    if (redisConnection.status === 'ready') {
+      resolve();
+      return;
+    }
+    redisConnection.once('ready', resolve);
+    redisConnection.once('error', reject);
+    setTimeout(() => reject(new Error('Connection timeout after 5s')), 5000);
+  });
+
   const isHealthy = await checkRedisHealth();
   if (!isHealthy) {
     console.error('Redis health check failed');
