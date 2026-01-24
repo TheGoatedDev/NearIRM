@@ -1,6 +1,7 @@
 import { alertRouter } from "@/server/api/routers/alert";
 import { deliveryRouter } from "@/server/api/routers/delivery";
 import { targetRouter } from "@/server/api/routers/target";
+import { teamsRouter } from "@/server/api/routers/teams";
 import { createCallerFactory, createTRPCRouter } from "@/server/api/trpc";
 
 /**
@@ -12,6 +13,7 @@ export const appRouter = createTRPCRouter({
 	alert: alertRouter,
 	delivery: deliveryRouter,
 	target: targetRouter,
+	teams: teamsRouter,
 });
 
 // export type definition of API
