@@ -17,6 +17,9 @@ export const env = createEnv({
 				: z.string().optional(),
 		BETTER_AUTH_URL: z.string().url(),
 
+		// API Key Secret (for webhook authentication)
+		API_KEY_SECRET: z.string().optional(), // Falls back to BETTER_AUTH_SECRET if not set
+
 		// SMTP
 		// Note: SMTP_SECURE should be true for port 465 (implicit SSL), false for port 587 (STARTTLS) or port 1025 (plain/dev)
 		SMTP_HOST: z.string(),
@@ -69,6 +72,7 @@ export const env = createEnv({
 	runtimeEnv: {
 		BETTER_AUTH_SECRET: process.env.BETTER_AUTH_SECRET,
 		BETTER_AUTH_URL: process.env.BETTER_AUTH_URL,
+		API_KEY_SECRET: process.env.API_KEY_SECRET,
 		SMTP_HOST: process.env.SMTP_HOST,
 		SMTP_PORT: process.env.SMTP_PORT,
 		SMTP_USER: process.env.SMTP_USER,
