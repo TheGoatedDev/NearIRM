@@ -22,7 +22,9 @@
 		"test:e2e:headed": "playwright test --headed",
 		"test:e2e:chromium": "playwright test --project=chromium",
 		"test:e2e:report": "playwright show-report",
-		"typecheck": "tsc --noEmit"
+		"typecheck": "tsc --noEmit",
+		"worker:start": "tsx scripts/start-worker.ts",
+		"worker:dev": "tsx watch scripts/start-worker.ts"
 	},
 	"dependencies": {
 		"@auth/drizzle-adapter": "^1.11.1",
