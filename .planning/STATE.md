@@ -10,28 +10,28 @@ See: .planning/PROJECT.md (updated 2026-01-24)
 ## Current Position
 
 Phase: 2 of 5 (Alert Ingestion)
-Plan: 4 of 6
+Plan: 5 of 6
 Status: In progress
-Last activity: 2026-01-27 — Completed 02-04-PLAN.md (Webhook Endpoints)
+Last activity: 2026-01-27 — Completed 02-05-PLAN.md (Integrations API)
 
-Progress: [███░░░░░░░] 33% (1 of 5 phases complete, 4/6 plans in phase 2)
+Progress: [████░░░░░░] 36% (1 of 5 phases complete, 5/6 plans in phase 2)
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 8
+- Total plans completed: 9
 - Average duration: 3.1min
-- Total execution time: 25min
+- Total execution time: 28min
 
 **By Phase:**
 
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
 | 01-infrastructure-teams | 4/4 | 12min | 3min |
-| 02-alert-ingestion | 4/6 | 13min | 3.25min |
+| 02-alert-ingestion | 5/6 | 16min | 3.2min |
 
 **Recent Trend:**
-- Last 5 plans: 02-02 (4min), 02-01 (5min), 02-03 (2min), 02-04 (2.6min)
+- Last 5 plans: 02-01 (5min), 02-03 (2min), 02-04 (2.6min), 02-05 (3min)
 - Trend: Consistent velocity, maintaining 2-5 min per plan range
 
 *Updated after each plan completion*
@@ -73,6 +73,9 @@ Recent decisions affecting current work:
 - 02-04: Integration type validated at endpoint level (prevents wrong webhook URL usage)
 - 02-04: 202 Accepted pattern returns immediately after enqueueing (no sync DB work)
 - 02-04: API_KEY_SECRET falls back to BETTER_AUTH_SECRET if not set
+- 02-05: orgGuard pattern for organization scoping (consistent with teams router)
+- 02-05: API key returned only on create/regenerateKey for security (never retrievable)
+- 02-05: Subscription enforcement on write operations (monetization at API layer)
 
 ### Pending Todos
 
@@ -93,7 +96,7 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-01-27
-Stopped at: Completed 02-04-PLAN.md (Webhook Endpoints)
+Stopped at: Completed 02-05-PLAN.md (Integrations API)
 Resume file: None
 
 Config:
