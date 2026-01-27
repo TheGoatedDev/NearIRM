@@ -41,6 +41,26 @@ export const escalationQueue = new Queue("escalations", {
 	},
 });
 
+/**
+ * Queue for processing incoming webhook alerts.
+ * Uses faster retry (1s base) since alert processing is time-sensitive.
+ */
+export const alertIngestionQueue = new Queue("alert-ingestion", {
+	connection: redisConnection,
+	defaultJobOptions: {
+		attempts: 3,
+		backoff: {
+			type: "exponential",
+			delay: 1000, // 1s, 2s, 4s - faster retry for alert processing
+		},
+		removeOnComplete: {
+			age: 3600, // Keep completed jobs for 1 hour
+			count: 1000, // Keep max 1000 completed jobs
+		},
+		removeOnFail: false, // Keep failed jobs for debugging
+	},
+});
+
 // Error event listeners to prevent crashes
 notificationQueue.on("error", (err) => {
 	console.error("Notification queue error:", err);
@@ -48,4 +68,8 @@ notificationQueue.on("error", (err) => {
 
 escalationQueue.on("error", (err) => {
 	console.error("Escalation queue error:", err);
+});
+
+alertIngestionQueue.on("error", (err) => {
+	console.error("Alert ingestion queue error:", err);
 });
