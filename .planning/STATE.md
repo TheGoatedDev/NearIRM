@@ -10,29 +10,29 @@ See: .planning/PROJECT.md (updated 2026-01-24)
 ## Current Position
 
 Phase: 2 of 5 (Alert Ingestion)
-Plan: 3 of 6
+Plan: 4 of 6
 Status: In progress
-Last activity: 2026-01-27 — Completed 02-03-PLAN.md (Alert Ingestion Queue & Worker)
+Last activity: 2026-01-27 — Completed 02-04-PLAN.md (Webhook Endpoints)
 
-Progress: [██░░░░░░░░] 28% (1 of 5 phases complete, 3/6 plans in phase 2)
+Progress: [███░░░░░░░] 33% (1 of 5 phases complete, 4/6 plans in phase 2)
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 7
-- Average duration: 3.3min
-- Total execution time: 23min
+- Total plans completed: 8
+- Average duration: 3.1min
+- Total execution time: 25min
 
 **By Phase:**
 
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
 | 01-infrastructure-teams | 4/4 | 12min | 3min |
-| 02-alert-ingestion | 3/6 | 11min | 3.7min |
+| 02-alert-ingestion | 4/6 | 13min | 3.25min |
 
 **Recent Trend:**
-- Last 5 plans: 01-04 (10min), 02-02 (4min), 02-01 (5min), 02-03 (2min)
-- Trend: Consistent velocity, 02-03 was fast execution (queue + worker + audit)
+- Last 5 plans: 02-02 (4min), 02-01 (5min), 02-03 (2min), 02-04 (2.6min)
+- Trend: Consistent velocity, maintaining 2-5 min per plan range
 
 *Updated after each plan completion*
 
@@ -68,6 +68,11 @@ Recent decisions affecting current work:
 - 02-03: 3 attempts for alert processing (vs 5 for notifications) for faster failure visibility
 - 02-03: Grafana alerts processed individually even when sent as array
 - 02-03: Resolved status updates existing alerts even when deduplicated
+- 02-04: HMAC-SHA256 for API key hashing prevents rainbow table attacks
+- 02-04: Timing-safe comparison prevents timing attacks on key verification
+- 02-04: Integration type validated at endpoint level (prevents wrong webhook URL usage)
+- 02-04: 202 Accepted pattern returns immediately after enqueueing (no sync DB work)
+- 02-04: API_KEY_SECRET falls back to BETTER_AUTH_SECRET if not set
 
 ### Pending Todos
 
@@ -88,7 +93,7 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-01-27
-Stopped at: Completed 02-03-PLAN.md (Alert Ingestion Queue & Worker)
+Stopped at: Completed 02-04-PLAN.md (Webhook Endpoints)
 Resume file: None
 
 Config:
