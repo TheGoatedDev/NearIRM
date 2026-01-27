@@ -1,5 +1,6 @@
 import { alertRouter } from "@/server/api/routers/alert";
 import { deliveryRouter } from "@/server/api/routers/delivery";
+import { integrationsRouter } from "@/server/api/routers/integrations";
 import { targetRouter } from "@/server/api/routers/target";
 import { teamsRouter } from "@/server/api/routers/teams";
 import { createCallerFactory, createTRPCRouter } from "@/server/api/trpc";
@@ -12,6 +13,7 @@ import { createCallerFactory, createTRPCRouter } from "@/server/api/trpc";
 export const appRouter = createTRPCRouter({
 	alert: alertRouter,
 	delivery: deliveryRouter,
+	integrations: integrationsRouter,
 	target: targetRouter,
 	teams: teamsRouter,
 });
