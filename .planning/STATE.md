@@ -10,29 +10,29 @@ See: .planning/PROJECT.md (updated 2026-01-24)
 ## Current Position
 
 Phase: 2 of 5 (Alert Ingestion)
-Plan: 2 of 6
+Plan: 3 of 6
 Status: In progress
-Last activity: 2026-01-27 — Completed 02-01-PLAN.md (Database Schema for Integrations & Alerts)
+Last activity: 2026-01-27 — Completed 02-03-PLAN.md (Alert Ingestion Queue & Worker)
 
-Progress: [██░░░░░░░░] 22% (1 of 5 phases complete, 2/6 plans in phase 2)
+Progress: [██░░░░░░░░] 28% (1 of 5 phases complete, 3/6 plans in phase 2)
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 6
-- Average duration: 3.5min
-- Total execution time: 21min
+- Total plans completed: 7
+- Average duration: 3.3min
+- Total execution time: 23min
 
 **By Phase:**
 
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
 | 01-infrastructure-teams | 4/4 | 12min | 3min |
-| 02-alert-ingestion | 2/6 | 9min | 4.5min |
+| 02-alert-ingestion | 3/6 | 11min | 3.7min |
 
 **Recent Trend:**
-- Last 5 plans: 01-03 (2.5min), 01-04 (10min), 02-02 (4min), 02-01 (5min)
-- Trend: Consistent velocity, database/schema tasks slightly longer
+- Last 5 plans: 01-04 (10min), 02-02 (4min), 02-01 (5min), 02-03 (2min)
+- Trend: Consistent velocity, 02-03 was fast execution (queue + worker + audit)
 
 *Updated after each plan completion*
 
@@ -64,6 +64,10 @@ Recent decisions affecting current work:
 - 02-01: Incident key (xxHash64) + dedupWindowHours as deduplication primitives
 - 02-01: State-based alert lifecycle (firing → acknowledged → resolved) instead of boolean flags
 - 02-01: Audit log with nullable actorId supports both user and system actions
+- 02-03: 1s base retry for alert queue (faster than notification queue) due to time sensitivity
+- 02-03: 3 attempts for alert processing (vs 5 for notifications) for faster failure visibility
+- 02-03: Grafana alerts processed individually even when sent as array
+- 02-03: Resolved status updates existing alerts even when deduplicated
 
 ### Pending Todos
 
@@ -84,7 +88,7 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-01-27
-Stopped at: Completed 02-01-PLAN.md (Database Schema for Integrations & Alerts)
+Stopped at: Completed 02-03-PLAN.md (Alert Ingestion Queue & Worker)
 Resume file: None
 
 Config:
