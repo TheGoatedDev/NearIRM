@@ -13,7 +13,7 @@ This roadmap delivers a complete incident response management system from infras
 Decimal phases appear between their surrounding integers in numeric order.
 
 - [x] **Phase 1: Infrastructure & Teams** - Redis/BullMQ foundation and team management
-- [ ] **Phase 2: Alert Ingestion** - Webhook receivers and alert normalization
+- [x] **Phase 2: Alert Ingestion** - Webhook receivers and alert normalization
 - [ ] **Phase 3: Schedules & User Preferences** - On-call rotations and notification preferences
 - [ ] **Phase 4: Notification Policies** - Policy-based alert routing and escalation rules
 - [ ] **Phase 5: Alert Lifecycle & Escalation** - Acknowledgment, auto-resolution, and escalation loop
@@ -52,12 +52,12 @@ Plans:
 **Plans**: 6 plans
 
 Plans:
-- [ ] 02-01-PLAN.md — Database schema (integrations, alerts, audit log)
-- [ ] 02-02-PLAN.md — Core utilities (fingerprint, normalize, schemas)
-- [ ] 02-03-PLAN.md — Alert ingestion queue and worker
-- [ ] 02-04-PLAN.md — Webhook endpoints (Grafana, generic)
-- [ ] 02-05-PLAN.md — Integration management tRPC router
-- [ ] 02-06-PLAN.md — Worker script and phase verification
+- [x] 02-01-PLAN.md — Database schema (integrations, alerts, audit log)
+- [x] 02-02-PLAN.md — Core utilities (fingerprint, normalize, schemas)
+- [x] 02-03-PLAN.md — Alert ingestion queue and worker
+- [x] 02-04-PLAN.md — Webhook endpoints (Grafana, generic)
+- [x] 02-05-PLAN.md — Integration management tRPC router
+- [x] 02-06-PLAN.md — Worker script and phase verification
 
 ### Phase 3: Schedules & User Preferences
 **Goal**: On-call schedules resolve current on-call team, users can configure notification channel preferences
@@ -116,7 +116,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Infrastructure & Teams | 4/4 | ✓ Complete | 2026-01-24 |
-| 2. Alert Ingestion | 0/6 | Planned | - |
+| 2. Alert Ingestion | 6/6 | ✓ Complete | 2026-01-27 |
 | 3. Schedules & User Preferences | 0/TBD | Not started | - |
 | 4. Notification Policies | 0/TBD | Not started | - |
 | 5. Alert Lifecycle & Escalation | 0/TBD | Not started | - |
