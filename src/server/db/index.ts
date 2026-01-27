@@ -3,6 +3,7 @@ import { createPool, type Pool } from "mysql2/promise";
 import { env } from "@/env";
 import * as alertsSchema from "./schema/alerts";
 import * as betterAuthSchema from "./schema/better-auth";
+import * as integrationsSchema from "./schema/integrations";
 import * as notificationsSchema from "./schema/notifications";
 import * as teamsSchema from "./schema/teams";
 
@@ -17,6 +18,7 @@ const globalForDb = globalThis as unknown as {
 export const schema = {
 	...betterAuthSchema,
 	...alertsSchema,
+	...integrationsSchema,
 	...notificationsSchema,
 	...teamsSchema,
 };
