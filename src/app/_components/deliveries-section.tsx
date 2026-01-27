@@ -102,7 +102,7 @@ export function DeliveriesSection({
 						<SelectItem value="all">All alerts</SelectItem>
 						{alertRows.map((alert) => (
 							<SelectItem key={alert.id} value={alert.id}>
-								{alert.title}
+								{alert.alertname}
 							</SelectItem>
 						))}
 					</SelectContent>

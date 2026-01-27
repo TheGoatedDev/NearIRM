@@ -91,8 +91,8 @@ export const deliveryRouter = createTRPCRouter({
 			});
 
 			const payload = {
-				title: alert.title,
-				body: alert.body,
+				title: alert.alertname,
+				body: JSON.stringify(alert.labels),
 				severity: alert.severity,
 				alertId: alert.id,
 				organizationId: alert.organizationId,

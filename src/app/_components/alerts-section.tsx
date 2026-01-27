@@ -1,7 +1,6 @@
 "use client";
 
 import { MoreHorizontal, Plus, Send } from "lucide-react";
-import { useState } from "react";
 import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
@@ -13,15 +12,6 @@ import {
 	DropdownMenuItem,
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import {
-	Select,
-	SelectContent,
-	SelectItem,
-	SelectTrigger,
-	SelectValue,
-} from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
 	Table,
@@ -32,7 +22,6 @@ import {
 	TableRow,
 } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Textarea } from "@/components/ui/textarea";
 import {
 	Tooltip,
 	TooltipContent,
@@ -40,9 +29,10 @@ import {
 } from "@/components/ui/tooltip";
 import { api } from "@/trpc/react";
 
-const severityOptions = ["low", "medium", "high", "critical"] as const;
+const severityOptions = ["info", "low", "medium", "high", "critical"] as const;
 
 const severityColors: Record<(typeof severityOptions)[number], string> = {
+	info: "bg-blue-500/20 text-blue-700 border-blue-500/30",
 	low: "bg-severity-low/20 text-severity-low-foreground border-severity-low/30",
 	medium:
 		"bg-severity-medium/20 text-severity-medium-foreground border-severity-medium/30",
@@ -52,6 +42,7 @@ const severityColors: Record<(typeof severityOptions)[number], string> = {
 };
 
 const severityDescriptions: Record<(typeof severityOptions)[number], string> = {
+	info: "Informational, no action needed",
 	low: "Minor issue, no immediate action needed",
 	medium: "Moderate issue, should be addressed soon",
 	high: "Serious issue, requires prompt attention",
@@ -67,27 +58,10 @@ export function AlertsSection({
 	organizationId,
 	onSelectAlert,
 }: AlertsSectionProps) {
-	const [alertTitle, setAlertTitle] = useState("");
-	const [alertBody, setAlertBody] = useState("");
-	const [alertSeverity, setAlertSeverity] =
-		useState<(typeof severityOptions)[number]>("low");
-
 	const alertsQuery = api.alert.list.useQuery(
 		{ organizationId },
 		{ enabled: Boolean(organizationId) },
 	);
-
-	const createAlert = api.alert.create.useMutation({
-		onSuccess: async () => {
-			await alertsQuery.refetch();
-			setAlertTitle("");
-			setAlertBody("");
-			toast.success("Alert created successfully");
-		},
-		onError: () => {
-			toast.error("Failed to create alert");
-		},
-	});
 
 	const sendAlert = api.delivery.send.useMutation({
 		onSuccess: () => {
@@ -97,16 +71,6 @@ export function AlertsSection({
 			toast.error("Failed to send alert");
 		},
 	});
-
-	const handleCreateAlert = () => {
-		if (!organizationId || !alertTitle || !alertBody) return;
-		createAlert.mutate({
-			organizationId,
-			title: alertTitle,
-			body: alertBody,
-			severity: alertSeverity,
-		});
-	};
 
 	const handleSendAlert = (alertId: string) => {
 		sendAlert.mutate({ organizationId, alertId });
@@ -162,7 +126,7 @@ export function AlertsSection({
 									{alertRows.map((alert) => (
 										<TableRow key={alert.id}>
 											<TableCell className="font-medium">
-												{alert.title}
+												{alert.alertname}
 											</TableCell>
 											<TableCell>
 												<Tooltip>
@@ -213,71 +177,15 @@ export function AlertsSection({
 					</TabsContent>
 
 					<TabsContent className="space-y-4" value="create">
-						<div className="grid gap-4 md:grid-cols-2">
-							<div className="space-y-2">
-								<Label htmlFor="alert-title">Title</Label>
-								<Input
-									id="alert-title"
-									onChange={(e) => setAlertTitle(e.target.value)}
-									placeholder="Database latency spike"
-									value={alertTitle}
-								/>
-							</div>
-							<div className="space-y-2">
-								<Label htmlFor="alert-severity">Severity</Label>
-								<Select
-									onValueChange={(value) =>
-										setAlertSeverity(value as (typeof severityOptions)[number])
-									}
-									value={alertSeverity}
-								>
-									<SelectTrigger id="alert-severity">
-										<SelectValue />
-									</SelectTrigger>
-									<SelectContent>
-										{severityOptions.map((severity) => (
-											<SelectItem key={severity} value={severity}>
-												<div className="flex items-center gap-2">
-													<span
-														className={`h-2 w-2 rounded-full ${
-															severity === "low"
-																? "bg-severity-low"
-																: severity === "medium"
-																	? "bg-severity-medium"
-																	: severity === "high"
-																		? "bg-severity-high"
-																		: "bg-severity-critical"
-														}`}
-													/>
-													{severity}
-												</div>
-											</SelectItem>
-										))}
-									</SelectContent>
-								</Select>
-							</div>
+						<div className="flex flex-col items-center justify-center py-12 text-center">
+							<p className="text-muted-foreground text-lg font-medium">
+								Alerts are created via webhook integrations
+							</p>
+							<p className="text-muted-foreground text-sm mt-2">
+								Configure Grafana or generic webhook integrations to send alerts
+								to this system.
+							</p>
 						</div>
-						<div className="space-y-2">
-							<Label htmlFor="alert-body">Body</Label>
-							<Textarea
-								id="alert-body"
-								onChange={(e) => setAlertBody(e.target.value)}
-								placeholder="Describe the incident..."
-								rows={4}
-								value={alertBody}
-							/>
-						</div>
-						<Button
-							disabled={
-								!organizationId ||
-								!alertTitle ||
-								!alertBody ||
-								createAlert.isPending
-							}
-							onClick={handleCreateAlert}
-						>
-							{createAlert.isPending ? "Creating..." : "Create alert"}
-						</Button>
 					</TabsContent>
 				</CardContent>
 			</Tabs>
