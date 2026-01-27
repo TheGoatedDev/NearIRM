@@ -49,10 +49,15 @@ Plans:
   4. Alert data is parsed and normalized with severity, labels, and source extracted
   5. Alert has severity level assigned (P1-P5 or equivalent)
   6. Alert state changes appear in audit log (who, what, when)
-**Plans**: TBD
+**Plans**: 6 plans
 
 Plans:
-- [ ] TBD during phase planning
+- [ ] 02-01-PLAN.md — Database schema (integrations, alerts, audit log)
+- [ ] 02-02-PLAN.md — Core utilities (fingerprint, normalize, schemas)
+- [ ] 02-03-PLAN.md — Alert ingestion queue and worker
+- [ ] 02-04-PLAN.md — Webhook endpoints (Grafana, generic)
+- [ ] 02-05-PLAN.md — Integration management tRPC router
+- [ ] 02-06-PLAN.md — Worker script and phase verification
 
 ### Phase 3: Schedules & User Preferences
 **Goal**: On-call schedules resolve current on-call team, users can configure notification channel preferences
@@ -111,7 +116,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Infrastructure & Teams | 4/4 | ✓ Complete | 2026-01-24 |
-| 2. Alert Ingestion | 0/TBD | Ready | - |
+| 2. Alert Ingestion | 0/6 | Planned | - |
 | 3. Schedules & User Preferences | 0/TBD | Not started | - |
 | 4. Notification Policies | 0/TBD | Not started | - |
 | 5. Alert Lifecycle & Escalation | 0/TBD | Not started | - |
