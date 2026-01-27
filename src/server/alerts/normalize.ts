@@ -64,7 +64,10 @@ export function normalizeSeverity(
 
   // Fall back to default mapping
   if (normalized in DEFAULT_GENERIC_MAPPING) {
-    return DEFAULT_GENERIC_MAPPING[normalized];
+    const mapped = DEFAULT_GENERIC_MAPPING[normalized];
+    if (mapped !== undefined) {
+      return mapped;
+    }
   }
 
   // Unknown severity - use default
@@ -84,6 +87,6 @@ export function extractGrafanaSeverity(
   customMapping?: Record<string, string> | null
 ): InternalSeverity {
   // Check common severity label keys
-  const severityValue = labels.severity || labels.priority || labels.level;
+  const severityValue: string | undefined = labels.severity || labels.priority || labels.level;
   return normalizeSeverity(severityValue, customMapping);
 }
