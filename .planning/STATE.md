@@ -10,27 +10,28 @@ See: .planning/PROJECT.md (updated 2026-01-24)
 ## Current Position
 
 Phase: 2 of 5 (Alert Ingestion)
-Plan: 0 of TBD (not yet planned)
-Status: Ready to plan
-Last activity: 2026-01-24 — Phase 1 complete
+Plan: 1 of 6 (Core Alert Utilities)
+Status: In progress
+Last activity: 2026-01-27 — Completed 02-02-PLAN.md
 
-Progress: [██░░░░░░░░] 20% (1 of 5 phases complete)
+Progress: [██░░░░░░░░] 20% (1 of 5 phases complete, 1/6 plans in phase 2)
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 4
+- Total plans completed: 5
 - Average duration: 3min
-- Total execution time: 12min
+- Total execution time: 16min
 
 **By Phase:**
 
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
 | 01-infrastructure-teams | 4/4 | 12min | 3min |
+| 02-alert-ingestion | 1/6 | 4min | 4min |
 
 **Recent Trend:**
-- Last 5 plans: 01-01 (3min), 01-02 (2min), 01-03 (2.5min), 01-04 (10min incl verification)
+- Last 5 plans: 01-02 (2min), 01-03 (2.5min), 01-04 (10min), 02-02 (4min)
 - Trend: Consistent velocity
 
 *Updated after each plan completion*
@@ -55,6 +56,10 @@ Recent decisions affecting current work:
 - 01-03: Drizzle transactions for atomic multi-table operations (team + member + audit)
 - 01-03: Helper function pattern for consistent audit log creation
 - 01-03: Admin protection via count queries before removal/demotion
+- 02-02: xxHash64 for incident keys (15x faster than SHA-256 for non-crypto use)
+- 02-02: Sort labels before hashing to ensure order-independent fingerprinting
+- 02-02: Default severity mapping handles common formats (P1-P5, critical/high/medium/low/info)
+- 02-02: Missing or unmapped severity defaults to 'medium'
 
 ### Pending Todos
 
@@ -69,6 +74,6 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-01-24
-Stopped at: Phase 1 complete, ready to plan Phase 2
+Last session: 2026-01-27
+Stopped at: Completed 02-02-PLAN.md (Core Alert Utilities)
 Resume file: None
