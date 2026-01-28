@@ -5,6 +5,7 @@ import { schedules, scheduleLayers, scheduleLayerTeams, scheduleOverrides } from
 import { teams } from "@/server/db/schema/teams";
 import { organization } from "@/server/db/schema/better-auth";
 import { eq } from "drizzle-orm";
+import { createId } from "@paralleldrive/cuid2";
 
 describe("Schedule Resolution", () => {
 	let testOrgId: string;
@@ -17,31 +18,36 @@ describe("Schedule Resolution", () => {
 	beforeEach(async () => {
 		// Create test organization
 		const timestamp = Date.now();
-		const [org] = await db.insert(organization).values({
-			id: "test-org-" + timestamp,
+		const orgId = "test-org-" + timestamp;
+		await db.insert(organization).values({
+			id: orgId,
 			name: "Test Org",
 			slug: "test-org-" + timestamp,
+			createdAt: new Date(),
 		}).execute();
-		testOrgId = org.insertId;
+		testOrgId = orgId;
 
 		// Create test teams
-		const [teamA] = await db.insert(teams).values({
+		teamAId = createId();
+		await db.insert(teams).values({
+			id: teamAId,
 			organizationId: testOrgId,
 			name: "Team A",
 		}).execute();
-		teamAId = teamA.insertId;
 
-		const [teamB] = await db.insert(teams).values({
+		teamBId = createId();
+		await db.insert(teams).values({
+			id: teamBId,
 			organizationId: testOrgId,
 			name: "Team B",
 		}).execute();
-		teamBId = teamB.insertId;
 
-		const [teamC] = await db.insert(teams).values({
+		teamCId = createId();
+		await db.insert(teams).values({
+			id: teamCId,
 			organizationId: testOrgId,
 			name: "Team C",
 		}).execute();
-		teamCId = teamC.insertId;
 	});
 
 	afterEach(async () => {
