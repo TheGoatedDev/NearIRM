@@ -37,9 +37,27 @@ export const userNotificationPreferences = mysqlTable(
 		organizationId: varchar("organization_id", { length: 36 })
 			.notNull()
 			.references(() => organization.id, { onDelete: "cascade" }),
-		standardChannel: notificationChannel.default("push").notNull(),
-		importantChannel: notificationChannel.default("push").notNull(),
-		criticalChannel: notificationChannel.default("push").notNull(),
+		standardChannel: mysqlEnum("standard_channel", [
+			"push",
+			"whatsapp_message",
+			"whatsapp_call",
+		])
+			.default("push")
+			.notNull(),
+		importantChannel: mysqlEnum("important_channel", [
+			"push",
+			"whatsapp_message",
+			"whatsapp_call",
+		])
+			.default("push")
+			.notNull(),
+		criticalChannel: mysqlEnum("critical_channel", [
+			"push",
+			"whatsapp_message",
+			"whatsapp_call",
+		])
+			.default("push")
+			.notNull(),
 		whatsappPhoneNumber: varchar("whatsapp_phone_number", { length: 20 }),
 		whatsappVerified: boolean("whatsapp_verified").default(false).notNull(),
 		createdAt: timestamp("created_at", { fsp: 3 }).defaultNow().notNull(),
