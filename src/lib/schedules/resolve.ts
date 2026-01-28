@@ -47,31 +47,32 @@ export async function getScheduleResolution(
 ): Promise<ScheduleResolution | null> {
 	const queryTime = atTime ?? new Date();
 
-	// 1. Get schedule with active check
+	// 1. Get schedule with layers in one query
 	const schedule = await db.query.schedules.findFirst({
 		where: eq(schedules.id, scheduleId),
+		with: {
+			scheduleLayers: {
+				with: {
+					scheduleLayerTeams: {
+						with: {
+							team: true,
+						},
+						orderBy: (teams, { asc }) => [asc(teams.orderIndex)],
+					},
+				},
+			},
+		},
 	});
 
 	if (!schedule || !schedule.isActive) {
 		return null;
 	}
 
-	// 2. Get layers for this schedule
-	const layers = await db.query.scheduleLayers.findMany({
-		where: eq(scheduleLayers.scheduleId, scheduleId),
-		with: {
-			scheduleLayerTeams: {
-				with: {
-					team: true,
-				},
-				orderBy: (teams, { asc }) => [asc(teams.orderIndex)],
-			},
-		},
-	});
-
-	if (layers.length === 0) {
+	if (!schedule.scheduleLayers || schedule.scheduleLayers.length === 0) {
 		return null;
 	}
+
+	const layers = schedule.scheduleLayers;
 
 	// For now, use first layer (future: support multiple layers)
 	const layer = layers[0];
@@ -80,8 +81,8 @@ export async function getScheduleResolution(
 		return null;
 	}
 
-	// 3. Calculate rotation position
-	const { rotationStartDate, rotationLengthSeconds, handoffTime } = layer;
+	// 2. Calculate rotation position
+	const { rotationStartDate, rotationLengthSeconds } = layer;
 	const teamCount = layer.scheduleLayerTeams.length;
 
 	// Handle queries before rotation starts - return first team
@@ -118,7 +119,7 @@ export async function getScheduleResolution(
 
 	let finalTeamId = baseTeam.teamId;
 
-	// 4. Check for approved overrides
+	// 3. Check for approved overrides
 	const activeOverrides = await db.query.scheduleOverrides.findMany({
 		where: and(
 			eq(scheduleOverrides.scheduleId, scheduleId),
@@ -129,11 +130,11 @@ export async function getScheduleResolution(
 	});
 
 	// Apply override if one exists for the current base team
-	for (const override of activeOverrides) {
-		if (override.originalTeamId === finalTeamId) {
-			finalTeamId = override.replacementTeamId;
-			break; // Use first matching override
-		}
+	const matchingOverride = activeOverrides.find(
+		override => override.originalTeamId === finalTeamId
+	);
+	if (matchingOverride) {
+		finalTeamId = matchingOverride.replacementTeamId;
 	}
 
 	return {
