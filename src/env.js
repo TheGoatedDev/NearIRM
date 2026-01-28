@@ -49,6 +49,11 @@ export const env = createEnv({
 		REDIS_PORT: z.coerce.number().default(6379),
 		REDIS_PASSWORD: z.string().optional(),
 
+		// WhatsApp (optional for graceful degradation)
+		WHATSAPP_ACCESS_TOKEN: z.string().optional(),
+		WHATSAPP_PHONE_NUMBER_ID: z.string().optional(),
+		WHATSAPP_BUSINESS_ACCOUNT_ID: z.string().optional(),
+
 		// Environment
 		NODE_ENV: z
 			.enum(["development", "test", "production"])
@@ -88,6 +93,9 @@ export const env = createEnv({
 		REDIS_HOST: process.env.REDIS_HOST,
 		REDIS_PORT: process.env.REDIS_PORT,
 		REDIS_PASSWORD: process.env.REDIS_PASSWORD,
+		WHATSAPP_ACCESS_TOKEN: process.env.WHATSAPP_ACCESS_TOKEN,
+		WHATSAPP_PHONE_NUMBER_ID: process.env.WHATSAPP_PHONE_NUMBER_ID,
+		WHATSAPP_BUSINESS_ACCOUNT_ID: process.env.WHATSAPP_BUSINESS_ACCOUNT_ID,
 		NEXT_PUBLIC_WEB_PUSH_PUBLIC_KEY:
 			process.env.NEXT_PUBLIC_WEB_PUSH_PUBLIC_KEY,
 		NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY:
