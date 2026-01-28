@@ -10,18 +10,18 @@ See: .planning/PROJECT.md (updated 2026-01-24)
 ## Current Position
 
 Phase: 3 of 5 (Schedules & User Preferences)
-Plan: 5 of 8
+Plan: 6 of 8
 Status: In progress
-Last activity: 2026-01-28 — Completed 03-05-PLAN.md
+Last activity: 2026-01-28 — Completed 03-06-PLAN.md
 
-Progress: [█████████░] 78% (14 of 18 plans complete)
+Progress: [█████████░] 83% (15 of 18 plans complete)
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 14
-- Average duration: 3.6min
-- Total execution time: 50.5min
+- Total plans completed: 15
+- Average duration: 3.7min
+- Total execution time: 55.9min
 
 **By Phase:**
 
@@ -29,11 +29,11 @@ Progress: [█████████░] 78% (14 of 18 plans complete)
 |-------|-------|-------|----------|
 | 01-infrastructure-teams | 4/4 | 12min | 3min |
 | 02-alert-ingestion | 6/6 | 21min | 3.5min |
-| 03-schedules-user-preferences | 4/8 | 17.5min | 4.4min |
+| 03-schedules-user-preferences | 5/8 | 22.9min | 4.6min |
 
 **Recent Trend:**
-- Last 5 plans: 02-06 (5min), 03-01 (4min), 03-03 (4.5min), 03-02 (5min), 03-05 (4min)
-- Trend: Consistent velocity in 4-5 min range for Phase 3 API/schema work
+- Last 5 plans: 03-01 (4min), 03-03 (4.5min), 03-02 (5min), 03-05 (4min), 03-06 (5.4min)
+- Trend: Consistent velocity in 4-5.4 min range for Phase 3 API/schema work
 
 *Updated after each plan completion*
 
@@ -93,6 +93,10 @@ Recent decisions affecting current work:
 - 03-05: Weekly rotation length hardcoded to 604800 seconds (7 days) per Phase 1 decision
 - 03-05: getCurrentOnCall placeholder until 03-04 completes (dependency-aware implementation)
 - 03-05: updateRotation replaces all teams atomically via delete+insert pattern
+- 03-06: E.164 phone number format required for WhatsApp (international compatibility and Meta API requirements)
+- 03-06: Soft validation for unverified WhatsApp numbers (log warning but allow save for better UX)
+- 03-06: Graceful fallback to push when WhatsApp unavailable (ensures notifications always delivered)
+- 03-06: System-wide WhatsApp config check before allowing channel selection (prevents selecting unavailable channels)
 
 ### Pending Todos
 
@@ -123,12 +127,18 @@ None yet.
 - ⚠️ getCurrentOnCall endpoint returns placeholder error until 03-04 done
 - Impact: API structure ready, but on-call lookup not functional yet
 
+**Preferences & Notification Delivery:**
+- ✅ Preferences API complete (03-06) - users can configure channels per severity tier
+- ✅ Channel resolution logic complete with graceful fallback
+- ⚠️ WhatsApp verification flow placeholder (sendVerificationCode/verifyWhatsApp not yet implemented)
+- ⚠️ Test suite incomplete (excluded from typecheck) - needs completion before production
+
 ## Session Continuity
 
-Last session: 2026-01-28T22:31:09Z
-Stopped at: Completed 03-05-PLAN.md
+Last session: 2026-01-28T22:32:13Z
+Stopped at: Completed 03-06-PLAN.md
 Resume file: None
-Next: Continue Phase 3 (03-04, 03-06 through 03-08)
+Next: Continue Phase 3 (03-04, 03-07, 03-08)
 
 Config:
 {
