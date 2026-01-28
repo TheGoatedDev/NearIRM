@@ -12,7 +12,7 @@ See: .planning/PROJECT.md (updated 2026-01-24)
 Phase: 3 of 5 (Schedules & User Preferences)
 Plan: 3 of 8
 Status: In progress
-Last activity: 2026-01-28 — Completed 03-02-PLAN.md
+Last activity: 2026-01-28 — Completed 03-03-PLAN.md
 
 Progress: [█████████░] 72% (13 of 18 plans complete)
 
@@ -99,7 +99,6 @@ None yet.
 **Infrastructure Decision:**
 - Research recommends PostgreSQL + Graphile Worker, but PROJECT.md constraint is "stay on MySQL"
 - Proceeding with MySQL + Redis + BullMQ per user's explicit technical constraint
-- WhatsApp API integration needs research (Business API vs personal WhatsApp)
 
 **Database Setup:**
 - ✅ MySQL running and migrations applied (pnpm db:push)
@@ -109,10 +108,16 @@ None yet.
 - ✅ End-to-end webhook flow verified
 - ⚠️ Fresh migration baseline generated - user needs to apply migration when ready
 
+**WhatsApp Setup:**
+- ✅ WhatsApp Cloud API integration complete (03-03)
+- ⚠️ Requires Meta Business Suite setup before use
+- ⚠️ Template approval needed: alert_notification template must be submitted and approved by Meta
+- ⚠️ Env vars required: WHATSAPP_ACCESS_TOKEN, WHATSAPP_PHONE_NUMBER_ID, WHATSAPP_BUSINESS_ACCOUNT_ID
+
 ## Session Continuity
 
-Last session: 2026-01-28T22:22:07Z
-Stopped at: Completed 03-02-PLAN.md
+Last session: 2026-01-28T22:27:00Z
+Stopped at: Completed 03-03-PLAN.md
 Resume file: None
 Next: Continue Phase 3 (03-04 through 03-08)
 
