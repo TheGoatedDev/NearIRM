@@ -10,18 +10,18 @@ See: .planning/PROJECT.md (updated 2026-01-24)
 ## Current Position
 
 Phase: 3 of 5 (Schedules & User Preferences)
-Plan: 3 of 8
+Plan: 5 of 8
 Status: In progress
-Last activity: 2026-01-28 — Completed 03-03-PLAN.md
+Last activity: 2026-01-28 — Completed 03-05-PLAN.md
 
-Progress: [█████████░] 72% (13 of 18 plans complete)
+Progress: [█████████░] 78% (14 of 18 plans complete)
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 13
-- Average duration: 3.4min
-- Total execution time: 46.5min
+- Total plans completed: 14
+- Average duration: 3.6min
+- Total execution time: 50.5min
 
 **By Phase:**
 
@@ -29,11 +29,11 @@ Progress: [█████████░] 72% (13 of 18 plans complete)
 |-------|-------|-------|----------|
 | 01-infrastructure-teams | 4/4 | 12min | 3min |
 | 02-alert-ingestion | 6/6 | 21min | 3.5min |
-| 03-schedules-user-preferences | 3/8 | 13.5min | 4.5min |
+| 03-schedules-user-preferences | 4/8 | 17.5min | 4.4min |
 
 **Recent Trend:**
-- Last 5 plans: 02-05 (3min), 02-06 (5min), 03-01 (4min), 03-03 (4.5min), 03-02 (5min)
-- Trend: Consistent velocity in 3-5 min range, Phase 3 slightly higher due to schema work
+- Last 5 plans: 02-06 (5min), 03-01 (4min), 03-03 (4.5min), 03-02 (5min), 03-05 (4min)
+- Trend: Consistent velocity in 4-5 min range for Phase 3 API/schema work
 
 *Updated after each plan completion*
 
@@ -89,6 +89,10 @@ Recent decisions affecting current work:
 - 03-02: Inline enum definitions to avoid Drizzle ORM column name collision
 - 03-02: WhatsApp phone in E.164 format (varchar 20) for international compatibility
 - 03-02: Default channel is 'push' for all tiers (safe fallback)
+- 03-05: Use Intl.supportedValuesOf for timezone validation (always up-to-date with runtime)
+- 03-05: Weekly rotation length hardcoded to 604800 seconds (7 days) per Phase 1 decision
+- 03-05: getCurrentOnCall placeholder until 03-04 completes (dependency-aware implementation)
+- 03-05: updateRotation replaces all teams atomically via delete+insert pattern
 
 ### Pending Todos
 
@@ -114,12 +118,17 @@ None yet.
 - ⚠️ Template approval needed: alert_notification template must be submitted and approved by Meta
 - ⚠️ Env vars required: WHATSAPP_ACCESS_TOKEN, WHATSAPP_PHONE_NUMBER_ID, WHATSAPP_BUSINESS_ACCOUNT_ID
 
+**Schedule Resolution:**
+- ⚠️ Plan 03-04 not yet complete - schedule resolution algorithm needed
+- ⚠️ getCurrentOnCall endpoint returns placeholder error until 03-04 done
+- Impact: API structure ready, but on-call lookup not functional yet
+
 ## Session Continuity
 
-Last session: 2026-01-28T22:27:00Z
-Stopped at: Completed 03-03-PLAN.md
+Last session: 2026-01-28T22:31:09Z
+Stopped at: Completed 03-05-PLAN.md
 Resume file: None
-Next: Continue Phase 3 (03-04 through 03-08)
+Next: Continue Phase 3 (03-04, 03-06 through 03-08)
 
 Config:
 {
