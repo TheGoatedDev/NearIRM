@@ -3,7 +3,7 @@ import { getCurrentOnCallTeam, getScheduleResolution } from "./resolve";
 import { db } from "@/server/db";
 import { schedules, scheduleLayers, scheduleLayerTeams, scheduleOverrides } from "@/server/db/schema/schedules";
 import { teams } from "@/server/db/schema/teams";
-import { organization } from "@/server/db/schema/better-auth";
+import { organization, user } from "@/server/db/schema/better-auth";
 import { eq } from "drizzle-orm";
 import { createId } from "@paralleldrive/cuid2";
 
@@ -14,6 +14,7 @@ describe("Schedule Resolution", () => {
 	let teamAId: string;
 	let teamBId: string;
 	let teamCId: string;
+	let testUserId: string;
 
 	beforeEach(async () => {
 		// Create test organization
@@ -26,6 +27,17 @@ describe("Schedule Resolution", () => {
 			createdAt: new Date(),
 		}).execute();
 		testOrgId = orgId;
+
+		// Create test user for overrides
+		testUserId = createId();
+		await db.insert(user).values({
+			id: testUserId,
+			name: "Test User",
+			email: `test-${timestamp}@example.com`,
+			emailVerified: false,
+			createdAt: new Date(),
+			updatedAt: new Date(),
+		}).execute();
 
 		// Create test teams
 		teamAId = createId();
@@ -60,41 +72,46 @@ describe("Schedule Resolution", () => {
 	describe("getCurrentOnCallTeam", () => {
 		test("returns null for inactive schedule", async () => {
 			// Create inactive schedule
-			const [schedule] = await db.insert(schedules).values({
+			testScheduleId = createId();
+			await db.insert(schedules).values({
+				id: testScheduleId,
 				organizationId: testOrgId,
 				name: "Inactive Schedule",
 				timezone: "America/New_York",
 				isActive: false,
 			}).execute();
-			testScheduleId = schedule.insertId;
 
 			const result = await getCurrentOnCallTeam(testScheduleId);
 			expect(result).toBeNull();
 		});
 
 		test("returns null for schedule with no layers", async () => {
-			const [schedule] = await db.insert(schedules).values({
+			testScheduleId = createId();
+			await db.insert(schedules).values({
+				id: testScheduleId,
 				organizationId: testOrgId,
 				name: "Empty Schedule",
 				timezone: "America/New_York",
 				isActive: true,
 			}).execute();
-			testScheduleId = schedule.insertId;
 
 			const result = await getCurrentOnCallTeam(testScheduleId);
 			expect(result).toBeNull();
 		});
 
 		test("returns null for schedule with no teams", async () => {
-			const [schedule] = await db.insert(schedules).values({
+			testScheduleId = createId();
+			await db.insert(schedules).values({
+				id: testScheduleId,
 				organizationId: testOrgId,
 				name: "No Teams Schedule",
 				timezone: "America/New_York",
 				isActive: true,
 			}).execute();
-			testScheduleId = schedule.insertId;
 
-			const [layer] = await db.insert(scheduleLayers).values({
+			testLayerId = createId();
+			await db.insert(scheduleLayers).values({
+				id: testLayerId,
 				scheduleId: testScheduleId,
 				name: "Primary Layer",
 				rotationType: "weekly",
@@ -102,7 +119,6 @@ describe("Schedule Resolution", () => {
 				rotationLengthSeconds: 7 * 24 * 60 * 60, // 1 week
 				handoffTime: "09:00:00",
 			}).execute();
-			testLayerId = layer.insertId;
 
 			const result = await getCurrentOnCallTeam(testScheduleId);
 			expect(result).toBeNull();
@@ -111,15 +127,18 @@ describe("Schedule Resolution", () => {
 		test("returns first team when queried before rotation start", async () => {
 			const rotationStart = new Date("2026-02-01T09:00:00Z");
 
-			const [schedule] = await db.insert(schedules).values({
+			testScheduleId = createId();
+			await db.insert(schedules).values({
+				id: testScheduleId,
 				organizationId: testOrgId,
 				name: "Future Schedule",
 				timezone: "America/New_York",
 				isActive: true,
 			}).execute();
-			testScheduleId = schedule.insertId;
 
-			const [layer] = await db.insert(scheduleLayers).values({
+			testLayerId = createId();
+			await db.insert(scheduleLayers).values({
+				id: testLayerId,
 				scheduleId: testScheduleId,
 				name: "Primary Layer",
 				rotationType: "weekly",
@@ -127,7 +146,6 @@ describe("Schedule Resolution", () => {
 				rotationLengthSeconds: 7 * 24 * 60 * 60,
 				handoffTime: "09:00:00",
 			}).execute();
-			testLayerId = layer.insertId;
 
 			await db.insert(scheduleLayerTeams).values([
 				{ layerId: testLayerId, teamId: teamAId, orderIndex: 0 },
@@ -145,15 +163,18 @@ describe("Schedule Resolution", () => {
 			// Rotation starts Monday Jan 6, 2026 at 9:00 AM ET (14:00 UTC)
 			const rotationStart = new Date("2026-01-06T14:00:00Z");
 
-			const [schedule] = await db.insert(schedules).values({
+			testScheduleId = createId();
+			await db.insert(schedules).values({
+				id: testScheduleId,
 				organizationId: testOrgId,
 				name: "Weekly Rotation",
 				timezone: "America/New_York",
 				isActive: true,
 			}).execute();
-			testScheduleId = schedule.insertId;
 
-			const [layer] = await db.insert(scheduleLayers).values({
+			testLayerId = createId();
+			await db.insert(scheduleLayers).values({
+				id: testLayerId,
 				scheduleId: testScheduleId,
 				name: "Primary Layer",
 				rotationType: "weekly",
@@ -161,7 +182,6 @@ describe("Schedule Resolution", () => {
 				rotationLengthSeconds: 7 * 24 * 60 * 60, // 1 week
 				handoffTime: "09:00:00",
 			}).execute();
-			testLayerId = layer.insertId;
 
 			await db.insert(scheduleLayerTeams).values([
 				{ layerId: testLayerId, teamId: teamAId, orderIndex: 0 },
@@ -182,15 +202,18 @@ describe("Schedule Resolution", () => {
 			// Rotation starts Monday Jan 6, 2026 at 9:00 AM ET
 			const rotationStart = new Date("2026-01-06T14:00:00Z");
 
-			const [schedule] = await db.insert(schedules).values({
+			testScheduleId = createId();
+			await db.insert(schedules).values({
+				id: testScheduleId,
 				organizationId: testOrgId,
 				name: "Boundary Test",
 				timezone: "America/New_York",
 				isActive: true,
 			}).execute();
-			testScheduleId = schedule.insertId;
 
-			const [layer] = await db.insert(scheduleLayers).values({
+			testLayerId = createId();
+			await db.insert(scheduleLayers).values({
+				id: testLayerId,
 				scheduleId: testScheduleId,
 				name: "Primary Layer",
 				rotationType: "weekly",
@@ -198,7 +221,6 @@ describe("Schedule Resolution", () => {
 				rotationLengthSeconds: 7 * 24 * 60 * 60,
 				handoffTime: "09:00:00",
 			}).execute();
-			testLayerId = layer.insertId;
 
 			await db.insert(scheduleLayerTeams).values([
 				{ layerId: testLayerId, teamId: teamAId, orderIndex: 0 },
@@ -218,15 +240,18 @@ describe("Schedule Resolution", () => {
 			// Rotation starts before DST: Monday March 2, 2026 at 9:00 AM ET (14:00 UTC)
 			const rotationStart = new Date("2026-03-02T14:00:00Z");
 
-			const [schedule] = await db.insert(schedules).values({
+			testScheduleId = createId();
+			await db.insert(schedules).values({
+				id: testScheduleId,
 				organizationId: testOrgId,
 				name: "DST Spring Test",
 				timezone: "America/New_York",
 				isActive: true,
 			}).execute();
-			testScheduleId = schedule.insertId;
 
-			const [layer] = await db.insert(scheduleLayers).values({
+			testLayerId = createId();
+			await db.insert(scheduleLayers).values({
+				id: testLayerId,
 				scheduleId: testScheduleId,
 				name: "Primary Layer",
 				rotationType: "weekly",
@@ -234,7 +259,6 @@ describe("Schedule Resolution", () => {
 				rotationLengthSeconds: 7 * 24 * 60 * 60,
 				handoffTime: "09:00:00",
 			}).execute();
-			testLayerId = layer.insertId;
 
 			await db.insert(scheduleLayerTeams).values([
 				{ layerId: testLayerId, teamId: teamAId, orderIndex: 0 },
@@ -255,15 +279,18 @@ describe("Schedule Resolution", () => {
 		test("returns full resolution with shift times and next handoff", async () => {
 			const rotationStart = new Date("2026-01-06T14:00:00Z");
 
-			const [schedule] = await db.insert(schedules).values({
+			testScheduleId = createId();
+			await db.insert(schedules).values({
+				id: testScheduleId,
 				organizationId: testOrgId,
 				name: "Full Resolution Test",
 				timezone: "America/New_York",
 				isActive: true,
 			}).execute();
-			testScheduleId = schedule.insertId;
 
-			const [layer] = await db.insert(scheduleLayers).values({
+			testLayerId = createId();
+			await db.insert(scheduleLayers).values({
+				id: testLayerId,
 				scheduleId: testScheduleId,
 				name: "Primary Layer",
 				rotationType: "weekly",
@@ -271,7 +298,6 @@ describe("Schedule Resolution", () => {
 				rotationLengthSeconds: 7 * 24 * 60 * 60,
 				handoffTime: "09:00:00",
 			}).execute();
-			testLayerId = layer.insertId;
 
 			await db.insert(scheduleLayerTeams).values([
 				{ layerId: testLayerId, teamId: teamAId, orderIndex: 0 },
@@ -294,13 +320,14 @@ describe("Schedule Resolution", () => {
 		});
 
 		test("returns null for inactive schedule", async () => {
-			const [schedule] = await db.insert(schedules).values({
+			testScheduleId = createId();
+			await db.insert(schedules).values({
+				id: testScheduleId,
 				organizationId: testOrgId,
 				name: "Inactive",
 				timezone: "America/New_York",
 				isActive: false,
 			}).execute();
-			testScheduleId = schedule.insertId;
 
 			const result = await getScheduleResolution(testScheduleId);
 			expect(result).toBeNull();
@@ -311,15 +338,18 @@ describe("Schedule Resolution", () => {
 		test("approved override takes precedence over base rotation", async () => {
 			const rotationStart = new Date("2026-01-06T14:00:00Z");
 
-			const [schedule] = await db.insert(schedules).values({
+			testScheduleId = createId();
+			await db.insert(schedules).values({
+				id: testScheduleId,
 				organizationId: testOrgId,
 				name: "Override Test",
 				timezone: "America/New_York",
 				isActive: true,
 			}).execute();
-			testScheduleId = schedule.insertId;
 
-			const [layer] = await db.insert(scheduleLayers).values({
+			testLayerId = createId();
+			await db.insert(scheduleLayers).values({
+				id: testLayerId,
 				scheduleId: testScheduleId,
 				name: "Primary Layer",
 				rotationType: "weekly",
@@ -327,7 +357,6 @@ describe("Schedule Resolution", () => {
 				rotationLengthSeconds: 7 * 24 * 60 * 60,
 				handoffTime: "09:00:00",
 			}).execute();
-			testLayerId = layer.insertId;
 
 			await db.insert(scheduleLayerTeams).values([
 				{ layerId: testLayerId, teamId: teamAId, orderIndex: 0 },
@@ -336,7 +365,7 @@ describe("Schedule Resolution", () => {
 
 			// Create approved override for Team A -> Team C during Jan 7-9
 			// Fake user ID for test
-			const fakeUserId = "test-user-123";
+			
 			await db.insert(scheduleOverrides).values({
 				scheduleId: testScheduleId,
 				originalTeamId: teamAId,
@@ -344,8 +373,8 @@ describe("Schedule Resolution", () => {
 				startTime: new Date("2026-01-07T05:00:00Z"), // Jan 7 midnight ET
 				endTime: new Date("2026-01-09T05:00:00Z"), // Jan 9 midnight ET
 				reason: "Coverage swap",
-				requestedBy: fakeUserId,
-				approvedBy: fakeUserId,
+				requestedBy: testUserId,
+				approvedBy: testUserId,
 				status: "approved",
 			}).execute();
 
@@ -360,15 +389,18 @@ describe("Schedule Resolution", () => {
 		test("pending override is ignored", async () => {
 			const rotationStart = new Date("2026-01-06T14:00:00Z");
 
-			const [schedule] = await db.insert(schedules).values({
+			testScheduleId = createId();
+			await db.insert(schedules).values({
+				id: testScheduleId,
 				organizationId: testOrgId,
 				name: "Pending Override Test",
 				timezone: "America/New_York",
 				isActive: true,
 			}).execute();
-			testScheduleId = schedule.insertId;
 
-			const [layer] = await db.insert(scheduleLayers).values({
+			testLayerId = createId();
+			await db.insert(scheduleLayers).values({
+				id: testLayerId,
 				scheduleId: testScheduleId,
 				name: "Primary Layer",
 				rotationType: "weekly",
@@ -376,7 +408,6 @@ describe("Schedule Resolution", () => {
 				rotationLengthSeconds: 7 * 24 * 60 * 60,
 				handoffTime: "09:00:00",
 			}).execute();
-			testLayerId = layer.insertId;
 
 			await db.insert(scheduleLayerTeams).values([
 				{ layerId: testLayerId, teamId: teamAId, orderIndex: 0 },
@@ -384,7 +415,7 @@ describe("Schedule Resolution", () => {
 			]).execute();
 
 			// Create pending override
-			const fakeUserId = "test-user-123";
+			
 			await db.insert(scheduleOverrides).values({
 				scheduleId: testScheduleId,
 				originalTeamId: teamAId,
@@ -392,7 +423,7 @@ describe("Schedule Resolution", () => {
 				startTime: new Date("2026-01-07T05:00:00Z"),
 				endTime: new Date("2026-01-09T05:00:00Z"),
 				reason: "Coverage swap",
-				requestedBy: fakeUserId,
+				requestedBy: testUserId,
 				status: "pending", // Not approved
 			}).execute();
 
@@ -407,15 +438,18 @@ describe("Schedule Resolution", () => {
 		test("rejected override is ignored", async () => {
 			const rotationStart = new Date("2026-01-06T14:00:00Z");
 
-			const [schedule] = await db.insert(schedules).values({
+			testScheduleId = createId();
+			await db.insert(schedules).values({
+				id: testScheduleId,
 				organizationId: testOrgId,
 				name: "Rejected Override Test",
 				timezone: "America/New_York",
 				isActive: true,
 			}).execute();
-			testScheduleId = schedule.insertId;
 
-			const [layer] = await db.insert(scheduleLayers).values({
+			testLayerId = createId();
+			await db.insert(scheduleLayers).values({
+				id: testLayerId,
 				scheduleId: testScheduleId,
 				name: "Primary Layer",
 				rotationType: "weekly",
@@ -423,7 +457,6 @@ describe("Schedule Resolution", () => {
 				rotationLengthSeconds: 7 * 24 * 60 * 60,
 				handoffTime: "09:00:00",
 			}).execute();
-			testLayerId = layer.insertId;
 
 			await db.insert(scheduleLayerTeams).values([
 				{ layerId: testLayerId, teamId: teamAId, orderIndex: 0 },
@@ -431,7 +464,7 @@ describe("Schedule Resolution", () => {
 			]).execute();
 
 			// Create rejected override
-			const fakeUserId = "test-user-123";
+			
 			await db.insert(scheduleOverrides).values({
 				scheduleId: testScheduleId,
 				originalTeamId: teamAId,
@@ -439,8 +472,8 @@ describe("Schedule Resolution", () => {
 				startTime: new Date("2026-01-07T05:00:00Z"),
 				endTime: new Date("2026-01-09T05:00:00Z"),
 				reason: "Coverage swap",
-				requestedBy: fakeUserId,
-				approvedBy: fakeUserId,
+				requestedBy: testUserId,
+				approvedBy: testUserId,
 				status: "rejected",
 			}).execute();
 
