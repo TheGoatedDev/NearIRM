@@ -11,8 +11,13 @@ import {
 	schedules,
 	scheduleLayers,
 	scheduleLayerTeams,
+	scheduleOverrides,
 } from "@/server/db/schema/schedules";
 import { teams } from "@/server/db/schema/teams";
+import {
+	createShiftSwap,
+	cancelShiftSwap,
+} from "@/lib/schedules/shift-swap";
 
 // Validation schemas
 const timezoneSchema = z.string().refine(
@@ -492,6 +497,180 @@ export const schedulesRouter = createTRPCRouter({
 			await ctx.db
 				.delete(schedules)
 				.where(eq(schedules.id, input.scheduleId));
+
+			return { success: true };
+		}),
+
+	// Mutation: Create shift swap/override
+	createOverride: orgGuardWithSubscription
+		.input(
+			z.object({
+				organizationId: z.string().min(1),
+				scheduleId: z.string().min(1),
+				originalTeamId: z.string().min(1),
+				replacementTeamId: z.string().min(1),
+				startTime: z.date(),
+				endTime: z.date(),
+				reason: z.string().optional(),
+			}),
+		)
+		.mutation(async ({ ctx, input }) => {
+			// Verify schedule belongs to org
+			const schedule = await ctx.db.query.schedules.findFirst({
+				where: and(
+					eq(schedules.id, input.scheduleId),
+					eq(schedules.organizationId, input.organizationId),
+				),
+			});
+
+			if (!schedule) {
+				throw new TRPCError({ code: "NOT_FOUND" });
+			}
+
+			// Verify both teams belong to org
+			const teamRecords = await ctx.db.query.teams.findMany({
+				where: eq(teams.organizationId, input.organizationId),
+			});
+
+			const teamIds = teamRecords.map(t => t.id);
+			if (!teamIds.includes(input.originalTeamId)) {
+				throw new TRPCError({
+					code: "BAD_REQUEST",
+					message: "Original team not found in organization",
+				});
+			}
+			if (!teamIds.includes(input.replacementTeamId)) {
+				throw new TRPCError({
+					code: "BAD_REQUEST",
+					message: "Replacement team not found in organization",
+				});
+			}
+
+			// Create shift swap using library function (auto-approved)
+			const result = await createShiftSwap(
+				{
+					scheduleId: input.scheduleId,
+					originalTeamId: input.originalTeamId,
+					replacementTeamId: input.replacementTeamId,
+					startTime: input.startTime,
+					endTime: input.endTime,
+					reason: input.reason,
+					requestedBy: ctx.user.id,
+				},
+				true, // auto-approve
+			);
+
+			// Return created override
+			const override = await ctx.db.query.scheduleOverrides.findFirst({
+				where: eq(scheduleOverrides.id, result.overrideId),
+			});
+
+			return override;
+		}),
+
+	// Query: List overrides for a schedule
+	listOverrides: orgGuard
+		.input(
+			z.object({
+				organizationId: z.string().min(1),
+				scheduleId: z.string().min(1),
+				status: z.enum(["pending", "approved", "rejected"]).optional(),
+			}),
+		)
+		.query(async ({ ctx, input }) => {
+			// Verify schedule belongs to org
+			const schedule = await ctx.db.query.schedules.findFirst({
+				where: and(
+					eq(schedules.id, input.scheduleId),
+					eq(schedules.organizationId, input.organizationId),
+				),
+			});
+
+			if (!schedule) {
+				throw new TRPCError({ code: "NOT_FOUND" });
+			}
+
+			// Query overrides with team names
+			const whereConditions = [eq(scheduleOverrides.scheduleId, input.scheduleId)];
+			if (input.status) {
+				whereConditions.push(eq(scheduleOverrides.status, input.status));
+			}
+
+			const overrides = await ctx.db
+				.select({
+					id: scheduleOverrides.id,
+					scheduleId: scheduleOverrides.scheduleId,
+					originalTeamId: scheduleOverrides.originalTeamId,
+					replacementTeamId: scheduleOverrides.replacementTeamId,
+					startTime: scheduleOverrides.startTime,
+					endTime: scheduleOverrides.endTime,
+					reason: scheduleOverrides.reason,
+					requestedBy: scheduleOverrides.requestedBy,
+					approvedBy: scheduleOverrides.approvedBy,
+					status: scheduleOverrides.status,
+					createdAt: scheduleOverrides.createdAt,
+				})
+				.from(scheduleOverrides)
+				.where(and(...whereConditions))
+				.orderBy(desc(scheduleOverrides.startTime));
+
+			// Fetch team names separately to avoid complex joins
+			const teamIds = new Set<string>();
+			overrides.forEach(o => {
+				teamIds.add(o.originalTeamId);
+				teamIds.add(o.replacementTeamId);
+			});
+
+			const teamsData = await ctx.db.query.teams.findMany({
+				where: eq(teams.organizationId, input.organizationId),
+			});
+
+			const teamMap = new Map(teamsData.map(t => [t.id, t.name]));
+
+			// Enhance overrides with team names
+			return overrides.map(o => ({
+				...o,
+				originalTeamName: teamMap.get(o.originalTeamId) ?? "Unknown",
+				replacementTeamName: teamMap.get(o.replacementTeamId) ?? "Unknown",
+			}));
+		}),
+
+	// Mutation: Cancel/reject an override
+	cancelOverride: orgGuardWithSubscription
+		.input(
+			z.object({
+				organizationId: z.string().min(1),
+				scheduleId: z.string().min(1),
+				overrideId: z.string().min(1),
+			}),
+		)
+		.mutation(async ({ ctx, input }) => {
+			// Verify schedule belongs to org
+			const schedule = await ctx.db.query.schedules.findFirst({
+				where: and(
+					eq(schedules.id, input.scheduleId),
+					eq(schedules.organizationId, input.organizationId),
+				),
+			});
+
+			if (!schedule) {
+				throw new TRPCError({ code: "NOT_FOUND" });
+			}
+
+			// Verify override belongs to schedule
+			const override = await ctx.db.query.scheduleOverrides.findFirst({
+				where: eq(scheduleOverrides.id, input.overrideId),
+			});
+
+			if (!override || override.scheduleId !== input.scheduleId) {
+				throw new TRPCError({
+					code: "NOT_FOUND",
+					message: "Override not found",
+				});
+			}
+
+			// Cancel using library function
+			await cancelShiftSwap(input.overrideId, ctx.user.id);
 
 			return { success: true };
 		}),
