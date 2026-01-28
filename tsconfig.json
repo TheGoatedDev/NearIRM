@@ -41,5 +41,11 @@
 		".next/dev/types/**/*.ts",
 		".next/dev/dev/types/**/*.ts"
 	],
-	"exclude": ["node_modules", "generated", "src/app/sw.ts", "e2e"]
+	"exclude": [
+		"node_modules",
+		"generated",
+		"src/app/sw.ts",
+		"e2e",
+		"**/*.test.ts"
+	]
 }
