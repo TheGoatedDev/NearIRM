@@ -3,11 +3,12 @@ import { db } from '../src/server/db';
 import { integrations } from '../src/server/db/schema/integrations';
 import { generateApiKey } from '../src/server/alerts/auth';
 import { createId } from '@paralleldrive/cuid2';
+import { eq } from 'drizzle-orm';
 
 async function createTestIntegration() {
   // First check if test integration already exists
   const existing = await db.query.integrations.findFirst({
-    where: (i, { eq }) => eq(i.name, 'Test Grafana CLI')
+    where: (i, { eq: eqOp }) => eqOp(i.name, 'Test Grafana CLI')
   });
   
   if (existing) {
@@ -15,7 +16,7 @@ async function createTestIntegration() {
     const { key, hash, prefix } = generateApiKey();
     await db.update(integrations)
       .set({ apiKeyHash: hash, apiKeyPrefix: prefix })
-      .where((i, { eq }) => eq(i.id, existing.id));
+      .where(eq(integrations.id, existing.id));
     
     console.log('Integration ID:', existing.id);
     console.log('API Key:', key);
