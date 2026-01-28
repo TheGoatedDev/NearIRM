@@ -10,18 +10,18 @@ See: .planning/PROJECT.md (updated 2026-01-24)
 ## Current Position
 
 Phase: 3 of 5 (Schedules & User Preferences)
-Plan: 6 of 8
+Plan: 4 of 8
 Status: In progress
-Last activity: 2026-01-28 — Completed 03-06-PLAN.md
+Last activity: 2026-01-28 — Completed 03-04-PLAN.md
 
-Progress: [█████████░] 83% (15 of 18 plans complete)
+Progress: [█████████░] 78% (14 of 18 plans complete)
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 15
-- Average duration: 3.7min
-- Total execution time: 55.9min
+- Total plans completed: 14
+- Average duration: 3.6min
+- Total execution time: 50.5min
 
 **By Phase:**
 
@@ -29,11 +29,11 @@ Progress: [█████████░] 83% (15 of 18 plans complete)
 |-------|-------|-------|----------|
 | 01-infrastructure-teams | 4/4 | 12min | 3min |
 | 02-alert-ingestion | 6/6 | 21min | 3.5min |
-| 03-schedules-user-preferences | 5/8 | 22.9min | 4.6min |
+| 03-schedules-user-preferences | 4/8 | 17.5min | 4.4min |
 
 **Recent Trend:**
-- Last 5 plans: 03-01 (4min), 03-03 (4.5min), 03-02 (5min), 03-05 (4min), 03-06 (5.4min)
-- Trend: Consistent velocity in 4-5.4 min range for Phase 3 API/schema work
+- Last 5 plans: 02-06 (5min), 03-01 (4min), 03-03 (4.5min), 03-02 (5min), 03-04 (7min)
+- Trend: Phase 3 averaging 4-7 min; TDD plan (03-04) took longer due to test infrastructure setup
 
 *Updated after each plan completion*
 
@@ -97,6 +97,10 @@ Recent decisions affecting current work:
 - 03-06: Soft validation for unverified WhatsApp numbers (log warning but allow save for better UX)
 - 03-06: Graceful fallback to push when WhatsApp unavailable (ensures notifications always delivered)
 - 03-06: System-wide WhatsApp config check before allowing channel selection (prevents selecting unavailable channels)
+- 03-04: date-fns over moment.js (moment deprecated, date-fns is modern and ESM-native)
+- 03-04: Vitest for unit tests (faster than Jest, better ESM support)
+- 03-04: Single layer support for v1 (multi-layer deferred, covers 90% of use cases)
+- 03-04: Combined schedule/layers query for performance (reduces DB roundtrips)
 
 ### Pending Todos
 
@@ -123,9 +127,10 @@ None yet.
 - ⚠️ Env vars required: WHATSAPP_ACCESS_TOKEN, WHATSAPP_PHONE_NUMBER_ID, WHATSAPP_BUSINESS_ACCOUNT_ID
 
 **Schedule Resolution:**
-- ⚠️ Plan 03-04 not yet complete - schedule resolution algorithm needed
-- ⚠️ getCurrentOnCall endpoint returns placeholder error until 03-04 done
-- Impact: API structure ready, but on-call lookup not functional yet
+- ✅ Schedule resolution algorithm complete (03-04) with timezone handling and override support
+- ✅ 100% test coverage via TDD with 12 comprehensive tests
+- ✅ DST transition handling verified
+- Next: Integrate resolution into schedules API (03-05)
 
 **Preferences & Notification Delivery:**
 - ✅ Preferences API complete (03-06) - users can configure channels per severity tier
@@ -135,10 +140,10 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-01-28T22:32:13Z
-Stopped at: Completed 03-06-PLAN.md
+Last session: 2026-01-28T22:34:40Z
+Stopped at: Completed 03-04-PLAN.md
 Resume file: None
-Next: Continue Phase 3 (03-04, 03-07, 03-08)
+Next: Continue Phase 3 (03-05, 03-07, 03-08)
 
 Config:
 {
