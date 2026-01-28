@@ -1,0 +1,240 @@
+import { createId } from "@paralleldrive/cuid2";
+import { TRPCError } from "@trpc/server";
+import { eq, and } from "drizzle-orm";
+import { z } from "zod";
+import {
+	orgGuard,
+	orgGuardWithSubscription,
+} from "@/server/api/routers/org-guard";
+import { createTRPCRouter } from "@/server/api/trpc";
+import { userNotificationPreferences } from "@/server/db/schema/preferences";
+import { resolveNotificationChannel } from "@/lib/preferences";
+import { isWhatsAppConfigured } from "@/lib/whatsapp";
+
+// Validation schemas
+const channelSchema = z.enum(["push", "whatsapp_message", "whatsapp_call"]);
+const phoneNumberSchema = z
+	.string()
+	.regex(/^\+[1-9]\d{1,14}$/, "Phone number must be in E.164 format")
+	.optional();
+const severitySchema = z.enum(["standard", "important", "critical"]);
+
+export const preferencesRouter = createTRPCRouter({
+	// Query: Get current user's notification preferences for org
+	get: orgGuard.query(async ({ ctx, input }) => {
+		const preferences =
+			await ctx.db.query.userNotificationPreferences.findFirst({
+				where: and(
+					eq(userNotificationPreferences.userId, ctx.user.id),
+					eq(
+						userNotificationPreferences.organizationId,
+						input.organizationId,
+					),
+				),
+			});
+
+		return preferences ?? null;
+	}),
+
+	// Query: Resolve which channel to use for notification
+	getChannelForSeverity: orgGuard
+		.input(
+			z.object({
+				organizationId: z.string().min(1),
+				severity: severitySchema,
+			}),
+		)
+		.query(async ({ ctx, input }) => {
+			const resolution = await resolveNotificationChannel(
+				ctx.user.id,
+				input.organizationId,
+				input.severity,
+			);
+
+			return resolution;
+		}),
+
+	// Mutation: Create or update notification preferences
+	update: orgGuardWithSubscription
+		.input(
+			z.object({
+				organizationId: z.string().min(1),
+				standardChannel: channelSchema.optional(),
+				importantChannel: channelSchema.optional(),
+				criticalChannel: channelSchema.optional(),
+				whatsappPhoneNumber: phoneNumberSchema,
+			}),
+		)
+		.mutation(async ({ ctx, input }) => {
+			// Get existing preferences
+			const existing =
+				await ctx.db.query.userNotificationPreferences.findFirst({
+					where: and(
+						eq(userNotificationPreferences.userId, ctx.user.id),
+						eq(
+							userNotificationPreferences.organizationId,
+							input.organizationId,
+						),
+					),
+				});
+
+			// Validate WhatsApp channel requirements
+			const channels = [
+				input.standardChannel,
+				input.importantChannel,
+				input.criticalChannel,
+			];
+			const hasWhatsAppChannel = channels.some(
+				(ch) =>
+					ch === "whatsapp_message" || ch === "whatsapp_call",
+			);
+
+			if (hasWhatsAppChannel) {
+				// Check if WhatsApp is configured system-wide
+				if (!isWhatsAppConfigured()) {
+					throw new TRPCError({
+						code: "BAD_REQUEST",
+						message:
+							"WhatsApp is not configured in the system. Please contact your administrator.",
+					});
+				}
+
+				// Require phone number if using WhatsApp channels
+				const phoneNumber =
+					input.whatsappPhoneNumber ??
+					existing?.whatsappPhoneNumber;
+				if (!phoneNumber) {
+					throw new TRPCError({
+						code: "BAD_REQUEST",
+						message:
+							"WhatsApp phone number is required when selecting WhatsApp channels.",
+					});
+				}
+			}
+
+			// Check if phone number changed
+			const phoneNumberChanged =
+				input.whatsappPhoneNumber !== undefined &&
+				input.whatsappPhoneNumber !== existing?.whatsappPhoneNumber;
+
+			// Build update data
+			const updateData: {
+				standardChannel?:
+					| "push"
+					| "whatsapp_message"
+					| "whatsapp_call";
+				importantChannel?:
+					| "push"
+					| "whatsapp_message"
+					| "whatsapp_call";
+				criticalChannel?:
+					| "push"
+					| "whatsapp_message"
+					| "whatsapp_call";
+				whatsappPhoneNumber?: string | null;
+				whatsappVerified?: boolean;
+			} = {};
+
+			if (input.standardChannel !== undefined) {
+				updateData.standardChannel = input.standardChannel;
+			}
+			if (input.importantChannel !== undefined) {
+				updateData.importantChannel = input.importantChannel;
+			}
+			if (input.criticalChannel !== undefined) {
+				updateData.criticalChannel = input.criticalChannel;
+			}
+			if (input.whatsappPhoneNumber !== undefined) {
+				updateData.whatsappPhoneNumber =
+					input.whatsappPhoneNumber || null;
+			}
+
+			// Reset verification if phone number changed
+			if (phoneNumberChanged) {
+				updateData.whatsappVerified = false;
+			}
+
+			// Soft validation - log warning if phone not verified but allow save
+			if (
+				hasWhatsAppChannel &&
+				existing &&
+				!existing.whatsappVerified &&
+				!phoneNumberChanged
+			) {
+				console.warn(
+					`User ${ctx.user.id} is using WhatsApp channel but phone number is not verified`,
+				);
+			}
+
+			if (existing) {
+				// Update existing preferences
+				await ctx.db
+					.update(userNotificationPreferences)
+					.set(updateData)
+					.where(eq(userNotificationPreferences.id, existing.id));
+
+				// Return updated preferences
+				const updated =
+					await ctx.db.query.userNotificationPreferences.findFirst({
+						where: eq(
+							userNotificationPreferences.id,
+							existing.id,
+						),
+					});
+
+				return updated;
+			} else {
+				// Create new preferences
+				const id = createId();
+				await ctx.db.insert(userNotificationPreferences).values({
+					id,
+					userId: ctx.user.id,
+					organizationId: input.organizationId,
+					standardChannel:
+						input.standardChannel ?? "push",
+					importantChannel:
+						input.importantChannel ?? "push",
+					criticalChannel:
+						input.criticalChannel ?? "push",
+					whatsappPhoneNumber:
+						input.whatsappPhoneNumber ?? null,
+					whatsappVerified: false,
+				});
+
+				// Return created preferences
+				const created =
+					await ctx.db.query.userNotificationPreferences.findFirst({
+						where: eq(userNotificationPreferences.id, id),
+					});
+
+				return created;
+			}
+		}),
+
+	// Mutation: Send WhatsApp verification code (placeholder)
+	sendVerificationCode: orgGuardWithSubscription.mutation(
+		async ({ ctx, input }) => {
+			// TODO: Implement WhatsApp verification flow in future plan
+			return {
+				sent: false,
+				message: "WhatsApp verification not yet implemented",
+			};
+		},
+	),
+
+	// Mutation: Verify WhatsApp number with code (placeholder)
+	verifyWhatsApp: orgGuardWithSubscription
+		.input(
+			z.object({
+				organizationId: z.string().min(1),
+				code: z.string().min(1),
+			}),
+		)
+		.mutation(async ({ ctx, input }) => {
+			// TODO: Implement WhatsApp verification flow in future plan
+			return {
+				verified: false,
+				message: "WhatsApp verification not yet implemented",
+			};
+		}),
+});
