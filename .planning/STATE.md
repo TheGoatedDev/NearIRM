@@ -10,18 +10,18 @@ See: .planning/PROJECT.md (updated 2026-01-24)
 ## Current Position
 
 Phase: 3 of 5 (Schedules & User Preferences)
-Plan: 1 of 8
+Plan: 3 of 8
 Status: In progress
-Last activity: 2026-01-28 — Completed 03-01-PLAN.md
+Last activity: 2026-01-28 — Completed 03-02-PLAN.md
 
-Progress: [█████████░] 61% (11 of 18 plans complete)
+Progress: [█████████░] 72% (13 of 18 plans complete)
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 11
-- Average duration: 3.2min
-- Total execution time: 37min
+- Total plans completed: 13
+- Average duration: 3.4min
+- Total execution time: 46.5min
 
 **By Phase:**
 
@@ -29,11 +29,11 @@ Progress: [█████████░] 61% (11 of 18 plans complete)
 |-------|-------|-------|----------|
 | 01-infrastructure-teams | 4/4 | 12min | 3min |
 | 02-alert-ingestion | 6/6 | 21min | 3.5min |
-| 03-schedules-user-preferences | 1/8 | 4min | 4min |
+| 03-schedules-user-preferences | 3/8 | 13.5min | 4.5min |
 
 **Recent Trend:**
-- Last 5 plans: 02-03 (2min), 02-04 (2.6min), 02-05 (3min), 02-06 (5min), 03-01 (4min)
-- Trend: Consistent velocity, maintaining 2-5 min per plan range
+- Last 5 plans: 02-05 (3min), 02-06 (5min), 03-01 (4min), 03-03 (4.5min), 03-02 (5min)
+- Trend: Consistent velocity in 3-5 min range, Phase 3 slightly higher due to schema work
 
 *Updated after each plan completion*
 
@@ -81,6 +81,14 @@ Recent decisions affecting current work:
 - 03-01: Store handoff time as local time string (HH:MM:SS) in schedule's timezone
 - 03-01: No cascade delete on override team references to preserve shift swap audit trail
 - 03-01: Unique constraint on (layerId, orderIndex) enforces rotation order integrity
+- 03-03: WhatsApp env vars optional for graceful degradation (app works without WhatsApp)
+- 03-03: Template-only messaging for WhatsApp compliance (requires Meta approval)
+- 03-03: Defer WhatsApp calling API to v1.1 (requires Meta partner integration)
+- 03-03: Use @great-detail/whatsapp SDK for type safety over raw Graph API
+- 03-02: Separate enum columns per severity tier (standard/important/critical channels)
+- 03-02: Inline enum definitions to avoid Drizzle ORM column name collision
+- 03-02: WhatsApp phone in E.164 format (varchar 20) for international compatibility
+- 03-02: Default channel is 'push' for all tiers (safe fallback)
 
 ### Pending Todos
 
@@ -97,15 +105,16 @@ None yet.
 - ✅ MySQL running and migrations applied (pnpm db:push)
 - ✅ Phase 2 schema complete (integrations, alerts, alertAuditLog)
 - ✅ Phase 3 schedules schema complete (schedules, scheduleLayers, scheduleLayerTeams, scheduleOverrides)
+- ✅ Phase 3 preferences schema complete (userNotificationPreferences with per-tier channels)
 - ✅ End-to-end webhook flow verified
 - ⚠️ Fresh migration baseline generated - user needs to apply migration when ready
 
 ## Session Continuity
 
-Last session: 2026-01-28T22:20:24Z
-Stopped at: Completed 03-01-PLAN.md
+Last session: 2026-01-28T22:22:07Z
+Stopped at: Completed 03-02-PLAN.md
 Resume file: None
-Next: Continue Phase 3 (03-02 through 03-08)
+Next: Continue Phase 3 (03-04 through 03-08)
 
 Config:
 {
