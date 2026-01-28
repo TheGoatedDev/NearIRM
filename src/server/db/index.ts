@@ -5,6 +5,8 @@ import * as alertsSchema from "./schema/alerts";
 import * as betterAuthSchema from "./schema/better-auth";
 import * as integrationsSchema from "./schema/integrations";
 import * as notificationsSchema from "./schema/notifications";
+import * as preferencesSchema from "./schema/preferences";
+import * as schedulesSchema from "./schema/schedules";
 import * as teamsSchema from "./schema/teams";
 
 /**
@@ -20,6 +22,8 @@ export const schema = {
 	...alertsSchema,
 	...integrationsSchema,
 	...notificationsSchema,
+	...preferencesSchema,
+	...schedulesSchema,
 	...teamsSchema,
 };
 
