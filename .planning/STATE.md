@@ -10,18 +10,18 @@ See: .planning/PROJECT.md (updated 2026-01-24)
 ## Current Position
 
 Phase: 5 of 5 (Alert Lifecycle & Escalation)
-Plan: 3 of 5
+Plan: 4 of 5
 Status: In progress
-Last activity: 2026-01-29 — Completed 05-02-PLAN.md (Acknowledgment Token Generation)
+Last activity: 2026-01-29 — Completed 05-04-PLAN.md (Notification Delivery Worker)
 
-Progress: [██████████░] 100% (26 of 25 plans complete)
+Progress: [██████████░] 100% (27 of 25 plans complete)
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 26
+- Total plans completed: 27
 - Average duration: 3.1min
-- Total execution time: 80.6min
+- Total execution time: 84.8min
 
 **By Phase:**
 
@@ -31,11 +31,11 @@ Progress: [██████████░] 100% (26 of 25 plans complete)
 | 02-alert-ingestion | 6/6 | 21min | 3.5min |
 | 03-schedules-user-preferences | 10/10 | 26.4min | 2.64min |
 | 04-notification-policies | 5/5 | 12.2min | 2.44min |
-| 05-alert-lifecycle-escalation | 3/5 | 9min | 3min |
+| 05-alert-lifecycle-escalation | 4/5 | 13.2min | 3.3min |
 
 **Recent Trend:**
-- Last 5 plans: 04-04 (2min), 04-05 (3min), 05-01 (3min), 05-03 (3min), 05-02 (3min)
-- Trend: Consistent 2-3min execution velocity across all plan types
+- Last 5 plans: 04-05 (3min), 05-01 (3min), 05-03 (3min), 05-02 (3min), 05-04 (4min)
+- Trend: Consistent 3-4min execution velocity, slightly higher for worker implementation
 
 *Updated after each plan completion*
 
@@ -147,6 +147,10 @@ Recent decisions affecting current work:
 - 05-02: Deferred import pattern for scheduleAutoResolution to avoid circular dependency with 05-03 (parallel plan execution)
 - 05-02: BETTER_AUTH_SECRET fallback to 'dev-secret-insecure' for development environments (optional in non-production per env schema)
 - 05-02: Token consumption before transaction to prevent duplicate consumption attempts (idempotent acknowledgment handles already-acknowledged)
+- 05-04: Use BETTER_AUTH_URL for deep link base URL (reuses existing environment variable, consistent with auth flow)
+- 05-04: Delivery status updated inline during send (provides real-time status tracking, handles partial failures gracefully)
+- 05-04: Channel dispatch switch statement for all channels (simple, type-safe, easy to add new channels)
+- 05-04: Provider message ID tracking enables webhook confirmation matching for read receipts
 
 ### Pending Todos
 
@@ -202,16 +206,17 @@ None yet.
 
 **Phase 5 In Progress:**
 - ✅ 05-01 complete: Schema extensions (acknowledgment_tokens, notification_delivery, policy lifecycle config, resolutionQueue)
-- ✅ 05-03 complete: Alert resolution logic (resolveAlert, scheduleAutoResolution, cancelAutoResolution, resolution worker)
 - ✅ 05-02 complete: Acknowledgment token generation and validation (crypto.randomBytes, timing-safe comparison, escalation cancellation)
-- Next: 05-04 (notification worker) and 05-05 (alerts API) remaining
+- ✅ 05-03 complete: Alert resolution logic (resolveAlert, scheduleAutoResolution, cancelAutoResolution, resolution worker)
+- ✅ 05-04 complete: Notification delivery worker (sendNotification, multi-channel dispatch, delivery tracking, notification worker)
+- Next: 05-05 - Acknowledgment endpoint (Wave 3 final plan)
 
 ## Session Continuity
 
-Last session: 2026-01-29T14:50:51Z
-Stopped at: Completed 05-02-PLAN.md (Acknowledgment Token Generation)
+Last session: 2026-01-29T14:51:47Z
+Stopped at: Completed 05-04-PLAN.md (Notification Delivery Worker)
 Resume file: None
-Next: 05-04 - Notification worker with delivery tracking (Wave 2) or 05-05 - Alerts API (Wave 3)
+Next: 05-05 - Acknowledgment endpoint (Wave 3 final plan)
 
 Config:
 {
