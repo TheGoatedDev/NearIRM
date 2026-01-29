@@ -15,7 +15,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 1: Infrastructure & Teams** - Redis/BullMQ foundation and team management
 - [x] **Phase 2: Alert Ingestion** - Webhook receivers and alert normalization
 - [x] **Phase 3: Schedules & User Preferences** - On-call rotations and notification preferences
-- [ ] **Phase 4: Notification Policies** - Policy-based alert routing and escalation rules
+- [x] **Phase 4: Notification Policies** - Policy-based alert routing and escalation rules
 - [ ] **Phase 5: Alert Lifecycle & Escalation** - Acknowledgment, auto-resolution, and escalation loop
 
 ## Phase Details
@@ -99,11 +99,11 @@ Plans:
 **Plans**: 5 plans
 
 Plans:
-- [ ] 04-01-PLAN.md — Database schema (policies, steps, escalations, suppression windows)
-- [ ] 04-02-PLAN.md — Policy matching and suppression checking utilities
-- [ ] 04-03-PLAN.md — Policies tRPC router with CRUD and reordering
-- [ ] 04-04-PLAN.md — Escalation execution worker with BullMQ delayed jobs
-- [ ] 04-05-PLAN.md — Alert-to-policy integration and phase verification
+- [x] 04-01-PLAN.md — Database schema (policies, steps, escalations, suppression windows)
+- [x] 04-02-PLAN.md — Policy matching and suppression checking utilities
+- [x] 04-03-PLAN.md — Policies tRPC router with CRUD and reordering
+- [x] 04-04-PLAN.md — Escalation execution worker with BullMQ delayed jobs
+- [x] 04-05-PLAN.md — Alert-to-policy integration and phase verification
 
 ### Phase 5: Alert Lifecycle & Escalation
 **Goal**: Alerts can be acknowledged (stops escalation), auto-resolve, and maintain complete audit trail
@@ -131,5 +131,5 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 | 1. Infrastructure & Teams | 4/4 | ✓ Complete | 2026-01-24 |
 | 2. Alert Ingestion | 6/6 | ✓ Complete | 2026-01-27 |
 | 3. Schedules & User Preferences | 10/10 | ✓ Complete | 2026-01-29 |
-| 4. Notification Policies | 0/5 | Not started | - |
+| 4. Notification Policies | 5/5 | ✓ Complete | 2026-01-29 |
 | 5. Alert Lifecycle & Escalation | 0/TBD | Not started | - |

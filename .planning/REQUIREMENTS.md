@@ -105,12 +105,12 @@ Which phases cover which requirements. Updated during roadmap creation.
 | INGEST-04 | Phase 2 | Complete |
 | INGEST-05 | Phase 2 | Complete |
 | INGEST-06 | Phase 2 | Complete |
-| POLICY-01 | Phase 4 | Pending |
-| POLICY-02 | Phase 4 | Pending |
-| POLICY-03 | Phase 4 | Pending |
-| POLICY-04 | Phase 4 | Pending |
-| POLICY-05 | Phase 4 | Pending |
-| POLICY-06 | Phase 4 | Pending |
+| POLICY-01 | Phase 4 | Complete |
+| POLICY-02 | Phase 4 | Complete |
+| POLICY-03 | Phase 4 | Complete |
+| POLICY-04 | Phase 4 | Complete |
+| POLICY-05 | Phase 4 | Complete |
+| POLICY-06 | Phase 4 | Complete |
 | SCHED-01 | Phase 3 | Complete |
 | SCHED-02 | Phase 3 | Complete |
 | SCHED-03 | Phase 3 | Complete |
@@ -132,4 +132,4 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 ---
 *Requirements defined: 2026-01-24*
-*Last updated: 2026-01-29 after Phase 3 completion*
+*Last updated: 2026-01-29 after Phase 4 completion*
