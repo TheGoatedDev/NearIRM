@@ -1,0 +1,56 @@
+# Dependencies (installed in container)
+node_modules
+.pnpm-store
+
+# Git
+.git
+.gitignore
+
+# Environment (secrets, local config)
+.env
+.env.*
+!.env.example
+
+# Build artifacts
+.next
+out
+dist
+build
+
+# Development
+.planning
+*.md
+!README.md
+
+# IDE
+.vscode
+.idea
+*.swp
+*.swo
+.DS_Store
+
+# Testing
+coverage
+.playwright
+playwright-report
+test-results
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Docker
+Dockerfile
+docker-compose.yml
+.dockerignore
+
+# CI/CD
+.github
+
+# Logs
+logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+yarn-debug.log*
+yarn-error.log*
