@@ -10,18 +10,18 @@ See: .planning/PROJECT.md (updated 2026-01-24)
 ## Current Position
 
 Phase: 4 of 5 (Notification Policies)
-Plan: 4 of 5
-Status: In progress
-Last activity: 2026-01-29 — Completed 04-04-PLAN.md (Escalation Engine)
+Plan: 5 of 5
+Status: Phase complete
+Last activity: 2026-01-29 — Completed 04-05-PLAN.md (Alert Worker Policy Integration)
 
-Progress: [█████████░] 100% (22 of 22 plans complete)
+Progress: [██████████] 100% (23 of 23 plans complete)
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 22
+- Total plans completed: 23
 - Average duration: 3.0min
-- Total execution time: 68.4min
+- Total execution time: 71.6min
 
 **By Phase:**
 
@@ -29,12 +29,12 @@ Progress: [█████████░] 100% (22 of 22 plans complete)
 |-------|-------|-------|----------|
 | 01-infrastructure-teams | 4/4 | 12min | 3min |
 | 02-alert-ingestion | 6/6 | 21min | 3.5min |
-| 03-schedules-user-preferences | 8/10 | 26.4min | 3.3min |
-| 04-notification-policies | 4/5 | 9min | 2.25min |
+| 03-schedules-user-preferences | 10/10 | 26.4min | 2.64min |
+| 04-notification-policies | 5/5 | 12.2min | 2.44min |
 
 **Recent Trend:**
-- Last 5 plans: 03-10 (2min), 04-01 (2min), 04-02 (2min), 04-03 (3min), 04-04 (2min)
-- Trend: Schema and API router plans consistently fast (2-3min), TDD plans slower (7min)
+- Last 5 plans: 04-01 (2min), 04-02 (2min), 04-03 (3min), 04-04 (2min), 04-05 (3min)
+- Trend: Integration plans fast (2-3min), consistent execution velocity across Phase 4
 
 *Updated after each plan completion*
 
@@ -131,6 +131,10 @@ Recent decisions affecting current work:
 - 04-04: BullMQ jobId pattern `{escalationId}_step_{stepNumber}` for deduplication (prevents duplicate delayed jobs)
 - 04-04: Escalation status "exhausted" when no more steps (final state for completed chains)
 - 04-04: Worker concurrency 10 for escalation (higher than alert worker due to lighter operations)
+- 04-05: Alert routing happens after transaction commits (ensures alert exists before routing)
+- 04-05: Only NEW firing alerts trigger routing (deduplicated=false, state=firing)
+- 04-05: Suppression check before policy matching (organization-wide suppression blocks all alerts)
+- 04-05: Nullable policyId for suppressed alerts (no policy matched when suppressed)
 
 ### Pending Todos
 
@@ -175,19 +179,22 @@ None yet.
 - ⚠️ Known gaps: Test suite incomplete (needs cleanup before production)
 - ✅ Phase 4 ready to proceed
 
-**Phase 4 Progress:**
+**Phase 4 Complete:**
 - ✅ 04-01 complete: Notification policies schema (4 tables: policies, escalation steps, alert escalations, suppression windows)
 - ✅ 04-02 complete: Policy matching and suppression logic (first-match-wins routing, maintenance window checks)
 - ✅ 04-03 complete: Policies tRPC router (12 procedures: CRUD, position ordering, step management, suppression windows)
 - ✅ 04-04 complete: Escalation engine (BullMQ delayed jobs, dynamic schedule resolution, race condition defense)
-- Next: Notification routing engine (integrates alert ingestion with policy evaluation and escalation)
+- ✅ 04-05 complete: Alert worker policy integration (automatic routing, suppression enforcement, dual worker startup)
+- ✅ All verification passed: typecheck, build, schema, API procedures, module exports
+- ✅ Success criteria met: policy creation, escalation steps, target routing, timeout configuration, notification tiers, suppression rules
+- Next: Phase 5 - Delivery Pipeline (notification sending via channels)
 
 ## Session Continuity
 
-Last session: 2026-01-29T12:25:34Z
-Stopped at: Completed 04-04-PLAN.md (Escalation Engine)
+Last session: 2026-01-29T12:31:38Z
+Stopped at: Completed 04-05-PLAN.md (Alert Worker Policy Integration)
 Resume file: None
-Next: Continue Phase 4 (04-05: Notification routing engine)
+Next: Phase 5 - Delivery Pipeline
 
 Config:
 {
