@@ -1,5 +1,16 @@
 version: '3.8'
 
+# =============================================================================
+# Coolify Magic Environment Variables (auto-generated on first deploy):
+# =============================================================================
+# SERVICE_PASSWORD_MYSQL      - MySQL root password
+# SERVICE_PASSWORD_REDIS      - Redis password
+# SERVICE_PASSWORD_WAHA       - WAHA API key
+# SERVICE_BASE64_64_AUTH      - 64-char secret for Better Auth
+# SERVICE_BASE64_64_APIKEY    - 64-char secret for API key hashing
+# SERVICE_FQDN_APP            - Public FQDN for the app (e.g., https://alerts.example.com)
+# =============================================================================
+
 services:
   # Next.js application server
   app:
@@ -19,12 +30,12 @@ services:
       # Node
       NODE_ENV: production
 
-      # Better Auth
-      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET}
-      BETTER_AUTH_URL: ${BETTER_AUTH_URL}
-      API_KEY_SECRET: ${API_KEY_SECRET:-}
+      # Better Auth (Coolify auto-generates secrets)
+      BETTER_AUTH_SECRET: ${SERVICE_BASE64_64_AUTH}
+      BETTER_AUTH_URL: ${SERVICE_FQDN_APP}
+      API_KEY_SECRET: ${SERVICE_BASE64_64_APIKEY}
 
-      # SMTP
+      # SMTP (user-provided)
       SMTP_HOST: ${SMTP_HOST}
       SMTP_PORT: ${SMTP_PORT:-587}
       SMTP_USER: ${SMTP_USER}
@@ -32,29 +43,29 @@ services:
       SMTP_FROM: ${SMTP_FROM}
       SMTP_SECURE: ${SMTP_SECURE:-false}
 
-      # Database
-      DATABASE_URL: ${DATABASE_URL}
+      # Database (uses Coolify-generated MySQL password)
+      DATABASE_URL: mysql://root:${SERVICE_PASSWORD_MYSQL}@db:3306/${MYSQL_DATABASE:-near_irm}
 
-      # Web Push
+      # Web Push (user-provided - generate with web-push library)
       WEB_PUSH_PUBLIC_KEY: ${WEB_PUSH_PUBLIC_KEY}
       WEB_PUSH_PRIVATE_KEY: ${WEB_PUSH_PRIVATE_KEY}
-      WEB_PUSH_SUBJECT: ${WEB_PUSH_SUBJECT}
+      WEB_PUSH_SUBJECT: ${WEB_PUSH_SUBJECT:-mailto:admin@example.com}
 
-      # Stripe
+      # Stripe (user-provided)
       STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY}
       STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET}
 
-      # Redis (BullMQ)
+      # Redis (uses Coolify-generated password)
       REDIS_HOST: redis
       REDIS_PORT: 6379
-      REDIS_PASSWORD: ${REDIS_PASSWORD:-}
+      REDIS_PASSWORD: ${SERVICE_PASSWORD_REDIS}
 
-      # WAHA (WhatsApp)
+      # WAHA (uses Coolify-generated API key)
       WAHA_API_URL: http://waha:3000
-      WAHA_API_KEY: ${WAHA_API_KEY:-}
+      WAHA_API_KEY: ${SERVICE_PASSWORD_WAHA}
 
       # Public env vars
-      NEXT_PUBLIC_WEB_PUSH_PUBLIC_KEY: ${NEXT_PUBLIC_WEB_PUSH_PUBLIC_KEY}
+      NEXT_PUBLIC_WEB_PUSH_PUBLIC_KEY: ${WEB_PUSH_PUBLIC_KEY}
       NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: ${NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY}
     restart: unless-stopped
     healthcheck:
@@ -80,12 +91,12 @@ services:
       # Node
       NODE_ENV: production
 
-      # Better Auth
-      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET}
-      BETTER_AUTH_URL: ${BETTER_AUTH_URL}
-      API_KEY_SECRET: ${API_KEY_SECRET:-}
+      # Better Auth (same secrets as app)
+      BETTER_AUTH_SECRET: ${SERVICE_BASE64_64_AUTH}
+      BETTER_AUTH_URL: ${SERVICE_FQDN_APP}
+      API_KEY_SECRET: ${SERVICE_BASE64_64_APIKEY}
 
-      # SMTP
+      # SMTP (user-provided)
       SMTP_HOST: ${SMTP_HOST}
       SMTP_PORT: ${SMTP_PORT:-587}
       SMTP_USER: ${SMTP_USER}
@@ -93,26 +104,26 @@ services:
       SMTP_FROM: ${SMTP_FROM}
       SMTP_SECURE: ${SMTP_SECURE:-false}
 
-      # Database
-      DATABASE_URL: ${DATABASE_URL}
+      # Database (uses Coolify-generated MySQL password)
+      DATABASE_URL: mysql://root:${SERVICE_PASSWORD_MYSQL}@db:3306/${MYSQL_DATABASE:-near_irm}
 
-      # Web Push
+      # Web Push (user-provided)
       WEB_PUSH_PUBLIC_KEY: ${WEB_PUSH_PUBLIC_KEY}
       WEB_PUSH_PRIVATE_KEY: ${WEB_PUSH_PRIVATE_KEY}
-      WEB_PUSH_SUBJECT: ${WEB_PUSH_SUBJECT}
+      WEB_PUSH_SUBJECT: ${WEB_PUSH_SUBJECT:-mailto:admin@example.com}
 
-      # Stripe
+      # Stripe (user-provided)
       STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY}
       STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET}
 
-      # Redis (BullMQ)
+      # Redis (uses Coolify-generated password)
       REDIS_HOST: redis
       REDIS_PORT: 6379
-      REDIS_PASSWORD: ${REDIS_PASSWORD:-}
+      REDIS_PASSWORD: ${SERVICE_PASSWORD_REDIS}
 
-      # WAHA (WhatsApp)
+      # WAHA (uses Coolify-generated API key)
       WAHA_API_URL: http://waha:3000
-      WAHA_API_KEY: ${WAHA_API_KEY:-}
+      WAHA_API_KEY: ${SERVICE_PASSWORD_WAHA}
     restart: unless-stopped
 
   # MySQL database
@@ -121,11 +132,11 @@ services:
     volumes:
       - mysql_data:/var/lib/mysql
     environment:
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${SERVICE_PASSWORD_MYSQL}
       MYSQL_DATABASE: ${MYSQL_DATABASE:-near_irm}
     restart: unless-stopped
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${MYSQL_ROOT_PASSWORD}"]
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${SERVICE_PASSWORD_MYSQL}"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -136,17 +147,10 @@ services:
     image: redis:7-alpine
     volumes:
       - redis_data:/data
-    command: >
-      sh -c "
-      if [ -n \"${REDIS_PASSWORD}\" ]; then
-        redis-server --appendonly yes --requirepass ${REDIS_PASSWORD}
-      else
-        redis-server --appendonly yes
-      fi
-      "
+    command: redis-server --appendonly yes --requirepass ${SERVICE_PASSWORD_REDIS}
     restart: unless-stopped
     healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
+      test: ["CMD", "redis-cli", "-a", "${SERVICE_PASSWORD_REDIS}", "ping"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -160,9 +164,7 @@ services:
     volumes:
       - waha_data:/app/.sessions
     environment:
-      # API security
-      WHATSAPP_API_KEY: ${WAHA_API_KEY:-}
-      # Session management
+      WHATSAPP_API_KEY: ${SERVICE_PASSWORD_WAHA}
       WHATSAPP_DEFAULT_ENGINE: WEBJS
       WHATSAPP_RESTART_ALL_SESSIONS: "true"
     restart: unless-stopped
