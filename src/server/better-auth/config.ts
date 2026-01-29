@@ -63,6 +63,7 @@ export const auth = betterAuth({
 			});
 		},
 		sendOnSignUp: true,
+		sendOnSignIn: true,
 	},
 
 	plugins: [
