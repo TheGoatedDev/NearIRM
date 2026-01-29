@@ -307,3 +307,34 @@ export async function resolveEscalationTarget(
 	// Should never reach here - TypeScript exhaustiveness check
 	throw new Error(`Unknown targetType: ${step.targetType}`);
 }
+
+/**
+ * Stop escalation by removing all pending delayed jobs.
+ * Called when alert is acknowledged or resolved.
+ *
+ * @param escalationId - Escalation to stop
+ */
+export async function stopEscalation(escalationId: string): Promise<void> {
+	// Get escalation to find current step
+	const escalation = await db.query.alertEscalations.findFirst({
+		where: eq(alertEscalations.id, escalationId),
+	});
+
+	if (!escalation) return;
+
+	// Remove all future step jobs (jobId pattern: {escalationId}_step_{stepNumber})
+	const currentStep = escalation.currentStepNumber;
+	const maxSteps = 20; // Reasonable upper bound (most policies have < 10 steps)
+
+	for (let step = currentStep + 1; step <= maxSteps; step++) {
+		const jobId = `${escalationId}_step_${step}`;
+		const job = await escalationQueue.getJob(jobId);
+
+		if (job) {
+			await job.remove();
+		} else {
+			// No more jobs exist beyond this step
+			break;
+		}
+	}
+}
