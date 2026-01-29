@@ -3,6 +3,7 @@ import { relations } from "drizzle-orm";
 import {
 	boolean,
 	index,
+	int,
 	json,
 	mysqlEnum,
 	mysqlTable,
@@ -11,6 +12,7 @@ import {
 	varchar,
 } from "drizzle-orm/mysql-core";
 import { alerts } from "./alerts";
+import { alertEscalations } from "./policies";
 import { organization, user } from "./better-auth";
 
 // ============================================================================
@@ -73,6 +75,63 @@ export const alertDeliveries = mysqlTable(
 	],
 );
 
+/**
+ * Notification delivery tracking with channel-specific status lifecycle.
+ * Tracks sent/delivered/read status based on channel capabilities.
+ * Each notification attempt to a user creates a delivery record.
+ */
+export const notificationDeliveries = mysqlTable(
+	"notification_delivery",
+	{
+		id: varchar("id", { length: 24 })
+			.primaryKey()
+			.$defaultFn(() => createId()),
+		alertId: varchar("alert_id", { length: 24 })
+			.notNull()
+			.references(() => alerts.id, { onDelete: "cascade" }),
+		escalationId: varchar("escalation_id", { length: 24 }).references(
+			() => alertEscalations.id,
+		), // nullable - tracks which escalation step
+		userId: varchar("user_id", { length: 36 })
+			.notNull()
+			.references(() => user.id),
+		channel: varchar("channel", { length: 20 }).notNull(), // email, push, slack, webhook, whatsapp
+		destination: varchar("destination", { length: 255 }).notNull(), // email address, device token, webhook URL, phone number
+		tier: varchar("tier", { length: 20 }).notNull(), // standard, important, critical
+
+		// Delivery status tracking (channel-specific per RESEARCH.md)
+		status: mysqlEnum("delivery_status", [
+			"pending",
+			"sending",
+			"sent",
+			"delivered",
+			"read",
+			"failed",
+		]).notNull(),
+		sentAt: timestamp("sent_at", { fsp: 3 }),
+		deliveredAt: timestamp("delivered_at", { fsp: 3 }),
+		readAt: timestamp("read_at", { fsp: 3 }),
+		providerMessageId: varchar("provider_message_id", { length: 255 }), // for webhook confirmation matching
+		error: text("error"), // error message if failed
+		attemptNumber: int("attempt_number").default(1).notNull(),
+
+		createdAt: timestamp("created_at", { fsp: 3 }).defaultNow().notNull(),
+		updatedAt: timestamp("updated_at", { fsp: 3 }).$onUpdate(
+			() => /* @__PURE__ */ new Date(),
+		),
+	},
+	(table) => [
+		index("notification_delivery_alert_user_idx").on(
+			table.alertId,
+			table.userId,
+		),
+		index("notification_delivery_provider_msg_idx").on(
+			table.providerMessageId,
+		),
+		index("notification_delivery_status_idx").on(table.status),
+	],
+);
+
 // ============================================================================
 // Relations
 // ============================================================================
@@ -106,6 +165,24 @@ export const alertDeliveriesRelations = relations(
 		target: one(notificationTargets, {
 			fields: [alertDeliveries.targetId],
 			references: [notificationTargets.id],
+		}),
+	}),
+);
+
+export const notificationDeliveriesRelations = relations(
+	notificationDeliveries,
+	({ one }) => ({
+		alert: one(alerts, {
+			fields: [notificationDeliveries.alertId],
+			references: [alerts.id],
+		}),
+		escalation: one(alertEscalations, {
+			fields: [notificationDeliveries.escalationId],
+			references: [alertEscalations.id],
+		}),
+		user: one(user, {
+			fields: [notificationDeliveries.userId],
+			references: [user.id],
 		}),
 	}),
 );
