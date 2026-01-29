@@ -10,18 +10,18 @@ See: .planning/PROJECT.md (updated 2026-01-24)
 ## Current Position
 
 Phase: 5 of 5 (Alert Lifecycle & Escalation)
-Plan: 2 of 5
+Plan: 3 of 5
 Status: In progress
-Last activity: 2026-01-29 — Completed 05-03-PLAN.md (Alert Resolution Logic)
+Last activity: 2026-01-29 — Completed 05-02-PLAN.md (Acknowledgment Token Generation)
 
-Progress: [██████████░] 100% (25 of 25 plans complete)
+Progress: [██████████░] 100% (26 of 25 plans complete)
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 25
+- Total plans completed: 26
 - Average duration: 3.1min
-- Total execution time: 77.6min
+- Total execution time: 80.6min
 
 **By Phase:**
 
@@ -31,10 +31,10 @@ Progress: [██████████░] 100% (25 of 25 plans complete)
 | 02-alert-ingestion | 6/6 | 21min | 3.5min |
 | 03-schedules-user-preferences | 10/10 | 26.4min | 2.64min |
 | 04-notification-policies | 5/5 | 12.2min | 2.44min |
-| 05-alert-lifecycle-escalation | 2/5 | 6min | 3min |
+| 05-alert-lifecycle-escalation | 3/5 | 9min | 3min |
 
 **Recent Trend:**
-- Last 5 plans: 04-03 (3min), 04-04 (2min), 04-05 (3min), 05-01 (3min), 05-03 (3min)
+- Last 5 plans: 04-04 (2min), 04-05 (3min), 05-01 (3min), 05-03 (3min), 05-02 (3min)
 - Trend: Consistent 2-3min execution velocity across all plan types
 
 *Updated after each plan completion*
@@ -144,6 +144,9 @@ Recent decisions affecting current work:
 - 05-03: Idempotent state updates prevent duplicate audit entries using ne(alerts.state, "resolved") and rowsAffected check
 - 05-03: Auto-resolve uses policy timeout or 60min default (reads from notificationPolicies.autoResolveTimeoutMinutes)
 - 05-03: Resolution worker only processes acknowledged alerts (race condition defense via state check)
+- 05-02: Deferred import pattern for scheduleAutoResolution to avoid circular dependency with 05-03 (parallel plan execution)
+- 05-02: BETTER_AUTH_SECRET fallback to 'dev-secret-insecure' for development environments (optional in non-production per env schema)
+- 05-02: Token consumption before transaction to prevent duplicate consumption attempts (idempotent acknowledgment handles already-acknowledged)
 
 ### Pending Todos
 
@@ -200,14 +203,15 @@ None yet.
 **Phase 5 In Progress:**
 - ✅ 05-01 complete: Schema extensions (acknowledgment_tokens, notification_delivery, policy lifecycle config, resolutionQueue)
 - ✅ 05-03 complete: Alert resolution logic (resolveAlert, scheduleAutoResolution, cancelAutoResolution, resolution worker)
-- Next: 05-02 and 05-04 can run in parallel (Wave 2 complete allows Wave 3)
+- ✅ 05-02 complete: Acknowledgment token generation and validation (crypto.randomBytes, timing-safe comparison, escalation cancellation)
+- Next: 05-04 (notification worker) and 05-05 (alerts API) remaining
 
 ## Session Continuity
 
-Last session: 2026-01-29T19:03:40Z
-Stopped at: Completed 05-03-PLAN.md (Alert Resolution Logic)
+Last session: 2026-01-29T14:50:51Z
+Stopped at: Completed 05-02-PLAN.md (Acknowledgment Token Generation)
 Resume file: None
-Next: 05-02 - Acknowledgment token generation and validation logic (Wave 2 plan)
+Next: 05-04 - Notification worker with delivery tracking (Wave 2) or 05-05 - Alerts API (Wave 3)
 
 Config:
 {
