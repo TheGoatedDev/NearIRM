@@ -73,3 +73,27 @@ escalationQueue.on("error", (err) => {
 alertIngestionQueue.on("error", (err) => {
 	console.error("Alert ingestion queue error:", err);
 });
+
+/**
+ * Queue for auto-resolution jobs.
+ * Handles automatic alert resolution after acknowledgment timeout.
+ */
+export const resolutionQueue = new Queue("resolutions", {
+	connection: redisConnection,
+	defaultJobOptions: {
+		attempts: 3,
+		backoff: {
+			type: "exponential",
+			delay: 1000, // 1s, 2s, 4s
+		},
+		removeOnComplete: {
+			age: 3600, // Keep completed jobs for 1 hour
+			count: 100, // Keep max 100 completed jobs
+		},
+		removeOnFail: false, // Keep failed jobs for debugging
+	},
+});
+
+resolutionQueue.on("error", (err) => {
+	console.error("Resolution queue error:", err);
+});

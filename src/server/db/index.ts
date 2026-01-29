@@ -9,6 +9,7 @@ import * as policiesSchema from "./schema/policies";
 import * as preferencesSchema from "./schema/preferences";
 import * as schedulesSchema from "./schema/schedules";
 import * as teamsSchema from "./schema/teams";
+import * as tokensSchema from "./schema/tokens";
 
 /**
  * Cache the database connection in development. This avoids creating a new connection on every HMR
@@ -27,6 +28,7 @@ export const schema = {
 	...preferencesSchema,
 	...schedulesSchema,
 	...teamsSchema,
+	...tokensSchema,
 };
 
 const conn = globalForDb.conn ?? createPool({ uri: env.DATABASE_URL });
