@@ -171,6 +171,7 @@ None yet.
 |---|-------------|------|--------|-----------|
 | 001 | Docker and Docker Compose setup for Coolify production deployment | 2026-01-29 | f06e494 | [001-docker-coolify-production](./quick/001-docker-coolify-production/) |
 | 002 | Send verification email on unverified login attempt | 2026-01-29 | 48820d0 | [002-send-verification-email-on-unverified-lo](./quick/002-send-verification-email-on-unverified-lo/) |
+| 003 | Add SMTP logging and connection verification for debugging | 2026-01-29 | f19c94f | [003-investigate-smtp-not-sending-betterauth](./quick/003-investigate-smtp-not-sending-betterauth/) |
 
 ### Blockers/Concerns
 
@@ -233,8 +234,8 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-01-29T21:30:52Z
-Stopped at: Quick task 002 complete
+Last session: 2026-01-29T22:38:02Z
+Stopped at: Quick task 003 complete
 Resume file: None
 Next: Milestone complete - Ready for /gsd:complete-milestone or production deployment
 
