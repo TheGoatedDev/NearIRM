@@ -89,3 +89,35 @@ export const userNotificationPreferencesRelations = relations(
 		}),
 	}),
 );
+
+// ============================================================================
+// WhatsApp Verification Codes
+// ============================================================================
+
+export const whatsappVerificationCodes = mysqlTable(
+	"whatsapp_verification_codes",
+	{
+		id: varchar("id", { length: 30 })
+			.primaryKey()
+			.$defaultFn(() => createId()),
+		userId: varchar("user_id", { length: 36 })
+			.notNull()
+			.references(() => user.id, { onDelete: "cascade" }),
+		organizationId: varchar("organization_id", { length: 36 })
+			.notNull()
+			.references(() => organization.id, { onDelete: "cascade" }),
+		phoneNumber: varchar("phone_number", { length: 20 }).notNull(), // E.164 format
+		code: varchar("code", { length: 6 }).notNull(), // 6-digit code
+		expiresAt: timestamp("expires_at", { fsp: 3 }).notNull(),
+		createdAt: timestamp("created_at", { fsp: 3 }).defaultNow().notNull(),
+	},
+	(table) => [
+		// Unique constraint: one pending code per user/org
+		uniqueIndex("whatsapp_verification_user_org_idx").on(
+			table.userId,
+			table.organizationId,
+		),
+		// Index for cleanup of expired codes
+		index("whatsapp_verification_expires_at_idx").on(table.expiresAt),
+	],
+);
