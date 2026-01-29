@@ -70,18 +70,20 @@ Plans:
   4. User can swap shifts with one-click shift swap
   5. User can configure notification preferences (which channel for standard vs important alerts)
   6. System sends WhatsApp messages for important notifications
-  7. System makes WhatsApp calls for critical escalations
-**Plans**: 8 plans
+  7. ~~System makes WhatsApp calls for critical escalations~~ (Deferred: WAHA does not support voice calls)
+**Plans**: 10 plans (8 original + 2 gap closure)
 
 Plans:
-- [ ] 03-01-PLAN.md — Schedule database schema (schedules, layers, overrides)
-- [ ] 03-02-PLAN.md — User preferences database schema
-- [ ] 03-03-PLAN.md — WhatsApp Cloud API integration
-- [ ] 03-04-PLAN.md — Schedule resolution algorithm (TDD)
-- [ ] 03-05-PLAN.md — Schedules tRPC router with CRUD operations
-- [ ] 03-06-PLAN.md — Preferences tRPC router with channel resolution
-- [ ] 03-07-PLAN.md — Shift swap implementation
-- [ ] 03-08-PLAN.md — Phase verification
+- [x] 03-01-PLAN.md — Schedule database schema (schedules, layers, overrides)
+- [x] 03-02-PLAN.md — User preferences database schema
+- [x] 03-03-PLAN.md — WhatsApp Cloud API integration
+- [x] 03-04-PLAN.md — Schedule resolution algorithm (TDD)
+- [x] 03-05-PLAN.md — Schedules tRPC router with CRUD operations
+- [x] 03-06-PLAN.md — Preferences tRPC router with channel resolution
+- [x] 03-07-PLAN.md — Shift swap implementation
+- [x] 03-08-PLAN.md — Phase verification
+- [ ] 03-09-PLAN.md — [GAP CLOSURE] Replace Meta Cloud API with WAHA
+- [ ] 03-10-PLAN.md — [GAP CLOSURE] Implement WhatsApp verification flow
 
 ### Phase 4: Notification Policies
 **Goal**: Alerts route through policies to correct teams/users based on severity, labels, and schedules
@@ -124,6 +126,6 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 |-------|----------------|--------|-----------|
 | 1. Infrastructure & Teams | 4/4 | ✓ Complete | 2026-01-24 |
 | 2. Alert Ingestion | 6/6 | ✓ Complete | 2026-01-27 |
-| 3. Schedules & User Preferences | 0/8 | Planned | - |
+| 3. Schedules & User Preferences | 8/10 | Gap closure | - |
 | 4. Notification Policies | 0/TBD | Not started | - |
 | 5. Alert Lifecycle & Escalation | 0/TBD | Not started | - |
