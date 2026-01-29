@@ -16,7 +16,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 2: Alert Ingestion** - Webhook receivers and alert normalization
 - [x] **Phase 3: Schedules & User Preferences** - On-call rotations and notification preferences
 - [x] **Phase 4: Notification Policies** - Policy-based alert routing and escalation rules
-- [ ] **Phase 5: Alert Lifecycle & Escalation** - Acknowledgment, auto-resolution, and escalation loop
+- [x] **Phase 5: Alert Lifecycle & Escalation** - Acknowledgment, auto-resolution, and escalation loop
 
 ## Phase Details
 
@@ -106,7 +106,7 @@ Plans:
 - [x] 04-05-PLAN.md — Alert-to-policy integration and phase verification
 
 ### Phase 5: Alert Lifecycle & Escalation
-**Goal**: Alerts can be acknowledged (stops escalation), auto-resolve, and maintain complete audit trail
+**Goal**: Users can acknowledge and resolve alerts with full lifecycle tracking
 **Depends on**: Phase 4 (policies route notifications)
 **Requirements**: LIFE-01, LIFE-02, LIFE-03, LIFE-04, NOTIF-01, NOTIF-02
 **Success Criteria** (what must be TRUE):
@@ -119,13 +119,13 @@ Plans:
 **Plans**: 7 plans
 
 Plans:
-- [ ] 05-01-PLAN.md — Database schema (acknowledgment tokens, notification delivery, policy extensions)
-- [ ] 05-02-PLAN.md — Acknowledgment flow (token generation, validation, escalation cancellation)
-- [ ] 05-03-PLAN.md — Resolution logic (auto-resolve, manual, external)
-- [ ] 05-04-PLAN.md — Notification delivery worker with channel dispatch
-- [ ] 05-05-PLAN.md — API endpoints (tRPC acknowledge/resolve, token deep link)
-- [ ] 05-06-PLAN.md — Re-escalation logic (timeout handling, re-fire behavior)
-- [ ] 05-07-PLAN.md — Phase verification
+- [x] 05-01-PLAN.md — Database schema (acknowledgment tokens, notification delivery, policy extensions)
+- [x] 05-02-PLAN.md — Acknowledgment flow (token generation, validation, escalation cancellation)
+- [x] 05-03-PLAN.md — Resolution logic (auto-resolve, manual, external)
+- [x] 05-04-PLAN.md — Notification delivery worker with channel dispatch
+- [x] 05-05-PLAN.md — API endpoints (tRPC acknowledge/resolve, token deep link)
+- [x] 05-06-PLAN.md — Re-escalation logic (timeout handling, re-fire behavior)
+- [x] 05-07-PLAN.md — Phase verification
 
 ## Progress
 
@@ -138,4 +138,4 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 | 2. Alert Ingestion | 6/6 | ✓ Complete | 2026-01-27 |
 | 3. Schedules & User Preferences | 10/10 | ✓ Complete | 2026-01-29 |
 | 4. Notification Policies | 5/5 | ✓ Complete | 2026-01-29 |
-| 5. Alert Lifecycle & Escalation | 0/7 | Not started | - |
+| 5. Alert Lifecycle & Escalation | 7/7 | ✓ Complete | 2026-01-29 |

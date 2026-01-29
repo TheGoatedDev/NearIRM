@@ -115,15 +115,15 @@ Which phases cover which requirements. Updated during roadmap creation.
 | SCHED-02 | Phase 3 | Complete |
 | SCHED-03 | Phase 3 | Complete |
 | SCHED-04 | Phase 3 | Complete |
-| LIFE-01 | Phase 5 | Pending |
-| LIFE-02 | Phase 5 | Pending |
-| LIFE-03 | Phase 5 | Pending |
-| LIFE-04 | Phase 5 | Pending |
+| LIFE-01 | Phase 5 | Complete |
+| LIFE-02 | Phase 5 | Complete |
+| LIFE-03 | Phase 5 | Complete |
+| LIFE-04 | Phase 5 | Complete |
 | PREF-01 | Phase 3 | Complete |
 | PREF-02 | Phase 3 | Complete |
 | PREF-03 | Phase 3 | Deferred |
-| NOTIF-01 | Phase 5 | Pending |
-| NOTIF-02 | Phase 5 | Pending |
+| NOTIF-01 | Phase 5 | Complete |
+| NOTIF-02 | Phase 5 | Complete |
 
 **Coverage:**
 - v1 requirements: 30 total
@@ -132,4 +132,4 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 ---
 *Requirements defined: 2026-01-24*
-*Last updated: 2026-01-29 after Phase 4 completion*
+*Last updated: 2026-01-29 after Phase 5 completion*
