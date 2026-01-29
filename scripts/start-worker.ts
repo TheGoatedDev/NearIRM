@@ -1,7 +1,7 @@
 /**
- * Alert Worker Startup Script
+ * Worker Startup Script
  *
- * Runs the BullMQ worker that processes alerts from the ingestion queue.
+ * Runs BullMQ workers for alert ingestion and escalation processing.
  * Run separately from the Next.js server:
  *
  *   pnpm worker:start
@@ -13,8 +13,9 @@
 
 import "dotenv/config";
 import { startAlertWorker } from "../src/server/alerts/worker";
+import { startEscalationWorker } from "../src/server/queue/workers/escalation";
 
-console.log("Starting alert ingestion worker...");
+console.log("Starting workers...");
 console.log(
 	"Redis:",
 	process.env.REDIS_HOST ?? "localhost",
@@ -22,19 +23,20 @@ console.log(
 	process.env.REDIS_PORT ?? "6379",
 );
 
-const worker = startAlertWorker();
+// Start alert ingestion worker
+const alertWorker = startAlertWorker();
+
+// Start escalation timeout worker
+const escalationWorker = startEscalationWorker();
 
 // Graceful shutdown
-process.on("SIGTERM", async () => {
-	console.log("Received SIGTERM, shutting down worker...");
-	await worker.close();
+const shutdown = async () => {
+	console.log("Shutting down workers...");
+	await Promise.all([alertWorker.close(), escalationWorker.close()]);
 	process.exit(0);
-});
+};
 
-process.on("SIGINT", async () => {
-	console.log("Received SIGINT, shutting down worker...");
-	await worker.close();
-	process.exit(0);
-});
+process.on("SIGTERM", shutdown);
+process.on("SIGINT", shutdown);
 
-console.log("Worker is running. Press Ctrl+C to stop.");
+console.log("Workers started. Press Ctrl+C to stop.");
