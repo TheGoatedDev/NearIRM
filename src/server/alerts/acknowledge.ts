@@ -9,9 +9,17 @@ import { eq, and, ne } from "drizzle-orm";
 import { createId } from "@paralleldrive/cuid2";
 import { db } from "@/server/db";
 import { alerts, alertAuditLog } from "@/server/db/schema/alerts";
-import { alertEscalations } from "@/server/db/schema/policies";
+import { alertEscalations, notificationPolicies } from "@/server/db/schema/policies";
 import { validateAckToken, consumeAckToken } from "./tokens";
 import { stopEscalation } from "@/lib/policies/escalation";
+import { escalationQueue } from "@/server/queue/queues";
+
+// ============================================================================
+// Constants
+// ============================================================================
+
+const DEFAULT_RE_ESCALATION_TIMEOUT_MINUTES = 30;
+const DEFAULT_MAX_RE_ESCALATION_CYCLES = 3;
 
 // ============================================================================
 // Types
@@ -67,6 +75,55 @@ async function scheduleAutoResolutionIfAvailable(
 // ============================================================================
 // Public Functions
 // ============================================================================
+
+/**
+ * Schedule re-escalation check after acknowledgment timeout.
+ * If alert remains acknowledged (not resolved) when timeout expires,
+ * re-notify the original acknowledger and continue escalation.
+ *
+ * @param alertId - Alert ID
+ * @param escalationId - Escalation ID
+ * @param acknowledgedBy - User who acknowledged (null for token-based)
+ * @param policyId - Policy ID to get timeout config
+ */
+export async function scheduleReEscalation(
+	alertId: string,
+	escalationId: string,
+	acknowledgedBy: string | null,
+	policyId: string | null,
+): Promise<void> {
+	// Get timeout from policy or use default
+	let timeoutMinutes = DEFAULT_RE_ESCALATION_TIMEOUT_MINUTES;
+
+	if (policyId) {
+		const policy = await db.query.notificationPolicies.findFirst({
+			where: eq(notificationPolicies.id, policyId),
+		});
+
+		// Use autoResolveTimeoutMinutes as re-escalation timeout (same concept)
+		if (policy?.autoResolveTimeoutMinutes) {
+			timeoutMinutes = policy.autoResolveTimeoutMinutes;
+		}
+	}
+
+	const delayMs = timeoutMinutes * 60 * 1000;
+
+	// Queue delayed job with cycle tracking
+	await escalationQueue.add(
+		"re-escalation-check",
+		{
+			alertId,
+			escalationId,
+			acknowledgedBy,
+			policyId,
+			cycle: 1,
+		},
+		{
+			delay: delayMs,
+			jobId: `re_escalation_${alertId}_cycle_1`,
+		},
+	);
+}
 
 /**
  * Acknowledge alert by user action (authenticated user).
@@ -155,6 +212,14 @@ export async function acknowledgeAlert(
 						alertId,
 						escalation.policyId,
 						escalation.alert.organizationId,
+					);
+
+					// Schedule re-escalation check
+					await scheduleReEscalation(
+						alertId,
+						result.escalationId,
+						userId,
+						escalation.policyId,
 					);
 				}
 			}
@@ -257,6 +322,14 @@ export async function acknowledgeAlertByToken(
 						alertId,
 						escalation.policyId,
 						alert.organizationId,
+					);
+
+					// Schedule re-escalation check (no acknowledgedBy for token-based)
+					await scheduleReEscalation(
+						alertId,
+						result.escalationId,
+						null,
+						escalation.policyId,
 					);
 				}
 			}
