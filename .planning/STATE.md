@@ -10,18 +10,18 @@ See: .planning/PROJECT.md (updated 2026-01-24)
 ## Current Position
 
 Phase: 5 of 5 (Alert Lifecycle & Escalation)
-Plan: 5 of 5
-Status: Phase complete
-Last activity: 2026-01-29 — Completed 05-05-PLAN.md (Acknowledgment & Resolution Endpoints)
+Plan: 6 of 7
+Status: In progress
+Last activity: 2026-01-29 — Completed 05-06-PLAN.md (Re-Escalation & Re-Fire Handling)
 
-Progress: [███████████] 100% (28 of 28 plans complete)
+Progress: [███████████] 96.7% (29 of 30 plans complete)
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 28
+- Total plans completed: 29
 - Average duration: 3.1min
-- Total execution time: 87.3min
+- Total execution time: 92min
 
 **By Phase:**
 
@@ -31,11 +31,11 @@ Progress: [███████████] 100% (28 of 28 plans complete)
 | 02-alert-ingestion | 6/6 | 21min | 3.5min |
 | 03-schedules-user-preferences | 10/10 | 26.4min | 2.64min |
 | 04-notification-policies | 5/5 | 12.2min | 2.44min |
-| 05-alert-lifecycle-escalation | 5/5 | 15.7min | 3.14min |
+| 05-alert-lifecycle-escalation | 6/7 | 20.4min | 3.4min |
 
 **Recent Trend:**
-- Last 5 plans: 05-01 (3min), 05-03 (3min), 05-02 (3min), 05-04 (4min), 05-05 (2.5min)
-- Trend: Excellent velocity - API endpoint implementations consistently fast
+- Last 5 plans: 05-03 (3min), 05-02 (3min), 05-04 (4min), 05-05 (2.5min), 05-06 (4.7min)
+- Trend: Excellent velocity - Alert lifecycle implementations consistently fast
 
 *Updated after each plan completion*
 
@@ -155,6 +155,11 @@ Recent decisions affecting current work:
 - 05-05: Organization membership verification in tRPC endpoints prevents cross-org access
 - 05-05: Token-based authorization for deep links enables unauthenticated acknowledgment flow
 - 05-05: External resolution in worker delegates to resolveAlert for consistent escalation cleanup
+- 05-06: Use autoResolveTimeoutMinutes for re-escalation timeout (same timeout applies to both auto-resolve and re-escalation)
+- 05-06: Default re-escalation timeout 30 minutes, max 3 cycles before exhausted (balances persistence vs alert fatigue)
+- 05-06: Re-escalation notifies at important tier (higher urgency than normal escalation steps)
+- 05-06: Re-fire behavior follows policy reAckBehavior (clear_on_fire resets, keep_acknowledged logs only)
+- 05-06: Worker job.name routing pattern for multiple job types in single queue (cleaner than separate queues)
 
 ### Pending Todos
 
@@ -208,22 +213,23 @@ None yet.
 - ✅ All verification passed: typecheck, build, schema, API procedures, module exports
 - ✅ Success criteria met: policy creation, escalation steps, target routing, timeout configuration, notification tiers, suppression rules
 
-**Phase 5 Complete:**
+**Phase 5 Progress:**
 - ✅ 05-01 complete: Schema extensions (acknowledgment_tokens, notification_delivery, policy lifecycle config, resolutionQueue)
 - ✅ 05-02 complete: Acknowledgment token generation and validation (crypto.randomBytes, timing-safe comparison, escalation cancellation)
 - ✅ 05-03 complete: Alert resolution logic (resolveAlert, scheduleAutoResolution, cancelAutoResolution, resolution worker)
 - ✅ 05-04 complete: Notification delivery worker (sendNotification, multi-channel dispatch, delivery tracking, notification worker)
 - ✅ 05-05 complete: Acknowledgment & resolution endpoints (tRPC procedures, token-based route, external resolution)
-- ✅ All verification passed: typecheck, build, API endpoints, webhook integration
-- ✅ Success criteria met: authenticated acknowledge, manual resolve with comment, token-based deep links, external resolution
-- **Phase 5 COMPLETE - Alert lifecycle & escalation fully implemented**
+- ✅ 05-06 complete: Re-escalation & re-fire handling (scheduleReEscalation, executeReEscalation, handleAlertRefire, cycle tracking)
+- ✅ All verification passed: typecheck, build, queue workers, multi-job-type routing
+- ✅ Success criteria met: re-notification after timeout, max cycle enforcement, policy-based re-fire behavior
+- **Phase 5: 6 of 7 plans complete - Integration testing remains**
 
 ## Session Continuity
 
-Last session: 2026-01-29T15:11:24Z
-Stopped at: Completed 05-05-PLAN.md (Acknowledgment & Resolution Endpoints) - PHASE 5 COMPLETE
+Last session: 2026-01-29T15:05:06Z
+Stopped at: Completed 05-06-PLAN.md (Re-Escalation & Re-Fire Handling)
 Resume file: None
-Next: All planned phases complete - ready for frontend UI and end-to-end testing
+Next: 05-07-PLAN.md (Integration Testing & Documentation) - Final plan in Phase 5
 
 Config:
 {
