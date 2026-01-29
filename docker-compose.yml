@@ -13,6 +13,8 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
+      waha:
+        condition: service_healthy
     environment:
       # Node
       NODE_ENV: production
@@ -47,8 +49,9 @@ services:
       REDIS_PORT: 6379
       REDIS_PASSWORD: ${REDIS_PASSWORD:-}
 
-      # WAHA (WhatsApp) - optional
-      WAHA_API_URL: ${WAHA_API_URL:-}
+      # WAHA (WhatsApp)
+      WAHA_API_URL: http://waha:3000
+      WAHA_API_KEY: ${WAHA_API_KEY:-}
 
       # Public env vars
       NEXT_PUBLIC_WEB_PUSH_PUBLIC_KEY: ${NEXT_PUBLIC_WEB_PUSH_PUBLIC_KEY}
@@ -71,6 +74,8 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
+      waha:
+        condition: service_healthy
     environment:
       # Node
       NODE_ENV: production
@@ -105,8 +110,9 @@ services:
       REDIS_PORT: 6379
       REDIS_PASSWORD: ${REDIS_PASSWORD:-}
 
-      # WAHA (WhatsApp) - optional
-      WAHA_API_URL: ${WAHA_API_URL:-}
+      # WAHA (WhatsApp)
+      WAHA_API_URL: http://waha:3000
+      WAHA_API_KEY: ${WAHA_API_KEY:-}
     restart: unless-stopped
 
   # MySQL database
@@ -146,12 +152,9 @@ services:
       retries: 5
       start_period: 10s
 
-  # WAHA (WhatsApp HTTP API) - optional WhatsApp integration
-  # Remove this service if not using WhatsApp notifications
+  # WAHA (WhatsApp HTTP API) for WhatsApp notifications
   waha:
     image: devlikeapro/waha
-    profiles:
-      - whatsapp
     ports:
       - "3001:3000"
     volumes:
