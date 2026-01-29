@@ -9,19 +9,19 @@ See: .planning/PROJECT.md (updated 2026-01-24)
 
 ## Current Position
 
-Phase: 3 of 5 (Schedules & User Preferences)
-Plan: 10 of 10
-Status: Phase complete (gap closure complete)
-Last activity: 2026-01-29 — Completed 03-10-PLAN.md (WhatsApp verification flow)
+Phase: 4 of 5 (Notification Policies)
+Plan: 1 of 5
+Status: In progress
+Last activity: 2026-01-29 — Completed 04-01-PLAN.md (Notification Policies Schema)
 
-Progress: [█████████░] 95% (18 of 19 plans complete)
+Progress: [█████████░] 100% (19 of 19 plans complete)
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 18
-- Average duration: 3.3min
-- Total execution time: 59.4min
+- Total plans completed: 19
+- Average duration: 3.2min
+- Total execution time: 61.4min
 
 **By Phase:**
 
@@ -30,10 +30,11 @@ Progress: [█████████░] 95% (18 of 19 plans complete)
 | 01-infrastructure-teams | 4/4 | 12min | 3min |
 | 02-alert-ingestion | 6/6 | 21min | 3.5min |
 | 03-schedules-user-preferences | 8/10 | 26.4min | 3.3min |
+| 04-notification-policies | 1/5 | 2min | 2min |
 
 **Recent Trend:**
-- Last 5 plans: 03-04 (7min), 03-07 (2.5min), 03-08 (2.4min), 03-09 (2min), 03-10 (2min)
-- Trend: Phase 3 plans range 2-7min; fastest for infrastructure changes, slower for TDD
+- Last 5 plans: 03-07 (2.5min), 03-08 (2.4min), 03-09 (2min), 03-10 (2min), 04-01 (2min)
+- Trend: Database schema plans consistently fast (2min), TDD plans slower (7min)
 
 *Updated after each plan completion*
 
@@ -112,6 +113,10 @@ Recent decisions affecting current work:
 - 03-10: One pending code per user/org (unique constraint prevents spam, overwrites old codes)
 - 03-10: Delete expired codes on verification attempt (cleanup strategy)
 - 03-10: Delete used codes immediately after successful verification (prevent reuse)
+- 04-01: JSON matching rules with severity, source, and label matchers (flexible policy criteria)
+- 04-01: Position-based policy priority with lower = higher priority (simple ordering model)
+- 04-01: Three target types (team/schedule/user) with nullable FKs (flexible routing targets)
+- 04-01: No cascade delete on alertEscalations->policy FK (preserve escalation history even if policy deleted)
 
 ### Pending Todos
 
@@ -156,12 +161,16 @@ None yet.
 - ⚠️ Known gaps: Test suite incomplete (needs cleanup before production)
 - ✅ Phase 4 ready to proceed
 
+**Phase 4 Progress:**
+- ✅ 04-01 complete: Notification policies schema (4 tables: policies, escalation steps, alert escalations, suppression windows)
+- Next: Policy matching and routing logic
+
 ## Session Continuity
 
-Last session: 2026-01-29T00:52:12Z
-Stopped at: Completed 03-10-PLAN.md (WhatsApp verification flow gap closure)
+Last session: 2026-01-29T12:13:25Z
+Stopped at: Completed 04-01-PLAN.md (Notification Policies Schema)
 Resume file: None
-Next: Begin Phase 4 planning (Routing Engine)
+Next: Continue Phase 4 (Policy matching and routing logic)
 
 Config:
 {
