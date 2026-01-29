@@ -15,6 +15,7 @@ import "dotenv/config";
 import { startAlertWorker } from "../src/server/alerts/worker";
 import { startEscalationWorker } from "../src/server/queue/workers/escalation";
 import { startResolutionWorker } from "../src/server/queue/workers/resolution";
+import { startNotificationWorker } from "../src/server/queue/workers/notification";
 
 console.log("Starting workers...");
 console.log(
@@ -33,6 +34,9 @@ const escalationWorker = startEscalationWorker();
 // Start resolution worker
 const resolutionWorker = startResolutionWorker();
 
+// Start notification worker
+const notificationWorker = startNotificationWorker();
+
 // Graceful shutdown
 const shutdown = async () => {
 	console.log("Shutting down workers...");
@@ -40,6 +44,7 @@ const shutdown = async () => {
 		alertWorker.close(),
 		escalationWorker.close(),
 		resolutionWorker.close(),
+		notificationWorker.close(),
 	]);
 	process.exit(0);
 };

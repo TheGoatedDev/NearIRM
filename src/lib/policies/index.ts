@@ -13,5 +13,6 @@ export {
 	startEscalation,
 	executeEscalationStep,
 	resolveEscalationTarget,
+	stopEscalation,
 } from "./escalation";
 export type { EscalationJobData, NotificationTarget } from "./escalation";
