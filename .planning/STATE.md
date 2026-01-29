@@ -12,7 +12,7 @@ See: .planning/PROJECT.md (updated 2026-01-24)
 Phase: 5 of 5 (Alert Lifecycle & Escalation)
 Plan: 7 of 7
 Status: **MILESTONE COMPLETE**
-Last activity: 2026-01-29 — Completed quick task 002: Send verification email on unverified login
+Last activity: 2026-01-29 — Completed quick task 003: SMTP logging and connection verification
 
 Progress: [████████████] 100% (32 of 32 plans complete)
 
