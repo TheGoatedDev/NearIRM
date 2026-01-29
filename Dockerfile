@@ -60,11 +60,15 @@ COPY --from=builder --chown=nextjs:nodejs /app/src/server/db ./src/server/db
 COPY --from=builder --chown=nextjs:nodejs /app/drizzle ./drizzle
 COPY --from=deps --chown=nextjs:nodejs /app/node_modules ./node_modules
 
+# Copy entrypoint script
+COPY --chown=nextjs:nodejs docker-entrypoint.sh ./docker-entrypoint.sh
+RUN chmod +x ./docker-entrypoint.sh
+
 USER nextjs
 
 EXPOSE 3000
 
-CMD ["node", "server.js"]
+CMD ["./docker-entrypoint.sh"]
 
 # Stage 5: Worker (BullMQ workers)
 FROM base AS worker
