@@ -10,18 +10,18 @@ See: .planning/PROJECT.md (updated 2026-01-24)
 ## Current Position
 
 Phase: 5 of 5 (Alert Lifecycle & Escalation)
-Plan: 1 of 5
+Plan: 2 of 5
 Status: In progress
-Last activity: 2026-01-29 — Completed 05-01-PLAN.md (Schema Extensions)
+Last activity: 2026-01-29 — Completed 05-03-PLAN.md (Alert Resolution Logic)
 
-Progress: [██████████░] 96% (24 of 25 plans complete)
+Progress: [██████████░] 100% (25 of 25 plans complete)
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 24
-- Average duration: 3.0min
-- Total execution time: 74.6min
+- Total plans completed: 25
+- Average duration: 3.1min
+- Total execution time: 77.6min
 
 **By Phase:**
 
@@ -31,11 +31,11 @@ Progress: [██████████░] 96% (24 of 25 plans complete)
 | 02-alert-ingestion | 6/6 | 21min | 3.5min |
 | 03-schedules-user-preferences | 10/10 | 26.4min | 2.64min |
 | 04-notification-policies | 5/5 | 12.2min | 2.44min |
-| 05-alert-lifecycle-escalation | 1/5 | 3min | 3min |
+| 05-alert-lifecycle-escalation | 2/5 | 6min | 3min |
 
 **Recent Trend:**
-- Last 5 plans: 04-02 (2min), 04-03 (3min), 04-04 (2min), 04-05 (3min), 05-01 (3min)
-- Trend: Consistent 2-3min execution velocity, schema-only plans complete quickly
+- Last 5 plans: 04-03 (3min), 04-04 (2min), 04-05 (3min), 05-01 (3min), 05-03 (3min)
+- Trend: Consistent 2-3min execution velocity across all plan types
 
 *Updated after each plan completion*
 
@@ -140,6 +140,10 @@ Recent decisions affecting current work:
 - 05-01: Track usedAt timestamp to prevent token reuse (one-time use enforcement)
 - 05-01: Inline enum definition for reAckBehavior to avoid Drizzle column name collision (per 03-02 decision)
 - 05-01: Null autoResolveTimeoutMinutes defaults to organization-wide 60-minute timeout (policy can override)
+- 05-03: Manual resolution requires comment for audit trail (enforced at function level)
+- 05-03: Idempotent state updates prevent duplicate audit entries using ne(alerts.state, "resolved") and rowsAffected check
+- 05-03: Auto-resolve uses policy timeout or 60min default (reads from notificationPolicies.autoResolveTimeoutMinutes)
+- 05-03: Resolution worker only processes acknowledged alerts (race condition defense via state check)
 
 ### Pending Todos
 
@@ -195,14 +199,15 @@ None yet.
 
 **Phase 5 In Progress:**
 - ✅ 05-01 complete: Schema extensions (acknowledgment_tokens, notification_delivery, policy lifecycle config, resolutionQueue)
-- Next: 05-02 - Acknowledgment token generation and validation logic
+- ✅ 05-03 complete: Alert resolution logic (resolveAlert, scheduleAutoResolution, cancelAutoResolution, resolution worker)
+- Next: 05-02 and 05-04 can run in parallel (Wave 2 complete allows Wave 3)
 
 ## Session Continuity
 
-Last session: 2026-01-29T18:56:45Z
-Stopped at: Completed 05-01-PLAN.md (Schema Extensions)
+Last session: 2026-01-29T19:03:40Z
+Stopped at: Completed 05-03-PLAN.md (Alert Resolution Logic)
 Resume file: None
-Next: 05-02 - Acknowledgment token generation and validation logic
+Next: 05-02 - Acknowledgment token generation and validation logic (Wave 2 plan)
 
 Config:
 {
