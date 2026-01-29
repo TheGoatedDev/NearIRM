@@ -16,16 +16,3 @@ export async function GET() {
 
 	return NextResponse.json({ status: "unhealthy" }, { status: 503 });
 }
-
-/**
- * HEAD request support for health checks (used by wget --spider, curl -I, etc.)
- */
-export async function HEAD() {
-	const isHealthy = await checkRedisHealth();
-
-	if (isHealthy) {
-		return new NextResponse(null, { status: 200 });
-	}
-
-	return new NextResponse(null, { status: 503 });
-}
