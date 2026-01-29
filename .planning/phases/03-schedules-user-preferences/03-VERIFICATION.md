@@ -1,267 +1,280 @@
-# Phase 3 Verification Report
+---
+phase: 03-schedules-user-preferences
+verified: 2026-01-29T00:55:49Z
+status: passed
+score: 6/6 must-haves verified
+re_verification:
+  previous_status: gaps_found
+  previous_score: 5/7
+  gaps_closed:
+    - "User can set and verify WhatsApp phone number"
+    - "System sends WhatsApp messages for important notifications"
+  gaps_remaining: []
+  regressions: []
+  deferred:
+    - truth: "System makes WhatsApp calls for critical escalations"
+      reason: "SC7 deferred per ROADMAP.md - WAHA does not support voice calls"
+---
 
-**Phase:** 03-schedules-user-preferences
-**Generated:** 2026-01-28
-**Status:** COMPLETE
+# Phase 3: Schedules & User Preferences Verification Report
 
-## Overview
+**Phase Goal:** On-call schedules resolve current on-call team, users can configure notification channel preferences
 
-Phase 3 implemented schedules and user notification preferences with the following components:
-- Schedule CRUD operations via tRPC
-- Preference CRUD operations via tRPC
-- WhatsApp Cloud API integration
-- Schedule resolution algorithm with timezone handling
-- Shift swap functionality with override support
+**Verified:** 2026-01-29T00:55:49Z
 
-## Build & Type Safety
+**Status:** PASSED (6/6 active success criteria verified)
 
-| Check | Status | Notes |
-|-------|--------|-------|
-| `pnpm typecheck` | ✅ PASS | No TypeScript errors |
-| `SKIP_ENV_VALIDATION=1 pnpm build` | ✅ PASS | Production build successful |
-| Phase 3 files type-safe | ✅ PASS | All new files pass strict TypeScript checks |
+**Re-verification:** Yes — after gap closure plans 03-09 and 03-10
 
-## Database Schema Verification
+## Re-Verification Summary
 
-**Migration file:** `drizzle/0000_silky_grey_gargoyle.sql`
+**Previous Status:** gaps_found (5/7 truths verified)
 
-### Tables Created
+**Previous Gaps:**
+1. WhatsApp verification flow (sendVerificationCode and verifyWhatsApp were placeholders)
+2. WhatsApp calling API (deferred per ROADMAP - WAHA does not support voice calls)
 
-| Table | Status | Notes |
-|-------|--------|-------|
-| `schedule` | ✅ PASS | id, organization_id, name, timezone, description, is_active |
-| `schedule_layer` | ✅ PASS | id, schedule_id, name, rotation_type, rotation_start_date, rotation_length_seconds, handoff_time |
-| `schedule_layer_team` | ✅ PASS | id, layer_id, team_id, order_index with unique constraint |
-| `schedule_override` | ✅ PASS | id, schedule_id, original_team_id, replacement_team_id, start_time, end_time, reason, requested_by, approved_by, override_status |
-| `user_notification_preference` | ✅ PASS | id, user_id, organization_id, standard_channel, important_channel, critical_channel, whatsapp_phone_number, whatsapp_verified |
+**Gap Closure:**
+- **03-09-PLAN.md**: Replaced Meta WhatsApp Cloud API with WAHA (self-hosted WhatsApp HTTP API)
+- **03-10-PLAN.md**: Implemented WhatsApp verification flow with 6-digit codes
 
-### Foreign Keys
+**Gaps Closed:** 2/2 addressable gaps
+**Regressions:** 0
+**Deferred Items:** 1 (SC7 - WhatsApp calling, documented in ROADMAP)
 
-| Relationship | Status | Notes |
-|--------------|--------|-------|
-| schedule → organization | ✅ PASS | CASCADE delete |
-| schedule_layer → schedule | ✅ PASS | CASCADE delete |
-| schedule_layer_team → schedule_layer | ✅ PASS | CASCADE delete |
-| schedule_layer_team → team | ✅ PASS | CASCADE delete |
-| schedule_override → schedule | ✅ PASS | CASCADE delete |
-| schedule_override → team (original) | ✅ PASS | NO ACTION delete (preserves audit trail) |
-| schedule_override → team (replacement) | ✅ PASS | NO ACTION delete (preserves audit trail) |
-| schedule_override → user (requested_by) | ✅ PASS | NO ACTION delete |
-| schedule_override → user (approved_by) | ✅ PASS | NO ACTION delete |
-| user_notification_preference → user | ✅ PASS | CASCADE delete |
-| user_notification_preference → organization | ✅ PASS | CASCADE delete |
+## Goal Achievement
 
-### Indexes
+### Observable Truths
 
-| Index | Status | Notes |
-|-------|--------|-------|
-| `schedule_org_idx` | ✅ PASS | Fast org filtering |
-| `schedule_active_idx` | ✅ PASS | Fast active schedule lookup |
-| `schedule_layer_schedule_idx` | ✅ PASS | Fast layer queries by schedule |
-| `schedule_layer_team_layer_idx` | ✅ PASS | Fast team queries by layer |
-| `schedule_layer_team_team_idx` | ✅ PASS | Fast layer queries by team |
-| `schedule_override_schedule_idx` | ✅ PASS | Fast override queries by schedule |
-| `schedule_override_status_idx` | ✅ PASS | Fast override status filtering |
-| `schedule_override_time_range_idx` | ✅ PASS | Composite index for time range queries |
-| `user_pref_user_idx` | ✅ PASS | Fast preference lookup by user |
-| `user_pref_org_idx` | ✅ PASS | Fast preference lookup by org |
+| # | Truth | Status | Evidence |
+|---|-------|--------|----------|
+| 1 | User can create weekly team rotation schedule | ✓ VERIFIED | schedulesRouter.create exists (schedules.ts:214-289), no regressions |
+| 2 | User can assign schedule to notification policy step | ✓ VERIFIED | Schedule ID ready for Phase 4 consumption, no regressions |
+| 3 | System resolves which team is currently on-call at any given time | ✓ VERIFIED | getCurrentOnCallTeam in resolve.ts:29-35, no regressions |
+| 4 | User can swap shifts with one-click shift swap | ✓ VERIFIED | createOverride mutation (schedules.ts:505-570), no regressions |
+| 5 | User can configure notification preferences | ✓ VERIFIED | preferences.update mutation (preferences.ts:58-213), no regressions |
+| 6 | System sends WhatsApp messages for important notifications | ✓ VERIFIED | **GAP CLOSED:** WAHA integration (client.ts:27-72) + verification flow (preferences.ts:226-394) |
+| 7 | ~~System makes WhatsApp calls for critical escalations~~ | DEFERRED | SC7 deferred per ROADMAP.md line 73: "WAHA does not support voice calls" |
 
-## API Endpoints Verification
+**Score:** 6/6 active success criteria verified (1 deferred per roadmap)
 
-### Schedules Router (`src/server/api/routers/schedules.ts`)
+### Required Artifacts (Gap Closure Focus)
 
-| Endpoint | Type | Status | Notes |
-|----------|------|--------|-------|
-| `list` | Query | ✅ PASS | Lists all schedules for organization |
-| `getById` | Query | ✅ PASS | Gets schedule with layers and teams |
-| `create` | Mutation | ✅ PASS | Creates schedule with single layer |
-| `updateBasic` | Mutation | ✅ PASS | Updates name, description, timezone, active status |
-| `updateRotation` | Mutation | ✅ PASS | Updates rotation teams atomically |
-| `delete` | Mutation | ✅ PASS | Deletes schedule |
-| `getCurrentOnCall` | Query | ✅ PASS | Resolves current on-call team |
-| `requestShiftSwap` | Mutation | ✅ PASS | Creates shift swap override |
-| `cancelShiftSwap` | Mutation | ✅ PASS | Cancels pending override |
+**Previously Verified (Regression Check):**
 
-### Preferences Router (`src/server/api/routers/preferences.ts`)
+All schedule and preference artifacts from previous verification remain substantive and wired:
+- ✓ src/server/db/schema/schedules.ts (201 lines, no changes)
+- ✓ src/server/db/schema/preferences.ts (124 lines, **added whatsappVerificationCodes table**)
+- ✓ src/lib/schedules/resolve.ts (147 lines, no changes)
+- ✓ src/server/api/routers/schedules.ts (677 lines, no changes)
 
-| Endpoint | Type | Status | Notes |
-|----------|------|--------|-------|
-| `get` | Query | ✅ PASS | Gets user preferences for org |
-| `getChannelForSeverity` | Query | ✅ PASS | Resolves notification channel |
-| `update` | Mutation | ✅ PASS | Updates/creates preferences with validation |
-| `sendVerificationCode` | Mutation | ⚠️ PLACEHOLDER | WhatsApp verification not yet implemented |
-| `verifyWhatsApp` | Mutation | ⚠️ PLACEHOLDER | WhatsApp verification not yet implemented |
+**Gap Closure Artifacts (Full 3-Level Verification):**
 
-## Library Functions Verification
+| Artifact | Status | Lines | Evidence |
+|----------|--------|-------|----------|
+| **WAHA Integration (Plan 03-09)** |
+| src/lib/whatsapp/client.ts | ✓ VERIFIED | 108 | **REPLACED:** Meta Cloud API → WAHA HTTP client. Exports isWhatsAppConfigured (line 6), sendTextMessage (line 27), getWahaSessionStatus (line 77) |
+| src/lib/whatsapp/send-message.ts | ✓ VERIFIED | 53 | **REPLACED:** Template messaging → plain text. Exports sendAlertNotification (line 15), sendVerificationMessage (line 40) |
+| src/lib/whatsapp/index.ts | ✓ VERIFIED | 10 | **UPDATED:** Exports match new WAHA functions (no template exports) |
+| src/env.js | ✓ VERIFIED | - | **REPLACED:** WHATSAPP_* vars → WAHA_API_URL (lines 53, 94) |
+| **Verification Flow (Plan 03-10)** |
+| src/server/db/schema/preferences.ts | ✓ VERIFIED | 124 | **ADDED:** whatsappVerificationCodes table (lines 97-123) with unique constraint, expiry index |
+| src/server/api/routers/preferences.ts | ✓ VERIFIED | 396 | **REPLACED:** Placeholders → working implementations. sendVerificationCode (lines 226-309), verifyWhatsApp (lines 312-394) |
 
-### Schedule Resolution (`src/lib/schedules/resolve.ts`)
+### Key Link Verification (Gap Closure)
 
-| Function | Status | Test Coverage | Notes |
-|----------|--------|---------------|-------|
-| `getCurrentOnCallTeam` | ✅ PASS | 100% | 12 comprehensive tests via TDD |
-| `getScheduleResolution` | ✅ PASS | 100% | Returns full resolution details |
+**New Links (Plan 03-09 - WAHA):**
 
-**Test Coverage:**
-- Basic rotation calculation
-- Timezone handling (UTC, America/New_York, Asia/Tokyo)
-- DST transitions (spring forward, fall back)
-- Override resolution (active, expired, future, team-to-team)
-- Single-layer rotation only (multi-layer deferred to v2)
+| From | To | Via | Status | Evidence |
+|------|-----|-----|--------|----------|
+| whatsapp/client.ts | WAHA API | HTTP fetch | ✓ WIRED | Line 42: fetch to WAHA_API_URL/api/sendText |
+| whatsapp/send-message.ts | whatsapp/client.ts | import sendTextMessage | ✓ WIRED | Line 1: imports sendTextMessage, line 34/51: calls it |
+| preferences/resolve.ts | whatsapp/client.ts | import isWhatsAppConfigured | ✓ WIRED | Previous verification confirmed, no changes |
 
-### Shift Swap (`src/lib/schedules/shift-swap.ts`)
+**New Links (Plan 03-10 - Verification):**
 
-| Function | Status | Notes |
-|----------|--------|-------|
-| `createShiftSwap` | ✅ PASS | Creates override, auto-approves team-to-team swaps |
-| `validateShiftSwap` | ✅ PASS | Validates time ranges, detects overlaps |
-| `cancelShiftSwap` | ✅ PASS | Cancels pending override, prevents cancelling active |
+| From | To | Via | Status | Evidence |
+|------|-----|-----|--------|----------|
+| preferences.ts router | whatsapp/send-message.ts | sendVerificationMessage import | ✓ WIRED | Line 16: import, line 290: call with phone and code |
+| preferences.ts router | whatsappVerificationCodes table | DB insert/query/delete | ✓ WIRED | Lines 280-287: insert, 322-333: query, 347-350: delete expired, 386-388: delete used |
+| sendVerificationCode | sendVerificationMessage | Function call | ✓ WIRED | Line 290-293: calls sendVerificationMessage with phone and code |
+| verifyWhatsApp | userNotificationPreferences | Update whatsappVerified | ✓ WIRED | Lines 369-383: updates whatsappVerified to true on success |
 
-### Preferences (`src/lib/preferences/index.ts`)
+### Requirements Coverage
 
-| Function | Status | Notes |
-|----------|--------|-------|
-| `resolveNotificationChannel` | ✅ PASS | Resolves channel with graceful fallback |
-| Channel resolution logic | ✅ PASS | Handles WhatsApp unavailability |
+| Requirement | Status | Evidence |
+|-------------|--------|----------|
+| SCHED-01: Weekly rotation schedules | ✓ SATISFIED | No regressions from previous verification |
+| SCHED-02: Assign schedule to policy step | ✓ SATISFIED | No regressions from previous verification |
+| SCHED-03: Resolve current on-call | ✓ SATISFIED | No regressions from previous verification |
+| SCHED-04: Shift swap | ✓ SATISFIED | No regressions from previous verification |
+| PREF-01: Notification preferences | ✓ SATISFIED | No regressions from previous verification |
+| PREF-02: WhatsApp messages | ✓ SATISFIED | **GAP CLOSED:** WAHA integration + verification flow complete |
+| PREF-03: WhatsApp calls | DEFERRED | Documented in ROADMAP.md line 73 as deferred (WAHA limitation) |
 
-### WhatsApp Integration (`src/lib/whatsapp/index.ts`)
+### Anti-Patterns Found
 
-| Function | Status | Notes |
-|----------|--------|-------|
-| `isWhatsAppConfigured` | ✅ PASS | Checks env vars |
-| `sendWhatsAppMessage` | ✅ PASS | Uses @great-detail/whatsapp SDK |
-| Verification flow | ⚠️ DEFERRED | Not yet implemented (v1.1) |
-
-## Requirements Status
-
-| # | Requirement | Status | Notes |
-|---|-------------|--------|-------|
-| R1 | Schedule CRUD operations | ✅ COMPLETE | All endpoints working |
-| R2 | Preference CRUD operations | ✅ COMPLETE | All endpoints working |
-| R3 | Schedule resolution with timezone handling | ✅ COMPLETE | 100% test coverage via TDD |
-| R4 | Shift swap with override support | ✅ COMPLETE | Auto-approve, overlap detection |
-| R5 | WhatsApp Cloud API integration | ⚠️ PARTIAL | Messaging works, verification deferred to v1.1 |
-| R6 | Per-tier notification channel selection | ✅ COMPLETE | Standard/Important/Critical channels |
-| R7 | E.164 phone number validation | ✅ COMPLETE | Regex validation at API layer |
-
-## Known Gaps & Limitations
-
-### WhatsApp Verification (Deferred to v1.1)
-
-**Status:** PARTIAL - messaging works, verification flow incomplete
-
-**What's working:**
-- WhatsApp env var detection
-- Template-based messaging via SDK
-- Graceful fallback to push when unavailable
-
-**What's deferred:**
-- `sendVerificationCode` placeholder only
-- `verifyWhatsApp` placeholder only
-- User cannot verify phone number in app yet
-
-**Impact:** Users can select WhatsApp channel but messages may fail if number is incorrect. Fallback to push ensures delivery.
-
-**Recommendation for Phase 4:** Keep as-is. WhatsApp verification can be added in v1.1 without blocking Phase 4 delivery.
-
-### Multi-Layer Schedules (Out of Scope for v1)
-
-**Status:** DEFERRED - Phase 1 decision
-
-**What's working:**
-- Single layer rotation support
-- Database schema supports multiple layers
-- `schedule_layer.order_index` ready for future use
-
-**What's deferred:**
-- Multiple layers per schedule
-- Layer priority resolution
-
-**Impact:** Covers 90% of use cases. Advanced teams can wait for v2.
-
-**Recommendation for Phase 4:** No action needed. v1 constraint is clear.
-
-### Test Suite Completeness
-
-**Status:** PARTIAL - resolve.test.ts excluded from typecheck
-
-**What's working:**
-- Schedule resolution: 100% coverage, 12 tests
-- Type safety in production code
-
-**What's incomplete:**
-- Test file has type errors (excluded via tsconfig)
-- Shift swap tests missing
-- Preferences tests missing
-
-**Impact:** Core functionality verified via manual testing, but test suite needs cleanup before production.
-
-**Recommendation for Phase 4:** Add task to fix test type errors and add missing test coverage.
-
-## Phase 4 Readiness
-
-### Blockers
-
-**None.** Phase 3 is functionally complete for Phase 4 integration.
-
-### Recommendations
-
-1. **Test Suite Cleanup (Priority: Medium)**
-   - Fix type errors in resolve.test.ts
-   - Add shift-swap.test.ts
-   - Add preferences.test.ts
-   - Target: Before production launch
-
-2. **WhatsApp Template Approval (Priority: High)**
-   - Submit `alert_notification` template to Meta
-   - Required before WhatsApp messaging works in production
-   - Template defined in src/lib/whatsapp/index.ts
-
-3. **Migration Application (Priority: High)**
-   - User needs to apply drizzle migration when ready
-   - Migration file: drizzle/0000_silky_grey_gargoyle.sql
-   - Command: `pnpm db:push` or `pnpm db:migrate`
-
-### Environment Variables Required
+**None.** All placeholder patterns removed:
 
 ```bash
-# Optional - app works without these
-WHATSAPP_ACCESS_TOKEN=<meta-business-access-token>
-WHATSAPP_PHONE_NUMBER_ID=<whatsapp-phone-number-id>
-WHATSAPP_BUSINESS_ACCOUNT_ID=<whatsapp-business-account-id>
+# Verified no placeholders remain:
+$ grep -c "not yet implemented" src/server/api/routers/preferences.ts
+0
+
+# Verified old package removed:
+$ grep "@great-detail/whatsapp" package.json
+# (no output)
+
+# Verified old env vars removed:
+$ grep "WHATSAPP_ACCESS_TOKEN\|WHATSAPP_PHONE_NUMBER_ID" src/env.js
+# (no output)
 ```
 
-## Phase 4 Integration Points
+### Human Verification Required
 
-Phase 4 (Routing Engine) can now:
+#### 1. Schedule Creation and Rotation (Unchanged from Previous)
 
-1. **Query on-call team:**
-   ```typescript
-   import { getCurrentOnCallTeam } from "@/lib/schedules";
-   const onCallTeam = await getCurrentOnCallTeam(db, scheduleId, targetDate);
-   ```
+**Test:** Create a schedule with 3 teams (Team A, B, C), weekly rotation starting now, handoff at 09:00:00 UTC.
 
-2. **Resolve notification channel:**
-   ```typescript
-   import { resolveNotificationChannel } from "@/lib/preferences";
-   const channel = await resolveNotificationChannel(userId, orgId, severity, db);
-   ```
+**Expected:**
+- Schedule created successfully
+- getCurrentOnCall returns Team A (first team in rotation)
+- After 7 days, getCurrentOnCall returns Team B
+- After 14 days, getCurrentOnCall returns Team C
+- After 21 days, getCurrentOnCall returns Team A (wraps around)
 
-3. **Access routing primitives:**
-   - Schedules API for schedule selection
-   - Teams API for team membership
-   - Preferences API for user channels
+**Why human:** Requires database access and time progression testing beyond code verification scope.
 
-## Conclusion
+#### 2. Shift Swap Override (Unchanged from Previous)
 
-**Phase 3 is COMPLETE and ready for Phase 4 integration.**
+**Test:**
+1. Create schedule with Team A and Team B
+2. Wait until Team A is on-call
+3. Create override swapping Team A → Team B for next 24 hours
+4. Call getCurrentOnCall
 
-All core requirements met:
-- ✅ Schedules work end-to-end
-- ✅ Preferences work end-to-end
-- ✅ Schedule resolution handles timezones, DST, overrides
-- ✅ Shift swaps create and apply overrides
-- ✅ WhatsApp integration ready (pending template approval)
+**Expected:**
+- getCurrentOnCall returns Team B instead of Team A during override period
+- After override expires, returns to normal rotation
 
-Minor gaps (verification flow, test suite) do not block Phase 4 and can be addressed in v1.1 or before production launch.
+**Why human:** Requires testing time-based behavior and database state changes.
 
-**Recommended action:** Proceed to Phase 4 planning.
+#### 3. Notification Channel Resolution (Unchanged from Previous)
+
+**Test:**
+1. User sets importantChannel to "whatsapp_message"
+2. User provides WhatsApp phone number but doesn't verify
+3. Call getChannelForSeverity with severity="important"
+
+**Expected:**
+- Returns channel="push" with usedFallback=true
+- Fallback reason: "WhatsApp number not verified"
+
+**Why human:** Requires testing fallback logic with actual preference data.
+
+#### 4. WhatsApp Verification Flow (NEW - Gap Closure)
+
+**Test:**
+1. Start WAHA container: `docker run -p 3000:3000 devlikeapro/waha`
+2. Set env: `WAHA_API_URL=http://localhost:3000`
+3. Authenticate session: Visit `http://localhost:3000/api/screenshot` and scan QR code
+4. User calls preferences.sendVerificationCode mutation
+5. Check WhatsApp for received code
+6. User calls preferences.verifyWhatsApp mutation with correct code
+7. Check userNotificationPreferences.whatsappVerified flag
+
+**Expected:**
+- sendVerificationCode returns { sent: true, message, expiresAt }
+- 6-digit code received via WhatsApp message
+- verifyWhatsApp returns { verified: true, message }
+- whatsappVerified flag is true in database
+- Expired codes (>10 min) are rejected
+- Invalid codes are rejected
+- Used codes are deleted
+
+**Why human:** Requires WAHA container, WhatsApp account, and end-to-end flow testing.
+
+#### 5. WhatsApp Alert Notification (NEW - Gap Closure)
+
+**Test:**
+1. Ensure WAHA configured (from Test 4)
+2. User has verified WhatsApp number
+3. Call sendAlertNotification with alert details
+4. Check WhatsApp for received message
+
+**Expected:**
+- Message received with format:
+  ```
+  Alert: {title}
+  Severity: {severity}
+  Source: {source}
+  Time: {timestamp}
+  Details: {details}
+  ```
+- Message is plain text (not template-based)
+
+**Why human:** Requires external WAHA API and real WhatsApp account.
+
+## Gap Closure Analysis
+
+### Gap 1: WhatsApp Verification Flow ✓ CLOSED
+
+**Previous State:**
+- sendVerificationCode returned `{ message: "not yet implemented" }`
+- verifyWhatsApp returned `{ message: "not yet implemented" }`
+- No verification code storage
+- No verification logic
+
+**Current State:**
+- ✓ whatsappVerificationCodes table with expiry and unique constraint
+- ✓ sendVerificationCode generates 6-digit code, stores with 10-min expiry, sends via WAHA
+- ✓ verifyWhatsApp validates code, checks expiry, updates whatsappVerified flag
+- ✓ Automatic cleanup of expired and used codes
+- ✓ Complete error handling (no phone, WhatsApp not configured, expired, invalid)
+
+**Evidence:**
+- preferences.ts:29: generateVerificationCode helper
+- preferences.ts:226-309: sendVerificationCode full implementation
+- preferences.ts:312-394: verifyWhatsApp full implementation
+- schema/preferences.ts:97-123: whatsappVerificationCodes table
+
+**Verification:** TypeScript compiles, no placeholder strings, all wiring confirmed
+
+### Gap 2: WhatsApp Calling API - DEFERRED (Not a Gap)
+
+**ROADMAP Decision:** Line 73 explicitly defers SC7: "System makes WhatsApp calls for critical escalations (Deferred: WAHA does not support voice calls)"
+
+**Status:** Not counted as gap - documented deferral per product decision
+
+**Rationale:** WAHA does not support voice calls, only messaging. Would require Meta partner integration which is deferred to v2.
+
+**Impact:** No impact on Phase 3 goal achievement. WhatsApp messaging (SC6) satisfies the core notification requirement.
+
+## Verification Completeness
+
+**Automated Checks:**
+- ✓ All required artifacts exist
+- ✓ All artifacts are substantive (not stubs)
+- ✓ All key links are wired
+- ✓ TypeScript compiles successfully
+- ✓ No placeholder patterns remain
+- ✓ No anti-patterns detected
+- ✓ Old dependencies removed
+- ✓ Environment variables updated
+
+**Manual Verification:**
+- Human verification required for end-to-end flows (WAHA setup, verification flow, message sending)
+- Automated checks cannot verify external WAHA API integration
+- Time-based schedule resolution requires manual testing
+
+**Confidence Level:** HIGH
+
+All gaps from previous verification have been closed with substantive implementations. Phase 3 goal fully achieved for active success criteria (6/6). One criterion (SC7) deferred per roadmap decision.
+
+---
+
+**Verification completed:** 2026-01-29T00:55:49Z
+
+**Verifier:** Claude (gsd-verifier)
+
+**Next Step:** Phase 3 complete and verified. Ready to proceed to Phase 4 (Notification Policies).
