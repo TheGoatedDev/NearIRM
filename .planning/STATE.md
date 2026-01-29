@@ -10,18 +10,18 @@ See: .planning/PROJECT.md (updated 2026-01-24)
 ## Current Position
 
 Phase: 3 of 5 (Schedules & User Preferences)
-Plan: 9 of 9
-Status: Phase complete (gap closure)
-Last activity: 2026-01-29 — Completed 03-09-PLAN.md (WAHA integration)
+Plan: 10 of 10
+Status: Phase complete (gap closure complete)
+Last activity: 2026-01-29 — Completed 03-10-PLAN.md (WhatsApp verification flow)
 
-Progress: [█████████░] 90% (17 of 19 plans complete)
+Progress: [█████████░] 95% (18 of 19 plans complete)
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 17
-- Average duration: 3.4min
-- Total execution time: 57.4min
+- Total plans completed: 18
+- Average duration: 3.3min
+- Total execution time: 59.4min
 
 **By Phase:**
 
@@ -29,10 +29,10 @@ Progress: [█████████░] 90% (17 of 19 plans complete)
 |-------|-------|-------|----------|
 | 01-infrastructure-teams | 4/4 | 12min | 3min |
 | 02-alert-ingestion | 6/6 | 21min | 3.5min |
-| 03-schedules-user-preferences | 7/9 | 24.4min | 3.5min |
+| 03-schedules-user-preferences | 8/10 | 26.4min | 3.3min |
 
 **Recent Trend:**
-- Last 5 plans: 03-02 (5min), 03-04 (7min), 03-07 (2.5min), 03-08 (2.4min), 03-09 (2min)
+- Last 5 plans: 03-04 (7min), 03-07 (2.5min), 03-08 (2.4min), 03-09 (2min), 03-10 (2min)
 - Trend: Phase 3 plans range 2-7min; fastest for infrastructure changes, slower for TDD
 
 *Updated after each plan completion*
@@ -108,6 +108,10 @@ Recent decisions affecting current work:
 - 03-09: WAHA replaces Meta Cloud API (eliminates template approval requirement, enables direct text messaging)
 - 03-09: Self-hosted WhatsApp via Docker QR code auth (simpler than Meta Business Suite setup)
 - 03-09: Single 'default' session model for v1 (multi-session deferred if multiple WhatsApp accounts needed)
+- 03-10: 6-digit numeric codes with 10-minute expiry (balance security vs usability)
+- 03-10: One pending code per user/org (unique constraint prevents spam, overwrites old codes)
+- 03-10: Delete expired codes on verification attempt (cleanup strategy)
+- 03-10: Delete used codes immediately after successful verification (prevent reuse)
 
 ### Pending Todos
 
@@ -140,22 +144,22 @@ None yet.
 - Next: Integrate resolution into schedules API (03-05)
 
 **Phase 3 Complete:**
-- ✅ All 9 plans executed (including gap closure)
+- ✅ All 10 plans executed (including gap closure plans 03-09 and 03-10)
 - ✅ Build and typecheck pass
-- ✅ Database schema verified (5 tables, 11 foreign keys, 10 indexes)
+- ✅ Database schema verified (6 tables including whatsappVerificationCodes)
 - ✅ All API endpoints working (schedules: 9, preferences: 5)
 - ✅ Schedule resolution: 100% test coverage (12 tests via TDD)
 - ✅ Shift swap functionality complete
 - ✅ Preferences API complete with graceful fallback
 - ✅ WAHA integration complete (direct text messaging without templates)
-- ⚠️ Known gaps: WhatsApp verification flow deferred to v1.1
+- ✅ WhatsApp verification flow complete (6-digit codes with expiry)
 - ⚠️ Known gaps: Test suite incomplete (needs cleanup before production)
 - ✅ Phase 4 ready to proceed
 
 ## Session Continuity
 
-Last session: 2026-01-29T00:47:04Z
-Stopped at: Completed 03-09-PLAN.md (WAHA integration gap closure)
+Last session: 2026-01-29T00:52:12Z
+Stopped at: Completed 03-10-PLAN.md (WhatsApp verification flow gap closure)
 Resume file: None
 Next: Begin Phase 4 planning (Routing Engine)
 
