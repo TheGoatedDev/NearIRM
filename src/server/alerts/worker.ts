@@ -19,6 +19,7 @@ import {
 	isAlertSuppressed,
 	startEscalation,
 } from "@/lib/policies";
+import { resolveAlert } from "./resolve";
 import type {
 	GrafanaWebhookPayload,
 	GenericWebhookPayload,
@@ -217,13 +218,6 @@ async function deduplicateAndInsert(
 				.set({
 					lastSeenAt: new Date(),
 					occurrenceCount: newCount,
-					// Update state if resolved alert comes in
-					...(data.state === "resolved"
-						? {
-								state: "resolved",
-								resolvedAt: new Date(),
-							}
-						: {}),
 				})
 				.where(eq(alerts.id, existingAlert.id));
 
@@ -236,18 +230,13 @@ async function deduplicateAndInsert(
 					receivedAt: data.receivedAt,
 				},
 			);
-
-			// If status changed to resolved, also log that
-			if (
-				data.state === "resolved" &&
-				existingAlert.state !== "resolved"
-			) {
-				await createAlertAuditEntry(tx, existingAlert.id, "alert_resolved", {
-					source: "webhook",
-					previousState: existingAlert.state,
-				});
-			}
 		});
+
+		// Handle external resolution signal (after transaction)
+		// Call resolveAlert to properly stop escalation and cancel auto-resolve jobs
+		if (data.state === "resolved" && existingAlert.state !== "resolved") {
+			await resolveAlert(existingAlert.id, "external");
+		}
 
 		return {
 			id: existingAlert.id,
