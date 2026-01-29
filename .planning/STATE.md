@@ -10,18 +10,18 @@ See: .planning/PROJECT.md (updated 2026-01-24)
 ## Current Position
 
 Phase: 5 of 5 (Alert Lifecycle & Escalation)
-Plan: 4 of 5
-Status: In progress
-Last activity: 2026-01-29 — Completed 05-04-PLAN.md (Notification Delivery Worker)
+Plan: 5 of 5
+Status: Phase complete
+Last activity: 2026-01-29 — Completed 05-05-PLAN.md (Acknowledgment & Resolution Endpoints)
 
-Progress: [██████████░] 100% (27 of 25 plans complete)
+Progress: [███████████] 100% (28 of 28 plans complete)
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 27
+- Total plans completed: 28
 - Average duration: 3.1min
-- Total execution time: 84.8min
+- Total execution time: 87.3min
 
 **By Phase:**
 
@@ -31,11 +31,11 @@ Progress: [██████████░] 100% (27 of 25 plans complete)
 | 02-alert-ingestion | 6/6 | 21min | 3.5min |
 | 03-schedules-user-preferences | 10/10 | 26.4min | 2.64min |
 | 04-notification-policies | 5/5 | 12.2min | 2.44min |
-| 05-alert-lifecycle-escalation | 4/5 | 13.2min | 3.3min |
+| 05-alert-lifecycle-escalation | 5/5 | 15.7min | 3.14min |
 
 **Recent Trend:**
-- Last 5 plans: 04-05 (3min), 05-01 (3min), 05-03 (3min), 05-02 (3min), 05-04 (4min)
-- Trend: Consistent 3-4min execution velocity, slightly higher for worker implementation
+- Last 5 plans: 05-01 (3min), 05-03 (3min), 05-02 (3min), 05-04 (4min), 05-05 (2.5min)
+- Trend: Excellent velocity - API endpoint implementations consistently fast
 
 *Updated after each plan completion*
 
@@ -151,6 +151,10 @@ Recent decisions affecting current work:
 - 05-04: Delivery status updated inline during send (provides real-time status tracking, handles partial failures gracefully)
 - 05-04: Channel dispatch switch statement for all channels (simple, type-safe, easy to add new channels)
 - 05-04: Provider message ID tracking enables webhook confirmation matching for read receipts
+- 05-05: Business logic delegation from API to business layer (acknowledgeAlert, resolveAlert) for centralized logic
+- 05-05: Organization membership verification in tRPC endpoints prevents cross-org access
+- 05-05: Token-based authorization for deep links enables unauthenticated acknowledgment flow
+- 05-05: External resolution in worker delegates to resolveAlert for consistent escalation cleanup
 
 ### Pending Todos
 
@@ -204,19 +208,22 @@ None yet.
 - ✅ All verification passed: typecheck, build, schema, API procedures, module exports
 - ✅ Success criteria met: policy creation, escalation steps, target routing, timeout configuration, notification tiers, suppression rules
 
-**Phase 5 In Progress:**
+**Phase 5 Complete:**
 - ✅ 05-01 complete: Schema extensions (acknowledgment_tokens, notification_delivery, policy lifecycle config, resolutionQueue)
 - ✅ 05-02 complete: Acknowledgment token generation and validation (crypto.randomBytes, timing-safe comparison, escalation cancellation)
 - ✅ 05-03 complete: Alert resolution logic (resolveAlert, scheduleAutoResolution, cancelAutoResolution, resolution worker)
 - ✅ 05-04 complete: Notification delivery worker (sendNotification, multi-channel dispatch, delivery tracking, notification worker)
-- Next: 05-05 - Acknowledgment endpoint (Wave 3 final plan)
+- ✅ 05-05 complete: Acknowledgment & resolution endpoints (tRPC procedures, token-based route, external resolution)
+- ✅ All verification passed: typecheck, build, API endpoints, webhook integration
+- ✅ Success criteria met: authenticated acknowledge, manual resolve with comment, token-based deep links, external resolution
+- **Phase 5 COMPLETE - Alert lifecycle & escalation fully implemented**
 
 ## Session Continuity
 
-Last session: 2026-01-29T14:51:47Z
-Stopped at: Completed 05-04-PLAN.md (Notification Delivery Worker)
+Last session: 2026-01-29T15:11:24Z
+Stopped at: Completed 05-05-PLAN.md (Acknowledgment & Resolution Endpoints) - PHASE 5 COMPLETE
 Resume file: None
-Next: 05-05 - Acknowledgment endpoint (Wave 3 final plan)
+Next: All planned phases complete - ready for frontend UI and end-to-end testing
 
 Config:
 {
