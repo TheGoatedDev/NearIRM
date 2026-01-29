@@ -14,7 +14,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 
 - [x] **Phase 1: Infrastructure & Teams** - Redis/BullMQ foundation and team management
 - [x] **Phase 2: Alert Ingestion** - Webhook receivers and alert normalization
-- [ ] **Phase 3: Schedules & User Preferences** - On-call rotations and notification preferences
+- [x] **Phase 3: Schedules & User Preferences** - On-call rotations and notification preferences
 - [ ] **Phase 4: Notification Policies** - Policy-based alert routing and escalation rules
 - [ ] **Phase 5: Alert Lifecycle & Escalation** - Acknowledgment, auto-resolution, and escalation loop
 
@@ -82,8 +82,8 @@ Plans:
 - [x] 03-06-PLAN.md — Preferences tRPC router with channel resolution
 - [x] 03-07-PLAN.md — Shift swap implementation
 - [x] 03-08-PLAN.md — Phase verification
-- [ ] 03-09-PLAN.md — [GAP CLOSURE] Replace Meta Cloud API with WAHA
-- [ ] 03-10-PLAN.md — [GAP CLOSURE] Implement WhatsApp verification flow
+- [x] 03-09-PLAN.md — [GAP CLOSURE] Replace Meta Cloud API with WAHA
+- [x] 03-10-PLAN.md — [GAP CLOSURE] Implement WhatsApp verification flow
 
 ### Phase 4: Notification Policies
 **Goal**: Alerts route through policies to correct teams/users based on severity, labels, and schedules
@@ -126,6 +126,6 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 |-------|----------------|--------|-----------|
 | 1. Infrastructure & Teams | 4/4 | ✓ Complete | 2026-01-24 |
 | 2. Alert Ingestion | 6/6 | ✓ Complete | 2026-01-27 |
-| 3. Schedules & User Preferences | 8/10 | Gap closure | - |
+| 3. Schedules & User Preferences | 10/10 | ✓ Complete | 2026-01-29 |
 | 4. Notification Policies | 0/TBD | Not started | - |
 | 5. Alert Lifecycle & Escalation | 0/TBD | Not started | - |
