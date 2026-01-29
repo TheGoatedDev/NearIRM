@@ -1,8 +1,12 @@
-import { desc, eq } from "drizzle-orm";
+import { desc, eq, and } from "drizzle-orm";
 import { z } from "zod";
 import { orgGuard } from "@/server/api/routers/org-guard";
-import { createTRPCRouter } from "@/server/api/trpc";
+import { createTRPCRouter, protectedProcedure } from "@/server/api/trpc";
+import { TRPCError } from "@trpc/server";
 import { alerts } from "@/server/db/schema/alerts";
+import { member } from "@/server/db/schema/better-auth";
+import { acknowledgeAlert } from "@/server/alerts/acknowledge";
+import { resolveAlert } from "@/server/alerts/resolve";
 
 export const alertRouter = createTRPCRouter({
 	list: orgGuard.query(async ({ ctx, input }) => {
@@ -27,6 +31,116 @@ export const alertRouter = createTRPCRouter({
 						eq(alert.organizationId, input.organizationId),
 					),
 			});
+		}),
+
+	/**
+	 * Acknowledge an alert (authenticated user action).
+	 * Stops escalation and schedules auto-resolution (handled internally by acknowledgeAlert).
+	 */
+	acknowledge: protectedProcedure
+		.input(
+			z.object({
+				alertId: z.string(),
+			}),
+		)
+		.mutation(async ({ ctx, input }) => {
+			const { alertId } = input;
+
+			// Verify user has access to this alert's organization
+			const alert = await ctx.db.query.alerts.findFirst({
+				where: eq(alerts.id, alertId),
+			});
+
+			if (!alert) {
+				throw new TRPCError({
+					code: "NOT_FOUND",
+					message: "Alert not found",
+				});
+			}
+
+			// Check organization membership
+			const membership = await ctx.db.query.member.findFirst({
+				where: and(
+					eq(member.organizationId, alert.organizationId),
+					eq(member.userId, ctx.session.user.id),
+				),
+			});
+
+			if (!membership) {
+				throw new TRPCError({
+					code: "FORBIDDEN",
+					message: "You do not have access to this alert",
+				});
+			}
+
+			// Acknowledge the alert
+			// Note: acknowledgeAlert internally handles scheduleAutoResolution
+			const result = await acknowledgeAlert(alertId, ctx.session.user.id);
+
+			if (!result.success) {
+				throw new TRPCError({
+					code: "BAD_REQUEST",
+					message: result.error ?? "Failed to acknowledge alert",
+				});
+			}
+
+			return { success: true };
+		}),
+
+	/**
+	 * Manually resolve an alert (requires comment per CONTEXT.md).
+	 */
+	resolve: protectedProcedure
+		.input(
+			z.object({
+				alertId: z.string(),
+				comment: z.string().min(1, "Comment is required for manual resolution"),
+			}),
+		)
+		.mutation(async ({ ctx, input }) => {
+			const { alertId, comment } = input;
+
+			// Verify user has access to this alert's organization
+			const alert = await ctx.db.query.alerts.findFirst({
+				where: eq(alerts.id, alertId),
+			});
+
+			if (!alert) {
+				throw new TRPCError({
+					code: "NOT_FOUND",
+					message: "Alert not found",
+				});
+			}
+
+			// Check organization membership
+			const membership = await ctx.db.query.member.findFirst({
+				where: and(
+					eq(member.organizationId, alert.organizationId),
+					eq(member.userId, ctx.session.user.id),
+				),
+			});
+
+			if (!membership) {
+				throw new TRPCError({
+					code: "FORBIDDEN",
+					message: "You do not have access to this alert",
+				});
+			}
+
+			// Resolve the alert
+			const result = await resolveAlert(alertId, "manual", {
+				userId: ctx.session.user.id,
+				comment,
+			});
+
+			if (!result.success) {
+				throw new TRPCError({
+					code: "BAD_REQUEST",
+					message: result.error ?? "Failed to resolve alert",
+				});
+			}
+
+			return { success: true, alreadyResolved: result.alreadyResolved };
 		}),
 
 	// Note: Manual alert creation removed - alerts now created via webhook ingestion
