@@ -146,6 +146,31 @@ services:
       retries: 5
       start_period: 10s
 
+  # WAHA (WhatsApp HTTP API) - optional WhatsApp integration
+  # Remove this service if not using WhatsApp notifications
+  waha:
+    image: devlikeapro/waha
+    profiles:
+      - whatsapp
+    ports:
+      - "3001:3000"
+    volumes:
+      - waha_data:/app/.sessions
+    environment:
+      # API security
+      WHATSAPP_API_KEY: ${WAHA_API_KEY:-}
+      # Session management
+      WHATSAPP_DEFAULT_ENGINE: WEBJS
+      WHATSAPP_RESTART_ALL_SESSIONS: "true"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:3000/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
 volumes:
   mysql_data:
   redis_data:
+  waha_data:
