@@ -116,10 +116,16 @@ Plans:
   4. Alert displays current status (firing → acknowledged → resolved) with timestamps
   5. System re-notifies and escalates to next policy step if acknowledgment timeout exceeded
   6. System tracks delivery confirmation for each notification attempt (success/failure)
-**Plans**: TBD
+**Plans**: 7 plans
 
 Plans:
-- [ ] TBD during phase planning
+- [ ] 05-01-PLAN.md — Database schema (acknowledgment tokens, notification delivery, policy extensions)
+- [ ] 05-02-PLAN.md — Acknowledgment flow (token generation, validation, escalation cancellation)
+- [ ] 05-03-PLAN.md — Resolution logic (auto-resolve, manual, external)
+- [ ] 05-04-PLAN.md — Notification delivery worker with channel dispatch
+- [ ] 05-05-PLAN.md — API endpoints (tRPC acknowledge/resolve, token deep link)
+- [ ] 05-06-PLAN.md — Re-escalation logic (timeout handling, re-fire behavior)
+- [ ] 05-07-PLAN.md — Phase verification
 
 ## Progress
 
@@ -132,4 +138,4 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 | 2. Alert Ingestion | 6/6 | ✓ Complete | 2026-01-27 |
 | 3. Schedules & User Preferences | 10/10 | ✓ Complete | 2026-01-29 |
 | 4. Notification Policies | 5/5 | ✓ Complete | 2026-01-29 |
-| 5. Alert Lifecycle & Escalation | 0/TBD | Not started | - |
+| 5. Alert Lifecycle & Escalation | 0/7 | Not started | - |
