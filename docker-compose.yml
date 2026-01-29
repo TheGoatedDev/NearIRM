@@ -178,9 +178,11 @@ services:
       WHATSAPP_API_KEY: ${WAHA_API_KEY:-}
       WHATSAPP_DEFAULT_ENGINE: WEBJS
       WHATSAPP_RESTART_ALL_SESSIONS: "true"
+      # Exclude ping from API key requirement for healthchecks
+      WAHA_API_KEY_EXCLUDE_PATH: "ping"
     restart: unless-stopped
     healthcheck:
-      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "--header=X-Api-Key: ${WAHA_API_KEY}", "http://localhost:3000/api/health"]
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:3000/ping"]
       interval: 30s
       timeout: 10s
       retries: 3
