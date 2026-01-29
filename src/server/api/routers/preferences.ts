@@ -7,9 +7,15 @@ import {
 	orgGuardWithSubscription,
 } from "@/server/api/routers/org-guard";
 import { createTRPCRouter } from "@/server/api/trpc";
-import { userNotificationPreferences } from "@/server/db/schema/preferences";
+import {
+	userNotificationPreferences,
+	whatsappVerificationCodes,
+} from "@/server/db/schema/preferences";
 import { resolveNotificationChannel } from "@/lib/preferences";
-import { isWhatsAppConfigured } from "@/lib/whatsapp";
+import {
+	isWhatsAppConfigured,
+	sendVerificationMessage,
+} from "@/lib/whatsapp";
 
 // Validation schemas
 const channelSchema = z.enum(["push", "whatsapp_message", "whatsapp_call"]);
@@ -18,6 +24,11 @@ const phoneNumberSchema = z
 	.regex(/^\+[1-9]\d{1,14}$/, "Phone number must be in E.164 format")
 	.optional();
 const severitySchema = z.enum(["standard", "important", "critical"]);
+
+// Helper function to generate 6-digit verification code
+function generateVerificationCode(): string {
+	return Math.floor(100000 + Math.random() * 900000).toString();
+}
 
 export const preferencesRouter = createTRPCRouter({
 	// Query: Get current user's notification preferences for org
@@ -211,30 +222,174 @@ export const preferencesRouter = createTRPCRouter({
 			}
 		}),
 
-	// Mutation: Send WhatsApp verification code (placeholder)
+	// Mutation: Send WhatsApp verification code
 	sendVerificationCode: orgGuardWithSubscription.mutation(
 		async ({ ctx, input }) => {
-			// TODO: Implement WhatsApp verification flow in future plan
+			// Check WhatsApp is configured
+			if (!isWhatsAppConfigured()) {
+				throw new TRPCError({
+					code: "PRECONDITION_FAILED",
+					message: "WhatsApp is not configured in the system",
+				});
+			}
+
+			// Get user's preferences to find their phone number
+			const prefs =
+				await ctx.db.query.userNotificationPreferences.findFirst({
+					where: and(
+						eq(
+							userNotificationPreferences.userId,
+							ctx.user.id,
+						),
+						eq(
+							userNotificationPreferences.organizationId,
+							input.organizationId,
+						),
+					),
+				});
+
+			if (!prefs?.whatsappPhoneNumber) {
+				throw new TRPCError({
+					code: "BAD_REQUEST",
+					message:
+						"No WhatsApp phone number configured. Please set a phone number first.",
+				});
+			}
+
+			// Generate code and expiry (10 minutes)
+			const code = generateVerificationCode();
+			const expiresAt = new Date(Date.now() + 10 * 60 * 1000);
+
+			// Delete any existing code for this user/org
+			await ctx.db
+				.delete(whatsappVerificationCodes)
+				.where(
+					and(
+						eq(
+							whatsappVerificationCodes.userId,
+							ctx.user.id,
+						),
+						eq(
+							whatsappVerificationCodes.organizationId,
+							input.organizationId,
+						),
+					),
+				);
+
+			// Store new code
+			await ctx.db.insert(whatsappVerificationCodes).values({
+				id: createId(),
+				userId: ctx.user.id,
+				organizationId: input.organizationId,
+				phoneNumber: prefs.whatsappPhoneNumber,
+				code,
+				expiresAt,
+			});
+
+			// Send code via WhatsApp
+			const result = await sendVerificationMessage(
+				prefs.whatsappPhoneNumber,
+				code,
+			);
+
+			if (!result) {
+				throw new TRPCError({
+					code: "INTERNAL_SERVER_ERROR",
+					message:
+						"Failed to send verification code. Please try again.",
+				});
+			}
+
 			return {
-				sent: false,
-				message: "WhatsApp verification not yet implemented",
+				sent: true,
+				message: "Verification code sent to your WhatsApp number",
+				expiresAt: expiresAt.toISOString(),
 			};
 		},
 	),
 
-	// Mutation: Verify WhatsApp number with code (placeholder)
+	// Mutation: Verify WhatsApp number with code
 	verifyWhatsApp: orgGuardWithSubscription
 		.input(
 			z.object({
 				organizationId: z.string().min(1),
-				code: z.string().min(1),
+				code: z.string().length(6, "Code must be 6 digits"),
 			}),
 		)
 		.mutation(async ({ ctx, input }) => {
-			// TODO: Implement WhatsApp verification flow in future plan
+			// Find pending verification code
+			const pending =
+				await ctx.db.query.whatsappVerificationCodes.findFirst({
+					where: and(
+						eq(
+							whatsappVerificationCodes.userId,
+							ctx.user.id,
+						),
+						eq(
+							whatsappVerificationCodes.organizationId,
+							input.organizationId,
+						),
+					),
+				});
+
+			if (!pending) {
+				throw new TRPCError({
+					code: "NOT_FOUND",
+					message:
+						"No pending verification code. Please request a new code.",
+				});
+			}
+
+			// Check if code expired
+			if (new Date() > pending.expiresAt) {
+				// Delete expired code
+				await ctx.db
+					.delete(whatsappVerificationCodes)
+					.where(
+						eq(whatsappVerificationCodes.id, pending.id),
+					);
+
+				throw new TRPCError({
+					code: "BAD_REQUEST",
+					message:
+						"Verification code has expired. Please request a new code.",
+				});
+			}
+
+			// Verify code matches
+			if (pending.code !== input.code) {
+				throw new TRPCError({
+					code: "BAD_REQUEST",
+					message:
+						"Invalid verification code. Please check and try again.",
+				});
+			}
+
+			// Code is valid - update preferences to mark as verified
+			await ctx.db
+				.update(userNotificationPreferences)
+				.set({ whatsappVerified: true })
+				.where(
+					and(
+						eq(
+							userNotificationPreferences.userId,
+							ctx.user.id,
+						),
+						eq(
+							userNotificationPreferences.organizationId,
+							input.organizationId,
+						),
+					),
+				);
+
+			// Delete used verification code
+			await ctx.db
+				.delete(whatsappVerificationCodes)
+				.where(eq(whatsappVerificationCodes.id, pending.id));
+
 			return {
-				verified: false,
-				message: "WhatsApp verification not yet implemented",
+				verified: true,
+				message: "WhatsApp number verified successfully",
 			};
 		}),
 });
