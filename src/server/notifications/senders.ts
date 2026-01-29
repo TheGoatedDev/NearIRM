@@ -42,13 +42,21 @@ export const sendEmailSMTP = async (params: {
 	html?: string;
 	text?: string;
 }) => {
-	await smtpTransporter.sendMail({
-		from: env.SMTP_FROM,
-		to: params.to,
-		subject: params.subject,
-		html: params.html,
-		text: params.text,
-	});
+	console.log(`[SMTP] Sending email to=${params.to} subject="${params.subject}"`);
+
+	try {
+		await smtpTransporter.sendMail({
+			from: env.SMTP_FROM,
+			to: params.to,
+			subject: params.subject,
+			html: params.html,
+			text: params.text,
+		});
+		console.log(`[SMTP] Successfully sent email to=${params.to}`);
+	} catch (error) {
+		console.error(`[SMTP] Failed to send email to=${params.to} subject="${params.subject}"`, error);
+		throw error;
+	}
 };
 
 export const sendEmailTemplate = async (params: {
