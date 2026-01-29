@@ -19,7 +19,8 @@ import {
 	isAlertSuppressed,
 	startEscalation,
 } from "@/lib/policies";
-import { resolveAlert } from "./resolve";
+import { resolveAlert, cancelAutoResolution } from "./resolve";
+import { notificationPolicies } from "@/server/db/schema/policies";
 import type {
 	GrafanaWebhookPayload,
 	GenericWebhookPayload,
@@ -238,6 +239,14 @@ async function deduplicateAndInsert(
 			await resolveAlert(existingAlert.id, "external");
 		}
 
+		// Handle re-fire: new firing event for acknowledged alert
+		if (
+			data.state === "firing" &&
+			existingAlert.state === "acknowledged"
+		) {
+			await handleAlertRefire(existingAlert.id, data.organizationId);
+		}
+
 		return {
 			id: existingAlert.id,
 			incidentKey: data.incidentKey,
@@ -287,6 +296,110 @@ async function deduplicateAndInsert(
 		deduplicated: false,
 		occurrenceCount: 1,
 	};
+}
+
+/**
+ * Handle alert re-fire when a new firing event arrives for an acknowledged alert.
+ * Behavior depends on policy's reAckBehavior:
+ * - clear_on_fire: Clear acknowledgment, restart escalation
+ * - keep_acknowledged: Keep acknowledged, just log the re-fire
+ *
+ * @param alertId - Alert that re-fired
+ * @param organizationId - Organization ID
+ */
+async function handleAlertRefire(
+	alertId: string,
+	organizationId: string,
+): Promise<void> {
+	// Get escalation for this alert
+	const escalation = await db.query.alertEscalations.findFirst({
+		where: eq(alertEscalations.alertId, alertId),
+	});
+
+	if (!escalation) {
+		// No escalation - default to keep_acknowledged
+		await logAlertAudit(alertId, "alert_refired_no_escalation", {
+			behavior: "keep_acknowledged",
+		});
+		return;
+	}
+
+	// Get policy for reAckBehavior
+	const policy = escalation.policyId
+		? await db.query.notificationPolicies.findFirst({
+				where: eq(notificationPolicies.id, escalation.policyId),
+		  })
+		: null;
+
+	const reAckBehavior = policy?.reAckBehavior ?? "keep_acknowledged";
+
+	if (reAckBehavior === "clear_on_fire") {
+		// Get alert data for escalation restart
+		const alert = await db.query.alerts.findFirst({
+			where: eq(alerts.id, alertId),
+		});
+
+		if (!alert) {
+			return;
+		}
+
+		// Clear acknowledgment and restart escalation
+		await db.transaction(async (tx) => {
+			// Reset alert state to firing
+			await tx
+				.update(alerts)
+				.set({
+					state: "firing",
+					acknowledgedAt: null,
+					acknowledgedBy: null,
+				})
+				.where(eq(alerts.id, alertId));
+
+			// Reset escalation
+			await tx
+				.update(alertEscalations)
+				.set({
+					escalationStatus: "active",
+					currentStepNumber: 0,
+					acknowledgedAt: null,
+					acknowledgedBy: null,
+				})
+				.where(eq(alertEscalations.id, escalation.id));
+
+			// Log the re-fire
+			await tx.insert(alertAuditLog).values({
+				id: createId(),
+				alertId,
+				action: "alert_refired_cleared",
+				actorId: null,
+				metadata: JSON.stringify({
+					reAckBehavior,
+					previousAcknowledgedBy: escalation.acknowledgedBy,
+				}),
+			});
+		});
+
+		// Cancel auto-resolution job (AFTER transaction)
+		await cancelAutoResolution(alertId);
+
+		// Restart escalation if policy exists
+		if (policy) {
+			const matchedPolicy = await findMatchingPolicy(organizationId, {
+				severity: alert.severity,
+				source: alert.source,
+				labels: alert.labels as Record<string, string>,
+			});
+
+			if (matchedPolicy && matchedPolicy.escalationSteps.length > 0) {
+				await startEscalation(alertId, organizationId, matchedPolicy);
+			}
+		}
+	} else {
+		// keep_acknowledged - just log the re-fire
+		await logAlertAudit(alertId, "alert_refired_kept", {
+			reAckBehavior,
+		});
+	}
 }
 
 /**
