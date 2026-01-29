@@ -5,7 +5,7 @@
 See: .planning/PROJECT.md (updated 2026-01-24)
 
 **Core value:** Alerts reach the right person, reliably, every time.
-**Current focus:** Phase 3 - Schedules & User Preferences
+**Current focus:** Phase 4 complete, ready for Phase 5
 
 ## Current Position
 
