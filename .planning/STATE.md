@@ -10,18 +10,18 @@ See: .planning/PROJECT.md (updated 2026-01-24)
 ## Current Position
 
 Phase: 4 of 5 (Notification Policies)
-Plan: 3 of 5
+Plan: 4 of 5
 Status: In progress
-Last activity: 2026-01-29 — Completed 04-03-PLAN.md (Policies tRPC Router)
+Last activity: 2026-01-29 — Completed 04-04-PLAN.md (Escalation Engine)
 
-Progress: [█████████░] 100% (21 of 21 plans complete)
+Progress: [█████████░] 100% (22 of 22 plans complete)
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 21
-- Average duration: 3.1min
-- Total execution time: 66.4min
+- Total plans completed: 22
+- Average duration: 3.0min
+- Total execution time: 68.4min
 
 **By Phase:**
 
@@ -30,10 +30,10 @@ Progress: [█████████░] 100% (21 of 21 plans complete)
 | 01-infrastructure-teams | 4/4 | 12min | 3min |
 | 02-alert-ingestion | 6/6 | 21min | 3.5min |
 | 03-schedules-user-preferences | 8/10 | 26.4min | 3.3min |
-| 04-notification-policies | 3/5 | 7min | 2.3min |
+| 04-notification-policies | 4/5 | 9min | 2.25min |
 
 **Recent Trend:**
-- Last 5 plans: 03-09 (2min), 03-10 (2min), 04-01 (2min), 04-02 (2min), 04-03 (3min)
+- Last 5 plans: 03-10 (2min), 04-01 (2min), 04-02 (2min), 04-03 (3min), 04-04 (2min)
 - Trend: Schema and API router plans consistently fast (2-3min), TDD plans slower (7min)
 
 *Updated after each plan completion*
@@ -126,6 +126,11 @@ Recent decisions affecting current work:
 - 04-03: Atomic step replacement via delete+insert (simpler than diff-based updates)
 - 04-03: Target validation during updateSteps (prevents broken references to teams/schedules/users)
 - 04-03: UTC time storage with future-only validation (prevents creating expired suppression windows)
+- 04-04: Race condition defense via escalation status check (prevents notifications after acknowledgment)
+- 04-04: Dynamic schedule resolution at escalation time via getCurrentOnCallTeam (respects real-time on-call rotation)
+- 04-04: BullMQ jobId pattern `{escalationId}_step_{stepNumber}` for deduplication (prevents duplicate delayed jobs)
+- 04-04: Escalation status "exhausted" when no more steps (final state for completed chains)
+- 04-04: Worker concurrency 10 for escalation (higher than alert worker due to lighter operations)
 
 ### Pending Todos
 
@@ -174,14 +179,15 @@ None yet.
 - ✅ 04-01 complete: Notification policies schema (4 tables: policies, escalation steps, alert escalations, suppression windows)
 - ✅ 04-02 complete: Policy matching and suppression logic (first-match-wins routing, maintenance window checks)
 - ✅ 04-03 complete: Policies tRPC router (12 procedures: CRUD, position ordering, step management, suppression windows)
-- Next: Notification routing engine (evaluates policies and initiates escalations)
+- ✅ 04-04 complete: Escalation engine (BullMQ delayed jobs, dynamic schedule resolution, race condition defense)
+- Next: Notification routing engine (integrates alert ingestion with policy evaluation and escalation)
 
 ## Session Continuity
 
-Last session: 2026-01-29T12:33:52Z
-Stopped at: Completed 04-03-PLAN.md (Policies tRPC Router)
+Last session: 2026-01-29T12:25:34Z
+Stopped at: Completed 04-04-PLAN.md (Escalation Engine)
 Resume file: None
-Next: Continue Phase 4 (Notification routing engine)
+Next: Continue Phase 4 (04-05: Notification routing engine)
 
 Config:
 {
