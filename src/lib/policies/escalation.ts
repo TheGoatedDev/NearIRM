@@ -1,0 +1,309 @@
+/**
+ * Escalation Execution Engine
+ *
+ * Routes alerts through policy escalation steps, resolving targets and scheduling notifications.
+ * Uses BullMQ delayed jobs for step timeouts.
+ */
+
+import { createId } from "@paralleldrive/cuid2";
+import { eq, and } from "drizzle-orm";
+import { db } from "@/server/db";
+import {
+	alertEscalations,
+	policyEscalationSteps,
+} from "@/server/db/schema/policies";
+import { teamMembers } from "@/server/db/schema/teams";
+import { getCurrentOnCallTeam } from "@/lib/schedules";
+import { resolveNotificationChannel } from "@/lib/preferences";
+import { escalationQueue, notificationQueue } from "@/server/queue/queues";
+import type { MatchedPolicy } from "./match";
+
+// ============================================================================
+// Types
+// ============================================================================
+
+export interface EscalationJobData {
+	alertId: string;
+	escalationId: string;
+	policyId: string;
+	stepNumber: number;
+	organizationId: string;
+}
+
+export interface NotificationTarget {
+	userId: string;
+	channel: string;
+	destination: string;
+	usedFallback: boolean;
+	fallbackReason?: string;
+}
+
+// ============================================================================
+// Public Functions
+// ============================================================================
+
+/**
+ * Start escalation for a new alert.
+ *
+ * Creates escalation record, executes first step immediately,
+ * and schedules next step if it exists.
+ *
+ * @param alertId - Alert to escalate
+ * @param organizationId - Organization ID (for step execution)
+ * @param policy - Matched policy with escalation steps
+ * @returns Escalation ID
+ */
+export async function startEscalation(
+	alertId: string,
+	organizationId: string,
+	policy: MatchedPolicy,
+): Promise<string> {
+	// Create escalation record
+	const escalationId = createId();
+
+	await db.insert(alertEscalations).values({
+		id: escalationId,
+		alertId,
+		policyId: policy.policy.id,
+		currentStepNumber: 1,
+		escalationStatus: "active",
+		startedAt: new Date(),
+	});
+
+	// Execute first step immediately
+	await executeEscalationStep({
+		alertId,
+		escalationId,
+		policyId: policy.policy.id,
+		stepNumber: 1,
+		organizationId,
+	});
+
+	return escalationId;
+}
+
+/**
+ * Execute a single escalation step.
+ *
+ * Algorithm:
+ * 1. Check escalation status (race condition defense)
+ * 2. Load step from policy
+ * 3. If step doesn't exist, mark escalation as exhausted
+ * 4. Resolve targets (team/schedule/user)
+ * 5. Add notification jobs for each target
+ * 6. Update escalation record
+ * 7. Schedule next step if exists, else mark exhausted
+ *
+ * @param data - Job data with alert, escalation, and step info
+ */
+export async function executeEscalationStep(
+	data: EscalationJobData,
+): Promise<void> {
+	const { alertId, escalationId, policyId, stepNumber, organizationId } = data;
+
+	// 1. Check escalation status - return early if not active
+	const escalation = await db.query.alertEscalations.findFirst({
+		where: eq(alertEscalations.id, escalationId),
+	});
+
+	if (!escalation || escalation.escalationStatus !== "active") {
+		// Alert acknowledged or suppressed - stop escalation
+		return;
+	}
+
+	// 2. Load current step
+	const step = await db.query.policyEscalationSteps.findFirst({
+		where: and(
+			eq(policyEscalationSteps.policyId, policyId),
+			eq(policyEscalationSteps.stepNumber, stepNumber),
+		),
+	});
+
+	// 3. If step doesn't exist, mark as exhausted
+	if (!step) {
+		await db
+			.update(alertEscalations)
+			.set({
+				escalationStatus: "exhausted",
+			})
+			.where(eq(alertEscalations.id, escalationId));
+		return;
+	}
+
+	// 4. Resolve targets
+	const targets = await resolveEscalationTarget(step, organizationId);
+
+	// 5. Add notification jobs for each target
+	for (const target of targets) {
+		await notificationQueue.add("send-notification", {
+			userId: target.userId,
+			alertId,
+			tier: step.notificationTier,
+			channel: target.channel,
+			destination: target.destination,
+		});
+	}
+
+	// 6. Update escalation record
+	await db
+		.update(alertEscalations)
+		.set({
+			currentStepNumber: stepNumber,
+			lastEscalatedAt: new Date(),
+		})
+		.where(eq(alertEscalations.id, escalationId));
+
+	// 7. Check if next step exists
+	const nextStep = await db.query.policyEscalationSteps.findFirst({
+		where: and(
+			eq(policyEscalationSteps.policyId, policyId),
+			eq(policyEscalationSteps.stepNumber, stepNumber + 1),
+		),
+	});
+
+	if (nextStep) {
+		// Schedule delayed job for next step
+		const delayMs = step.timeoutMinutes * 60 * 1000;
+		await escalationQueue.add(
+			"escalation-timeout",
+			{
+				alertId,
+				escalationId,
+				policyId,
+				stepNumber: stepNumber + 1,
+				organizationId,
+			},
+			{
+				delay: delayMs,
+				jobId: `${escalationId}_step_${stepNumber + 1}`,
+			},
+		);
+	} else {
+		// No more steps - mark as exhausted
+		await db
+			.update(alertEscalations)
+			.set({
+				escalationStatus: "exhausted",
+			})
+			.where(eq(alertEscalations.id, escalationId));
+	}
+}
+
+/**
+ * Resolve escalation target to list of notification targets.
+ *
+ * Handles three target types:
+ * - user: Direct user notification
+ * - team: All team members
+ * - schedule: Current on-call team (dynamic resolution)
+ *
+ * @param step - Escalation step with target info
+ * @param organizationId - Organization ID for preference lookup
+ * @returns Array of notification targets with channels and destinations
+ */
+export async function resolveEscalationTarget(
+	step: typeof policyEscalationSteps.$inferSelect,
+	organizationId: string,
+): Promise<NotificationTarget[]> {
+	const targets: NotificationTarget[] = [];
+
+	if (step.targetType === "user") {
+		// Direct user targeting
+		if (!step.targetUserId) {
+			throw new Error(
+				`Step ${step.id} has targetType "user" but no targetUserId`,
+			);
+		}
+
+		const resolution = await resolveNotificationChannel(
+			step.targetUserId,
+			organizationId,
+			step.notificationTier as "standard" | "important" | "critical",
+		);
+
+		return [
+			{
+				userId: step.targetUserId,
+				channel: resolution.channel,
+				destination: resolution.destination,
+				usedFallback: resolution.usedFallback,
+				fallbackReason: resolution.fallbackReason,
+			},
+		];
+	}
+
+	if (step.targetType === "team") {
+		// Get all team members
+		if (!step.targetTeamId) {
+			throw new Error(
+				`Step ${step.id} has targetType "team" but no targetTeamId`,
+			);
+		}
+
+		const members = await db.query.teamMembers.findMany({
+			where: eq(teamMembers.teamId, step.targetTeamId),
+		});
+
+		// Resolve preferences for each member
+		for (const member of members) {
+			const resolution = await resolveNotificationChannel(
+				member.userId,
+				organizationId,
+				step.notificationTier as "standard" | "important" | "critical",
+			);
+
+			targets.push({
+				userId: member.userId,
+				channel: resolution.channel,
+				destination: resolution.destination,
+				usedFallback: resolution.usedFallback,
+				fallbackReason: resolution.fallbackReason,
+			});
+		}
+
+		return targets;
+	}
+
+	if (step.targetType === "schedule") {
+		// Resolve current on-call team from schedule
+		if (!step.targetScheduleId) {
+			throw new Error(
+				`Step ${step.id} has targetType "schedule" but no targetScheduleId`,
+			);
+		}
+
+		const onCallTeamId = await getCurrentOnCallTeam(step.targetScheduleId);
+
+		if (!onCallTeamId) {
+			// Schedule not active or invalid - return empty array
+			return [];
+		}
+
+		// Get team members from resolved team
+		const members = await db.query.teamMembers.findMany({
+			where: eq(teamMembers.teamId, onCallTeamId),
+		});
+
+		// Resolve preferences for each member
+		for (const member of members) {
+			const resolution = await resolveNotificationChannel(
+				member.userId,
+				organizationId,
+				step.notificationTier as "standard" | "important" | "critical",
+			);
+
+			targets.push({
+				userId: member.userId,
+				channel: resolution.channel,
+				destination: resolution.destination,
+				usedFallback: resolution.usedFallback,
+				fallbackReason: resolution.fallbackReason,
+			});
+		}
+
+		return targets;
+	}
+
+	// Should never reach here - TypeScript exhaustiveness check
+	throw new Error(`Unknown targetType: ${step.targetType}`);
+}
