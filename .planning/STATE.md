@@ -9,19 +9,19 @@ See: .planning/PROJECT.md (updated 2026-01-24)
 
 ## Current Position
 
-Phase: 4 of 5 (Notification Policies)
-Plan: 5 of 5
-Status: Phase complete
-Last activity: 2026-01-29 — Completed 04-05-PLAN.md (Alert Worker Policy Integration)
+Phase: 5 of 5 (Alert Lifecycle & Escalation)
+Plan: 1 of 5
+Status: In progress
+Last activity: 2026-01-29 — Completed 05-01-PLAN.md (Schema Extensions)
 
-Progress: [██████████] 100% (23 of 23 plans complete)
+Progress: [██████████░] 96% (24 of 25 plans complete)
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 23
+- Total plans completed: 24
 - Average duration: 3.0min
-- Total execution time: 71.6min
+- Total execution time: 74.6min
 
 **By Phase:**
 
@@ -31,10 +31,11 @@ Progress: [██████████] 100% (23 of 23 plans complete)
 | 02-alert-ingestion | 6/6 | 21min | 3.5min |
 | 03-schedules-user-preferences | 10/10 | 26.4min | 2.64min |
 | 04-notification-policies | 5/5 | 12.2min | 2.44min |
+| 05-alert-lifecycle-escalation | 1/5 | 3min | 3min |
 
 **Recent Trend:**
-- Last 5 plans: 04-01 (2min), 04-02 (2min), 04-03 (3min), 04-04 (2min), 04-05 (3min)
-- Trend: Integration plans fast (2-3min), consistent execution velocity across Phase 4
+- Last 5 plans: 04-02 (2min), 04-03 (3min), 04-04 (2min), 04-05 (3min), 05-01 (3min)
+- Trend: Consistent 2-3min execution velocity, schema-only plans complete quickly
 
 *Updated after each plan completion*
 
@@ -135,6 +136,10 @@ Recent decisions affecting current work:
 - 04-05: Only NEW firing alerts trigger routing (deduplicated=false, state=firing)
 - 04-05: Suppression check before policy matching (organization-wide suppression blocks all alerts)
 - 04-05: Nullable policyId for suppressed alerts (no policy matched when suppressed)
+- 05-01: Store tokenHash (HMAC-SHA256) instead of plaintext tokens for security (prevents token theft from database breach)
+- 05-01: Track usedAt timestamp to prevent token reuse (one-time use enforcement)
+- 05-01: Inline enum definition for reAckBehavior to avoid Drizzle column name collision (per 03-02 decision)
+- 05-01: Null autoResolveTimeoutMinutes defaults to organization-wide 60-minute timeout (policy can override)
 
 ### Pending Todos
 
@@ -187,14 +192,17 @@ None yet.
 - ✅ 04-05 complete: Alert worker policy integration (automatic routing, suppression enforcement, dual worker startup)
 - ✅ All verification passed: typecheck, build, schema, API procedures, module exports
 - ✅ Success criteria met: policy creation, escalation steps, target routing, timeout configuration, notification tiers, suppression rules
-- Next: Phase 5 - Delivery Pipeline (notification sending via channels)
+
+**Phase 5 In Progress:**
+- ✅ 05-01 complete: Schema extensions (acknowledgment_tokens, notification_delivery, policy lifecycle config, resolutionQueue)
+- Next: 05-02 - Acknowledgment token generation and validation logic
 
 ## Session Continuity
 
-Last session: 2026-01-29T12:31:38Z
-Stopped at: Completed 04-05-PLAN.md (Alert Worker Policy Integration)
+Last session: 2026-01-29T18:56:45Z
+Stopped at: Completed 05-01-PLAN.md (Schema Extensions)
 Resume file: None
-Next: Phase 5 - Delivery Pipeline
+Next: 05-02 - Acknowledgment token generation and validation logic
 
 Config:
 {
