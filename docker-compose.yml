@@ -1,14 +1,20 @@
 version: '3.8'
 
 # =============================================================================
-# Coolify Magic Environment Variables (auto-generated on first deploy):
+# Required Environment Variables (set in Coolify):
 # =============================================================================
-# SERVICE_PASSWORD_MYSQL      - MySQL root password
-# SERVICE_PASSWORD_REDIS      - Redis password
-# SERVICE_PASSWORD_WAHA       - WAHA API key
-# SERVICE_BASE64_64_AUTH      - 64-char secret for Better Auth
-# SERVICE_BASE64_64_APIKEY    - 64-char secret for API key hashing
-# SERVICE_FQDN_APP            - Public FQDN for the app (e.g., https://alerts.example.com)
+# BETTER_AUTH_SECRET          - Secret for Better Auth (generate: openssl rand -base64 32)
+# BETTER_AUTH_URL             - Public URL (e.g., https://irm.example.com)
+# API_KEY_SECRET              - Secret for API key hashing (generate: openssl rand -base64 32)
+# MYSQL_ROOT_PASSWORD         - MySQL root password (generate: openssl rand -base64 24)
+# REDIS_PASSWORD              - Redis password (optional, can be empty)
+# WAHA_API_KEY                - WAHA API key (optional, can be empty)
+# WEB_PUSH_PUBLIC_KEY         - VAPID public key (generate: npx web-push generate-vapid-keys)
+# WEB_PUSH_PRIVATE_KEY        - VAPID private key
+# STRIPE_SECRET_KEY           - Stripe secret key (optional)
+# STRIPE_WEBHOOK_SECRET       - Stripe webhook secret (optional)
+# NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY - Stripe publishable key (optional)
+# SMTP_HOST, SMTP_USER, etc.  - Email configuration (optional)
 # =============================================================================
 
 services:
@@ -27,46 +33,45 @@ services:
       waha:
         condition: service_healthy
     environment:
-      # Node
       NODE_ENV: production
 
-      # Better Auth (Coolify auto-generates secrets)
-      BETTER_AUTH_SECRET: ${SERVICE_BASE64_64_AUTH}
-      BETTER_AUTH_URL: ${SERVICE_FQDN_APP}
-      API_KEY_SECRET: ${SERVICE_BASE64_64_APIKEY}
+      # Auth
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET}
+      BETTER_AUTH_URL: ${BETTER_AUTH_URL}
+      API_KEY_SECRET: ${API_KEY_SECRET:-}
 
-      # SMTP (user-provided)
-      SMTP_HOST: ${SMTP_HOST}
+      # SMTP
+      SMTP_HOST: ${SMTP_HOST:-}
       SMTP_PORT: ${SMTP_PORT:-587}
-      SMTP_USER: ${SMTP_USER}
-      SMTP_PASS: ${SMTP_PASS}
-      SMTP_FROM: ${SMTP_FROM}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      SMTP_FROM: ${SMTP_FROM:-}
       SMTP_SECURE: ${SMTP_SECURE:-false}
 
-      # Database (uses Coolify-generated MySQL password)
-      DATABASE_URL: mysql://root:${SERVICE_PASSWORD_MYSQL}@db:3306/${MYSQL_DATABASE:-near_irm}
+      # Database
+      DATABASE_URL: mysql://root:${MYSQL_ROOT_PASSWORD}@db:3306/${MYSQL_DATABASE:-near_irm}
 
-      # Web Push (user-provided - generate with web-push library)
-      WEB_PUSH_PUBLIC_KEY: ${WEB_PUSH_PUBLIC_KEY}
-      WEB_PUSH_PRIVATE_KEY: ${WEB_PUSH_PRIVATE_KEY}
+      # Web Push
+      WEB_PUSH_PUBLIC_KEY: ${WEB_PUSH_PUBLIC_KEY:-}
+      WEB_PUSH_PRIVATE_KEY: ${WEB_PUSH_PRIVATE_KEY:-}
       WEB_PUSH_SUBJECT: ${WEB_PUSH_SUBJECT:-mailto:admin@example.com}
 
-      # Stripe (user-provided)
-      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY}
-      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET}
+      # Stripe
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
 
-      # Redis (uses Coolify-generated password)
+      # Redis
       REDIS_HOST: redis
       REDIS_PORT: 6379
-      REDIS_PASSWORD: ${SERVICE_PASSWORD_REDIS}
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-}
 
-      # WAHA (uses Coolify-generated API key)
+      # WAHA
       WAHA_API_URL: http://waha:3000
-      WAHA_API_KEY: ${SERVICE_PASSWORD_WAHA}
+      WAHA_API_KEY: ${WAHA_API_KEY:-}
 
       # Public env vars
-      NEXT_PUBLIC_WEB_PUSH_PUBLIC_KEY: ${WEB_PUSH_PUBLIC_KEY}
-      NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: ${NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY}
+      NEXT_PUBLIC_WEB_PUSH_PUBLIC_KEY: ${WEB_PUSH_PUBLIC_KEY:-}
+      NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: ${NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY:-}
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:3000/api/health"]
@@ -88,42 +93,41 @@ services:
       waha:
         condition: service_healthy
     environment:
-      # Node
       NODE_ENV: production
 
-      # Better Auth (same secrets as app)
-      BETTER_AUTH_SECRET: ${SERVICE_BASE64_64_AUTH}
-      BETTER_AUTH_URL: ${SERVICE_FQDN_APP}
-      API_KEY_SECRET: ${SERVICE_BASE64_64_APIKEY}
+      # Auth
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET}
+      BETTER_AUTH_URL: ${BETTER_AUTH_URL}
+      API_KEY_SECRET: ${API_KEY_SECRET:-}
 
-      # SMTP (user-provided)
-      SMTP_HOST: ${SMTP_HOST}
+      # SMTP
+      SMTP_HOST: ${SMTP_HOST:-}
       SMTP_PORT: ${SMTP_PORT:-587}
-      SMTP_USER: ${SMTP_USER}
-      SMTP_PASS: ${SMTP_PASS}
-      SMTP_FROM: ${SMTP_FROM}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      SMTP_FROM: ${SMTP_FROM:-}
       SMTP_SECURE: ${SMTP_SECURE:-false}
 
-      # Database (uses Coolify-generated MySQL password)
-      DATABASE_URL: mysql://root:${SERVICE_PASSWORD_MYSQL}@db:3306/${MYSQL_DATABASE:-near_irm}
+      # Database
+      DATABASE_URL: mysql://root:${MYSQL_ROOT_PASSWORD}@db:3306/${MYSQL_DATABASE:-near_irm}
 
-      # Web Push (user-provided)
-      WEB_PUSH_PUBLIC_KEY: ${WEB_PUSH_PUBLIC_KEY}
-      WEB_PUSH_PRIVATE_KEY: ${WEB_PUSH_PRIVATE_KEY}
+      # Web Push
+      WEB_PUSH_PUBLIC_KEY: ${WEB_PUSH_PUBLIC_KEY:-}
+      WEB_PUSH_PRIVATE_KEY: ${WEB_PUSH_PRIVATE_KEY:-}
       WEB_PUSH_SUBJECT: ${WEB_PUSH_SUBJECT:-mailto:admin@example.com}
 
-      # Stripe (user-provided)
-      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY}
-      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET}
+      # Stripe
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
 
-      # Redis (uses Coolify-generated password)
+      # Redis
       REDIS_HOST: redis
       REDIS_PORT: 6379
-      REDIS_PASSWORD: ${SERVICE_PASSWORD_REDIS}
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-}
 
-      # WAHA (uses Coolify-generated API key)
+      # WAHA
       WAHA_API_URL: http://waha:3000
-      WAHA_API_KEY: ${SERVICE_PASSWORD_WAHA}
+      WAHA_API_KEY: ${WAHA_API_KEY:-}
     restart: unless-stopped
 
   # MySQL database
@@ -132,11 +136,11 @@ services:
     volumes:
       - mysql_data:/var/lib/mysql
     environment:
-      MYSQL_ROOT_PASSWORD: ${SERVICE_PASSWORD_MYSQL}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
       MYSQL_DATABASE: ${MYSQL_DATABASE:-near_irm}
     restart: unless-stopped
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${SERVICE_PASSWORD_MYSQL}"]
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${MYSQL_ROOT_PASSWORD}"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -147,10 +151,17 @@ services:
     image: redis:7-alpine
     volumes:
       - redis_data:/data
-    command: redis-server --appendonly yes --requirepass ${SERVICE_PASSWORD_REDIS}
+    command: >
+      sh -c "
+        if [ -n \"${REDIS_PASSWORD}\" ]; then
+          redis-server --appendonly yes --requirepass ${REDIS_PASSWORD}
+        else
+          redis-server --appendonly yes
+        fi
+      "
     restart: unless-stopped
     healthcheck:
-      test: ["CMD", "redis-cli", "-a", "${SERVICE_PASSWORD_REDIS}", "ping"]
+      test: ["CMD", "redis-cli", "ping"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -164,12 +175,12 @@ services:
     volumes:
       - waha_data:/app/.sessions
     environment:
-      WHATSAPP_API_KEY: ${SERVICE_PASSWORD_WAHA}
+      WHATSAPP_API_KEY: ${WAHA_API_KEY:-}
       WHATSAPP_DEFAULT_ENGINE: WEBJS
       WHATSAPP_RESTART_ALL_SESSIONS: "true"
     restart: unless-stopped
     healthcheck:
-      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:3000/api/health"]
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "--header=X-Api-Key: ${WAHA_API_KEY}", "http://localhost:3000/api/health"]
       interval: 30s
       timeout: 10s
       retries: 3
