@@ -55,6 +55,12 @@ export const escalationStatus = mysqlEnum("escalation_status", [
 	"suppressed",
 ]);
 
+// Inline enum definition to avoid Drizzle column name collision per 03-02 decision
+const reAckBehaviorEnum = mysqlEnum("re_ack_behavior", [
+	"clear_on_fire",
+	"keep_acknowledged",
+]);
+
 // ============================================================================
 // Policy Tables
 // ============================================================================
@@ -74,6 +80,13 @@ export const notificationPolicies = mysqlTable(
 		isActive: boolean("is_active").default(true).notNull(),
 		isDefault: boolean("is_default").default(false).notNull(),
 		matchingRules: json("matching_rules").$type<MatchingRules>().notNull(),
+
+		// Alert lifecycle configuration
+		autoResolveTimeoutMinutes: int("auto_resolve_timeout_minutes"), // null = use org default of 60 minutes
+		reAckBehavior: reAckBehaviorEnum
+			.default("keep_acknowledged")
+			.notNull(), // 'clear_on_fire' or 'keep_acknowledged'
+
 		createdAt: timestamp("created_at", { fsp: 3 }).defaultNow().notNull(),
 		updatedAt: timestamp("updated_at", { fsp: 3 }).$onUpdate(
 			() => /* @__PURE__ */ new Date(),
