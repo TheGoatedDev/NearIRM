@@ -10,18 +10,18 @@ See: .planning/PROJECT.md (updated 2026-01-24)
 ## Current Position
 
 Phase: 4 of 5 (Notification Policies)
-Plan: 2 of 5
+Plan: 3 of 5
 Status: In progress
-Last activity: 2026-01-29 — Completed 04-02-PLAN.md (Policy Matching & Suppression)
+Last activity: 2026-01-29 — Completed 04-03-PLAN.md (Policies tRPC Router)
 
-Progress: [█████████░] 100% (20 of 20 plans complete)
+Progress: [█████████░] 100% (21 of 21 plans complete)
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 20
-- Average duration: 3.2min
-- Total execution time: 63.4min
+- Total plans completed: 21
+- Average duration: 3.1min
+- Total execution time: 66.4min
 
 **By Phase:**
 
@@ -30,11 +30,11 @@ Progress: [█████████░] 100% (20 of 20 plans complete)
 | 01-infrastructure-teams | 4/4 | 12min | 3min |
 | 02-alert-ingestion | 6/6 | 21min | 3.5min |
 | 03-schedules-user-preferences | 8/10 | 26.4min | 3.3min |
-| 04-notification-policies | 2/5 | 4min | 2min |
+| 04-notification-policies | 3/5 | 7min | 2.3min |
 
 **Recent Trend:**
-- Last 5 plans: 03-08 (2.4min), 03-09 (2min), 03-10 (2min), 04-01 (2min), 04-02 (2min)
-- Trend: Library module plans consistently fast (2min), TDD plans slower (7min)
+- Last 5 plans: 03-09 (2min), 03-10 (2min), 04-01 (2min), 04-02 (2min), 04-03 (3min)
+- Trend: Schema and API router plans consistently fast (2-3min), TDD plans slower (7min)
 
 *Updated after each plan completion*
 
@@ -121,6 +121,11 @@ Recent decisions affecting current work:
 - 04-02: Label matching supports both "equals" and "exists" operators (key presence vs exact value)
 - 04-02: Default policy serves as fallback when no policies match (ensures alerts never unrouted)
 - 04-02: Multiple severity/source values are OR'd, but rule types are AND'd (flexible matching logic)
+- 04-03: Position normalization after delete and reorder (ensures sequential positions for predictable ordering)
+- 04-03: Default policy protection at multiple levels (cannot delete, deactivate, or reorder)
+- 04-03: Atomic step replacement via delete+insert (simpler than diff-based updates)
+- 04-03: Target validation during updateSteps (prevents broken references to teams/schedules/users)
+- 04-03: UTC time storage with future-only validation (prevents creating expired suppression windows)
 
 ### Pending Todos
 
@@ -168,14 +173,15 @@ None yet.
 **Phase 4 Progress:**
 - ✅ 04-01 complete: Notification policies schema (4 tables: policies, escalation steps, alert escalations, suppression windows)
 - ✅ 04-02 complete: Policy matching and suppression logic (first-match-wins routing, maintenance window checks)
-- Next: Policies API (CRUD operations for policies and escalation steps)
+- ✅ 04-03 complete: Policies tRPC router (12 procedures: CRUD, position ordering, step management, suppression windows)
+- Next: Notification routing engine (evaluates policies and initiates escalations)
 
 ## Session Continuity
 
-Last session: 2026-01-29T12:25:49Z
-Stopped at: Completed 04-02-PLAN.md (Policy Matching & Suppression)
+Last session: 2026-01-29T12:33:52Z
+Stopped at: Completed 04-03-PLAN.md (Policies tRPC Router)
 Resume file: None
-Next: Continue Phase 4 (Policies API for CRUD operations)
+Next: Continue Phase 4 (Notification routing engine)
 
 Config:
 {
