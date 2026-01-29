@@ -1,30 +1,107 @@
-import Client from "@great-detail/whatsapp";
 import { env } from "@/env";
 
-let whatsappClient: Client | null = null;
-
+/**
+ * Check if WhatsApp (WAHA) is configured
+ */
 export function isWhatsAppConfigured(): boolean {
-	return !!(
-		env.WHATSAPP_ACCESS_TOKEN &&
-		env.WHATSAPP_PHONE_NUMBER_ID &&
-		env.WHATSAPP_BUSINESS_ACCOUNT_ID
-	);
+	return !!env.WAHA_API_URL;
 }
 
-export function getWhatsAppClient(): Client {
+interface SendTextResponse {
+	id: string;
+	timestamp: number;
+	body?: string;
+}
+
+interface SessionStatusResponse {
+	name: string;
+	status: string;
+	config?: {
+		webhooks?: unknown[];
+	};
+}
+
+/**
+ * Send a text message via WAHA
+ */
+export async function sendTextMessage(
+	to: string,
+	text: string,
+): Promise<{ messageId: string } | null> {
 	if (!isWhatsAppConfigured()) {
-		throw new Error("WhatsApp not configured - missing env variables");
+		console.warn("WAHA not configured, skipping WhatsApp message");
+		return null;
 	}
 
-	if (!whatsappClient) {
-		whatsappClient = new Client({
-			request: {
+	try {
+		// Format phone number with WhatsApp chat ID format
+		// Remove + prefix if present, then append @c.us
+		const phoneNumber = to.replace(/^\+/, "");
+		const chatId = `${phoneNumber}@c.us`;
+
+		const response = await fetch(`${env.WAHA_API_URL}/api/sendText`, {
+			method: "POST",
+			headers: {
+				"Content-Type": "application/json",
+			},
+			body: JSON.stringify({
+				chatId,
+				text,
+				session: "default",
+			}),
+		});
+
+		if (!response.ok) {
+			const errorText = await response.text();
+			throw new Error(
+				`WAHA API error: ${response.status} - ${errorText}`,
+			);
+		}
+
+		const result = (await response.json()) as SendTextResponse;
+
+		if (!result.id) {
+			throw new Error("No message ID returned from WAHA API");
+		}
+
+		return { messageId: result.id };
+	} catch (error) {
+		console.error("Failed to send WhatsApp message via WAHA:", error);
+		throw error;
+	}
+}
+
+/**
+ * Get WAHA session status (for health checks)
+ */
+export async function getWahaSessionStatus(): Promise<{ status: string }> {
+	if (!isWhatsAppConfigured()) {
+		throw new Error("WAHA not configured");
+	}
+
+	try {
+		const response = await fetch(
+			`${env.WAHA_API_URL}/api/sessions/default`,
+			{
+				method: "GET",
 				headers: {
-					Authorization: `Bearer ${env.WHATSAPP_ACCESS_TOKEN}`,
+					"Content-Type": "application/json",
 				},
 			},
-		});
-	}
+		);
 
-	return whatsappClient;
+		if (!response.ok) {
+			const errorText = await response.text();
+			throw new Error(
+				`WAHA API error: ${response.status} - ${errorText}`,
+			);
+		}
+
+		const result = (await response.json()) as SessionStatusResponse;
+
+		return { status: result.status };
+	} catch (error) {
+		console.error("Failed to get WAHA session status:", error);
+		throw error;
+	}
 }
