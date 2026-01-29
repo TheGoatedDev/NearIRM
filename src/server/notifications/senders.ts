@@ -36,6 +36,16 @@ const smtpTransporter = nodemailer.createTransport({
 	},
 });
 
+// Verify SMTP connection on startup (non-blocking)
+void (async () => {
+	try {
+		await smtpTransporter.verify();
+		console.log("[SMTP] Connection verified successfully");
+	} catch (error) {
+		console.error("[SMTP] Connection verification failed - emails will not work:", error);
+	}
+})();
+
 export const sendEmailSMTP = async (params: {
 	to: string;
 	subject: string;
