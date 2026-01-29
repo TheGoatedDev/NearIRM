@@ -125,9 +125,9 @@ export const alertEscalations = mysqlTable(
 		alertId: varchar("alert_id", { length: 24 })
 			.notNull()
 			.references(() => alerts.id, { onDelete: "cascade" }),
-		policyId: varchar("policy_id", { length: 24 })
-			.notNull()
-			.references(() => notificationPolicies.id),
+		policyId: varchar("policy_id", { length: 24 }).references(
+			() => notificationPolicies.id,
+		),
 		currentStepNumber: int("current_step_number").notNull(),
 		escalationStatus: escalationStatus.notNull(),
 		startedAt: timestamp("started_at", { fsp: 3 }).notNull(),

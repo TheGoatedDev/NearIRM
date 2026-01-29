@@ -4,6 +4,8 @@ import { and, eq, gt } from "drizzle-orm";
 import { workerConnection } from "@/server/queue/connection";
 import { db } from "@/server/db";
 import { alerts } from "@/server/db/schema/alerts";
+import { alertAuditLog } from "@/server/db/schema/alerts";
+import { alertEscalations } from "@/server/db/schema/policies";
 import { integrations } from "@/server/db/schema/integrations";
 import { computeIncidentKey } from "./fingerprint";
 import {
@@ -12,6 +14,11 @@ import {
 	type InternalSeverity,
 } from "./normalize";
 import { createAlertAuditEntry } from "./audit";
+import {
+	findMatchingPolicy,
+	isAlertSuppressed,
+	startEscalation,
+} from "@/lib/policies";
 import type {
 	GrafanaWebhookPayload,
 	GenericWebhookPayload,
@@ -280,12 +287,119 @@ async function deduplicateAndInsert(
 		});
 	});
 
+	// Only route firing alerts (not resolved alerts)
+	if (data.state === "firing") {
+		await routeAlertToPolicy(alertId, data.organizationId);
+	}
+
 	return {
 		id: alertId,
 		incidentKey: data.incidentKey,
 		deduplicated: false,
 		occurrenceCount: 1,
 	};
+}
+
+/**
+ * Route a new alert to the appropriate notification policy and start escalation.
+ */
+async function routeAlertToPolicy(
+	alertId: string,
+	organizationId: string,
+): Promise<void> {
+	try {
+		// Check if organization is in suppression
+		const suppressed = await isAlertSuppressed(organizationId);
+
+		if (suppressed) {
+			// Create suppressed escalation record
+			const escalationId = createId();
+			await db.insert(alertEscalations).values({
+				id: escalationId,
+				alertId,
+				policyId: null,
+				currentStepNumber: 0,
+				escalationStatus: "suppressed",
+				startedAt: new Date(),
+			});
+
+			await logAlertAudit(alertId, "alert_suppressed", {
+				reason: "active_suppression_window",
+			});
+
+			return;
+		}
+
+		// Load alert for matching
+		const alert = await db.query.alerts.findFirst({
+			where: eq(alerts.id, alertId),
+		});
+
+		if (!alert) {
+			console.error(`Alert ${alertId} not found for routing`);
+			return;
+		}
+
+		// Find matching policy
+		const matchedPolicy = await findMatchingPolicy(organizationId, {
+			severity: alert.severity,
+			source: alert.source,
+			labels: alert.labels,
+		});
+
+		if (!matchedPolicy) {
+			// No policy matched (not even default) - log and continue
+			console.warn(
+				`No policy found for alert ${alertId} in org ${organizationId}`,
+			);
+			await logAlertAudit(alertId, "alert_unrouted", {
+				reason: "no_matching_policy",
+			});
+			return;
+		}
+
+		// Check if policy has escalation steps
+		if (matchedPolicy.escalationSteps.length === 0) {
+			// Policy matched but no steps (e.g., "drop silently" default)
+			await logAlertAudit(alertId, "alert_matched_policy", {
+				policyId: matchedPolicy.policy.id,
+				policyName: matchedPolicy.policy.name,
+				action: "no_escalation_steps",
+			});
+			return;
+		}
+
+		// Start escalation
+		await startEscalation(alertId, organizationId, matchedPolicy);
+
+		await logAlertAudit(alertId, "escalation_started", {
+			policyId: matchedPolicy.policy.id,
+			policyName: matchedPolicy.policy.name,
+			stepCount: matchedPolicy.escalationSteps.length,
+		});
+	} catch (error) {
+		// Log error but don't fail the alert creation
+		console.error(`Failed to route alert ${alertId}:`, error);
+		await logAlertAudit(alertId, "routing_failed", {
+			error: error instanceof Error ? error.message : String(error),
+		});
+	}
+}
+
+/**
+ * Log an audit entry for an alert (standalone helper).
+ */
+async function logAlertAudit(
+	alertId: string,
+	action: string,
+	metadata: Record<string, unknown>,
+): Promise<void> {
+	await db.insert(alertAuditLog).values({
+		id: createId(),
+		alertId,
+		action,
+		metadata: JSON.stringify(metadata),
+	});
 }
 
 /**
