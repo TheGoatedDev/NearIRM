@@ -11,12 +11,21 @@ import { db } from "@/server/db";
 import {
 	alertEscalations,
 	policyEscalationSteps,
+	notificationPolicies,
 } from "@/server/db/schema/policies";
+import { alerts, alertAuditLog } from "@/server/db/schema/alerts";
 import { teamMembers } from "@/server/db/schema/teams";
 import { getCurrentOnCallTeam } from "@/lib/schedules";
 import { resolveNotificationChannel } from "@/lib/preferences";
 import { escalationQueue, notificationQueue } from "@/server/queue/queues";
 import type { MatchedPolicy } from "./match";
+
+// ============================================================================
+// Constants
+// ============================================================================
+
+const DEFAULT_RE_ESCALATION_TIMEOUT_MINUTES = 30;
+const DEFAULT_MAX_RE_ESCALATION_CYCLES = 3;
 
 // ============================================================================
 // Types
@@ -28,6 +37,14 @@ export interface EscalationJobData {
 	policyId: string;
 	stepNumber: number;
 	organizationId: string;
+}
+
+export interface ReEscalationJobData {
+	alertId: string;
+	escalationId: string;
+	acknowledgedBy: string | null;
+	policyId: string | null;
+	cycle: number;
 }
 
 export interface NotificationTarget {
@@ -336,5 +353,137 @@ export async function stopEscalation(escalationId: string): Promise<void> {
 			// No more jobs exist beyond this step
 			break;
 		}
+	}
+}
+
+/**
+ * Execute re-escalation check after acknowledgment timeout.
+ * If alert is still acknowledged (not resolved), notify original acknowledger
+ * and schedule next cycle if under max.
+ *
+ * Algorithm:
+ * 1. Check alert is still in acknowledged state
+ * 2. Notify original acknowledger first (important tier)
+ * 3. Schedule next cycle if under max
+ * 4. Mark exhausted when max cycles reached
+ *
+ * @param data - Re-escalation job data
+ */
+export async function executeReEscalation(
+	data: ReEscalationJobData,
+): Promise<void> {
+	const { alertId, escalationId, acknowledgedBy, policyId, cycle } = data;
+
+	// 1. Check alert is still acknowledged
+	const alert = await db.query.alerts.findFirst({
+		where: eq(alerts.id, alertId),
+	});
+
+	if (!alert || alert.state !== "acknowledged") {
+		// Alert resolved or no longer exists - stop re-escalation
+		return;
+	}
+
+	const escalation = await db.query.alertEscalations.findFirst({
+		where: eq(alertEscalations.id, escalationId),
+	});
+
+	if (!escalation || escalation.escalationStatus !== "acknowledged") {
+		// Escalation no longer in acknowledged state
+		return;
+	}
+
+	// 2. Notify original acknowledger first (if known)
+	if (acknowledgedBy) {
+		const resolution = await resolveNotificationChannel(
+			acknowledgedBy,
+			alert.organizationId,
+			"important", // Re-escalation is important tier
+		);
+
+		await notificationQueue.add("send-notification", {
+			userId: acknowledgedBy,
+			alertId,
+			tier: "important",
+			channel: resolution.channel,
+			destination: resolution.destination,
+		});
+
+		// Log re-escalation notification
+		await db.insert(alertAuditLog).values({
+			id: createId(),
+			alertId,
+			action: "re_escalation_notified",
+			actorId: null,
+			metadata: JSON.stringify({
+				cycle,
+				notifiedUser: acknowledgedBy,
+			}),
+		});
+	}
+
+	// 3. Check if we should schedule next cycle
+	if (cycle < DEFAULT_MAX_RE_ESCALATION_CYCLES) {
+		// Schedule next cycle
+		let timeoutMinutes = DEFAULT_RE_ESCALATION_TIMEOUT_MINUTES;
+
+		if (policyId) {
+			const policy = await db.query.notificationPolicies.findFirst({
+				where: eq(notificationPolicies.id, policyId),
+			});
+
+			if (policy?.autoResolveTimeoutMinutes) {
+				timeoutMinutes = policy.autoResolveTimeoutMinutes;
+			}
+		}
+
+		const delayMs = timeoutMinutes * 60 * 1000;
+		const nextCycle = cycle + 1;
+
+		await escalationQueue.add(
+			"re-escalation-check",
+			{
+				alertId,
+				escalationId,
+				acknowledgedBy,
+				policyId,
+				cycle: nextCycle,
+			},
+			{
+				delay: delayMs,
+				jobId: `re_escalation_${alertId}_cycle_${nextCycle}`,
+			},
+		);
+
+		// Log cycle schedule
+		await db.insert(alertAuditLog).values({
+			id: createId(),
+			alertId,
+			action: "re_escalation_scheduled",
+			actorId: null,
+			metadata: JSON.stringify({
+				nextCycle,
+				timeoutMinutes,
+			}),
+		});
+	} else {
+		// 4. Max cycles reached - mark escalation as exhausted
+		await db
+			.update(alertEscalations)
+			.set({
+				escalationStatus: "exhausted",
+			})
+			.where(eq(alertEscalations.id, escalationId));
+
+		// Log exhaustion
+		await db.insert(alertAuditLog).values({
+			id: createId(),
+			alertId,
+			action: "re_escalation_exhausted",
+			actorId: null,
+			metadata: JSON.stringify({
+				maxCycles: DEFAULT_MAX_RE_ESCALATION_CYCLES,
+			}),
+		});
 	}
 }

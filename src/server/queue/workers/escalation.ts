@@ -9,7 +9,9 @@ import { Worker, type Job } from "bullmq";
 import { workerConnection } from "@/server/queue/connection";
 import {
 	executeEscalationStep,
+	executeReEscalation,
 	type EscalationJobData,
+	type ReEscalationJobData,
 } from "@/lib/policies/escalation";
 
 /**
@@ -19,15 +21,28 @@ import {
  * Higher concurrency (10) than alert worker because escalation jobs
  * are lighter (fewer DB operations, mostly routing logic).
  *
+ * Handles two job types:
+ * - escalation-timeout: Normal escalation step execution
+ * - re-escalation-check: Re-notification after acknowledgment timeout
+ *
  * Call this from a separate worker process (not the Next.js API).
  *
  * @returns Worker instance
  */
-export function startEscalationWorker(): Worker<EscalationJobData> {
-	const worker = new Worker<EscalationJobData>(
+export function startEscalationWorker(): Worker<
+	EscalationJobData | ReEscalationJobData
+> {
+	const worker = new Worker<EscalationJobData | ReEscalationJobData>(
 		"escalations",
-		async (job: Job<EscalationJobData>) => {
-			await executeEscalationStep(job.data);
+		async (
+			job: Job<EscalationJobData | ReEscalationJobData>,
+		): Promise<void> => {
+			if (job.name === "re-escalation-check") {
+				await executeReEscalation(job.data as ReEscalationJobData);
+			} else {
+				// Default to escalation-timeout
+				await executeEscalationStep(job.data as EscalationJobData);
+			}
 		},
 		{
 			connection: workerConnection,
