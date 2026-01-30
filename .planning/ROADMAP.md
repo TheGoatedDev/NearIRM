@@ -147,7 +147,13 @@ Plans:
   6. Sidebar highlights current active page
   7. Layout is usable on mobile devices (tablet 768px, phone 375px minimum)
   8. All queries filter by organization_id (verified in browser network tab)
-**Plans**: TBD during phase planning
+**Plans**: 4 plans
+
+Plans:
+- [ ] 06-01-PLAN.md — Navigation infrastructure (breadcrumbs, layout, real routes)
+- [ ] 06-02-PLAN.md — Teams list page with sortable table and create dialog
+- [ ] 06-03-PLAN.md — Team detail page with member management
+- [ ] 06-04-PLAN.md — Human verification of all success criteria
 
 ### Phase 7: Complex Configuration
 **Goal**: Users can configure notification policies and on-call schedules through visual builders
@@ -211,7 +217,7 @@ Plans:
 | 3. Schedules & User Preferences | 10/10 | ✓ Complete | 2026-01-29 |
 | 4. Notification Policies | 5/5 | ✓ Complete | 2026-01-29 |
 | 5. Alert Lifecycle & Escalation | 7/7 | ✓ Complete | 2026-01-29 |
-| 6. Foundation Pages | 0/? | Pending | — |
+| 6. Foundation Pages | 0/4 | Planned | — |
 | 7. Complex Configuration | 0/? | Pending | — |
 | 8. Alert Management | 0/? | Pending | — |
 | 9. Settings Hub | 0/? | Pending | — |
