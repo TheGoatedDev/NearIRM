@@ -2,7 +2,7 @@
 
 ## Overview
 
-This roadmap delivers a complete incident response management system from infrastructure foundation through alert ingestion, policy-based routing, schedule management, and lifecycle tracking. The journey progresses from setting up the queueing infrastructure and team structure, through reliable webhook ingestion and policy-based routing, to complete escalation and acknowledgment flows that close the alerting loop.
+This roadmap delivers a complete incident response management system from infrastructure foundation through alert ingestion, policy-based routing, schedule management, and lifecycle tracking. The journey progresses from setting up the queueing infrastructure and team structure, through reliable webhook ingestion and policy-based routing, to complete escalation and acknowledgment flows that close the alerting loop. v1.1 extends this foundation with complete frontend UI integration, exposing all backend functionality through user-facing pages for configuration, monitoring, and incident response.
 
 ## Phases
 
@@ -12,11 +12,18 @@ This roadmap delivers a complete incident response management system from infras
 
 Decimal phases appear between their surrounding integers in numeric order.
 
+**v1.0 Backend (Complete):**
 - [x] **Phase 1: Infrastructure & Teams** - Redis/BullMQ foundation and team management
 - [x] **Phase 2: Alert Ingestion** - Webhook receivers and alert normalization
 - [x] **Phase 3: Schedules & User Preferences** - On-call rotations and notification preferences
 - [x] **Phase 4: Notification Policies** - Policy-based alert routing and escalation rules
 - [x] **Phase 5: Alert Lifecycle & Escalation** - Acknowledgment, auto-resolution, and escalation loop
+
+**v1.1 Frontend UI (In Progress):**
+- [ ] **Phase 6: Foundation Pages** - Teams, Navigation, Targets, Deliveries
+- [ ] **Phase 7: Complex Configuration** - Policies and Schedules with nested forms
+- [ ] **Phase 8: Alert Management** - Alert list, detail, and actions
+- [ ] **Phase 9: Settings Hub** - Preferences, Integrations, Organization
 
 ## Phase Details
 
@@ -127,10 +134,75 @@ Plans:
 - [x] 05-06-PLAN.md — Re-escalation logic (timeout handling, re-fire behavior)
 - [x] 05-07-PLAN.md — Phase verification
 
+### Phase 6: Foundation Pages
+**Goal**: Users can manage teams and view notification infrastructure through the UI
+**Depends on**: Phase 5 (all backend functionality complete)
+**Requirements**: TEAM-01, TEAM-02, TEAM-03, TEAM-04, TEAM-05, TEAM-06, TEAM-07, NAV-01, NAV-02, NAV-03, NAV-04
+**Success Criteria** (what must be TRUE):
+  1. User can view list of teams in their organization
+  2. User can create new team and see it appear in the list immediately
+  3. User can click team to view detail page with member list
+  4. User can add and remove team members with immediate UI feedback
+  5. User can navigate between pages using sidebar (no anchor links)
+  6. Sidebar highlights current active page
+  7. Layout is usable on mobile devices (tablet 768px, phone 375px minimum)
+  8. All queries filter by organization_id (verified in browser network tab)
+**Plans**: TBD during phase planning
+
+### Phase 7: Complex Configuration
+**Goal**: Users can configure notification policies and on-call schedules through visual builders
+**Depends on**: Phase 6 (teams exist to reference in policies/schedules)
+**Requirements**: POLICY-01, POLICY-02, POLICY-03, POLICY-04, POLICY-05, POLICY-06, POLICY-07, POLICY-08, POLICY-09, POLICY-10, SCHED-01, SCHED-02, SCHED-03, SCHED-04, SCHED-05, SCHED-06, SCHED-07, SCHED-08
+**Success Criteria** (what must be TRUE):
+  1. User can create notification policy and add escalation steps using visual form (not JSON)
+  2. User can configure step timeout and target (team, schedule, or user) for each escalation step
+  3. User can reorder policies by priority using drag-and-drop or position input
+  4. User can create suppression window and see it listed on policies page
+  5. User can create on-call schedule with weekly rotation of teams
+  6. User can view schedule in calendar format showing which team is on-call each day
+  7. "Who's on-call now" widget visible on dashboard shows current on-call team with countdown
+  8. User can create shift override and see it reflected in calendar immediately
+  9. Schedule calendar uses timezone-aware display (shows times in user's timezone)
+**Plans**: TBD during phase planning
+
+### Phase 8: Alert Management
+**Goal**: Users can view, filter, search, acknowledge, and resolve alerts through the UI
+**Depends on**: Phase 7 (policies and schedules provide context for alert detail)
+**Requirements**: ALERT-01, ALERT-02, ALERT-03, ALERT-04, ALERT-05, ALERT-06, ALERT-07, ALERT-08, ALERT-09
+**Success Criteria** (what must be TRUE):
+  1. User can view alert list filtered by status (firing, acknowledged, resolved)
+  2. User can filter alerts by severity and see filtered results update
+  3. User can search alerts by title or label and see matching results
+  4. Alert list updates automatically within 30 seconds when new alert arrives (polling)
+  5. User can click alert row to navigate to detail page
+  6. Alert detail page shows full context (source, labels, payload, matched policy, current on-call)
+  7. Alert detail shows timeline of events in chronological order (fired, notifications, acknowledged, resolved)
+  8. User can acknowledge alert from detail page and see status update immediately (optimistic update)
+  9. User can resolve alert from detail page and see status update immediately
+**Plans**: TBD during phase planning
+
+### Phase 9: Settings Hub
+**Goal**: Users can configure preferences, integrations, and organization settings through the UI
+**Depends on**: Phase 6 (establishes base patterns for forms and validation)
+**Requirements**: PREF-01, PREF-02, PREF-03, PREF-04, PREF-05, PREF-06, INTEG-01, INTEG-02, INTEG-03, INTEG-04, INTEG-05, INTEG-06, INTEG-07, SETTINGS-01, SETTINGS-02, SETTINGS-03, SETTINGS-04, SETTINGS-05, SETTINGS-06, SETTINGS-07
+**Success Criteria** (what must be TRUE):
+  1. User can view their notification preferences showing configured channels per tier
+  2. User can select notification channel (email, push, Slack, WhatsApp) for each escalation tier
+  3. User can click "Test Notification" and receive test notification via selected channel
+  4. User can configure WhatsApp number and verify it using code sent via WhatsApp
+  5. User can view list of webhook integrations with webhook URLs
+  6. User can copy webhook URL to clipboard with one click
+  7. User can create new integration and see generated webhook URL
+  8. User can send test webhook and see confirmation that alert was received
+  9. User can view organization details and subscription status
+  10. User can access Stripe billing portal from settings page
+**Plans**: TBD during phase planning
+
 ## Progress
 
 **Execution Order:**
-Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
+- v1.0 Backend: Phases 1 → 2 → 3 → 4 → 5 (Complete)
+- v1.1 Frontend UI: Phases 6 → 7 → 8 → 9 (In Progress)
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
@@ -139,3 +211,7 @@ Phases execute in numeric order: 1 → 2 → 3 → 4 → 5
 | 3. Schedules & User Preferences | 10/10 | ✓ Complete | 2026-01-29 |
 | 4. Notification Policies | 5/5 | ✓ Complete | 2026-01-29 |
 | 5. Alert Lifecycle & Escalation | 7/7 | ✓ Complete | 2026-01-29 |
+| 6. Foundation Pages | 0/? | Pending | — |
+| 7. Complex Configuration | 0/? | Pending | — |
+| 8. Alert Management | 0/? | Pending | — |
+| 9. Settings Hub | 0/? | Pending | — |

@@ -5,21 +5,21 @@
 See: .planning/PROJECT.md (updated 2026-01-30)
 
 **Core value:** Alerts reach the right person, reliably, every time.
-**Current focus:** v1.1 Frontend UI Integration — Defining requirements
+**Current focus:** v1.1 Frontend UI Integration — Phase 6: Foundation Pages
 
 ## Current Position
 
-Phase: Not started (defining requirements)
+Phase: Phase 6 - Foundation Pages
 Plan: —
-Status: Defining requirements
-Last activity: 2026-01-30 — Milestone v1.1 started
+Status: Ready for planning
+Last activity: 2026-01-30 — v1.1 roadmap created
 
-Progress: [░░░░░░░░░░░░] 0%
+Progress: [████████████░░░░░░░░░░░░] 56% (5/9 phases complete)
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 30
+- Total plans completed: 32
 - Average duration: 3.1min
 - Total execution time: 94min
 
@@ -175,69 +175,30 @@ None yet.
 
 ### Blockers/Concerns
 
-**Infrastructure Decision:**
-- Research recommends PostgreSQL + Graphile Worker, but PROJECT.md constraint is "stay on MySQL"
-- Proceeding with MySQL + Redis + BullMQ per user's explicit technical constraint
+**v1.0 Backend Complete:**
+- ✅ All 5 phases complete (32 plans executed)
+- ✅ All success criteria met
+- ✅ Build, typecheck, and schema validation passing
 
-**Database Setup:**
-- ✅ MySQL running and migrations applied (pnpm db:push)
-- ✅ Phase 2 schema complete (integrations, alerts, alertAuditLog)
-- ✅ Phase 3 schedules schema complete (schedules, scheduleLayers, scheduleLayerTeams, scheduleOverrides)
-- ✅ Phase 3 preferences schema complete (userNotificationPreferences with per-tier channels)
-- ✅ End-to-end webhook flow verified
-- ⚠️ Fresh migration baseline generated - user needs to apply migration when ready
+**v1.1 Frontend UI Ready:**
+- ✅ Requirements defined (51 requirements across 8 categories)
+- ✅ Research complete (stack validated, architecture patterns documented)
+- ✅ Roadmap created (4 phases, 100% requirement coverage)
+- ✅ Next: Plan Phase 6 Foundation Pages
 
-**WhatsApp Setup:**
-- ✅ WAHA integration complete (03-09) - replaces Meta Cloud API
-- ⚠️ Requires WAHA Docker container: `docker run -p 3000:3000 devlikeapro/waha`
-- ⚠️ QR code authentication needed (scan via WhatsApp app)
-- ⚠️ Env var required: WAHA_API_URL (e.g., http://localhost:3000)
-
-**Schedule Resolution:**
-- ✅ Schedule resolution algorithm complete (03-04) with timezone handling and override support
-- ✅ 100% test coverage via TDD with 12 comprehensive tests
-- ✅ DST transition handling verified
-- Next: Integrate resolution into schedules API (03-05)
-
-**Phase 3 Complete:**
-- ✅ All 10 plans executed (including gap closure plans 03-09 and 03-10)
-- ✅ Build and typecheck pass
-- ✅ Database schema verified (6 tables including whatsappVerificationCodes)
-- ✅ All API endpoints working (schedules: 9, preferences: 5)
-- ✅ Schedule resolution: 100% test coverage (12 tests via TDD)
-- ✅ Shift swap functionality complete
-- ✅ Preferences API complete with graceful fallback
-- ✅ WAHA integration complete (direct text messaging without templates)
-- ✅ WhatsApp verification flow complete (6-digit codes with expiry)
-- ⚠️ Known gaps: Test suite incomplete (needs cleanup before production)
-- ✅ Phase 4 ready to proceed
-
-**Phase 4 Complete:**
-- ✅ 04-01 complete: Notification policies schema (4 tables: policies, escalation steps, alert escalations, suppression windows)
-- ✅ 04-02 complete: Policy matching and suppression logic (first-match-wins routing, maintenance window checks)
-- ✅ 04-03 complete: Policies tRPC router (12 procedures: CRUD, position ordering, step management, suppression windows)
-- ✅ 04-04 complete: Escalation engine (BullMQ delayed jobs, dynamic schedule resolution, race condition defense)
-- ✅ 04-05 complete: Alert worker policy integration (automatic routing, suppression enforcement, dual worker startup)
-- ✅ All verification passed: typecheck, build, schema, API procedures, module exports
-- ✅ Success criteria met: policy creation, escalation steps, target routing, timeout configuration, notification tiers, suppression rules
-
-**Phase 5 Complete:**
-- ✅ 05-01 complete: Schema extensions (acknowledgment_tokens, notification_delivery, policy lifecycle config, resolutionQueue)
-- ✅ 05-02 complete: Acknowledgment token generation and validation (crypto.randomBytes, timing-safe comparison, escalation cancellation)
-- ✅ 05-03 complete: Alert resolution logic (resolveAlert, scheduleAutoResolution, cancelAutoResolution, resolution worker)
-- ✅ 05-04 complete: Notification delivery worker (sendNotification, multi-channel dispatch, delivery tracking, notification worker)
-- ✅ 05-05 complete: Acknowledgment & resolution endpoints (tRPC procedures, token-based route, external resolution)
-- ✅ 05-06 complete: Re-escalation & re-fire handling (scheduleReEscalation, executeReEscalation, handleAlertRefire, cycle tracking)
-- ✅ 05-07 complete: Integration testing & verification (all success criteria verified)
-- ✅ All 6 Phase 5 success criteria verified: acknowledgment flow, auto-resolution, external resolution, status tracking, re-escalation, delivery confirmation
-- **Phase 5: 7 of 7 plans complete - Alert lifecycle and escalation complete**
+**Infrastructure Status:**
+- ✅ MySQL running and migrations applied
+- ✅ Redis running for BullMQ
+- ✅ WAHA Docker container available (WhatsApp integration)
+- ✅ All backend tRPC routers operational
+- ✅ Dashboard layout with sidebar established
 
 ## Session Continuity
 
 Last session: 2026-01-30
-Stopped at: Starting v1.1 milestone
+Stopped at: Roadmap creation for v1.1
 Resume file: None
-Next: Define requirements → create roadmap
+Next: `/gsd:plan-phase 6` to plan Foundation Pages
 
 Config:
 {

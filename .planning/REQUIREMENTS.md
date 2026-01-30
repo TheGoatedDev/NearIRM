@@ -130,13 +130,76 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| (To be filled by roadmapper) | | |
+| TEAM-01 | Phase 6 | Pending |
+| TEAM-02 | Phase 6 | Pending |
+| TEAM-03 | Phase 6 | Pending |
+| TEAM-04 | Phase 6 | Pending |
+| TEAM-05 | Phase 6 | Pending |
+| TEAM-06 | Phase 6 | Pending |
+| TEAM-07 | Phase 6 | Pending |
+| NAV-01 | Phase 6 | Pending |
+| NAV-02 | Phase 6 | Pending |
+| NAV-03 | Phase 6 | Pending |
+| NAV-04 | Phase 6 | Pending |
+| POLICY-01 | Phase 7 | Pending |
+| POLICY-02 | Phase 7 | Pending |
+| POLICY-03 | Phase 7 | Pending |
+| POLICY-04 | Phase 7 | Pending |
+| POLICY-05 | Phase 7 | Pending |
+| POLICY-06 | Phase 7 | Pending |
+| POLICY-07 | Phase 7 | Pending |
+| POLICY-08 | Phase 7 | Pending |
+| POLICY-09 | Phase 7 | Pending |
+| POLICY-10 | Phase 7 | Pending |
+| SCHED-01 | Phase 7 | Pending |
+| SCHED-02 | Phase 7 | Pending |
+| SCHED-03 | Phase 7 | Pending |
+| SCHED-04 | Phase 7 | Pending |
+| SCHED-05 | Phase 7 | Pending |
+| SCHED-06 | Phase 7 | Pending |
+| SCHED-07 | Phase 7 | Pending |
+| SCHED-08 | Phase 7 | Pending |
+| ALERT-01 | Phase 8 | Pending |
+| ALERT-02 | Phase 8 | Pending |
+| ALERT-03 | Phase 8 | Pending |
+| ALERT-04 | Phase 8 | Pending |
+| ALERT-05 | Phase 8 | Pending |
+| ALERT-06 | Phase 8 | Pending |
+| ALERT-07 | Phase 8 | Pending |
+| ALERT-08 | Phase 8 | Pending |
+| ALERT-09 | Phase 8 | Pending |
+| PREF-01 | Phase 9 | Pending |
+| PREF-02 | Phase 9 | Pending |
+| PREF-03 | Phase 9 | Pending |
+| PREF-04 | Phase 9 | Pending |
+| PREF-05 | Phase 9 | Pending |
+| PREF-06 | Phase 9 | Pending |
+| INTEG-01 | Phase 9 | Pending |
+| INTEG-02 | Phase 9 | Pending |
+| INTEG-03 | Phase 9 | Pending |
+| INTEG-04 | Phase 9 | Pending |
+| INTEG-05 | Phase 9 | Pending |
+| INTEG-06 | Phase 9 | Pending |
+| INTEG-07 | Phase 9 | Pending |
+| SETTINGS-01 | Phase 9 | Pending |
+| SETTINGS-02 | Phase 9 | Pending |
+| SETTINGS-03 | Phase 9 | Pending |
+| SETTINGS-04 | Phase 9 | Pending |
+| SETTINGS-05 | Phase 9 | Pending |
+| SETTINGS-06 | Phase 9 | Pending |
+| SETTINGS-07 | Phase 9 | Pending |
 
 **Coverage:**
 - v1.1 requirements: 51 total
-- Mapped to phases: 0
-- Unmapped: 51 (pending roadmap)
+- Mapped to phases: 51 (100%)
+- Unmapped: 0
+
+**Phase breakdown:**
+- Phase 6 (Foundation Pages): 11 requirements (TEAM 1-7, NAV 1-4)
+- Phase 7 (Complex Configuration): 18 requirements (POLICY 1-10, SCHED 1-8)
+- Phase 8 (Alert Management): 9 requirements (ALERT 1-9)
+- Phase 9 (Settings Hub): 13 requirements (PREF 1-6, INTEG 1-7, SETTINGS 1-7)
 
 ---
 *Requirements defined: 2026-01-30*
-*Last updated: 2026-01-30 after initial definition*
+*Last updated: 2026-01-30 after roadmap creation*
