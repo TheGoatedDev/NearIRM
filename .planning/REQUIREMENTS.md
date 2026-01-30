@@ -1,77 +1,115 @@
-# Requirements: NIR-IRM
+# Requirements: NIR-IRM v1.1
 
-**Defined:** 2026-01-24
+**Defined:** 2026-01-30
 **Core Value:** Alerts reach the right person, reliably, every time.
+**Milestone Focus:** Frontend UI integration — expose all v1.0 backend functionality through the user interface.
 
-## v1 Requirements
+## v1.1 Requirements
 
-Requirements for initial release. Each maps to roadmap phases.
+Requirements for this milestone. Each maps to roadmap phases.
 
-### Infrastructure
+### Alert Management UI
 
-- [ ] **INFRA-01**: Redis configured for caching and pub/sub
-- [ ] **INFRA-02**: BullMQ configured for reliable job queue (escalation timeouts, delayed jobs)
+- [ ] **ALERT-01**: User can view list of alerts with status filters (firing, acknowledged, resolved)
+- [ ] **ALERT-02**: User can filter alerts by severity (critical, high, medium, low, info)
+- [ ] **ALERT-03**: User can search alerts by title, description, or labels
+- [ ] **ALERT-04**: Alert list updates in real-time without manual refresh (polling)
+- [ ] **ALERT-05**: User can view alert detail page with full context (source, labels, payload)
+- [ ] **ALERT-06**: Alert detail shows timeline of events (created, notifications sent, acknowledged, resolved)
+- [ ] **ALERT-07**: User can acknowledge alert from detail page (stops escalation)
+- [ ] **ALERT-08**: User can resolve alert from detail page with optional comment
+- [ ] **ALERT-09**: Alert list row click navigates to detail page
 
-### Teams
+### Notification Policies UI
 
-- [ ] **TEAM-01**: User can create teams within an organization
-- [ ] **TEAM-02**: User can add/remove members from teams
-- [ ] **TEAM-03**: User can belong to multiple teams within an organization
+- [ ] **POLICY-01**: User can view list of notification policies with status and priority
+- [ ] **POLICY-02**: User can create notification policy with name and matching rules
+- [ ] **POLICY-03**: User can configure matching rules (severity, source, label conditions)
+- [ ] **POLICY-04**: User can add escalation steps to policy (target, timeout, tier)
+- [ ] **POLICY-05**: User can edit escalation steps with visual step builder
+- [ ] **POLICY-06**: User can reorder policies by priority (drag or position input)
+- [ ] **POLICY-07**: User can activate/deactivate policies
+- [ ] **POLICY-08**: User can create suppression windows for maintenance periods
+- [ ] **POLICY-09**: User can view and manage existing suppression windows
+- [ ] **POLICY-10**: Policy step can target team, schedule, or specific user
 
-### Alert Ingestion
+### Schedules UI
 
-- [ ] **INGEST-01**: System receives alerts from Grafana Alertmanager webhook
-- [ ] **INGEST-02**: System receives alerts from generic webhook (custom sources)
-- [ ] **INGEST-03**: System deduplicates alerts by incident key (same alert doesn't create duplicates)
-- [ ] **INGEST-04**: System parses and normalizes alert data (extracts severity, labels, source)
-- [ ] **INGEST-05**: Alerts have severity levels (P1-P5 or equivalent)
-- [ ] **INGEST-06**: System maintains audit log of all alert state changes
+- [ ] **SCHED-01**: User can view list of schedules with current on-call indicator
+- [ ] **SCHED-02**: User can create schedule with name and timezone
+- [ ] **SCHED-03**: User can configure weekly team rotation (add teams to rotation order)
+- [ ] **SCHED-04**: User can view schedule in calendar format (week view)
+- [ ] **SCHED-05**: "Who's on-call now" widget visible from dashboard
+- [ ] **SCHED-06**: User can initiate shift swap request
+- [ ] **SCHED-07**: User can view and manage schedule overrides
+- [ ] **SCHED-08**: Schedule calendar shows overrides with visual distinction
 
-### Notification Policies
+### Teams UI
 
-- [ ] **POLICY-01**: User can create notification policies with matching rules (severity, labels, source)
-- [ ] **POLICY-02**: User can define policy steps with escalation (step 1 → wait → step 2 → wait → step 3)
-- [ ] **POLICY-03**: Policy steps can target teams directly or reference schedules
-- [ ] **POLICY-04**: User can configure timeout duration between escalation steps
-- [ ] **POLICY-05**: Policy classifies notifications as standard or important
-- [ ] **POLICY-06**: User can create suppression rules to mute alerts during maintenance windows
+- [ ] **TEAM-01**: User can view list of teams in organization
+- [ ] **TEAM-02**: User can create new team with name
+- [ ] **TEAM-03**: User can view team detail with member list
+- [ ] **TEAM-04**: User can add members to team
+- [ ] **TEAM-05**: User can remove members from team
+- [ ] **TEAM-06**: User can assign roles to team members (admin, member)
+- [ ] **TEAM-07**: User can delete team (with confirmation)
 
-### Schedules
+### Integrations UI
 
-- [ ] **SCHED-01**: User can create weekly team rotation schedules (Team A this week, Team B next week)
-- [ ] **SCHED-02**: User can assign schedules to policy steps
-- [ ] **SCHED-03**: System resolves current on-call team from schedule at notification time
-- [ ] **SCHED-04**: User can swap shifts with one click (shift swap feature)
+- [ ] **INTEG-01**: User can view list of webhook integrations
+- [ ] **INTEG-02**: User can create new integration (Grafana or generic webhook)
+- [ ] **INTEG-03**: Integration shows webhook URL with copy button
+- [ ] **INTEG-04**: User can test integration (send test webhook)
+- [ ] **INTEG-05**: Integration shows recent alerts received
+- [ ] **INTEG-06**: User can regenerate API key for integration
+- [ ] **INTEG-07**: User can delete integration (with confirmation)
 
-### Alert Lifecycle
+### User Preferences UI
 
-- [ ] **LIFE-01**: User can acknowledge an alert (stops escalation)
-- [ ] **LIFE-02**: System auto-resolves alerts after timeout if no new firing events
-- [ ] **LIFE-03**: System resolves alerts when external source sends resolved event
-- [ ] **LIFE-04**: Alert status displays current state (firing → acknowledged → resolved)
+- [ ] **PREF-01**: User can view their notification preferences
+- [ ] **PREF-02**: User can configure notification channel for standard alerts
+- [ ] **PREF-03**: User can configure notification channel for important alerts
+- [ ] **PREF-04**: User can configure notification channel for critical escalations
+- [ ] **PREF-05**: User can test notification delivery (send test notification)
+- [ ] **PREF-06**: User can configure WhatsApp number with verification flow
 
-### User Preferences
+### Settings & Organization UI
 
-- [ ] **PREF-01**: User can configure notification preferences (which channel for standard vs important)
-- [ ] **PREF-02**: System sends WhatsApp messages for important notifications
-- [ ] **PREF-03**: System makes WhatsApp calls for critical escalations
+- [ ] **SETTINGS-01**: User can view organization details
+- [ ] **SETTINGS-02**: User can edit organization name
+- [ ] **SETTINGS-03**: User can view subscription status (trial/active/cancelled)
+- [ ] **SETTINGS-04**: User can access billing portal (Stripe customer portal)
+- [ ] **SETTINGS-05**: User can view organization members
+- [ ] **SETTINGS-06**: User can invite new members to organization
+- [ ] **SETTINGS-07**: User can remove members from organization
 
-### Notification Delivery
+### Navigation & Layout
 
-- [ ] **NOTIF-01**: System re-notifies/escalates if acknowledgment timeout exceeded
-- [ ] **NOTIF-02**: System tracks delivery confirmation for each notification attempt
+- [ ] **NAV-01**: Sidebar navigation uses real routes (not anchor links)
+- [ ] **NAV-02**: All feature pages share dashboard layout with sidebar
+- [ ] **NAV-03**: Mobile-responsive layout works on tablet and phone
+- [ ] **NAV-04**: Current page highlighted in sidebar navigation
 
-## v2 Requirements
+## Future Requirements
 
-Deferred to future release. Tracked but not in current roadmap.
+Deferred to v1.2 or later. Tracked but not in current roadmap.
 
-### Enhanced Features
+### Enhanced Alert Features
+- **ALERT-10**: Bulk acknowledge multiple alerts
+- **ALERT-11**: Bulk resolve multiple alerts
+- **ALERT-12**: Notification delivery tracking in timeline
+- **ALERT-13**: Alert grouping by service/source
 
-- **GROUP-01**: System intelligently groups related alerts (smart grouping)
-- **CAL-01**: User can export on-call schedule to Google/Outlook calendar
-- **SCHED-05**: User can create daily rotation schedules
-- **SCHED-06**: User can create custom hand-off times
-- **STATUS-01**: Organization can publish status page during incidents
+### Analytics & Reporting
+- **ANALYTICS-01**: Dashboard with MTTA/MTTR metrics
+- **ANALYTICS-02**: Incident trends over time chart
+- **ANALYTICS-03**: Team performance breakdown
+
+### Advanced Features
+- **ADV-01**: AI-powered alert summarization
+- **ADV-02**: Post-mortem generation from timeline
+- **ADV-03**: Google Calendar import for schedules
+- **ADV-04**: Advanced Slack integration (bidirectional sync)
 
 ## Out of Scope
 
@@ -79,14 +117,12 @@ Explicitly excluded. Documented to prevent scope creep.
 
 | Feature | Reason |
 |---------|--------|
-| Native mobile app | PWA provides push notifications, WhatsApp handles calls/SMS |
-| Real-time incident chat | Integrate with existing Slack/Teams, don't build chat |
-| Postmortem/RCA tools | Focus on alerting loop, not incident management |
-| Complex routing logic | Limit to 2-3 dimensions (severity, source, schedule) to stay simple |
-| Advanced analytics/BI | Export raw data for custom analysis |
-| SMS/Phone via Twilio | Using WhatsApp API instead for cost and international reach |
-| Follow-the-sun scheduling | Simple weekly rotations sufficient for v1 |
-| OAuth/SSO login | Email/password and magic links sufficient |
+| Mobile native app | PWA with responsive design sufficient for v1.1 |
+| Real-time WebSocket | Polling (5-10s) sufficient for v1.1; WebSocket adds complexity |
+| Advanced rule builder with nested conditions | Simple AND/OR conditions sufficient |
+| YAML/JSON config import/export | Visual UI only for v1.1 |
+| Custom dashboard widgets | Fixed dashboard layout for v1.1 |
+| Dark/light mode toggle | Dark mode enforced (current behavior) |
 
 ## Traceability
 
@@ -94,42 +130,13 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| INFRA-01 | Phase 1 | Complete |
-| INFRA-02 | Phase 1 | Complete |
-| TEAM-01 | Phase 1 | Complete |
-| TEAM-02 | Phase 1 | Complete |
-| TEAM-03 | Phase 1 | Complete |
-| INGEST-01 | Phase 2 | Complete |
-| INGEST-02 | Phase 2 | Complete |
-| INGEST-03 | Phase 2 | Complete |
-| INGEST-04 | Phase 2 | Complete |
-| INGEST-05 | Phase 2 | Complete |
-| INGEST-06 | Phase 2 | Complete |
-| POLICY-01 | Phase 4 | Complete |
-| POLICY-02 | Phase 4 | Complete |
-| POLICY-03 | Phase 4 | Complete |
-| POLICY-04 | Phase 4 | Complete |
-| POLICY-05 | Phase 4 | Complete |
-| POLICY-06 | Phase 4 | Complete |
-| SCHED-01 | Phase 3 | Complete |
-| SCHED-02 | Phase 3 | Complete |
-| SCHED-03 | Phase 3 | Complete |
-| SCHED-04 | Phase 3 | Complete |
-| LIFE-01 | Phase 5 | Complete |
-| LIFE-02 | Phase 5 | Complete |
-| LIFE-03 | Phase 5 | Complete |
-| LIFE-04 | Phase 5 | Complete |
-| PREF-01 | Phase 3 | Complete |
-| PREF-02 | Phase 3 | Complete |
-| PREF-03 | Phase 3 | Deferred |
-| NOTIF-01 | Phase 5 | Complete |
-| NOTIF-02 | Phase 5 | Complete |
+| (To be filled by roadmapper) | | |
 
 **Coverage:**
-- v1 requirements: 30 total
-- Mapped to phases: 30
-- Unmapped: 0
+- v1.1 requirements: 51 total
+- Mapped to phases: 0
+- Unmapped: 51 (pending roadmap)
 
 ---
-*Requirements defined: 2026-01-24*
-*Last updated: 2026-01-29 after Phase 5 completion*
+*Requirements defined: 2026-01-30*
+*Last updated: 2026-01-30 after initial definition*
