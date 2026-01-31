@@ -37,8 +37,8 @@ export function PolicyDetailContent({
 		if (mode === "create") {
 			setHeader({
 				breadcrumbs: [
-					{ label: "Dashboard", href: "/" },
-					{ label: "Policies", href: "/policies" },
+					{ label: "Dashboard", href: "/dashboard" },
+					{ label: "Policies", href: "/dashboard/policies" },
 					{ label: "New Policy" },
 				],
 				title: "Create Policy",
@@ -46,8 +46,8 @@ export function PolicyDetailContent({
 		} else if (policy) {
 			setHeader({
 				breadcrumbs: [
-					{ label: "Dashboard", href: "/" },
-					{ label: "Policies", href: "/policies" },
+					{ label: "Dashboard", href: "/dashboard" },
+					{ label: "Policies", href: "/dashboard/policies" },
 					{ label: policy.name },
 				],
 				title: policy.name,
@@ -55,8 +55,8 @@ export function PolicyDetailContent({
 		} else if (isPending) {
 			setHeader({
 				breadcrumbs: [
-					{ label: "Dashboard", href: "/" },
-					{ label: "Policies", href: "/policies" },
+					{ label: "Dashboard", href: "/dashboard" },
+					{ label: "Policies", href: "/dashboard/policies" },
 				],
 				title: "Loading...",
 			});

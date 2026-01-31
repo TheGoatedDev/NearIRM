@@ -16,7 +16,7 @@ export function PoliciesPageContent() {
 	// Set page header
 	useSetPageHeader({
 		breadcrumbs: [
-			{ label: "Dashboard", href: "/" },
+			{ label: "Dashboard", href: "/dashboard" },
 			{ label: "Policies" },
 		],
 		title: "Notification Policies",
