@@ -165,6 +165,42 @@ export const teamsRouter = createTRPCRouter({
 			return members;
 		}),
 
+	// Query: List organization members (for add-member dropdown)
+	listOrgMembers: orgGuard
+		.input(
+			z.object({
+				organizationId: z.string().min(1),
+				excludeTeamId: z.string().optional(),
+			}),
+		)
+		.query(async ({ ctx, input }) => {
+			// Get all org members with user details
+			const orgMembers = await ctx.db
+				.select({
+					userId: member.userId,
+					userName: user.name,
+					userEmail: user.email,
+					userImage: user.image,
+					role: member.role,
+				})
+				.from(member)
+				.innerJoin(user, eq(member.userId, user.id))
+				.where(eq(member.organizationId, input.organizationId));
+
+			// If excludeTeamId provided, filter out users already in that team
+			if (input.excludeTeamId) {
+				const teamMemberIds = await ctx.db
+					.select({ userId: teamMembers.userId })
+					.from(teamMembers)
+					.where(eq(teamMembers.teamId, input.excludeTeamId));
+
+				const excludeIds = new Set(teamMemberIds.map((m) => m.userId));
+				return orgMembers.filter((m) => !excludeIds.has(m.userId));
+			}
+
+			return orgMembers;
+		}),
+
 	// Mutation: Create new team
 	create: orgGuardWithSubscription
 		.input(
