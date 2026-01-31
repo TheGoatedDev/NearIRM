@@ -10,18 +10,18 @@ See: .planning/PROJECT.md (updated 2026-01-30)
 ## Current Position
 
 Phase: Phase 9 - Settings Hub
-Plan: 1 of 5
+Plan: 2 of 5
 Status: In progress
-Last activity: 2026-01-31 — Completed 09-01-PLAN.md (Settings Shell with Vertical Tabs)
+Last activity: 2026-01-31 — Completed 09-02-PLAN.md (Notification Preferences)
 
-Progress: [██████████████████████████████░░░░] 87% (42/48 plans complete)
+Progress: [███████████████████████████████░░░] 90% (43/48 plans complete)
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 42
-- Average duration: 5.9min
-- Total execution time: 172min
+- Total plans completed: 43
+- Average duration: 5.7min
+- Total execution time: 174min
 
 **By Phase:**
 
@@ -37,7 +37,7 @@ Progress: [███████████████████████
 | 08-alert-management | 4/4 | 10min | 2.5min |
 
 **Recent Trend:**
-- Last 5 plans: 08-01 (4min), 08-02 (4min), 08-04 (2min), 09-01 (1min)
+- Last 5 plans: 08-02 (4min), 08-04 (2min), 09-01 (1min), 09-02 (2min)
 - Trend: Consistent ~2-4min per plan for established UI patterns
 
 *Updated after each plan completion*
@@ -204,6 +204,9 @@ Recent decisions affecting current work:
 - 08-04: Inline CurrentOnCallCard component for simplicity (only used in one place)
 - 09-01: URL-based active state using usePathname with startsWith check (enables deep-linking and correct active state for nested routes)
 - 09-01: Server-side redirect from /settings to /settings/preferences (ensures users always land on valid section)
+- 09-02: Test notification button shows toast (PREF-05 deferred - no backend endpoint exists)
+- 09-02: WhatsApp options disabled until verified for UX safety
+- 09-02: Dialog state resets on close to prevent stale state on reopen
 
 ### Pending Todos
 
@@ -243,6 +246,7 @@ None yet.
   - All 9 success criteria verified
 - Phase 9 in progress: Settings Hub
   - 09-01: Settings shell with vertical tabs navigation
+  - 09-02: Notification preferences page with tier cards and WhatsApp verification
 
 **Infrastructure Status:**
 - MySQL running and migrations applied
@@ -261,9 +265,9 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-01-31
-Stopped at: Completed 09-01-PLAN.md (Settings Shell with Vertical Tabs)
+Stopped at: Completed 09-02-PLAN.md (Notification Preferences)
 Resume file: None
-Next: 09-02-PLAN.md (Notification Preferences)
+Next: 09-03-PLAN.md (Integrations List)
 
 Config:
 {
