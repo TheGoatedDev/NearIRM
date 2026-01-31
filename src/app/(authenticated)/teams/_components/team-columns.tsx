@@ -16,9 +16,17 @@ export type TeamListItem = {
 	name: string;
 	description: string | null;
 	createdAt: Date;
-	updatedAt: Date;
+	updatedAt: Date | null;
 	memberCount: number;
 };
+
+// Extend TanStack Table's meta type for column metadata
+declare module "@tanstack/react-table" {
+	// eslint-disable-next-line @typescript-eslint/no-unused-vars
+	interface ColumnMeta<TData, TValue> {
+		className?: string;
+	}
+}
 
 export const teamColumns: ColumnDef<TeamListItem>[] = [
 	{

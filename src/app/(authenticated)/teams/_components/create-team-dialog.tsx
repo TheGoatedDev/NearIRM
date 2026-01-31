@@ -84,7 +84,8 @@ export function CreateTeamDialog({
 	const validateName = (value: string) => {
 		const result = teamNameSchema.safeParse(value);
 		if (!result.success) {
-			setNameError(result.error.errors[0]?.message ?? "Invalid name");
+			const firstError = result.error.issues[0];
+			setNameError(firstError?.message ?? "Invalid name");
 			return false;
 		}
 		setNameError("");
