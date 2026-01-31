@@ -17,7 +17,7 @@ export function SchedulesPageContent() {
 	// Set page header
 	useSetPageHeader({
 		breadcrumbs: [
-			{ label: "Dashboard", href: "/" },
+			{ label: "Dashboard", href: "/dashboard" },
 			{ label: "Schedules" },
 		],
 		title: "On-Call Schedules",
