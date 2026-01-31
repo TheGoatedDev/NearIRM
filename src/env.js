@@ -51,6 +51,7 @@ export const env = createEnv({
 
 		// WAHA (self-hosted WhatsApp API - optional for graceful degradation)
 		WAHA_API_URL: z.string().url().optional(),
+		WAHA_API_KEY: z.string().optional(),
 
 		// Subscription bypass (for development/self-hosted deployments)
 		BYPASS_SUBSCRIPTION_CHECK: z
@@ -98,6 +99,7 @@ export const env = createEnv({
 		REDIS_PORT: process.env.REDIS_PORT,
 		REDIS_PASSWORD: process.env.REDIS_PASSWORD,
 		WAHA_API_URL: process.env.WAHA_API_URL,
+		WAHA_API_KEY: process.env.WAHA_API_KEY,
 		BYPASS_SUBSCRIPTION_CHECK: process.env.BYPASS_SUBSCRIPTION_CHECK,
 		NEXT_PUBLIC_WEB_PUSH_PUBLIC_KEY:
 			process.env.NEXT_PUBLIC_WEB_PUSH_PUBLIC_KEY,
