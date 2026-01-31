@@ -9,6 +9,7 @@ import { AlertsSection } from "../_components/alerts-section";
 import { DeliveriesSection } from "../_components/deliveries-section";
 import { StatsCards } from "../_components/stats-cards";
 import { TargetsSection } from "../_components/targets-section";
+import { OnCallWidget } from "./_components/on-call-widget";
 import { useSetPageHeader } from "./_components/page-header-context";
 
 export default function DashboardPage() {
@@ -69,19 +70,29 @@ export default function DashboardPage() {
 				targetsCount={targetsCount}
 			/>
 
-			<div className="grid gap-6 lg:grid-cols-2">
-				<AlertsSection
-					onSelectAlert={setSelectedAlertId}
-					organizationId={organizationId}
-				/>
-				<TargetsSection organizationId={organizationId} />
-			</div>
+			<div className="grid gap-6 lg:grid-cols-3">
+				{/* Main content - 2 columns */}
+				<div className="lg:col-span-2 space-y-6">
+					<div className="grid gap-6 lg:grid-cols-2">
+						<AlertsSection
+							onSelectAlert={setSelectedAlertId}
+							organizationId={organizationId}
+						/>
+						<TargetsSection organizationId={organizationId} />
+					</div>
 
-			<DeliveriesSection
-				onSelectAlert={setSelectedAlertId}
-				organizationId={organizationId}
-				selectedAlertId={selectedAlertId}
-			/>
+					<DeliveriesSection
+						onSelectAlert={setSelectedAlertId}
+						organizationId={organizationId}
+						selectedAlertId={selectedAlertId}
+					/>
+				</div>
+
+				{/* Sidebar - 1 column */}
+				<div className="space-y-6">
+					<OnCallWidget organizationId={organizationId} />
+				</div>
+			</div>
 		</>
 	);
 }
