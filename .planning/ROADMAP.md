@@ -22,7 +22,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 **v1.1 Frontend UI (In Progress):**
 - [x] **Phase 6: Foundation Pages** - Teams and Navigation
 - [x] **Phase 7: Complex Configuration** - Policies and Schedules with nested forms
-- [ ] **Phase 8: Alert Management** - Alert list, detail, and actions
+- [x] **Phase 8: Alert Management** - Alert list, detail, and actions
 - [ ] **Phase 9: Settings Hub** - Preferences, Integrations, Organization
 
 ## Phase Details
@@ -199,7 +199,7 @@ Plans:
 - [x] 08-01-PLAN.md — Alert list page with filters, search, polling, and row navigation
 - [x] 08-02-PLAN.md — Alert detail page with timeline and acknowledge/resolve actions
 - [x] 08-03-PLAN.md — Human verification of all success criteria
-- [ ] 08-04-PLAN.md — [GAP CLOSURE] Add matched policy and current on-call to alert detail
+- [x] 08-04-PLAN.md — [GAP CLOSURE] Add matched policy and current on-call to alert detail
 
 ### Phase 9: Settings Hub
 **Goal**: Users can configure preferences, integrations, and organization settings through the UI
@@ -233,5 +233,5 @@ Plans:
 | 5. Alert Lifecycle & Escalation | 7/7 | ✓ Complete | 2026-01-29 |
 | 6. Foundation Pages | 4/4 | ✓ Complete | 2026-01-31 |
 | 7. Complex Configuration | 6/6 | ✓ Complete | 2026-01-31 |
-| 8. Alert Management | 3/4 | In Progress | — |
+| 8. Alert Management | 4/4 | ✓ Complete | 2026-01-31 |
 | 9. Settings Hub | 0/? | Pending | — |
