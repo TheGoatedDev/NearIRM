@@ -47,7 +47,7 @@ export function AlertsTable({
 			columnFilters,
 			globalFilter,
 		},
-		globalFilterFn: (row, columnId, filterValue) => {
+		globalFilterFn: (row, _columnId, filterValue) => {
 			const alertname = row.getValue("alertname") as string;
 			const labels = row.original.labels;
 			const searchLower = String(filterValue).toLowerCase();
