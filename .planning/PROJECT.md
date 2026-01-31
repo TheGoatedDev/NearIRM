@@ -52,36 +52,52 @@ Alerts reach the right person, reliably, every time. The notification routing an
 - ✓ Re-escalation on acknowledgment timeout — Phase 5
 - ✓ Delivery confirmation tracking — Phase 5
 
+**v1.1 Frontend UI — Complete:**
+- ✓ Teams management page (create teams, manage members) — Phase 6
+- ✓ Alert list with filtering and search — Phase 8
+- ✓ Alert detail page with lifecycle actions (acknowledge, resolve) — Phase 8
+- ✓ Notification policies page (create, edit, steps, ordering, suppression) — Phase 7
+- ✓ Schedules page (rotations, calendar view, shift swaps) — Phase 7
+- ✓ Integrations page (webhook configuration for Grafana, generic) — Phase 9
+- ✓ User preferences page (notification channel settings) — Phase 9
+- ✓ Organization settings (billing, org details, members) — Phase 9
+- ✓ Dashboard with on-call widget — Phase 7
+- ✓ Sidebar navigation with real routes — Phase 6
+
 ### Active
 
-<!-- Current scope. Building toward these for v1.1. -->
+<!-- Current scope. Building toward these for v1.2. -->
 
-## Current Milestone: v1.1 Frontend UI Integration
+## Current Milestone: v1.2 Marketing Site & Public Presence
 
-**Goal:** Connect the existing frontend interface with all v1.0 backend functionality, providing a complete user experience for managing the alerting loop.
+**Goal:** Create a full marketing website to attract and convert users, with SEO optimization, documentation, and a clear value proposition as the simpler PagerDuty alternative.
 
 **Target features:**
-- Teams management page (create teams, manage members)
-- Alert detail page with lifecycle actions (acknowledge, resolve)
-- Notification policies page (create, edit, steps, ordering, suppression)
-- Schedules page (rotations, layers, shift swaps)
-- Integrations page (webhook configuration for Grafana, generic)
-- User preferences page (notification channel settings)
-- Organization settings (billing, org details)
-- Improved alert list with filtering and search
+- Landing page with animated mockup hero showing alert flow
+- Features page showcasing NearIRM capabilities
+- Pricing page (14-day trial → paid subscription)
+- Full knowledge base documentation (dedicated docs framework)
+- Static MDX blog with SEO optimization
+- "Why NearIRM" page positioning against competitors
+- Contact page with form
+- Technical SEO (structured data, sitemap, meta tags, Open Graph)
+- Content SEO (high-value keywords, competitor keyword targeting)
+- Trial expiry handling (read-only mode after 14 days)
 
 ### Out of Scope
 
 <!-- Explicit boundaries. Includes reasoning to prevent re-adding. -->
 
 - Complex schedule layers (day/night/weekend shifts) — simple rotations sufficient for v1
-- Schedule overrides and handoffs — manual schedule changes can wait for v2
 - Mobile native app — PWA provides push notifications, native app is future
 - Real-time chat/collaboration — not core to alert routing
 - Incident timeline/postmortems — focus on alerting, not incident management
 - SMS notifications — requires carrier integration, start with email/push/Slack/webhooks
 - OAuth/SSO login — email/password and magic links sufficient for v1
 - On-call calendar integrations (Google Calendar, etc.) — v2 feature
+- CMS-managed blog — static MDX is sufficient, keeps deployment simple
+- Multi-language support — English only for v1.2
+- Video content/tutorials — focus on written docs first
 
 ## Context
 
@@ -90,20 +106,22 @@ Alerts reach the right person, reliably, every time. The notification routing an
 - tRPC API layer with React Query
 - MySQL database with Drizzle ORM
 - Better Auth for authentication/authorization
-- Four notification channels already implemented
+- Four notification channels (email, push, Slack, WhatsApp)
 - PWA with Serwist service workers
+- shadcn/ui component library with Tailwind CSS v4
 
 **Prior work:**
 - v1.0 backend complete: full alerting loop (ingest → route → notify → escalate → acknowledge)
-- All tRPC routers implemented: teams, alerts, policies, schedules, integrations, preferences
-- Dashboard layout with collapsible sidebar established
-- Basic auth and org switching UI working
+- v1.1 frontend complete: all management UIs (teams, policies, schedules, alerts, settings)
+- Dashboard with on-call widget, alert filtering, timeline views
+- Stripe billing integration with trial support
 
-**Key gaps to address (v1.1):**
-- Frontend pages for all v1.0 backend features
-- Proper routing instead of anchor links
-- Feature-specific forms and management UIs
-- Alert filtering and search capabilities
+**Key gaps to address (v1.2):**
+- No public-facing marketing presence (root page is auth redirect)
+- No documentation for users or API
+- No SEO infrastructure
+- Trial expiry doesn't enforce read-only mode
+- Product positioning not communicated to visitors
 
 ## Constraints
 
@@ -127,4 +145,4 @@ Alerts reach the right person, reliably, every time. The notification routing an
 | shadcn/ui component library | Already established, consistent with existing UI | — Pending |
 
 ---
-*Last updated: 2026-01-30 after v1.1 milestone start*
+*Last updated: 2026-01-31 after v1.2 milestone start*
