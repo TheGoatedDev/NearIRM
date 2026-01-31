@@ -169,7 +169,15 @@ Plans:
   7. "Who's on-call now" widget visible on dashboard shows current on-call team with countdown
   8. User can create shift override and see it reflected in calendar immediately
   9. Schedule calendar uses timezone-aware display (shows times in user's timezone)
-**Plans**: TBD during phase planning
+**Plans**: 6 plans
+
+Plans:
+- [ ] 07-01-PLAN.md — Install dnd-kit/cmdk and policies list with drag-drop reorder
+- [ ] 07-02-PLAN.md — Schedules list page with create dialog
+- [ ] 07-03-PLAN.md — Policy detail with escalation step builder (vertical timeline)
+- [ ] 07-04-PLAN.md — Schedule detail with monthly calendar and override creation
+- [ ] 07-05-PLAN.md — Suppression windows and on-call dashboard widget
+- [ ] 07-06-PLAN.md — Human verification of all success criteria
 
 ### Phase 8: Alert Management
 **Goal**: Users can view, filter, search, acknowledge, and resolve alerts through the UI
@@ -218,6 +226,6 @@ Plans:
 | 4. Notification Policies | 5/5 | ✓ Complete | 2026-01-29 |
 | 5. Alert Lifecycle & Escalation | 7/7 | ✓ Complete | 2026-01-29 |
 | 6. Foundation Pages | 4/4 | ✓ Complete | 2026-01-31 |
-| 7. Complex Configuration | 0/? | Pending | — |
+| 7. Complex Configuration | 0/6 | In Progress | — |
 | 8. Alert Management | 0/? | Pending | — |
 | 9. Settings Hub | 0/? | Pending | — |
