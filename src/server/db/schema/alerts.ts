@@ -13,6 +13,7 @@ import {
 } from "drizzle-orm/mysql-core";
 import { organization, user } from "./better-auth";
 import { integrations } from "./integrations";
+import { alertEscalations } from "./policies";
 
 // ============================================================================
 // Enums
@@ -119,6 +120,7 @@ export const alertsRelations = relations(alerts, ({ one, many }) => ({
 		references: [user.id],
 	}),
 	auditLog: many(alertAuditLog),
+	escalations: many(alertEscalations),
 }));
 
 export const alertAuditLogRelations = relations(alertAuditLog, ({ one }) => ({
