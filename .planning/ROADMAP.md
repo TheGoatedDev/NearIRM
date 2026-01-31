@@ -21,7 +21,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 
 **v1.1 Frontend UI (In Progress):**
 - [x] **Phase 6: Foundation Pages** - Teams and Navigation
-- [ ] **Phase 7: Complex Configuration** - Policies and Schedules with nested forms
+- [x] **Phase 7: Complex Configuration** - Policies and Schedules with nested forms
 - [ ] **Phase 8: Alert Management** - Alert list, detail, and actions
 - [ ] **Phase 9: Settings Hub** - Preferences, Integrations, Organization
 
@@ -172,12 +172,12 @@ Plans:
 **Plans**: 6 plans
 
 Plans:
-- [ ] 07-01-PLAN.md — Install dnd-kit/cmdk and policies list with drag-drop reorder
-- [ ] 07-02-PLAN.md — Schedules list page with create dialog
-- [ ] 07-03-PLAN.md — Policy detail with escalation step builder (vertical timeline)
-- [ ] 07-04-PLAN.md — Schedule detail with monthly calendar and override creation
-- [ ] 07-05-PLAN.md — Suppression windows and on-call dashboard widget
-- [ ] 07-06-PLAN.md — Human verification of all success criteria
+- [x] 07-01-PLAN.md — Install dnd-kit/cmdk and policies list with drag-drop reorder
+- [x] 07-02-PLAN.md — Schedules list page with create dialog
+- [x] 07-03-PLAN.md — Policy detail with escalation step builder (vertical timeline)
+- [x] 07-04-PLAN.md — Schedule detail with monthly calendar and override creation
+- [x] 07-05-PLAN.md — Suppression windows and on-call dashboard widget
+- [x] 07-06-PLAN.md — Human verification of all success criteria
 
 ### Phase 8: Alert Management
 **Goal**: Users can view, filter, search, acknowledge, and resolve alerts through the UI
@@ -226,6 +226,6 @@ Plans:
 | 4. Notification Policies | 5/5 | ✓ Complete | 2026-01-29 |
 | 5. Alert Lifecycle & Escalation | 7/7 | ✓ Complete | 2026-01-29 |
 | 6. Foundation Pages | 4/4 | ✓ Complete | 2026-01-31 |
-| 7. Complex Configuration | 0/6 | In Progress | — |
+| 7. Complex Configuration | 6/6 | ✓ Complete | 2026-01-31 |
 | 8. Alert Management | 0/? | Pending | — |
 | 9. Settings Hub | 0/? | Pending | — |
