@@ -10,18 +10,18 @@ See: .planning/PROJECT.md (updated 2026-01-30)
 ## Current Position
 
 Phase: Phase 9 - Settings Hub
-Plan: 0 of ?
-Status: Ready to plan
-Last activity: 2026-01-31 — Completed Phase 8: Alert Management (4/4 plans, verified)
+Plan: 1 of 5
+Status: In progress
+Last activity: 2026-01-31 — Completed 09-01-PLAN.md (Settings Shell with Vertical Tabs)
 
-Progress: [██████████████████████████████] 100% (8/9 phases complete)
+Progress: [██████████████████████████████░░░░] 87% (42/48 plans complete)
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 41
-- Average duration: 6.1min
-- Total execution time: 171min
+- Total plans completed: 42
+- Average duration: 5.9min
+- Total execution time: 172min
 
 **By Phase:**
 
@@ -37,8 +37,8 @@ Progress: [███████████████████████
 | 08-alert-management | 4/4 | 10min | 2.5min |
 
 **Recent Trend:**
-- Last 5 plans: 07-05 (5min), 07-06 (verification), 08-01 (4min), 08-02 (4min), 08-04 (2min)
-- Trend: Consistent ~3-4min per plan for established UI patterns
+- Last 5 plans: 08-01 (4min), 08-02 (4min), 08-04 (2min), 09-01 (1min)
+- Trend: Consistent ~2-4min per plan for established UI patterns
 
 *Updated after each plan completion*
 
@@ -202,6 +202,8 @@ Recent decisions affecting current work:
 - 08-04: Expand alert.get with full nested relations (escalations > policy > escalationSteps > targetSchedule)
 - 08-04: Find first escalation step with targetScheduleId to determine schedule for on-call query
 - 08-04: Inline CurrentOnCallCard component for simplicity (only used in one place)
+- 09-01: URL-based active state using usePathname with startsWith check (enables deep-linking and correct active state for nested routes)
+- 09-01: Server-side redirect from /settings to /settings/preferences (ensures users always land on valid section)
 
 ### Pending Todos
 
@@ -239,6 +241,8 @@ None yet.
   - 08-03: Human verification of all success criteria
   - 08-04: Gap closure - matched policy and current on-call display
   - All 9 success criteria verified
+- Phase 9 in progress: Settings Hub
+  - 09-01: Settings shell with vertical tabs navigation
 
 **Infrastructure Status:**
 - MySQL running and migrations applied
@@ -257,9 +261,9 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-01-31
-Stopped at: Completed Phase 8: Alert Management
+Stopped at: Completed 09-01-PLAN.md (Settings Shell with Vertical Tabs)
 Resume file: None
-Next: Phase 9: Settings Hub (plan phase)
+Next: 09-02-PLAN.md (Notification Preferences)
 
 Config:
 {
