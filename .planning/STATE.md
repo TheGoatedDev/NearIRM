@@ -2,36 +2,26 @@
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-01-30)
+See: .planning/PROJECT.md (updated 2026-01-31)
 
 **Core value:** Alerts reach the right person, reliably, every time.
-**Current focus:** v1.1 Frontend UI Integration — Phase 9: Settings Hub
+**Current focus:** v1.2 Marketing Site & Public Presence
 
 ## Current Position
 
-Phase: Phase 9 - Settings Hub
-Plan: 5 of 5 complete
-Status: Complete (verified)
-Last activity: 2026-01-31 — Completed quick task 004: Generate Phase 7 VERIFICATION.md
+Phase: Not started (defining requirements)
+Plan: —
+Status: Defining requirements
+Last activity: 2026-01-31 — Milestone v1.2 started
 
-Progress: [██████████████████████████████] 100% (9/9 phases complete)
+Progress: [░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░] 0%
 
-## Performance Metrics
+## Previous Milestone Performance (v1.0 + v1.1)
 
 **Velocity:**
 - Total plans completed: 46
 - Average duration: 5.5min
 - Total execution time: 182min
-
-**Phase 9 Completion:**
-| Plan | Duration |
-|------|----------|
-| 09-01 | 1min |
-| 09-02 | 2min |
-| 09-03 | 4min |
-| 09-04 | 5min |
-| 09-05 | 4min |
-| **Total** | **16min** |
 
 **By Phase:**
 
@@ -45,12 +35,9 @@ Progress: [███████████████████████
 | 06-foundation-pages | 4/4 | 53min | 13.3min |
 | 07-complex-configuration | 6/6 | 24min | 4min |
 | 08-alert-management | 4/4 | 10min | 2.5min |
+| 09-settings-hub | 5/5 | 16min | 3.2min |
 
-**Recent Trend:**
-- Last 5 plans: 09-01 (1min), 09-02 (2min), 09-03 (4min), 09-05 (4min)
-- Trend: Consistent ~2-4min per plan for established UI patterns
-
-*Updated after each plan completion*
+*v1.2 metrics will be tracked from Phase 10 onwards*
 
 ## Accumulated Context
 
@@ -246,56 +233,29 @@ None yet.
 
 ### Blockers/Concerns
 
-**v1.0 Backend Complete:**
-- All 5 phases complete (32 plans executed)
-- All success criteria met
-- Build, typecheck, and schema validation passing
+**v1.0 + v1.1 Complete:**
+- v1.0 Backend: 5 phases, 32 plans — full alerting loop operational
+- v1.1 Frontend: 4 phases, 14 plans — complete management UI
+- All success criteria met across 9 phases (46 plans total)
 
-**v1.1 Frontend UI In Progress:**
-- Requirements defined (51 requirements across 8 categories)
-- Research complete (stack validated, architecture patterns documented)
-- Roadmap created (4 phases, 100% requirement coverage)
-- Phase 6 complete: Foundation Pages (navigation, teams, team detail, dashboard)
-- Phase 7 complete: Complex Configuration
-  - 07-01: Policies list with drag-and-drop reordering
-  - 07-02: Schedules list page with create dialog
-  - 07-03: Policy detail page with escalation timeline
-  - 07-04: Schedule detail page with monthly calendar
-  - 07-05: Suppression windows UI and on-call dashboard widget
-- Phase 8 complete: Alert Management
-  - 08-01: Alerts list page with filtering and status dots
-  - 08-02: Alert detail page with timeline and acknowledge/resolve actions
-  - 08-03: Human verification of all success criteria
-  - 08-04: Gap closure - matched policy and current on-call display
-  - All 9 success criteria verified
-- Phase 9 complete: Settings Hub
-  - 09-01: Settings shell with vertical tabs navigation
-  - 09-02: Notification preferences page with tier cards and WhatsApp verification
-  - 09-03: Integrations page with card grid and activity stats
-  - 09-04: Organization page with inline name editing, subscription status, billing portal
-  - 09-05: Organization members page with view/invite/remove functionality
-  - All 11 success criteria verified
+**v1.2 Marketing Site — Starting:**
+- No public marketing presence currently
+- Root page redirects to auth
+- No documentation or SEO infrastructure
+- Need to research docs framework and SEO best practices
 
-**Infrastructure Status:**
-- MySQL running and migrations applied
-- Redis running for BullMQ
-- WAHA Docker container available (WhatsApp integration)
-- All backend tRPC routers operational
-- Authenticated layout with sidebar navigation established
-- Breadcrumb component ready for use
-- TanStack React Table installed for data tables
-- dnd-kit installed for drag-and-drop (policies reorder ready)
-- cmdk installed for command menu (policy tag input ready)
-- Checkbox component added for team selection
-- Monthly calendar component with rotation display ready
-- On-call widget integrated into dashboard
+**Infrastructure Ready:**
+- Next.js 16 App Router with shadcn/ui
+- MDX support needs to be added for blog/docs
+- Stripe billing already integrated
+- All backend functionality complete
 
 ## Session Continuity
 
 Last session: 2026-01-31
-Stopped at: Completed quick task 005: Fix WAHA 401 unauthorized error
+Stopped at: Started v1.2 milestone
 Resume file: None
-Next: Ready for new tasks or phase work
+Next: Research → Requirements → Roadmap
 
 Config:
 {
