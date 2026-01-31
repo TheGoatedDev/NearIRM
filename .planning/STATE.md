@@ -10,18 +10,18 @@ See: .planning/PROJECT.md (updated 2026-01-30)
 ## Current Position
 
 Phase: Phase 7 - Complex Configuration
-Plan: 4 of 5
-Status: In progress
-Last activity: 2026-01-31 — Completed 07-04-PLAN.md
+Plan: 5 of 5
+Status: Phase complete
+Last activity: 2026-01-31 — Completed 07-05-PLAN.md
 
-Progress: [██████████████████░░░░░░] 80% (6/9 phases complete, 4/5 plans in phase 7)
+Progress: [████████████████████████] 100% (7/9 phases complete, 5/5 plans in phase 7)
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 39
-- Average duration: 6.3min
-- Total execution time: 166min
+- Total plans completed: 40
+- Average duration: 6.2min
+- Total execution time: 171min
 
 **By Phase:**
 
@@ -33,10 +33,10 @@ Progress: [██████████████████░░░░░
 | 04-notification-policies | 5/5 | 12.2min | 2.44min |
 | 05-alert-lifecycle-escalation | 7/7 | 22.4min | 3.2min |
 | 06-foundation-pages | 4/4 | 53min | 13.3min |
-| 07-complex-configuration | 4/5 | 19min | 4.75min |
+| 07-complex-configuration | 5/5 | 24min | 4.8min |
 
 **Recent Trend:**
-- Last 5 plans: 06-03 (5min), 07-01 (4min), 07-02 (5min), 07-03 (5min), 07-04 (5min)
+- Last 5 plans: 07-01 (4min), 07-02 (5min), 07-03 (5min), 07-04 (5min), 07-05 (5min)
 - Trend: Consistent ~5min per plan for established UI patterns
 
 *Updated after each plan completion*
@@ -188,6 +188,10 @@ Recent decisions affecting current work:
 - 07-04: Team color assignment via index into TEAM_COLORS array (system-assigned)
 - 07-04: Override detection via date overlap check (startOfDay/endOfDay)
 - 07-04: Sheet component for day detail panel (right slide-out)
+- 07-05: Suppression windows displayed as table with computed status (active/scheduled/expired)
+- 07-05: On-call widget fetches primary schedule (first in list) for dashboard display
+- 07-05: Dashboard uses 3-column grid with 2:1 split (main content vs sidebar)
+- 07-05: Countdown updates every 60 seconds using setInterval
 
 ### Pending Todos
 
@@ -213,11 +217,13 @@ None yet.
 - Research complete (stack validated, architecture patterns documented)
 - Roadmap created (4 phases, 100% requirement coverage)
 - Phase 6 complete: Foundation Pages (navigation, teams, team detail, dashboard)
-- Phase 7 Plan 01 complete: Policies list with drag-and-drop reordering
-- Phase 7 Plan 02 complete: Schedules list page with create dialog
-- Phase 7 Plan 03 complete: Policy detail page with escalation timeline
-- Phase 7 Plan 04 complete: Schedule detail page with monthly calendar
-- Next: Phase 7 Plan 05 - On-call dashboard widget
+- Phase 7 complete: Complex Configuration
+  - 07-01: Policies list with drag-and-drop reordering
+  - 07-02: Schedules list page with create dialog
+  - 07-03: Policy detail page with escalation timeline
+  - 07-04: Schedule detail page with monthly calendar
+  - 07-05: Suppression windows UI and on-call dashboard widget
+- Next: Phase 8 (integrations) or Phase 9 (final polish)
 
 **Infrastructure Status:**
 - MySQL running and migrations applied
@@ -231,13 +237,14 @@ None yet.
 - cmdk installed for command menu (policy tag input ready)
 - Checkbox component added for team selection
 - Monthly calendar component with rotation display ready
+- On-call widget integrated into dashboard
 
 ## Session Continuity
 
 Last session: 2026-01-31
-Stopped at: Completed 07-04-PLAN.md (Schedule detail page with calendar)
+Stopped at: Completed 07-05-PLAN.md (Suppression windows and on-call widget)
 Resume file: None
-Next: Plan 07-05 (On-call dashboard widget)
+Next: Phase 8 or Phase 9
 
 Config:
 {
