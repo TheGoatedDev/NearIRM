@@ -261,11 +261,12 @@ Plans:
   3. Login/signup redirects land on `/dashboard` after authentication
   4. Marketing pages share a common layout with marketing header and footer
   5. Authenticated pages retain existing sidebar layout
-**Plans**: 2 plans
+**Plans**: 3 plans (2 original + 1 gap closure)
 
 Plans:
-- [ ] 10-01-PLAN.md — Create route groups, proxy.ts, login/signup pages, placeholder marketing home
-- [ ] 10-02-PLAN.md — Move authenticated pages to /dashboard/*, update all hrefs, cleanup
+- [x] 10-01-PLAN.md — Create route groups, proxy.ts, login/signup pages, placeholder marketing home
+- [x] 10-02-PLAN.md — Move authenticated pages to /dashboard/*, update all hrefs, cleanup
+- [ ] 10-03-PLAN.md — [GAP CLOSURE] Fix breadcrumb URLs missed in route migration
 
 ### Phase 11: Marketing Layout
 **Goal**: Marketing pages have consistent header, footer, and responsive layout that works on mobile
@@ -370,7 +371,7 @@ Plans:
 | 7. Complex Configuration | v1.1 | 6/6 | Complete | 2026-01-31 |
 | 8. Alert Management | v1.1 | 4/4 | Complete | 2026-01-31 |
 | 9. Settings Hub | v1.1 | 5/5 | Complete | 2026-01-31 |
-| 10. Route Structure Foundation | v1.2 | 0/2 | Not started | - |
+| 10. Route Structure Foundation | v1.2 | 2/3 | Gap closure | - |
 | 11. Marketing Layout | v1.2 | 0/TBD | Not started | - |
 | 12. SEO Foundation | v1.2 | 0/TBD | Not started | - |
 | 13. Marketing Pages | v1.2 | 0/TBD | Not started | - |
