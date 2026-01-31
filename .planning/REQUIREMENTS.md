@@ -1,115 +1,111 @@
-# Requirements: NIR-IRM v1.1
+# Requirements: NearIRM v1.2
 
-**Defined:** 2026-01-30
+**Defined:** 2026-01-31
 **Core Value:** Alerts reach the right person, reliably, every time.
-**Milestone Focus:** Frontend UI integration — expose all v1.0 backend functionality through the user interface.
+**Milestone Focus:** Marketing site, documentation, and SEO — establish public presence and convert visitors to users.
 
-## v1.1 Requirements
+## v1.2 Requirements
 
 Requirements for this milestone. Each maps to roadmap phases.
 
-### Alert Management UI
+### Route Infrastructure
 
-- [x] **ALERT-01**: User can view list of alerts with status filters (firing, acknowledged, resolved)
-- [x] **ALERT-02**: User can filter alerts by severity (critical, high, medium, low, info)
-- [x] **ALERT-03**: User can search alerts by title, description, or labels
-- [x] **ALERT-04**: Alert list updates in real-time without manual refresh (polling)
-- [x] **ALERT-05**: User can view alert detail page with full context (source, labels, payload)
-- [x] **ALERT-06**: Alert detail shows timeline of events (created, notifications sent, acknowledged, resolved)
-- [x] **ALERT-07**: User can acknowledge alert from detail page (stops escalation)
-- [x] **ALERT-08**: User can resolve alert from detail page with optional comment
-- [x] **ALERT-09**: Alert list row click navigates to detail page
+- [ ] **ROUTE-01**: Root `/` displays marketing home page (not dashboard)
+- [ ] **ROUTE-02**: Dashboard accessible at `/dashboard` for authenticated users
+- [ ] **ROUTE-03**: Auth redirects point to `/dashboard` after login
+- [ ] **ROUTE-04**: Marketing pages use `(marketing)` route group with shared layout
+- [ ] **ROUTE-05**: Authenticated pages use `(authenticated)` route group with sidebar
 
-### Notification Policies UI
+### Marketing Layout
 
-- [ ] **POLICY-01**: User can view list of notification policies with status and priority
-- [ ] **POLICY-02**: User can create notification policy with name and matching rules
-- [ ] **POLICY-03**: User can configure matching rules (severity, source, label conditions)
-- [ ] **POLICY-04**: User can add escalation steps to policy (target, timeout, tier)
-- [ ] **POLICY-05**: User can edit escalation steps with visual step builder
-- [ ] **POLICY-06**: User can reorder policies by priority (drag or position input)
-- [ ] **POLICY-07**: User can activate/deactivate policies
-- [ ] **POLICY-08**: User can create suppression windows for maintenance periods
-- [ ] **POLICY-09**: User can view and manage existing suppression windows
-- [ ] **POLICY-10**: Policy step can target team, schedule, or specific user
+- [ ] **LAYOUT-01**: Marketing header with logo and navigation (Home, Features, Pricing, Docs, Blog)
+- [ ] **LAYOUT-02**: Marketing footer with links, legal, and social
+- [ ] **LAYOUT-03**: Marketing layout is mobile responsive (375px minimum)
+- [ ] **LAYOUT-04**: CTA buttons in header lead to signup/login
 
-### Schedules UI
+### Landing Page
 
-- [ ] **SCHED-01**: User can view list of schedules with current on-call indicator
-- [ ] **SCHED-02**: User can create schedule with name and timezone
-- [ ] **SCHED-03**: User can configure weekly team rotation (add teams to rotation order)
-- [ ] **SCHED-04**: User can view schedule in calendar format (week view)
-- [ ] **SCHED-05**: "Who's on-call now" widget visible from dashboard
-- [ ] **SCHED-06**: User can initiate shift swap request
-- [ ] **SCHED-07**: User can view and manage schedule overrides
-- [ ] **SCHED-08**: Schedule calendar shows overrides with visual distinction
+- [ ] **HOME-01**: Hero section with animated mockup showing alert flow (15-second loop)
+- [ ] **HOME-02**: Clear value proposition headline and subhead (PagerDuty alternative positioning)
+- [ ] **HOME-03**: Social proof section with placeholder for testimonials/logos
+- [ ] **HOME-04**: Feature highlight section with key capabilities
+- [ ] **HOME-05**: CTA buttons throughout page leading to signup
 
-### Teams UI
+### Features Page
 
-- [ ] **TEAM-01**: User can view list of teams in organization
-- [ ] **TEAM-02**: User can create new team with name
-- [ ] **TEAM-03**: User can view team detail with member list
-- [ ] **TEAM-04**: User can add members to team
-- [ ] **TEAM-05**: User can remove members from team
-- [ ] **TEAM-06**: User can assign roles to team members (admin, member)
-- [ ] **TEAM-07**: User can delete team (with confirmation)
+- [ ] **FEAT-01**: Feature grid with icons showcasing key capabilities
+- [ ] **FEAT-02**: Feature detail sections with screenshots/mockups
+- [ ] **FEAT-03**: Comparison table (NearIRM vs competitors feature matrix)
+- [ ] **FEAT-04**: Integration logos section (Grafana, Prometheus, Slack, etc.)
 
-### Integrations UI
+### Pricing Page
 
-- [ ] **INTEG-01**: User can view list of webhook integrations
-- [ ] **INTEG-02**: User can create new integration (Grafana or generic webhook)
-- [ ] **INTEG-03**: Integration shows webhook URL with copy button
-- [ ] **INTEG-04**: User can test integration (send test webhook)
-- [ ] **INTEG-05**: Integration shows recent alerts received
-- [ ] **INTEG-06**: User can regenerate API key for integration
-- [ ] **INTEG-07**: User can delete integration (with confirmation)
+- [ ] **PRICE-01**: Single tier pricing card with clear price and feature list
+- [ ] **PRICE-02**: Annual/monthly billing toggle showing savings
+- [ ] **PRICE-03**: FAQ section answering common pricing questions
+- [ ] **PRICE-04**: Cost calculator comparing NearIRM vs PagerDuty at different team sizes
+- [ ] **PRICE-05**: CTA button linking to signup with trial
 
-### User Preferences UI
+### Why NearIRM (Comparison)
 
-- [ ] **PREF-01**: User can view their notification preferences
-- [ ] **PREF-02**: User can configure notification channel for standard alerts
-- [ ] **PREF-03**: User can configure notification channel for important alerts
-- [ ] **PREF-04**: User can configure notification channel for critical escalations
-- [ ] **PREF-05**: User can test notification delivery (send test notification)
-- [ ] **PREF-06**: User can configure WhatsApp number with verification flow
+- [ ] **COMPARE-01**: Pain points section describing problems with complex enterprise tools
+- [ ] **COMPARE-02**: Head-to-head comparison table (NearIRM vs PagerDuty features/pricing)
+- [ ] **COMPARE-03**: Migration guide teaser with link to documentation
 
-### Settings & Organization UI
+### Documentation
 
-- [ ] **SETTINGS-01**: User can view organization details
-- [ ] **SETTINGS-02**: User can edit organization name
-- [ ] **SETTINGS-03**: User can view subscription status (trial/active/cancelled)
-- [ ] **SETTINGS-04**: User can access billing portal (Stripe customer portal)
-- [ ] **SETTINGS-05**: User can view organization members
-- [ ] **SETTINGS-06**: User can invite new members to organization
-- [ ] **SETTINGS-07**: User can remove members from organization
+- [ ] **DOCS-01**: Documentation site using Fumadocs with sidebar navigation
+- [ ] **DOCS-02**: Documentation search functionality
+- [ ] **DOCS-03**: Getting started guide for new users
+- [ ] **DOCS-04**: Feature documentation (policies, schedules, integrations, alerts)
+- [ ] **DOCS-05**: API reference (webhook formats, authentication, examples)
+- [ ] **DOCS-06**: Migration from PagerDuty guide
 
-### Navigation & Layout
+### Blog
 
-- [ ] **NAV-01**: Sidebar navigation uses real routes (not anchor links)
-- [ ] **NAV-02**: All feature pages share dashboard layout with sidebar
-- [ ] **NAV-03**: Mobile-responsive layout works on tablet and phone
-- [ ] **NAV-04**: Current page highlighted in sidebar navigation
+- [ ] **BLOG-01**: Blog index page with category filtering
+- [ ] **BLOG-02**: Individual blog post pages with proper MDX styling
+- [ ] **BLOG-03**: RSS feed for blog posts
+- [ ] **BLOG-04**: Author attribution with avatar on posts
+- [ ] **BLOG-05**: Blog posts stored as MDX files in repository
+
+### SEO
+
+- [ ] **SEO-01**: Meta tags (title, description) on all pages
+- [ ] **SEO-02**: Open Graph tags for social sharing
+- [ ] **SEO-03**: Sitemap.ts generating dynamic sitemap
+- [ ] **SEO-04**: Robots.txt configured correctly
+- [ ] **SEO-05**: JSON-LD structured data on key pages (Organization, Product, FAQ)
+- [ ] **SEO-06**: Dynamic OG images generated for blog posts and docs
+
+### Contact
+
+- [ ] **CONTACT-01**: Contact page with form
+- [ ] **CONTACT-02**: Form submissions delivered via email
+- [ ] **CONTACT-03**: Form validation with error messages
 
 ## Future Requirements
 
-Deferred to v1.2 or later. Tracked but not in current roadmap.
+Deferred to v1.3 or later. Tracked but not in current roadmap.
 
-### Enhanced Alert Features
-- **ALERT-10**: Bulk acknowledge multiple alerts
-- **ALERT-11**: Bulk resolve multiple alerts
-- **ALERT-12**: Notification delivery tracking in timeline
-- **ALERT-13**: Alert grouping by service/source
+### Enhanced Marketing
 
-### Analytics & Reporting
-- **ANALYTICS-01**: Dashboard with MTTA/MTTR metrics
-- **ANALYTICS-02**: Incident trends over time chart
-- **ANALYTICS-03**: Team performance breakdown
+- **MARKET-01**: A/B testing infrastructure for landing page variants
+- **MARKET-02**: Multi-language support (i18n)
+- **MARKET-03**: Video product tour/demo
+- **MARKET-04**: Customer testimonials with real quotes
 
-### Advanced Features
-- **ADV-01**: AI-powered alert summarization
-- **ADV-02**: Post-mortem generation from timeline
-- **ADV-03**: Google Calendar import for schedules
-- **ADV-04**: Advanced Slack integration (bidirectional sync)
+### Advanced Documentation
+
+- **DOCS-07**: Interactive API playground
+- **DOCS-08**: Video tutorials embedded in docs
+- **DOCS-09**: Community forum integration
+
+### Growth
+
+- **GROWTH-01**: Referral program
+- **GROWTH-02**: Live chat widget
+- **GROWTH-03**: In-app product tours
 
 ## Out of Scope
 
@@ -117,12 +113,12 @@ Explicitly excluded. Documented to prevent scope creep.
 
 | Feature | Reason |
 |---------|--------|
-| Mobile native app | PWA with responsive design sufficient for v1.1 |
-| Real-time WebSocket | Polling (5-10s) sufficient for v1.1; WebSocket adds complexity |
-| Advanced rule builder with nested conditions | Simple AND/OR conditions sufficient |
-| YAML/JSON config import/export | Visual UI only for v1.1 |
-| Custom dashboard widgets | Fixed dashboard layout for v1.1 |
-| Dark/light mode toggle | Dark mode enforced (current behavior) |
+| CMS for blog | Static MDX files sufficient; keeps deployment simple |
+| Multi-language | English only for v1.2; add when international demand exists |
+| Video content | Expensive to produce; written docs more searchable |
+| Live chat | Support burden without team to staff it |
+| Community forum | Moderation burden; defer until user base grows |
+| AI chatbot for docs | Complexity without proven value |
 
 ## Traceability
 
@@ -130,76 +126,66 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| TEAM-01 | Phase 6 | Complete |
-| TEAM-02 | Phase 6 | Complete |
-| TEAM-03 | Phase 6 | Complete |
-| TEAM-04 | Phase 6 | Complete |
-| TEAM-05 | Phase 6 | Complete |
-| TEAM-06 | Phase 6 | Complete |
-| TEAM-07 | Phase 6 | Complete |
-| NAV-01 | Phase 6 | Complete |
-| NAV-02 | Phase 6 | Complete |
-| NAV-03 | Phase 6 | Complete |
-| NAV-04 | Phase 6 | Complete |
-| POLICY-01 | Phase 7 | Complete |
-| POLICY-02 | Phase 7 | Complete |
-| POLICY-03 | Phase 7 | Complete |
-| POLICY-04 | Phase 7 | Complete |
-| POLICY-05 | Phase 7 | Complete |
-| POLICY-06 | Phase 7 | Complete |
-| POLICY-07 | Phase 7 | Complete |
-| POLICY-08 | Phase 7 | Complete |
-| POLICY-09 | Phase 7 | Complete |
-| POLICY-10 | Phase 7 | Complete |
-| SCHED-01 | Phase 7 | Complete |
-| SCHED-02 | Phase 7 | Complete |
-| SCHED-03 | Phase 7 | Complete |
-| SCHED-04 | Phase 7 | Complete |
-| SCHED-05 | Phase 7 | Complete |
-| SCHED-06 | Phase 7 | Complete |
-| SCHED-07 | Phase 7 | Complete |
-| SCHED-08 | Phase 7 | Complete |
-| ALERT-01 | Phase 8 | Complete |
-| ALERT-02 | Phase 8 | Complete |
-| ALERT-03 | Phase 8 | Complete |
-| ALERT-04 | Phase 8 | Complete |
-| ALERT-05 | Phase 8 | Complete |
-| ALERT-06 | Phase 8 | Complete |
-| ALERT-07 | Phase 8 | Complete |
-| ALERT-08 | Phase 8 | Complete |
-| ALERT-09 | Phase 8 | Complete |
-| PREF-01 | Phase 9 | Complete |
-| PREF-02 | Phase 9 | Complete |
-| PREF-03 | Phase 9 | Complete |
-| PREF-04 | Phase 9 | Complete |
-| PREF-05 | Phase 9 | Complete |
-| PREF-06 | Phase 9 | Complete |
-| INTEG-01 | Phase 9 | Complete |
-| INTEG-02 | Phase 9 | Complete |
-| INTEG-03 | Phase 9 | Complete |
-| INTEG-04 | Phase 9 | Complete |
-| INTEG-05 | Phase 9 | Complete |
-| INTEG-06 | Phase 9 | Complete |
-| INTEG-07 | Phase 9 | Complete |
-| SETTINGS-01 | Phase 9 | Complete |
-| SETTINGS-02 | Phase 9 | Complete |
-| SETTINGS-03 | Phase 9 | Complete |
-| SETTINGS-04 | Phase 9 | Complete |
-| SETTINGS-05 | Phase 9 | Complete |
-| SETTINGS-06 | Phase 9 | Complete |
-| SETTINGS-07 | Phase 9 | Complete |
+| ROUTE-01 | Phase 10 | Pending |
+| ROUTE-02 | Phase 10 | Pending |
+| ROUTE-03 | Phase 10 | Pending |
+| ROUTE-04 | Phase 10 | Pending |
+| ROUTE-05 | Phase 10 | Pending |
+| LAYOUT-01 | Phase 11 | Pending |
+| LAYOUT-02 | Phase 11 | Pending |
+| LAYOUT-03 | Phase 11 | Pending |
+| LAYOUT-04 | Phase 11 | Pending |
+| SEO-01 | Phase 12 | Pending |
+| SEO-02 | Phase 12 | Pending |
+| SEO-03 | Phase 12 | Pending |
+| SEO-04 | Phase 12 | Pending |
+| SEO-05 | Phase 12 | Pending |
+| SEO-06 | Phase 12 | Pending |
+| HOME-01 | Phase 13 | Pending |
+| HOME-02 | Phase 13 | Pending |
+| HOME-03 | Phase 13 | Pending |
+| HOME-04 | Phase 13 | Pending |
+| HOME-05 | Phase 13 | Pending |
+| FEAT-01 | Phase 13 | Pending |
+| FEAT-02 | Phase 13 | Pending |
+| FEAT-03 | Phase 13 | Pending |
+| FEAT-04 | Phase 13 | Pending |
+| PRICE-01 | Phase 13 | Pending |
+| PRICE-02 | Phase 13 | Pending |
+| PRICE-03 | Phase 13 | Pending |
+| PRICE-04 | Phase 13 | Pending |
+| PRICE-05 | Phase 13 | Pending |
+| COMPARE-01 | Phase 13 | Pending |
+| COMPARE-02 | Phase 13 | Pending |
+| COMPARE-03 | Phase 13 | Pending |
+| CONTACT-01 | Phase 13 | Pending |
+| CONTACT-02 | Phase 13 | Pending |
+| CONTACT-03 | Phase 13 | Pending |
+| DOCS-01 | Phase 14 | Pending |
+| DOCS-02 | Phase 14 | Pending |
+| DOCS-03 | Phase 14 | Pending |
+| DOCS-04 | Phase 14 | Pending |
+| DOCS-05 | Phase 14 | Pending |
+| DOCS-06 | Phase 14 | Pending |
+| BLOG-01 | Phase 15 | Pending |
+| BLOG-02 | Phase 15 | Pending |
+| BLOG-03 | Phase 15 | Pending |
+| BLOG-04 | Phase 15 | Pending |
+| BLOG-05 | Phase 15 | Pending |
 
 **Coverage:**
-- v1.1 requirements: 51 total
-- Mapped to phases: 51 (100%)
+- v1.2 requirements: 44 total
+- Mapped to phases: 44 (100%)
 - Unmapped: 0
 
 **Phase breakdown:**
-- Phase 6 (Foundation Pages): 11 requirements (TEAM 1-7, NAV 1-4)
-- Phase 7 (Complex Configuration): 18 requirements (POLICY 1-10, SCHED 1-8)
-- Phase 8 (Alert Management): 9 requirements (ALERT 1-9)
-- Phase 9 (Settings Hub): 13 requirements (PREF 1-6, INTEG 1-7, SETTINGS 1-7)
+- Phase 10 (Route Structure): 5 requirements (ROUTE 1-5)
+- Phase 11 (Marketing Layout): 4 requirements (LAYOUT 1-4)
+- Phase 12 (SEO Foundation): 6 requirements (SEO 1-6)
+- Phase 13 (Marketing Pages): 17 requirements (HOME 1-5, FEAT 1-4, PRICE 1-5, COMPARE 1-3, CONTACT 1-3)
+- Phase 14 (Documentation): 6 requirements (DOCS 1-6)
+- Phase 15 (Blog): 5 requirements (BLOG 1-5)
 
 ---
-*Requirements defined: 2026-01-30*
-*Last updated: 2026-01-30 after roadmap creation*
+*Requirements defined: 2026-01-31*
+*Last updated: 2026-01-31 after initial definition*

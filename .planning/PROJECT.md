@@ -82,7 +82,6 @@ Alerts reach the right person, reliably, every time. The notification routing an
 - Contact page with form
 - Technical SEO (structured data, sitemap, meta tags, Open Graph)
 - Content SEO (high-value keywords, competitor keyword targeting)
-- Trial expiry handling (read-only mode after 14 days)
 
 ### Out of Scope
 
