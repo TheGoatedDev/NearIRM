@@ -10,11 +10,11 @@ See: .planning/PROJECT.md (updated 2026-01-31)
 ## Current Position
 
 Phase: 10 of 15 (Route Structure Foundation)
-Plan: 0 of TBD in current phase
-Status: Ready to plan
-Last activity: 2026-01-31 — Created v1.2 roadmap
+Plan: 1 of 1 in current phase (Phase complete)
+Status: In progress
+Last activity: 2026-01-31 — Completed 10-01-PLAN.md
 
-Progress: [##########░░░░░░░░░░░░░░░░░░░░] 60% (v1.0+v1.1 complete, v1.2 starting)
+Progress: [███████████░░░░░░░░░░░░░░░░░░] 61% (v1.0+v1.1 complete, v1.2 phase 10 complete)
 
 ## Previous Milestone Performance (v1.0 + v1.1)
 
@@ -39,6 +39,12 @@ Progress: [##########░░░░░░░░░░░░░░░░░░░�
 
 *v1.2 metrics will be tracked from Phase 10 onwards*
 
+**v1.2 Milestone Performance:**
+
+| Phase | Plans | Total | Avg/Plan |
+|-------|-------|-------|----------|
+| 10-route-structure-foundation | 1/1 | 4min | 4min |
+
 ## Accumulated Context
 
 ### Decisions
@@ -46,11 +52,19 @@ Progress: [##########░░░░░░░░░░░░░░░░░░░�
 Decisions are logged in PROJECT.md Key Decisions table.
 Recent decisions affecting current work:
 
+**v1.2 Roadmap Decisions:**
 - v1.2: Route groups for marketing vs authenticated pages (enables distinct layouts)
 - v1.2: Fumadocs for documentation (native App Router, Tailwind v4 compatible)
 - v1.2: Content Collections for blog (replaces abandoned Contentlayer)
 - v1.2: Static MDX blog (no CMS, keeps deployment simple)
 - v1.2: English only for v1.2 (defer multi-language until international demand)
+
+**Phase 10 Implementation Decisions:**
+- Keep `/settings` at root level (no `/dashboard` prefix) - top-level section but still in `(dashboard)` route group
+- Preserve email verification flow (redirect to `/auth/verify-email` after signup) - maintains security
+- Use `proxy.ts` for auth guards (Next.js 16 deprecates middleware.ts)
+- Validate redirect URLs are internal - prevents open redirect vulnerabilities
+- Separate login and signup pages - clearer UX than combined form
 
 ### Pending Todos
 
@@ -58,19 +72,20 @@ None yet.
 
 ### Blockers/Concerns
 
-**v1.2 Marketing Site — Starting:**
-- Root page currently redirects to auth (needs route restructuring)
-- No documentation framework installed yet
-- Research flags: Fumadocs + Tailwind v4 integration may have edge cases
+**Phase 10 Complete - Route Structure:**
+- ✓ Root page now shows marketing placeholder (route restructuring complete)
+- Old route structure (`(authenticated)` group and `/auth` page) still exists - will be removed in Phase 12
+- Navigation links still point to old URLs (e.g., sidebar `/teams` instead of `/dashboard/teams`) - will be updated in Phase 12
 
-**Research Validated:**
-- Fumadocs v16 confirmed compatible with Tailwind v4
+**v1.2 Marketing Site — Next Steps:**
+- No documentation framework installed yet (Phase 14)
+- Research validated: Fumadocs v16 compatible with Tailwind v4
 - Content Collections actively maintained (Contentlayer replacement)
 - Next.js 16 built-in APIs cover SEO needs (no external packages needed)
 
 ## Session Continuity
 
-Last session: 2026-01-31
-Stopped at: Created v1.2 roadmap (Phases 10-15)
+Last session: 2026-01-31 22:40 UTC
+Stopped at: Completed 10-01-PLAN.md (Route Structure Foundation)
 Resume file: None
-Next: `/gsd:plan-phase 10` to plan Route Structure Foundation
+Next: `/gsd:plan-phase 11` to plan Marketing Layout & Navigation
