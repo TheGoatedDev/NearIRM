@@ -2,7 +2,13 @@
 
 ## Overview
 
-This roadmap delivers a complete incident response management system from infrastructure foundation through alert ingestion, policy-based routing, schedule management, and lifecycle tracking. The journey progresses from setting up the queueing infrastructure and team structure, through reliable webhook ingestion and policy-based routing, to complete escalation and acknowledgment flows that close the alerting loop. v1.1 extends this foundation with complete frontend UI integration, exposing all backend functionality through user-facing pages for configuration, monitoring, and incident response.
+This roadmap delivers a complete incident response management system from infrastructure foundation through alert ingestion, policy-based routing, schedule management, and lifecycle tracking. The journey progresses from setting up the queueing infrastructure and team structure, through reliable webhook ingestion and policy-based routing, to complete escalation and acknowledgment flows that close the alerting loop. v1.1 extends this foundation with complete frontend UI integration, exposing all backend functionality through user-facing pages for configuration, monitoring, and incident response. v1.2 creates the public face of NearIRM with a marketing website, documentation, and blog that position the product as the simpler PagerDuty alternative.
+
+## Milestones
+
+- v1.0 MVP Backend - Phases 1-5 (shipped 2026-01-29)
+- v1.1 Frontend UI - Phases 6-9 (shipped 2026-01-31)
+- v1.2 Marketing Site & Public Presence - Phases 10-15 (in progress)
 
 ## Phases
 
@@ -12,20 +18,14 @@ This roadmap delivers a complete incident response management system from infras
 
 Decimal phases appear between their surrounding integers in numeric order.
 
-**v1.0 Backend (Complete):**
+<details>
+<summary>v1.0 Backend (Phases 1-5) - SHIPPED 2026-01-29</summary>
+
 - [x] **Phase 1: Infrastructure & Teams** - Redis/BullMQ foundation and team management
 - [x] **Phase 2: Alert Ingestion** - Webhook receivers and alert normalization
 - [x] **Phase 3: Schedules & User Preferences** - On-call rotations and notification preferences
 - [x] **Phase 4: Notification Policies** - Policy-based alert routing and escalation rules
 - [x] **Phase 5: Alert Lifecycle & Escalation** - Acknowledgment, auto-resolution, and escalation loop
-
-**v1.1 Frontend UI (Complete):**
-- [x] **Phase 6: Foundation Pages** - Teams and Navigation
-- [x] **Phase 7: Complex Configuration** - Policies and Schedules with nested forms
-- [x] **Phase 8: Alert Management** - Alert list, detail, and actions
-- [x] **Phase 9: Settings Hub** - Preferences, Integrations, Organization
-
-## Phase Details
 
 ### Phase 1: Infrastructure & Teams
 **Goal**: Redis and BullMQ are operational, teams can be created and managed within organizations
@@ -134,6 +134,16 @@ Plans:
 - [x] 05-06-PLAN.md — Re-escalation logic (timeout handling, re-fire behavior)
 - [x] 05-07-PLAN.md — Phase verification
 
+</details>
+
+<details>
+<summary>v1.1 Frontend UI (Phases 6-9) - SHIPPED 2026-01-31</summary>
+
+- [x] **Phase 6: Foundation Pages** - Teams and Navigation
+- [x] **Phase 7: Complex Configuration** - Policies and Schedules with nested forms
+- [x] **Phase 8: Alert Management** - Alert list, detail, and actions
+- [x] **Phase 9: Settings Hub** - Preferences, Integrations, Organization
+
 ### Phase 6: Foundation Pages
 **Goal**: Users can manage teams and view notification infrastructure through the UI
 **Depends on**: Phase 5 (all backend functionality complete)
@@ -226,20 +236,143 @@ Plans:
 - [x] 09-04-PLAN.md — Organization page with inline edit and billing portal
 - [x] 09-05-PLAN.md — Organization member management (view, invite, remove)
 
+</details>
+
+### v1.2 Marketing Site & Public Presence (In Progress)
+
+**Milestone Goal:** Create a full marketing website to attract and convert users, with SEO optimization, documentation, and a clear value proposition as the simpler PagerDuty alternative.
+
+- [ ] **Phase 10: Route Structure Foundation** - Parallel route groups for marketing and authenticated areas
+- [ ] **Phase 11: Marketing Layout** - Header, footer, and responsive marketing shell
+- [ ] **Phase 12: SEO Foundation** - Metadata, sitemap, robots, structured data, OG images
+- [ ] **Phase 13: Marketing Pages** - Home, Features, Pricing, Why NearIRM, Contact
+- [ ] **Phase 14: Documentation** - Fumadocs framework with getting started and feature docs
+- [ ] **Phase 15: Blog** - MDX blog with categories, RSS, and author attribution
+
+## Phase Details
+
+### Phase 10: Route Structure Foundation
+**Goal**: Marketing pages live at root (`/`), dashboard moves to `/dashboard`, parallel route groups enable distinct layouts
+**Depends on**: Phase 9 (existing authenticated routes need restructuring)
+**Requirements**: ROUTE-01, ROUTE-02, ROUTE-03, ROUTE-04, ROUTE-05
+**Success Criteria** (what must be TRUE):
+  1. Visitor sees marketing home page at root URL (`/`)
+  2. Authenticated user accesses dashboard at `/dashboard`
+  3. Login/signup redirects land on `/dashboard` after authentication
+  4. Marketing pages share a common layout with marketing header and footer
+  5. Authenticated pages retain existing sidebar layout
+**Plans**: TBD
+
+Plans:
+- [ ] 10-01-PLAN.md — TBD
+- [ ] 10-02-PLAN.md — TBD
+
+### Phase 11: Marketing Layout
+**Goal**: Marketing pages have consistent header, footer, and responsive layout that works on mobile
+**Depends on**: Phase 10 (route groups must exist before layout can be applied)
+**Requirements**: LAYOUT-01, LAYOUT-02, LAYOUT-03, LAYOUT-04
+**Success Criteria** (what must be TRUE):
+  1. Marketing header displays logo and navigation links (Home, Features, Pricing, Docs, Blog)
+  2. Marketing footer displays links, legal info, and social links
+  3. Marketing pages render correctly on mobile (375px minimum width)
+  4. Header CTA buttons navigate to signup/login pages
+**Plans**: TBD
+
+Plans:
+- [ ] 11-01-PLAN.md — TBD
+- [ ] 11-02-PLAN.md — TBD
+
+### Phase 12: SEO Foundation
+**Goal**: All marketing pages have proper SEO infrastructure for search engine visibility and social sharing
+**Depends on**: Phase 11 (layout provides structure for meta tags)
+**Requirements**: SEO-01, SEO-02, SEO-03, SEO-04, SEO-05, SEO-06
+**Success Criteria** (what must be TRUE):
+  1. Every marketing page has unique title and description meta tags
+  2. Social sharing (Twitter, LinkedIn, Facebook) shows correct title, description, and image
+  3. `/sitemap.xml` returns valid sitemap including all marketing pages, docs, and blog posts
+  4. `/robots.txt` allows search engine crawling of marketing content
+  5. Key pages (home, pricing, features) include JSON-LD structured data
+  6. Blog posts and documentation pages generate dynamic OG images
+**Plans**: TBD
+
+Plans:
+- [ ] 12-01-PLAN.md — TBD
+- [ ] 12-02-PLAN.md — TBD
+
+### Phase 13: Marketing Pages
+**Goal**: Visitors can explore product value, pricing, and competitor comparison before signing up
+**Depends on**: Phase 12 (SEO patterns must exist before creating content pages)
+**Requirements**: HOME-01, HOME-02, HOME-03, HOME-04, HOME-05, FEAT-01, FEAT-02, FEAT-03, FEAT-04, PRICE-01, PRICE-02, PRICE-03, PRICE-04, PRICE-05, COMPARE-01, COMPARE-02, COMPARE-03, CONTACT-01, CONTACT-02, CONTACT-03
+**Success Criteria** (what must be TRUE):
+  1. Home page displays animated mockup showing alert notification flow (15-second loop)
+  2. Home page clearly states value proposition as simpler PagerDuty alternative
+  3. Features page shows capability grid with icons and integration logos
+  4. Pricing page displays single tier with monthly/annual toggle and FAQ
+  5. "Why NearIRM" page explains pain points with enterprise tools and shows comparison table
+  6. Contact page has working form that delivers submissions via email
+**Plans**: TBD
+
+Plans:
+- [ ] 13-01-PLAN.md — TBD
+- [ ] 13-02-PLAN.md — TBD
+- [ ] 13-03-PLAN.md — TBD
+- [ ] 13-04-PLAN.md — TBD
+
+### Phase 14: Documentation
+**Goal**: Users can find getting started guides, feature documentation, and API reference
+**Depends on**: Phase 11 (documentation uses marketing layout for consistency)
+**Requirements**: DOCS-01, DOCS-02, DOCS-03, DOCS-04, DOCS-05, DOCS-06
+**Success Criteria** (what must be TRUE):
+  1. Documentation site at `/docs` has sidebar navigation for browsing sections
+  2. User can search documentation and find relevant pages
+  3. Getting started guide walks new users through initial setup
+  4. Feature documentation covers policies, schedules, integrations, and alerts
+  5. API reference documents webhook formats with examples
+  6. Migration from PagerDuty guide helps users switch from competitor
+**Plans**: TBD
+
+Plans:
+- [ ] 14-01-PLAN.md — TBD
+- [ ] 14-02-PLAN.md — TBD
+- [ ] 14-03-PLAN.md — TBD
+
+### Phase 15: Blog
+**Goal**: Marketing team can publish SEO-optimized blog posts to drive organic traffic
+**Depends on**: Phase 12 (blog posts need SEO infrastructure for meta tags and OG images)
+**Requirements**: BLOG-01, BLOG-02, BLOG-03, BLOG-04, BLOG-05
+**Success Criteria** (what must be TRUE):
+  1. Blog index at `/blog` lists posts with category filtering
+  2. Individual blog posts render MDX content with proper styling
+  3. RSS feed at `/blog/rss.xml` or `/feed.xml` is valid and includes all posts
+  4. Blog posts display author name and avatar
+  5. Blog posts are stored as MDX files in the repository (not database)
+**Plans**: TBD
+
+Plans:
+- [ ] 15-01-PLAN.md — TBD
+- [ ] 15-02-PLAN.md — TBD
+
 ## Progress
 
 **Execution Order:**
 - v1.0 Backend: Phases 1 → 2 → 3 → 4 → 5 (Complete)
 - v1.1 Frontend UI: Phases 6 → 7 → 8 → 9 (Complete)
+- v1.2 Marketing Site: Phases 10 → 11 → 12 → 13 → 14 → 15 (In Progress)
 
-| Phase | Plans Complete | Status | Completed |
-|-------|----------------|--------|-----------|
-| 1. Infrastructure & Teams | 4/4 | ✓ Complete | 2026-01-24 |
-| 2. Alert Ingestion | 6/6 | ✓ Complete | 2026-01-27 |
-| 3. Schedules & User Preferences | 10/10 | ✓ Complete | 2026-01-29 |
-| 4. Notification Policies | 5/5 | ✓ Complete | 2026-01-29 |
-| 5. Alert Lifecycle & Escalation | 7/7 | ✓ Complete | 2026-01-29 |
-| 6. Foundation Pages | 4/4 | ✓ Complete | 2026-01-31 |
-| 7. Complex Configuration | 6/6 | ✓ Complete | 2026-01-31 |
-| 8. Alert Management | 4/4 | ✓ Complete | 2026-01-31 |
-| 9. Settings Hub | 5/5 | ✓ Complete | 2026-01-31 |
+| Phase | Milestone | Plans Complete | Status | Completed |
+|-------|-----------|----------------|--------|-----------|
+| 1. Infrastructure & Teams | v1.0 | 4/4 | Complete | 2026-01-24 |
+| 2. Alert Ingestion | v1.0 | 6/6 | Complete | 2026-01-27 |
+| 3. Schedules & User Preferences | v1.0 | 10/10 | Complete | 2026-01-29 |
+| 4. Notification Policies | v1.0 | 5/5 | Complete | 2026-01-29 |
+| 5. Alert Lifecycle & Escalation | v1.0 | 7/7 | Complete | 2026-01-29 |
+| 6. Foundation Pages | v1.1 | 4/4 | Complete | 2026-01-31 |
+| 7. Complex Configuration | v1.1 | 6/6 | Complete | 2026-01-31 |
+| 8. Alert Management | v1.1 | 4/4 | Complete | 2026-01-31 |
+| 9. Settings Hub | v1.1 | 5/5 | Complete | 2026-01-31 |
+| 10. Route Structure Foundation | v1.2 | 0/TBD | Not started | - |
+| 11. Marketing Layout | v1.2 | 0/TBD | Not started | - |
+| 12. SEO Foundation | v1.2 | 0/TBD | Not started | - |
+| 13. Marketing Pages | v1.2 | 0/TBD | Not started | - |
+| 14. Documentation | v1.2 | 0/TBD | Not started | - |
+| 15. Blog | v1.2 | 0/TBD | Not started | - |
