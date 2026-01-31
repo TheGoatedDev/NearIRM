@@ -1,12 +1,12 @@
-import { desc, eq, and } from "drizzle-orm";
-import { z } from "zod";
-import { orgGuard } from "@/server/api/routers/org-guard";
-import { createTRPCRouter, protectedProcedure } from "@/server/api/trpc";
 import { TRPCError } from "@trpc/server";
-import { alerts, alertAuditLog } from "@/server/db/schema/alerts";
-import { member } from "@/server/db/schema/better-auth";
+import { and, desc, eq } from "drizzle-orm";
+import { z } from "zod";
 import { acknowledgeAlert } from "@/server/alerts/acknowledge";
 import { resolveAlert } from "@/server/alerts/resolve";
+import { orgGuard } from "@/server/api/routers/org-guard";
+import { createTRPCRouter, protectedProcedure } from "@/server/api/trpc";
+import { alertAuditLog, alerts } from "@/server/db/schema/alerts";
+import { member } from "@/server/db/schema/better-auth";
 
 export const alertRouter = createTRPCRouter({
 	list: orgGuard.query(async ({ ctx, input }) => {
@@ -88,13 +88,13 @@ export const alertRouter = createTRPCRouter({
 		}),
 
 	/**
-	 * Manually resolve an alert (requires comment per CONTEXT.md).
+	 * Manually resolve an alert (comment optional per CONTEXT.md).
 	 */
 	resolve: protectedProcedure
 		.input(
 			z.object({
 				alertId: z.string(),
-				comment: z.string().min(1, "Comment is required for manual resolution"),
+				comment: z.string().optional().default(""),
 			}),
 		)
 		.mutation(async ({ ctx, input }) => {
