@@ -226,6 +226,9 @@ Recent decisions affecting current work:
 - 09-04: InlineEditInput keeps edit state internal to prevent focus loss on parent re-render
 - 09-04: Subscription data fetched via authClient.subscription.list with query params
 - 09-04: Billing portal uses auto-redirect via window.location.href for seamless Stripe flow
+- quick-005: WAHA_API_KEY optional for graceful degradation (WAHA can run without auth in development)
+- quick-005: X-Api-Key header format per WAHA documentation (not Authorization: Bearer)
+- quick-005: Centralized header construction via getWahaHeaders() for consistency
 
 ### Pending Todos
 
@@ -239,6 +242,7 @@ None yet.
 | 002 | Send verification email on unverified login attempt | 2026-01-29 | 48820d0 | [002-send-verification-email-on-unverified-lo](./quick/002-send-verification-email-on-unverified-lo/) |
 | 003 | Add SMTP logging and connection verification for debugging | 2026-01-29 | f19c94f | [003-investigate-smtp-not-sending-betterauth](./quick/003-investigate-smtp-not-sending-betterauth/) |
 | 004 | Generate Phase 7 VERIFICATION.md from existing evidence | 2026-01-31 | 9282370 | [004-generate-phase-7-verification](./quick/004-generate-phase-7-verification/) |
+| 005 | Fix WAHA 401 unauthorized error by adding API key authentication | 2026-01-31 | 3a9d8ed | [005-fix-waha-401-unauthorized-error-in-whats](./quick/005-fix-waha-401-unauthorized-error-in-whats/) |
 
 ### Blockers/Concerns
 
@@ -289,9 +293,9 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-01-31
-Stopped at: Phase 9 complete, v1.1 milestone complete
+Stopped at: Completed quick task 005: Fix WAHA 401 unauthorized error
 Resume file: None
-Next: /gsd:audit-milestone to verify milestone completion
+Next: Ready for new tasks or phase work
 
 Config:
 {
