@@ -3,7 +3,7 @@ import { z } from "zod";
 import { orgGuard } from "@/server/api/routers/org-guard";
 import { createTRPCRouter, protectedProcedure } from "@/server/api/trpc";
 import { TRPCError } from "@trpc/server";
-import { alerts } from "@/server/db/schema/alerts";
+import { alerts, alertAuditLog } from "@/server/db/schema/alerts";
 import { member } from "@/server/db/schema/better-auth";
 import { acknowledgeAlert } from "@/server/alerts/acknowledge";
 import { resolveAlert } from "@/server/alerts/resolve";
@@ -141,6 +141,49 @@ export const alertRouter = createTRPCRouter({
 			}
 
 			return { success: true, alreadyResolved: result.alreadyResolved };
+		}),
+
+	/**
+	 * Get audit log entries for an alert.
+	 */
+	getAuditLog: orgGuard
+		.input(
+			z.object({
+				organizationId: z.string().min(1),
+				alertId: z.string().min(1),
+			}),
+		)
+		.query(async ({ ctx, input }) => {
+			// First verify alert belongs to organization
+			const alert = await ctx.db.query.alerts.findFirst({
+				where: (alert, { and, eq }) =>
+					and(
+						eq(alert.id, input.alertId),
+						eq(alert.organizationId, input.organizationId),
+					),
+			});
+
+			if (!alert) {
+				throw new TRPCError({
+					code: "NOT_FOUND",
+					message: "Alert not found",
+				});
+			}
+
+			// Fetch audit log entries with actor info
+			return ctx.db.query.alertAuditLog.findMany({
+				where: eq(alertAuditLog.alertId, input.alertId),
+				orderBy: [desc(alertAuditLog.createdAt)],
+				with: {
+					actor: {
+						columns: {
+							id: true,
+							name: true,
+							email: true,
+						},
+					},
+				},
+			});
 		}),
 
 	// Note: Manual alert creation removed - alerts now created via webhook ingestion
