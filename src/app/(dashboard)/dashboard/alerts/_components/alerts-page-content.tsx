@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { authClient } from "@/server/better-auth/client";
 import { api } from "@/trpc/react";
-import { useSetPageHeader } from "../../_components/page-header-context";
+import { useSetPageHeader } from "../../../_components/page-header-context";
 import type { AlertListItem } from "./alert-columns";
 import { AlertFilters } from "./alert-filters";
 import { AlertsTable } from "./alerts-table";

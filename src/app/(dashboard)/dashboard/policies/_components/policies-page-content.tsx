@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { authClient } from "@/server/better-auth/client";
 import { api } from "@/trpc/react";
-import { useSetPageHeader } from "../../_components/page-header-context";
+import { useSetPageHeader } from "../../../_components/page-header-context";
 import { PoliciesList } from "./policies-list";
 import { SuppressionWindowsSection } from "./suppression-windows-section";
 

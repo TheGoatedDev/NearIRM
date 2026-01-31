@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { authClient } from "@/server/better-auth/client";
 import { api } from "@/trpc/react";
-import { usePageHeader } from "../../../_components/page-header-context";
+import { usePageHeader } from "../../../../_components/page-header-context";
 import { PolicyForm } from "./policy-form";
 
 interface PolicyDetailContentProps {

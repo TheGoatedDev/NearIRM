@@ -8,7 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { authClient } from "@/server/better-auth/client";
 import { api } from "@/trpc/react";
-import { usePageHeader } from "../../../_components/page-header-context";
+import { usePageHeader } from "../../../../_components/page-header-context";
 import { StatusDot } from "../../_components/status-dot";
 import { SeverityBadge } from "../../_components/severity-badge";
 import { AlertActions } from "./alert-actions";

@@ -8,7 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { authClient } from "@/server/better-auth/client";
 import { api } from "@/trpc/react";
-import { usePageHeader } from "../../../_components/page-header-context";
+import { usePageHeader } from "../../../../_components/page-header-context";
 import { MemberList } from "./member-list";
 import { AddMemberDialog } from "./add-member-dialog";
 import { ArchiveTeamDialog } from "./archive-team-dialog";
