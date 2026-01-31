@@ -10,9 +10,9 @@ See: .planning/PROJECT.md (updated 2026-01-30)
 ## Current Position
 
 Phase: Phase 8 - Alert Management
-Plan: 2 of ?
+Plan: 4 of ?
 Status: In progress
-Last activity: 2026-01-31 — Completed 08-02-PLAN.md (Alert detail page)
+Last activity: 2026-01-31 — Completed 08-04-PLAN.md (Gap closure: matched policy display)
 
 Progress: [██████████████████████████████] 100% (8/9 phases complete)
 
@@ -34,11 +34,11 @@ Progress: [███████████████████████
 | 05-alert-lifecycle-escalation | 7/7 | 22.4min | 3.2min |
 | 06-foundation-pages | 4/4 | 53min | 13.3min |
 | 07-complex-configuration | 6/6 | 24min | 4min |
-| 08-alert-management | 2/? | 8min | 4min |
+| 08-alert-management | 4/? | 10min | 2.5min |
 
 **Recent Trend:**
-- Last 5 plans: 07-04 (5min), 07-05 (5min), 07-06 (verification), 08-01 (4min), 08-02 (4min)
-- Trend: Consistent ~4min per plan for established UI patterns
+- Last 5 plans: 07-05 (5min), 07-06 (verification), 08-01 (4min), 08-02 (4min), 08-04 (2min)
+- Trend: Consistent ~3-4min per plan for established UI patterns
 
 *Updated after each plan completion*
 
@@ -199,6 +199,9 @@ Recent decisions affecting current work:
 - 08-02: Optional comment for resolve (changed from required to optional per CONTEXT.md)
 - 08-02: Timeline events sorted newest first for easier scanning
 - 08-02: Optimistic updates with query key pattern [['alert', 'get'], { input: {...} }]
+- 08-04: Expand alert.get with full nested relations (escalations > policy > escalationSteps > targetSchedule)
+- 08-04: Find first escalation step with targetScheduleId to determine schedule for on-call query
+- 08-04: Inline CurrentOnCallCard component for simplicity (only used in one place)
 
 ### Pending Todos
 
@@ -233,6 +236,7 @@ None yet.
 - Phase 8 in progress: Alert Management
   - 08-01: Alerts list page with filtering and status dots
   - 08-02: Alert detail page with timeline and acknowledge/resolve actions
+  - 08-04: Gap closure - matched policy and current on-call display
 
 **Infrastructure Status:**
 - MySQL running and migrations applied
@@ -251,9 +255,9 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-01-31
-Stopped at: Completed 08-02-PLAN.md (Alert detail page)
+Stopped at: Completed 08-04-PLAN.md (Gap closure: matched policy display)
 Resume file: None
-Next: 08-03 (Integration management UI)
+Next: Re-run phase verification to confirm all criteria met
 
 Config:
 {
