@@ -7,6 +7,20 @@ export function isWhatsAppConfigured(): boolean {
 	return !!env.WAHA_API_URL;
 }
 
+/**
+ * Get headers for WAHA API requests
+ * Includes API key if configured
+ */
+function getWahaHeaders(): HeadersInit {
+	const headers: HeadersInit = {
+		"Content-Type": "application/json",
+	};
+	if (env.WAHA_API_KEY) {
+		headers["X-Api-Key"] = env.WAHA_API_KEY;
+	}
+	return headers;
+}
+
 interface SendTextResponse {
 	id: string;
 	timestamp: number;
@@ -41,9 +55,7 @@ export async function sendTextMessage(
 
 		const response = await fetch(`${env.WAHA_API_URL}/api/sendText`, {
 			method: "POST",
-			headers: {
-				"Content-Type": "application/json",
-			},
+			headers: getWahaHeaders(),
 			body: JSON.stringify({
 				chatId,
 				text,
@@ -84,9 +96,7 @@ export async function getWahaSessionStatus(): Promise<{ status: string }> {
 			`${env.WAHA_API_URL}/api/sessions/default`,
 			{
 				method: "GET",
-				headers: {
-					"Content-Type": "application/json",
-				},
+				headers: getWahaHeaders(),
 			},
 		);
 
