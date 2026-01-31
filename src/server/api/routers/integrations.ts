@@ -1,9 +1,10 @@
 import { createId } from "@paralleldrive/cuid2";
 import { z } from "zod";
-import { eq, and, desc } from "drizzle-orm";
+import { eq, and, desc, count, sql } from "drizzle-orm";
 import { TRPCError } from "@trpc/server";
 import { createTRPCRouter } from "@/server/api/trpc";
 import { integrations } from "@/server/db/schema/integrations";
+import { alerts } from "@/server/db/schema/alerts";
 import { generateApiKey } from "@/server/alerts/auth";
 import { orgGuard, orgGuardWithSubscription } from "./org-guard";
 
@@ -18,11 +19,44 @@ export const integrationsRouter = createTRPCRouter({
 			orderBy: [desc(integrations.createdAt)],
 		});
 
-		// Return without apiKeyHash (sensitive)
+		// Calculate date boundaries for alert stats
+		const now = new Date();
+		const todayStart = new Date(now);
+		todayStart.setHours(0, 0, 0, 0);
+		const weekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+		const monthAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+
+		// Query alert counts per integration
+		const alertCounts = await ctx.db
+			.select({
+				integrationId: alerts.integrationId,
+				total: count(),
+				today: sql<number>`sum(case when ${alerts.createdAt} >= ${todayStart} then 1 else 0 end)`,
+				week: sql<number>`sum(case when ${alerts.createdAt} >= ${weekAgo} then 1 else 0 end)`,
+				month: sql<number>`sum(case when ${alerts.createdAt} >= ${monthAgo} then 1 else 0 end)`,
+			})
+			.from(alerts)
+			.where(eq(alerts.organizationId, input.organizationId))
+			.groupBy(alerts.integrationId);
+
+		// Build lookup map for O(1) access
+		const countMap = new Map(
+			alertCounts.map((c) => [
+				c.integrationId,
+				{
+					total: c.total,
+					today: Number(c.today) || 0,
+					week: Number(c.week) || 0,
+					month: Number(c.month) || 0,
+				},
+			]),
+		);
+
+		// Return without apiKeyHash (sensitive), with webhook URL and alert stats
 		return results.map(({ apiKeyHash, ...rest }) => ({
 			...rest,
-			// Include webhook URL for convenience
 			webhookUrl: `/api/webhooks/${rest.type}/${rest.id}`,
+			alertStats: countMap.get(rest.id) ?? { total: 0, today: 0, week: 0, month: 0 },
 		}));
 	}),
 
