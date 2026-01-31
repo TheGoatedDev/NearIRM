@@ -1,8 +1,21 @@
 import { eq } from "drizzle-orm";
+import { env } from "@/env";
 import { db } from "@/server/db";
 import { subscription } from "@/server/db/schema/better-auth";
 
 export async function getSubscriptionStatus(organizationId: string) {
+	// Bypass subscription check if environment variable is set
+	// Useful for development and self-hosted deployments
+	if (env.BYPASS_SUBSCRIPTION_CHECK) {
+		return {
+			hasAccess: true,
+			subscription: null,
+			isTrialing: false,
+			daysLeftInTrial: null,
+			requiresUpgrade: false,
+		};
+	}
+
 	const sub = await db.query.subscription.findFirst({
 		where: eq(subscription.referenceId, organizationId),
 	});

@@ -2,6 +2,7 @@ import { TRPCError } from "@trpc/server";
 import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 
+import { env } from "@/env";
 import { member, subscription } from "@/server/db/schema/better-auth";
 import { publicProcedure } from "../trpc";
 
@@ -51,6 +52,19 @@ export const orgGuard = publicProcedure
 export const orgGuardWithSubscription = orgGuard.use(
 	async ({ input, next, ctx }) => {
 		const orgId = input.organizationId;
+
+		// Bypass subscription check if environment variable is set
+		// Useful for development and self-hosted deployments
+		if (env.BYPASS_SUBSCRIPTION_CHECK) {
+			return next({
+				ctx: {
+					...ctx,
+					organizationId: orgId,
+					subscription: null,
+				},
+			});
+		}
+
 		const dbInstance = await import("@/server/db").then((m) => m.db);
 
 		// Check subscription status
