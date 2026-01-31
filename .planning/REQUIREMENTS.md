@@ -10,15 +10,15 @@ Requirements for this milestone. Each maps to roadmap phases.
 
 ### Alert Management UI
 
-- [ ] **ALERT-01**: User can view list of alerts with status filters (firing, acknowledged, resolved)
-- [ ] **ALERT-02**: User can filter alerts by severity (critical, high, medium, low, info)
-- [ ] **ALERT-03**: User can search alerts by title, description, or labels
-- [ ] **ALERT-04**: Alert list updates in real-time without manual refresh (polling)
-- [ ] **ALERT-05**: User can view alert detail page with full context (source, labels, payload)
-- [ ] **ALERT-06**: Alert detail shows timeline of events (created, notifications sent, acknowledged, resolved)
-- [ ] **ALERT-07**: User can acknowledge alert from detail page (stops escalation)
-- [ ] **ALERT-08**: User can resolve alert from detail page with optional comment
-- [ ] **ALERT-09**: Alert list row click navigates to detail page
+- [x] **ALERT-01**: User can view list of alerts with status filters (firing, acknowledged, resolved)
+- [x] **ALERT-02**: User can filter alerts by severity (critical, high, medium, low, info)
+- [x] **ALERT-03**: User can search alerts by title, description, or labels
+- [x] **ALERT-04**: Alert list updates in real-time without manual refresh (polling)
+- [x] **ALERT-05**: User can view alert detail page with full context (source, labels, payload)
+- [x] **ALERT-06**: Alert detail shows timeline of events (created, notifications sent, acknowledged, resolved)
+- [x] **ALERT-07**: User can acknowledge alert from detail page (stops escalation)
+- [x] **ALERT-08**: User can resolve alert from detail page with optional comment
+- [x] **ALERT-09**: Alert list row click navigates to detail page
 
 ### Notification Policies UI
 
@@ -159,15 +159,15 @@ Which phases cover which requirements. Updated during roadmap creation.
 | SCHED-06 | Phase 7 | Pending |
 | SCHED-07 | Phase 7 | Pending |
 | SCHED-08 | Phase 7 | Pending |
-| ALERT-01 | Phase 8 | Pending |
-| ALERT-02 | Phase 8 | Pending |
-| ALERT-03 | Phase 8 | Pending |
-| ALERT-04 | Phase 8 | Pending |
-| ALERT-05 | Phase 8 | Pending |
-| ALERT-06 | Phase 8 | Pending |
-| ALERT-07 | Phase 8 | Pending |
-| ALERT-08 | Phase 8 | Pending |
-| ALERT-09 | Phase 8 | Pending |
+| ALERT-01 | Phase 8 | Complete |
+| ALERT-02 | Phase 8 | Complete |
+| ALERT-03 | Phase 8 | Complete |
+| ALERT-04 | Phase 8 | Complete |
+| ALERT-05 | Phase 8 | Complete |
+| ALERT-06 | Phase 8 | Complete |
+| ALERT-07 | Phase 8 | Complete |
+| ALERT-08 | Phase 8 | Complete |
+| ALERT-09 | Phase 8 | Complete |
 | PREF-01 | Phase 9 | Pending |
 | PREF-02 | Phase 9 | Pending |
 | PREF-03 | Phase 9 | Pending |
