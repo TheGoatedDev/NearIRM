@@ -1,26 +1,27 @@
 "use client";
 
 import { Plus } from "lucide-react";
-import Link from "next/link";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import {
-	Breadcrumb,
-	BreadcrumbItem,
-	BreadcrumbLink,
-	BreadcrumbList,
-	BreadcrumbPage,
-	BreadcrumbSeparator,
-} from "@/components/ui/breadcrumb";
 import { Skeleton } from "@/components/ui/skeleton";
 import { authClient } from "@/server/better-auth/client";
 import { api } from "@/trpc/react";
+import { useSetPageHeader } from "../../_components/page-header-context";
 import { CreateTeamDialog } from "./create-team-dialog";
 import { TeamsTable } from "./teams-table";
 
 export function TeamsPageContent() {
 	const { data: activeOrganization } = authClient.useActiveOrganization();
 	const [dialogOpen, setDialogOpen] = useState(false);
+
+	// Set page header
+	useSetPageHeader({
+		breadcrumbs: [
+			{ label: "Dashboard", href: "/" },
+			{ label: "Teams" },
+		],
+		title: "Teams",
+	});
 
 	const { data: teams, isPending } = api.teams.list.useQuery(
 		{ organizationId: activeOrganization?.id ?? "" },
@@ -43,24 +44,8 @@ export function TeamsPageContent() {
 
 	return (
 		<div className="flex flex-col gap-6">
-			{/* Header with breadcrumbs and create button */}
-			<div className="flex items-center justify-between">
-				<div>
-					<Breadcrumb>
-						<BreadcrumbList>
-							<BreadcrumbItem>
-								<BreadcrumbLink asChild>
-									<Link href="/">Dashboard</Link>
-								</BreadcrumbLink>
-							</BreadcrumbItem>
-							<BreadcrumbSeparator />
-							<BreadcrumbItem>
-								<BreadcrumbPage>Teams</BreadcrumbPage>
-							</BreadcrumbItem>
-						</BreadcrumbList>
-					</Breadcrumb>
-					<h1 className="mt-2 text-2xl font-semibold">Teams</h1>
-				</div>
+			{/* Header with create button */}
+			<div className="flex items-center justify-end">
 				<Button onClick={() => setDialogOpen(true)}>
 					<Plus className="mr-2 size-4" />
 					Create Team

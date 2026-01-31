@@ -9,10 +9,17 @@ import { AlertsSection } from "../_components/alerts-section";
 import { DeliveriesSection } from "../_components/deliveries-section";
 import { StatsCards } from "../_components/stats-cards";
 import { TargetsSection } from "../_components/targets-section";
+import { useSetPageHeader } from "./_components/page-header-context";
 
 export default function DashboardPage() {
 	const { data: activeOrganization } = authClient.useActiveOrganization();
 	const organizationId = activeOrganization?.id ?? "";
+
+	// Set page header - Dashboard has no breadcrumbs (it's the root)
+	useSetPageHeader({
+		breadcrumbs: [],
+		title: "Dashboard",
+	});
 
 	const [selectedAlertId, setSelectedAlertId] = useState<string | null>(null);
 
