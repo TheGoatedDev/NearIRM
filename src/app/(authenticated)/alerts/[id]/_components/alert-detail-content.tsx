@@ -23,6 +23,60 @@ interface AlertDetailContentProps {
 	alertId: string;
 }
 
+/**
+ * Card to display the current on-call team for a schedule
+ */
+function CurrentOnCallCard({
+	scheduleId,
+	organizationId,
+}: {
+	scheduleId: string;
+	organizationId: string;
+}) {
+	const { data: onCallTeamId, isPending: onCallPending } =
+		api.schedules.getCurrentOnCall.useQuery(
+			{ scheduleId, organizationId },
+			{ enabled: Boolean(scheduleId) && Boolean(organizationId) },
+		);
+
+	const { data: teams } = api.teams.list.useQuery(
+		{ organizationId },
+		{ enabled: Boolean(organizationId) },
+	);
+
+	const teamName = teams?.find((t: { id: string; name: string }) => t.id === onCallTeamId)?.name;
+
+	// Don't render if loading or no on-call team
+	if (onCallPending) {
+		return (
+			<Card>
+				<CardHeader>
+					<CardTitle>Current On-Call</CardTitle>
+				</CardHeader>
+				<CardContent>
+					<Skeleton className="h-5 w-32" />
+				</CardContent>
+			</Card>
+		);
+	}
+
+	if (!onCallTeamId) return null;
+
+	return (
+		<Card>
+			<CardHeader>
+				<CardTitle>Current On-Call</CardTitle>
+			</CardHeader>
+			<CardContent>
+				<p className="font-medium">{teamName ?? "Unknown team"}</p>
+				<p className="text-muted-foreground mt-1 text-sm">
+					From schedule rotation
+				</p>
+			</CardContent>
+		</Card>
+	);
+}
+
 export function AlertDetailContent({ alertId }: AlertDetailContentProps) {
 	const { data: activeOrganization } = authClient.useActiveOrganization();
 	const { setHeader } = usePageHeader();
@@ -174,6 +228,16 @@ export function AlertDetailContent({ alertId }: AlertDetailContentProps) {
 			? (alert.labels as Record<string, string>)
 			: {};
 
+	// Extract matched policy and escalation from alert data
+	const matchedEscalation = alert.escalations?.[0];
+	const matchedPolicy = matchedEscalation?.policy;
+
+	// Find the first escalation step with a schedule target
+	const scheduleStep = matchedPolicy?.escalationSteps?.find(
+		(step) => step.targetScheduleId,
+	);
+	const scheduleId = scheduleStep?.targetScheduleId;
+
 	return (
 		<div className="space-y-6">
 			{/* Header with status and actions */}
@@ -237,6 +301,36 @@ export function AlertDetailContent({ alertId }: AlertDetailContentProps) {
 						)}
 					</CardContent>
 				</Card>
+
+				{/* Matched Policy card */}
+				{matchedPolicy && (
+					<Card>
+						<CardHeader>
+							<CardTitle>Matched Policy</CardTitle>
+						</CardHeader>
+						<CardContent>
+							<Link
+								href={`/policies/${matchedPolicy.id}`}
+								className="text-primary hover:underline font-medium"
+							>
+								{matchedPolicy.name}
+							</Link>
+							{matchedEscalation && (
+								<p className="text-muted-foreground mt-2 text-sm">
+									Escalation status: {matchedEscalation.escalationStatus}
+								</p>
+							)}
+						</CardContent>
+					</Card>
+				)}
+
+				{/* Current On-Call card */}
+				{scheduleId && (
+					<CurrentOnCallCard
+						scheduleId={scheduleId}
+						organizationId={organizationId}
+					/>
+				)}
 			</div>
 
 			{/* Annotations card (if present) */}
