@@ -27,9 +27,9 @@ import { api } from "@/trpc/react";
 interface Member {
 	id: string;
 	userId: string;
-	userName: string | null;
-	userEmail: string | null;
-	role: "member" | "admin";
+	userName: string;
+	userEmail: string;
+	role: string;
 	addedAt: Date;
 }
 
@@ -69,12 +69,14 @@ export function MemberList({
 		},
 	});
 
-	const handleRoleChange = (userId: string, newRole: "member" | "admin") => {
+	const handleRoleChange = (userId: string, newRole: string) => {
+		if (newRole !== "member" && newRole !== "admin") return;
+
 		updateRoleMutation.mutate({
 			organizationId,
 			teamId,
 			userId,
-			newRole,
+			newRole: newRole as "member" | "admin",
 		});
 	};
 
@@ -131,7 +133,7 @@ export function MemberList({
 						<div className="flex items-center gap-2">
 							<Select
 								value={member.role}
-								onValueChange={(value: "member" | "admin") =>
+								onValueChange={(value) =>
 									handleRoleChange(member.userId, value)
 								}
 								disabled={updateRoleMutation.isPending}
