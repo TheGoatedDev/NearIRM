@@ -61,8 +61,8 @@ export function ScheduleDetailContent({
 		if (schedule) {
 			setHeader({
 				breadcrumbs: [
-					{ label: "Dashboard", href: "/" },
-					{ label: "Schedules", href: "/schedules" },
+					{ label: "Dashboard", href: "/dashboard" },
+					{ label: "Schedules", href: "/dashboard/schedules" },
 					{ label: schedule.name },
 				],
 				title: schedule.name,
@@ -70,8 +70,8 @@ export function ScheduleDetailContent({
 		} else if (isPending) {
 			setHeader({
 				breadcrumbs: [
-					{ label: "Dashboard", href: "/" },
-					{ label: "Schedules", href: "/schedules" },
+					{ label: "Dashboard", href: "/dashboard" },
+					{ label: "Schedules", href: "/dashboard/schedules" },
 				],
 				title: "Loading...",
 			});
