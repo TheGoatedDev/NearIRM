@@ -193,6 +193,9 @@ Recent decisions affecting current work:
 - 07-05: On-call widget fetches primary schedule (first in list) for dashboard display
 - 07-05: Dashboard uses 3-column grid with 2:1 split (main content vs sidebar)
 - 07-05: Countdown updates every 60 seconds using setInterval
+- 08-01: Default to firing status filter for most common use case
+- 08-01: Debounce search at 300ms to prevent lag on keystroke
+- 08-01: Use button element for banner for accessibility
 - 08-02: Optional comment for resolve (changed from required to optional per CONTEXT.md)
 - 08-02: Timeline events sorted newest first for easier scanning
 - 08-02: Optimistic updates with query key pattern [['alert', 'get'], { input: {...} }]
