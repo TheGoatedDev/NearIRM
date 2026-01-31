@@ -36,8 +36,8 @@ export function TeamDetailContent({ teamId }: TeamDetailContentProps) {
 		if (team) {
 			setHeader({
 				breadcrumbs: [
-					{ label: "Dashboard", href: "/" },
-					{ label: "Teams", href: "/teams" },
+					{ label: "Dashboard", href: "/dashboard" },
+					{ label: "Teams", href: "/dashboard/teams" },
 					{ label: team.name },
 				],
 				title: team.name,
@@ -45,8 +45,8 @@ export function TeamDetailContent({ teamId }: TeamDetailContentProps) {
 		} else if (isPending) {
 			setHeader({
 				breadcrumbs: [
-					{ label: "Dashboard", href: "/" },
-					{ label: "Teams", href: "/teams" },
+					{ label: "Dashboard", href: "/dashboard" },
+					{ label: "Teams", href: "/dashboard/teams" },
 				],
 				title: "Loading...",
 			});
@@ -85,7 +85,7 @@ export function TeamDetailContent({ teamId }: TeamDetailContentProps) {
 						The team you are looking for does not exist.
 					</p>
 					<Button asChild>
-						<Link href="/teams">Back to Teams</Link>
+						<Link href="/dashboard/teams">Back to Teams</Link>
 					</Button>
 				</div>
 			</div>

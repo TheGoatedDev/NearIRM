@@ -131,7 +131,7 @@ export function ScheduleDetailContent({
 						The schedule you are looking for does not exist.
 					</p>
 					<Button asChild>
-						<Link href="/schedules">Back to Schedules</Link>
+						<Link href="/dashboard/schedules">Back to Schedules</Link>
 					</Button>
 				</div>
 			</div>

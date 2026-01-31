@@ -65,7 +65,7 @@ export function PolicyRow({
 
 			{/* Policy info - clickable to detail page */}
 			<Link
-				href={`/policies/${id}`}
+				href={`/dashboard/policies/${id}`}
 				className="flex flex-1 items-center gap-4"
 			>
 				{/* Name and badges */}
