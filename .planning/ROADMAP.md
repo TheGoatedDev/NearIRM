@@ -207,22 +207,24 @@ Plans:
 **Requirements**: PREF-01, PREF-02, PREF-03, PREF-04, PREF-05, PREF-06, INTEG-01, INTEG-02, INTEG-03, INTEG-04, INTEG-05, INTEG-06, INTEG-07, SETTINGS-01, SETTINGS-02, SETTINGS-03, SETTINGS-04, SETTINGS-05, SETTINGS-06, SETTINGS-07
 **Success Criteria** (what must be TRUE):
   1. User can view their notification preferences showing configured channels per tier
-  2. User can select notification channel (email, push, Slack, WhatsApp) for each escalation tier
-  3. User can click "Test Notification" and receive test notification via selected channel
-  4. User can configure WhatsApp number and verify it using code sent via WhatsApp
-  5. User can view list of webhook integrations with webhook URLs
-  6. User can copy webhook URL to clipboard with one click
-  7. User can create new integration and see generated webhook URL
-  8. User can send test webhook and see confirmation that alert was received
-  9. User can view organization details and subscription status
-  10. User can access Stripe billing portal from settings page
-**Plans**: 4 plans
+  2. User can select notification channel (push, WhatsApp) for each escalation tier
+  3. User can configure WhatsApp number and verify it using code sent via WhatsApp
+  4. User can view list of webhook integrations with webhook URLs and activity stats
+  5. User can copy webhook URL to clipboard with one click
+  6. User can create new integration and see generated webhook URL
+  7. User can view organization details and subscription status
+  8. User can access Stripe billing portal from settings page
+  9. User can view organization members
+  10. User can invite new members to organization
+  11. User can remove members from organization
+**Plans**: 5 plans
 
 Plans:
 - [ ] 09-01-PLAN.md — Settings shell with vertical tabs navigation
 - [ ] 09-02-PLAN.md — Notification preferences page with tier cards and WhatsApp verification
-- [ ] 09-03-PLAN.md — Integrations page with card grid and CRUD operations
+- [ ] 09-03-PLAN.md — Integrations page with card grid, activity stats, and CRUD operations
 - [ ] 09-04-PLAN.md — Organization page with inline edit and billing portal
+- [ ] 09-05-PLAN.md — Organization member management (view, invite, remove)
 
 ## Progress
 
@@ -240,4 +242,4 @@ Plans:
 | 6. Foundation Pages | 4/4 | ✓ Complete | 2026-01-31 |
 | 7. Complex Configuration | 6/6 | ✓ Complete | 2026-01-31 |
 | 8. Alert Management | 4/4 | ✓ Complete | 2026-01-31 |
-| 9. Settings Hub | 0/4 | Planning Complete | — |
+| 9. Settings Hub | 0/5 | Planning Complete | — |
