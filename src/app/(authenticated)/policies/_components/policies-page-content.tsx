@@ -8,6 +8,7 @@ import { authClient } from "@/server/better-auth/client";
 import { api } from "@/trpc/react";
 import { useSetPageHeader } from "../../_components/page-header-context";
 import { PoliciesList } from "./policies-list";
+import { SuppressionWindowsSection } from "./suppression-windows-section";
 
 export function PoliciesPageContent() {
 	const { data: activeOrganization } = authClient.useActiveOrganization();
@@ -81,6 +82,9 @@ export function PoliciesPageContent() {
 					</div>
 				</div>
 			)}
+
+			{/* Suppression Windows Section */}
+			<SuppressionWindowsSection organizationId={activeOrganization.id} />
 		</div>
 	);
 }
