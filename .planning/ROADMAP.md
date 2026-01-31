@@ -20,7 +20,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 - [x] **Phase 5: Alert Lifecycle & Escalation** - Acknowledgment, auto-resolution, and escalation loop
 
 **v1.1 Frontend UI (In Progress):**
-- [ ] **Phase 6: Foundation Pages** - Teams and Navigation
+- [x] **Phase 6: Foundation Pages** - Teams and Navigation
 - [ ] **Phase 7: Complex Configuration** - Policies and Schedules with nested forms
 - [ ] **Phase 8: Alert Management** - Alert list, detail, and actions
 - [ ] **Phase 9: Settings Hub** - Preferences, Integrations, Organization
@@ -150,10 +150,10 @@ Plans:
 **Plans**: 4 plans
 
 Plans:
-- [ ] 06-01-PLAN.md — Navigation infrastructure (breadcrumbs, layout, real routes)
-- [ ] 06-02-PLAN.md — Teams list page with sortable table and create dialog
-- [ ] 06-03-PLAN.md — Team detail page with member management
-- [ ] 06-04-PLAN.md — Human verification of all success criteria
+- [x] 06-01-PLAN.md — Navigation infrastructure (breadcrumbs, layout, real routes)
+- [x] 06-02-PLAN.md — Teams list page with sortable table and create dialog
+- [x] 06-03-PLAN.md — Team detail page with member management
+- [x] 06-04-PLAN.md — Human verification of all success criteria
 
 ### Phase 7: Complex Configuration
 **Goal**: Users can configure notification policies and on-call schedules through visual builders
@@ -217,7 +217,7 @@ Plans:
 | 3. Schedules & User Preferences | 10/10 | ✓ Complete | 2026-01-29 |
 | 4. Notification Policies | 5/5 | ✓ Complete | 2026-01-29 |
 | 5. Alert Lifecycle & Escalation | 7/7 | ✓ Complete | 2026-01-29 |
-| 6. Foundation Pages | 0/4 | Planned | — |
+| 6. Foundation Pages | 4/4 | ✓ Complete | 2026-01-31 |
 | 7. Complex Configuration | 0/? | Pending | — |
 | 8. Alert Management | 0/? | Pending | — |
 | 9. Settings Hub | 0/? | Pending | — |

@@ -32,31 +32,28 @@ function HeaderContent() {
 	const { state } = usePageHeader();
 
 	return (
-		<div className="flex flex-1 items-center gap-4">
+		<div className="flex flex-1 flex-col justify-center gap-0.5">
+			{/* Page Title */}
+			<h1 className="font-semibold text-base leading-tight">{state.title}</h1>
 			{/* Breadcrumbs */}
 			{state.breadcrumbs.length > 0 && (
-				<>
-					<Breadcrumb>
-						<BreadcrumbList>
-							{state.breadcrumbs.map((crumb, index) => (
-								<BreadcrumbItem key={crumb.label}>
-									{index > 0 && <BreadcrumbSeparator />}
-									{crumb.href ? (
-										<BreadcrumbLink asChild>
-											<Link href={crumb.href}>{crumb.label}</Link>
-										</BreadcrumbLink>
-									) : (
-										<BreadcrumbPage>{crumb.label}</BreadcrumbPage>
-									)}
-								</BreadcrumbItem>
-							))}
-						</BreadcrumbList>
-					</Breadcrumb>
-					<Separator className="h-4" orientation="vertical" />
-				</>
+				<Breadcrumb>
+					<BreadcrumbList className="text-xs">
+						{state.breadcrumbs.map((crumb, index) => (
+							<BreadcrumbItem key={crumb.label}>
+								{index > 0 && <BreadcrumbSeparator />}
+								{crumb.href ? (
+									<BreadcrumbLink asChild>
+										<Link href={crumb.href}>{crumb.label}</Link>
+									</BreadcrumbLink>
+								) : (
+									<BreadcrumbPage>{crumb.label}</BreadcrumbPage>
+								)}
+							</BreadcrumbItem>
+						))}
+					</BreadcrumbList>
+				</Breadcrumb>
 			)}
-			{/* Page Title */}
-			<h1 className="font-semibold text-lg">{state.title}</h1>
 		</div>
 	);
 }
