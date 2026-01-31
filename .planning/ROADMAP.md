@@ -216,7 +216,13 @@ Plans:
   8. User can send test webhook and see confirmation that alert was received
   9. User can view organization details and subscription status
   10. User can access Stripe billing portal from settings page
-**Plans**: TBD during phase planning
+**Plans**: 4 plans
+
+Plans:
+- [ ] 09-01-PLAN.md — Settings shell with vertical tabs navigation
+- [ ] 09-02-PLAN.md — Notification preferences page with tier cards and WhatsApp verification
+- [ ] 09-03-PLAN.md — Integrations page with card grid and CRUD operations
+- [ ] 09-04-PLAN.md — Organization page with inline edit and billing portal
 
 ## Progress
 
@@ -234,4 +240,4 @@ Plans:
 | 6. Foundation Pages | 4/4 | ✓ Complete | 2026-01-31 |
 | 7. Complex Configuration | 6/6 | ✓ Complete | 2026-01-31 |
 | 8. Alert Management | 4/4 | ✓ Complete | 2026-01-31 |
-| 9. Settings Hub | 0/? | Pending | — |
+| 9. Settings Hub | 0/4 | Planning Complete | — |
