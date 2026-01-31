@@ -10,18 +10,18 @@ See: .planning/PROJECT.md (updated 2026-01-30)
 ## Current Position
 
 Phase: Phase 7 - Complex Configuration
-Plan: 1 of 5
+Plan: 2 of 5
 Status: In progress
-Last activity: 2026-01-31 — Completed 07-01-PLAN.md
+Last activity: 2026-01-31 — Completed 07-02-PLAN.md
 
-Progress: [██████████████░░░░░░░░░░] 67% (6/9 phases complete, 1/5 plans in phase 7)
+Progress: [███████████████░░░░░░░░░] 69% (6/9 phases complete, 2/5 plans in phase 7)
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 36
-- Average duration: 6.6min
-- Total execution time: 151min
+- Total plans completed: 37
+- Average duration: 6.5min
+- Total execution time: 156min
 
 **By Phase:**
 
@@ -33,10 +33,10 @@ Progress: [██████████████░░░░░░░░░
 | 04-notification-policies | 5/5 | 12.2min | 2.44min |
 | 05-alert-lifecycle-escalation | 7/7 | 22.4min | 3.2min |
 | 06-foundation-pages | 4/4 | 53min | 13.3min |
-| 07-complex-configuration | 1/5 | 4min | 4min |
+| 07-complex-configuration | 2/5 | 9min | 4.5min |
 
 **Recent Trend:**
-- Last 5 plans: 05-07 (2min), 06-01 (43min), 06-02 (5min), 06-03 (5min), 07-01 (4min)
+- Last 5 plans: 06-01 (43min), 06-02 (5min), 06-03 (5min), 07-01 (4min), 07-02 (5min)
 - Trend: Consistent ~4-5min per plan for established UI patterns
 
 *Updated after each plan completion*
@@ -180,6 +180,10 @@ Recent decisions affecting current work:
 - 07-01: TouchSensor with 250ms delay prevents accidental drags on mobile
 - 07-01: Optimistic updates for reorder with onMutate snapshot and onError rollback
 - 07-01: Default policy drag disabled via useSortable disabled prop
+- 07-02: Timezone selection shows common timezones at top (UX improvement)
+- 07-02: Team order in rotation determined by selection order (numbered badges)
+- 07-02: Intl.supportedValuesOf for timezone list (runtime-native, always up-to-date)
+- 07-02: Checkbox-based team selection over multi-select (clearer rotation order)
 
 ### Pending Todos
 
@@ -196,35 +200,37 @@ None yet.
 ### Blockers/Concerns
 
 **v1.0 Backend Complete:**
-- ✅ All 5 phases complete (32 plans executed)
-- ✅ All success criteria met
-- ✅ Build, typecheck, and schema validation passing
+- All 5 phases complete (32 plans executed)
+- All success criteria met
+- Build, typecheck, and schema validation passing
 
 **v1.1 Frontend UI In Progress:**
-- ✅ Requirements defined (51 requirements across 8 categories)
-- ✅ Research complete (stack validated, architecture patterns documented)
-- ✅ Roadmap created (4 phases, 100% requirement coverage)
-- ✅ Phase 6 complete: Foundation Pages (navigation, teams, team detail, dashboard)
-- ✅ Phase 7 Plan 01 complete: Policies list with drag-and-drop reordering
-- 🔄 Next: Phase 7 Plan 02 - Policy detail page
+- Requirements defined (51 requirements across 8 categories)
+- Research complete (stack validated, architecture patterns documented)
+- Roadmap created (4 phases, 100% requirement coverage)
+- Phase 6 complete: Foundation Pages (navigation, teams, team detail, dashboard)
+- Phase 7 Plan 01 complete: Policies list with drag-and-drop reordering
+- Phase 7 Plan 02 complete: Schedules list page with create dialog
+- Next: Phase 7 Plan 03 - Schedule detail page
 
 **Infrastructure Status:**
-- ✅ MySQL running and migrations applied
-- ✅ Redis running for BullMQ
-- ✅ WAHA Docker container available (WhatsApp integration)
-- ✅ All backend tRPC routers operational
-- ✅ Authenticated layout with sidebar navigation established
-- ✅ Breadcrumb component ready for use
-- ✅ TanStack React Table installed for data tables
-- ✅ dnd-kit installed for drag-and-drop (policies reorder ready)
-- ✅ cmdk installed for command menu (policy tag input ready)
+- MySQL running and migrations applied
+- Redis running for BullMQ
+- WAHA Docker container available (WhatsApp integration)
+- All backend tRPC routers operational
+- Authenticated layout with sidebar navigation established
+- Breadcrumb component ready for use
+- TanStack React Table installed for data tables
+- dnd-kit installed for drag-and-drop (policies reorder ready)
+- cmdk installed for command menu (policy tag input ready)
+- Checkbox component added for team selection
 
 ## Session Continuity
 
 Last session: 2026-01-31
-Stopped at: Completed 07-01-PLAN.md (Policies list with drag-and-drop)
+Stopped at: Completed 07-02-PLAN.md (Schedules list page)
 Resume file: None
-Next: Plan 07-02 (Policy detail page)
+Next: Plan 07-03 (Schedule detail page)
 
 Config:
 {
