@@ -174,18 +174,18 @@ Which phases cover which requirements. Updated during roadmap creation.
 | BLOG-05 | Phase 15 | Pending |
 
 **Coverage:**
-- v1.2 requirements: 44 total
-- Mapped to phases: 44 (100%)
+- v1.2 requirements: 46 total
+- Mapped to phases: 46 (100%)
 - Unmapped: 0
 
 **Phase breakdown:**
 - Phase 10 (Route Structure): 5 requirements (ROUTE 1-5)
 - Phase 11 (Marketing Layout): 4 requirements (LAYOUT 1-4)
 - Phase 12 (SEO Foundation): 6 requirements (SEO 1-6)
-- Phase 13 (Marketing Pages): 17 requirements (HOME 1-5, FEAT 1-4, PRICE 1-5, COMPARE 1-3, CONTACT 1-3)
+- Phase 13 (Marketing Pages): 20 requirements (HOME 1-5, FEAT 1-4, PRICE 1-5, COMPARE 1-3, CONTACT 1-3)
 - Phase 14 (Documentation): 6 requirements (DOCS 1-6)
 - Phase 15 (Blog): 5 requirements (BLOG 1-5)
 
 ---
 *Requirements defined: 2026-01-31*
-*Last updated: 2026-01-31 after initial definition*
+*Last updated: 2026-01-31 after roadmap creation*
