@@ -42,27 +42,27 @@ const navItems = [
 	{
 		title: "Dashboard",
 		icon: LayoutDashboard,
-		href: "/",
+		href: "/dashboard",
 	},
 	{
 		title: "Teams",
 		icon: Users,
-		href: "/teams",
+		href: "/dashboard/teams",
 	},
 	{
 		title: "Alerts",
 		icon: AlertTriangle,
-		href: "/alerts",
+		href: "/dashboard/alerts",
 	},
 	{
 		title: "Schedules",
 		icon: Calendar,
-		href: "/schedules",
+		href: "/dashboard/schedules",
 	},
 	{
 		title: "Policies",
 		icon: Shield,
-		href: "/policies",
+		href: "/dashboard/policies",
 	},
 	{
 		title: "Settings",
@@ -89,7 +89,7 @@ export function AppSidebar({ user, onSignOut }: AppSidebarProps) {
 				<SidebarMenu>
 					<SidebarMenuItem>
 						<SidebarMenuButton asChild size="lg" tooltip="IRM Alerts">
-							<Link href="/">
+							<Link href="/dashboard">
 								<div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
 									<Bell className="size-4" />
 								</div>
@@ -116,8 +116,8 @@ export function AppSidebar({ user, onSignOut }: AppSidebarProps) {
 									<SidebarMenuButton
 										asChild
 										isActive={
-											item.href === "/"
-												? pathname === "/"
+											item.href === "/dashboard"
+												? pathname === "/dashboard"
 												: pathname.startsWith(item.href)
 										}
 										tooltip={item.title}

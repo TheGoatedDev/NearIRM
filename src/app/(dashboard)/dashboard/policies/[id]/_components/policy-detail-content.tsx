@@ -97,7 +97,7 @@ export function PolicyDetailContent({
 						The policy you are looking for does not exist.
 					</p>
 					<Button asChild>
-						<Link href="/policies">Back to Policies</Link>
+						<Link href="/dashboard/policies">Back to Policies</Link>
 					</Button>
 				</div>
 			</div>
@@ -109,7 +109,7 @@ export function PolicyDetailContent({
 			{/* Back button */}
 			<div>
 				<Button variant="ghost" size="sm" asChild>
-					<Link href="/policies">
+					<Link href="/dashboard/policies">
 						<ArrowLeft className="mr-2 size-4" />
 						Back to Policies
 					</Link>

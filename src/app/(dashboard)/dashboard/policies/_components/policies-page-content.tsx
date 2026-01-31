@@ -46,7 +46,7 @@ export function PoliciesPageContent() {
 			{/* Header with create button */}
 			<div className="flex items-center justify-end">
 				<Button asChild>
-					<Link href="/policies/new">
+					<Link href="/dashboard/policies/new">
 						<Plus className="mr-2 size-4" />
 						Create Policy
 					</Link>
@@ -74,7 +74,7 @@ export function PoliciesPageContent() {
 							Get started by creating your first notification policy.
 						</p>
 						<Button asChild>
-							<Link href="/policies/new">
+							<Link href="/dashboard/policies/new">
 								<Plus className="mr-2 size-4" />
 								Create Policy
 							</Link>

@@ -144,7 +144,7 @@ export function OnCallWidget({ organizationId }: OnCallWidgetProps) {
 				</CardContent>
 				<CardFooter>
 					<Button asChild className="w-full" size="sm" variant="outline">
-						<Link href="/schedules">Configure Schedules</Link>
+						<Link href="/dashboard/schedules">Configure Schedules</Link>
 					</Button>
 				</CardFooter>
 			</Card>
@@ -171,7 +171,7 @@ export function OnCallWidget({ organizationId }: OnCallWidgetProps) {
 				</CardContent>
 				<CardFooter>
 					<Button asChild className="w-full" size="sm" variant="outline">
-						<Link href="/schedules">View All Schedules</Link>
+						<Link href="/dashboard/schedules">View All Schedules</Link>
 					</Button>
 				</CardFooter>
 			</Card>
@@ -232,7 +232,7 @@ export function OnCallWidget({ organizationId }: OnCallWidgetProps) {
 				</CardContent>
 				<CardFooter>
 					<Button asChild className="w-full" size="sm" variant="outline">
-						<Link href={`/schedules/${primarySchedule.id}`}>
+						<Link href={`/dashboard/schedules/${primarySchedule.id}`}>
 							Configure Schedule
 						</Link>
 					</Button>
@@ -299,7 +299,7 @@ export function OnCallWidget({ organizationId }: OnCallWidgetProps) {
 			</CardContent>
 			<CardFooter>
 				<Button asChild className="w-full" size="sm" variant="outline">
-					<Link href="/schedules">View All Schedules</Link>
+					<Link href="/dashboard/schedules">View All Schedules</Link>
 				</Button>
 			</CardFooter>
 		</Card>

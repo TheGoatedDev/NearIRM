@@ -153,8 +153,8 @@ export function AlertDetailContent({ alertId }: AlertDetailContentProps) {
 		if (alert) {
 			setHeader({
 				breadcrumbs: [
-					{ label: "Dashboard", href: "/" },
-					{ label: "Alerts", href: "/alerts" },
+					{ label: "Dashboard", href: "/dashboard" },
+					{ label: "Alerts", href: "/dashboard/alerts" },
 					{ label: alert.alertname },
 				],
 				title: alert.alertname,
@@ -162,8 +162,8 @@ export function AlertDetailContent({ alertId }: AlertDetailContentProps) {
 		} else if (alertPending) {
 			setHeader({
 				breadcrumbs: [
-					{ label: "Dashboard", href: "/" },
-					{ label: "Alerts", href: "/alerts" },
+					{ label: "Dashboard", href: "/dashboard" },
+					{ label: "Alerts", href: "/dashboard/alerts" },
 				],
 				title: "Loading...",
 			});
@@ -215,7 +215,7 @@ export function AlertDetailContent({ alertId }: AlertDetailContentProps) {
 						The alert you are looking for does not exist.
 					</p>
 					<Button asChild>
-						<Link href="/alerts">Back to Alerts</Link>
+						<Link href="/dashboard/alerts">Back to Alerts</Link>
 					</Button>
 				</div>
 			</div>
@@ -310,7 +310,7 @@ export function AlertDetailContent({ alertId }: AlertDetailContentProps) {
 						</CardHeader>
 						<CardContent>
 							<Link
-								href={`/policies/${matchedPolicy.id}`}
+								href={`/dashboard/policies/${matchedPolicy.id}`}
 								className="text-primary hover:underline font-medium"
 							>
 								{matchedPolicy.name}
