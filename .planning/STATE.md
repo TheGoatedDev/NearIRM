@@ -213,6 +213,9 @@ Recent decisions affecting current work:
 - 09-05: Indented Members nav item under Organization with pl-7 padding for visual hierarchy
 - 09-05: Type assertion for better-auth getFullOrganization response due to dynamic typing
 - 09-05: AlertDialog for remove confirmation instead of inline confirm
+- 09-04: InlineEditInput keeps edit state internal to prevent focus loss on parent re-render
+- 09-04: Subscription data fetched via authClient.subscription.list with query params
+- 09-04: Billing portal uses auto-redirect via window.location.href for seamless Stripe flow
 
 ### Pending Todos
 
@@ -254,6 +257,7 @@ None yet.
   - 09-01: Settings shell with vertical tabs navigation
   - 09-02: Notification preferences page with tier cards and WhatsApp verification
   - 09-03: Integrations page with card grid and activity stats
+  - 09-04: Organization page with inline name editing, subscription status, billing portal
   - 09-05: Organization members page with view/invite/remove functionality
 
 **Infrastructure Status:**
@@ -273,9 +277,9 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-01-31
-Stopped at: Completed 09-05-PLAN.md (Organization Members)
+Stopped at: Completed 09-04-PLAN.md (Organization Settings)
 Resume file: None
-Next: Continue with remaining Phase 9 plans
+Next: Phase 9 nearly complete, 09-05 done, only human verification remaining
 
 Config:
 {
