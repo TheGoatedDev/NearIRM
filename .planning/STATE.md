@@ -5,23 +5,23 @@
 See: .planning/PROJECT.md (updated 2026-01-30)
 
 **Core value:** Alerts reach the right person, reliably, every time.
-**Current focus:** v1.1 Frontend UI Integration — Phase 6: Foundation Pages
+**Current focus:** v1.1 Frontend UI Integration — Phase 7: Complex Configuration
 
 ## Current Position
 
-Phase: Phase 6 - Foundation Pages
-Plan: 3 of 4
+Phase: Phase 7 - Complex Configuration
+Plan: 1 of 5
 Status: In progress
-Last activity: 2026-01-31 — Completed 06-03-PLAN.md
+Last activity: 2026-01-31 — Completed 07-01-PLAN.md
 
-Progress: [█████████████░░░░░░░░░░░] 61% (5/9 phases complete, 3/4 plans in phase 6)
+Progress: [██████████████░░░░░░░░░░] 67% (6/9 phases complete, 1/5 plans in phase 7)
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 35
-- Average duration: 6.8min
-- Total execution time: 147min
+- Total plans completed: 36
+- Average duration: 6.6min
+- Total execution time: 151min
 
 **By Phase:**
 
@@ -32,11 +32,12 @@ Progress: [█████████████░░░░░░░░░░
 | 03-schedules-user-preferences | 10/10 | 26.4min | 2.64min |
 | 04-notification-policies | 5/5 | 12.2min | 2.44min |
 | 05-alert-lifecycle-escalation | 7/7 | 22.4min | 3.2min |
-| 06-foundation-pages | 3/4 | 53min | 17.7min |
+| 06-foundation-pages | 4/4 | 53min | 13.3min |
+| 07-complex-configuration | 1/5 | 4min | 4min |
 
 **Recent Trend:**
-- Last 5 plans: 05-06 (4.7min), 05-07 (2min), 06-01 (43min), 06-02 (5min), 06-03 (5min)
-- Trend: Phase 6 normalizing after 06-01 infrastructure setup - 06-02 and 06-03 both ~5min (established patterns paying off)
+- Last 5 plans: 05-07 (2min), 06-01 (43min), 06-02 (5min), 06-03 (5min), 07-01 (4min)
+- Trend: Consistent ~4-5min per plan for established UI patterns
 
 *Updated after each plan completion*
 
@@ -175,6 +176,10 @@ Recent decisions affecting current work:
 - 06-03: Member interface accepts string role from DB, type guards ensure safety before mutation
 - 06-03: Archive redirects to /teams immediately after success
 - 06-03: Role dropdown disabled during mutation to prevent race conditions
+- 07-01: dnd-kit over react-dnd (better TypeScript support, smaller bundle, modern hooks API)
+- 07-01: TouchSensor with 250ms delay prevents accidental drags on mobile
+- 07-01: Optimistic updates for reorder with onMutate snapshot and onError rollback
+- 07-01: Default policy drag disabled via useSortable disabled prop
 
 ### Pending Todos
 
@@ -199,10 +204,9 @@ None yet.
 - ✅ Requirements defined (51 requirements across 8 categories)
 - ✅ Research complete (stack validated, architecture patterns documented)
 - ✅ Roadmap created (4 phases, 100% requirement coverage)
-- ✅ Phase 6 Plan 01 complete: Navigation infrastructure (breadcrumbs, route groups, real routes)
-- ✅ Phase 6 Plan 02 complete: Teams list page with table, create dialog, and navigation
-- ✅ Phase 6 Plan 03 complete: Team detail page with member management
-- 🔄 Next: Phase 6 Plan 04 - Dashboard page
+- ✅ Phase 6 complete: Foundation Pages (navigation, teams, team detail, dashboard)
+- ✅ Phase 7 Plan 01 complete: Policies list with drag-and-drop reordering
+- 🔄 Next: Phase 7 Plan 02 - Policy detail page
 
 **Infrastructure Status:**
 - ✅ MySQL running and migrations applied
@@ -212,13 +216,15 @@ None yet.
 - ✅ Authenticated layout with sidebar navigation established
 - ✅ Breadcrumb component ready for use
 - ✅ TanStack React Table installed for data tables
+- ✅ dnd-kit installed for drag-and-drop (policies reorder ready)
+- ✅ cmdk installed for command menu (policy tag input ready)
 
 ## Session Continuity
 
 Last session: 2026-01-31
-Stopped at: Completed 06-03-PLAN.md (Team detail page)
+Stopped at: Completed 07-01-PLAN.md (Policies list with drag-and-drop)
 Resume file: None
-Next: Plan 06-04 (Dashboard page)
+Next: Plan 07-02 (Policy detail page)
 
 Config:
 {
