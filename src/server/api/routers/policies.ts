@@ -11,6 +11,7 @@ import {
 	notificationPolicies,
 	policyEscalationSteps,
 	suppressionWindows,
+	type MatchingRules,
 } from "@/server/db/schema/policies";
 import { teams } from "@/server/db/schema/teams";
 import { schedules } from "@/server/db/schema/schedules";
@@ -132,6 +133,7 @@ export const policiesRouter = createTRPCRouter({
 				const newPosition = (maxPositionResult[0]?.maxPosition ?? -1) + 1;
 
 				// Insert policy
+				// Note: Explicit JSON.stringify required due to Drizzle/mysql2 JSON serialization issue
 				await tx.insert(notificationPolicies).values({
 					id: policyId,
 					organizationId: input.organizationId,
@@ -140,7 +142,7 @@ export const policiesRouter = createTRPCRouter({
 					position: newPosition,
 					isActive: true,
 					isDefault: false,
-					matchingRules: input.matchingRules,
+					matchingRules: JSON.stringify(input.matchingRules) as unknown as typeof input.matchingRules,
 				});
 
 				// Insert escalation steps
@@ -197,16 +199,13 @@ export const policiesRouter = createTRPCRouter({
 			}
 
 			// Build update object (excluding isDefault and position)
-			const updateData: {
-				name?: string;
-				description?: string | null;
-				matchingRules?: z.infer<typeof matchingRulesSchema>;
-			} = {};
+			// Note: matchingRules needs explicit JSON.stringify due to Drizzle/mysql2 JSON serialization issue
+			const updateData: Record<string, unknown> = {};
 			if (input.name !== undefined) updateData.name = input.name;
 			if (input.description !== undefined)
 				updateData.description = input.description;
 			if (input.matchingRules !== undefined)
-				updateData.matchingRules = input.matchingRules;
+				updateData.matchingRules = JSON.stringify(input.matchingRules);
 
 			if (Object.keys(updateData).length === 0) {
 				throw new TRPCError({
@@ -419,6 +418,7 @@ export const policiesRouter = createTRPCRouter({
 
 			await ctx.db.transaction(async (tx) => {
 				// Create default policy
+				// Note: Explicit JSON.stringify required due to Drizzle/mysql2 JSON serialization issue
 				await tx.insert(notificationPolicies).values({
 					id: policyId,
 					organizationId: input.organizationId,
@@ -427,7 +427,7 @@ export const policiesRouter = createTRPCRouter({
 					position: 999999,
 					isActive: true,
 					isDefault: true,
-					matchingRules: {}, // Empty = matches all
+					matchingRules: JSON.stringify({}) as unknown as MatchingRules, // Empty = matches all
 				});
 
 				// Create one no-op step
