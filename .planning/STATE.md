@@ -10,11 +10,11 @@ See: .planning/PROJECT.md (updated 2026-01-31)
 ## Current Position
 
 Phase: 10 of 15 (Route Structure Foundation)
-Plan: 1 of 1 in current phase (Phase complete)
-Status: In progress
-Last activity: 2026-01-31 — Completed 10-01-PLAN.md
+Plan: 2 of 2 in current phase (Phase complete)
+Status: Phase complete
+Last activity: 2026-01-31 — Completed 10-02-PLAN.md
 
-Progress: [███████████░░░░░░░░░░░░░░░░░░] 61% (v1.0+v1.1 complete, v1.2 phase 10 complete)
+Progress: [███████████░░░░░░░░░░░░░░░░░░] 62% (v1.0+v1.1 complete, v1.2 phase 10 complete)
 
 ## Previous Milestone Performance (v1.0 + v1.1)
 
@@ -43,7 +43,7 @@ Progress: [███████████░░░░░░░░░░░░
 
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
-| 10-route-structure-foundation | 1/1 | 4min | 4min |
+| 10-route-structure-foundation | 2/2 | 10min | 5min |
 
 ## Accumulated Context
 
@@ -65,6 +65,8 @@ Recent decisions affecting current work:
 - Use `proxy.ts` for auth guards (Next.js 16 deprecates middleware.ts)
 - Validate redirect URLs are internal - prevents open redirect vulnerabilities
 - Separate login and signup pages - clearer UX than combined form
+- Logo links to /dashboard when authenticated - clearer navigation intent
+- Remove old auth pages - all replaced by (public) routes
 
 ### Pending Todos
 
@@ -73,9 +75,11 @@ None yet.
 ### Blockers/Concerns
 
 **Phase 10 Complete - Route Structure:**
-- ✓ Root page now shows marketing placeholder (route restructuring complete)
-- Old route structure (`(authenticated)` group and `/auth` page) still exists - will be removed in Phase 12
-- Navigation links still point to old URLs (e.g., sidebar `/teams` instead of `/dashboard/teams`) - will be updated in Phase 12
+- ✓ Route structure fully migrated to (public) and (dashboard) route groups
+- ✓ All authenticated features at /dashboard/* URLs
+- ✓ Old route structure ((authenticated), (app), auth/) removed
+- ✓ All navigation links updated to new paths
+- Ready for Phase 11: Marketing Layout & Navigation
 
 **v1.2 Marketing Site — Next Steps:**
 - No documentation framework installed yet (Phase 14)
@@ -85,7 +89,7 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-01-31 22:40 UTC
-Stopped at: Completed 10-01-PLAN.md (Route Structure Foundation)
+Last session: 2026-01-31 22:48 UTC
+Stopped at: Completed 10-02-PLAN.md (Route Structure Foundation - Phase Complete)
 Resume file: None
 Next: `/gsd:plan-phase 11` to plan Marketing Layout & Navigation
