@@ -17,7 +17,7 @@ export function TeamsPageContent() {
 	// Set page header
 	useSetPageHeader({
 		breadcrumbs: [
-			{ label: "Dashboard", href: "/" },
+			{ label: "Dashboard", href: "/dashboard" },
 			{ label: "Teams" },
 		],
 		title: "Teams",
