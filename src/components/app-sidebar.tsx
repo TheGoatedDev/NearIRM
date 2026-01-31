@@ -3,13 +3,14 @@
 import {
 	AlertTriangle,
 	Bell,
+	Calendar,
 	ChevronUp,
 	LayoutDashboard,
 	LogOut,
-	Send,
 	Settings,
-	Target,
+	Shield,
 	User2,
+	Users,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -44,19 +45,29 @@ const navItems = [
 		href: "/",
 	},
 	{
+		title: "Teams",
+		icon: Users,
+		href: "/teams",
+	},
+	{
 		title: "Alerts",
 		icon: AlertTriangle,
-		href: "/#alerts",
+		href: "/alerts",
 	},
 	{
-		title: "Targets",
-		icon: Target,
-		href: "/#targets",
+		title: "Schedules",
+		icon: Calendar,
+		href: "/schedules",
 	},
 	{
-		title: "Deliveries",
-		icon: Send,
-		href: "/#deliveries",
+		title: "Policies",
+		icon: Shield,
+		href: "/policies",
+	},
+	{
+		title: "Settings",
+		icon: Settings,
+		href: "/settings",
 	},
 ];
 
@@ -105,8 +116,9 @@ export function AppSidebar({ user, onSignOut }: AppSidebarProps) {
 									<SidebarMenuButton
 										asChild
 										isActive={
-											pathname === item.href ||
-											pathname === item.href.replace("/#", "#")
+											item.href === "/"
+												? pathname === "/"
+												: pathname.startsWith(item.href)
 										}
 										tooltip={item.title}
 									>
