@@ -4,9 +4,13 @@ import { redirect } from "next/navigation";
 import { auth } from "@/server/better-auth";
 import { getSession } from "@/server/better-auth/server";
 
-import { DashboardContent } from "./_components/dashboard-content";
+import { AuthenticatedLayoutClient } from "./_components/authenticated-layout-client";
 
-export default async function Home() {
+export default async function AuthenticatedLayout({
+	children,
+}: {
+	children: React.ReactNode;
+}) {
 	const session = await getSession();
 
 	if (!session) {
@@ -22,13 +26,15 @@ export default async function Home() {
 	};
 
 	return (
-		<DashboardContent
+		<AuthenticatedLayoutClient
 			signOutAction={signOutAction}
 			user={{
 				name: session.user?.name,
 				email: session.user?.email,
 				image: session.user?.image,
 			}}
-		/>
+		>
+			{children}
+		</AuthenticatedLayoutClient>
 	);
 }
