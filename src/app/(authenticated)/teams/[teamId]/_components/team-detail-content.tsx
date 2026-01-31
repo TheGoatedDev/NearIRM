@@ -2,20 +2,13 @@
 
 import { UserPlus, Archive } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import {
-	Breadcrumb,
-	BreadcrumbItem,
-	BreadcrumbLink,
-	BreadcrumbList,
-	BreadcrumbPage,
-	BreadcrumbSeparator,
-} from "@/components/ui/breadcrumb";
 import { Skeleton } from "@/components/ui/skeleton";
 import { authClient } from "@/server/better-auth/client";
 import { api } from "@/trpc/react";
+import { usePageHeader } from "../../../_components/page-header-context";
 import { MemberList } from "./member-list";
 import { AddMemberDialog } from "./add-member-dialog";
 import { ArchiveTeamDialog } from "./archive-team-dialog";
@@ -28,6 +21,7 @@ export function TeamDetailContent({ teamId }: TeamDetailContentProps) {
 	const { data: activeOrganization } = authClient.useActiveOrganization();
 	const [addMemberOpen, setAddMemberOpen] = useState(false);
 	const [archiveDialogOpen, setArchiveDialogOpen] = useState(false);
+	const { setHeader } = usePageHeader();
 
 	const { data: team, isPending } = api.teams.get.useQuery(
 		{
@@ -36,6 +30,28 @@ export function TeamDetailContent({ teamId }: TeamDetailContentProps) {
 		},
 		{ enabled: Boolean(activeOrganization?.id) },
 	);
+
+	// Update page header when team data loads
+	useEffect(() => {
+		if (team) {
+			setHeader({
+				breadcrumbs: [
+					{ label: "Dashboard", href: "/" },
+					{ label: "Teams", href: "/teams" },
+					{ label: team.name },
+				],
+				title: team.name,
+			});
+		} else if (isPending) {
+			setHeader({
+				breadcrumbs: [
+					{ label: "Dashboard", href: "/" },
+					{ label: "Teams", href: "/teams" },
+				],
+				title: "Loading...",
+			});
+		}
+	}, [team, isPending, setHeader]);
 
 	// No organization selected
 	if (!activeOrganization) {
@@ -54,10 +70,6 @@ export function TeamDetailContent({ teamId }: TeamDetailContentProps) {
 	if (isPending) {
 		return (
 			<div className="flex flex-col gap-6">
-				<div>
-					<Skeleton className="h-6 w-64" />
-					<Skeleton className="mt-2 h-8 w-48" />
-				</div>
 				<Skeleton className="h-32 w-full" />
 				<Skeleton className="h-64 w-full" />
 			</div>
@@ -82,30 +94,6 @@ export function TeamDetailContent({ teamId }: TeamDetailContentProps) {
 
 	return (
 		<div className="flex flex-col gap-6">
-			{/* Header with breadcrumbs */}
-			<div>
-				<Breadcrumb>
-					<BreadcrumbList>
-						<BreadcrumbItem>
-							<BreadcrumbLink asChild>
-								<Link href="/">Dashboard</Link>
-							</BreadcrumbLink>
-						</BreadcrumbItem>
-						<BreadcrumbSeparator />
-						<BreadcrumbItem>
-							<BreadcrumbLink asChild>
-								<Link href="/teams">Teams</Link>
-							</BreadcrumbLink>
-						</BreadcrumbItem>
-						<BreadcrumbSeparator />
-						<BreadcrumbItem>
-							<BreadcrumbPage>{team.name}</BreadcrumbPage>
-						</BreadcrumbItem>
-					</BreadcrumbList>
-				</Breadcrumb>
-				<h1 className="mt-2 text-2xl font-semibold">{team.name}</h1>
-			</div>
-
 			{/* Team info card */}
 			<Card>
 				<CardHeader>
