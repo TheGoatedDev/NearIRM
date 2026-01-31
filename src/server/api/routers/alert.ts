@@ -30,6 +30,21 @@ export const alertRouter = createTRPCRouter({
 						eq(alert.id, input.id),
 						eq(alert.organizationId, input.organizationId),
 					),
+				with: {
+					escalations: {
+						with: {
+							policy: {
+								with: {
+									escalationSteps: {
+										with: {
+											targetSchedule: true,
+										},
+									},
+								},
+							},
+						},
+					},
+				},
 			});
 		}),
 
