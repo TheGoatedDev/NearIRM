@@ -35,6 +35,7 @@ Environment variables are managed through t3-env (@t3-oss/env-nextjs) which prov
 - **Optional variables**: Mark with `.optional()` if the app should run without them
 - **Secrets**: Never expose server variables to client (no NEXT_PUBLIC_ prefix)
 - **Defaults**: Use `.default()` for sensible development defaults
+- **dotenv**: Only load on server side (`typeof window === "undefined"` check in env.js)
 
 </rules>
 
