@@ -1,4 +1,9 @@
 {
   "title": "Features",
-  "pages": []
+  "pages": [
+    "policies",
+    "schedules",
+    "integrations",
+    "alerts"
+  ]
 }
