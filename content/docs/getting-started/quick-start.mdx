@@ -1,0 +1,91 @@
+---
+title: Quick Start
+description: Set up a notification policy and send your first test alert
+---
+
+## Send Your First Alert
+
+With your integration created, let's set up routing and trigger a test alert.
+
+### Step 1: Create a Team
+
+Alerts are routed to teams, not individual users. Let's create your first team:
+
+1. Go to **Teams** in the sidebar
+2. Click **Create Team**
+3. Enter a name (e.g., "On-Call")
+4. Add yourself as a member
+5. Click **Create**
+
+### Step 2: Create a Notification Policy
+
+Policies determine how alerts are routed and escalated:
+
+1. Go to **Policies** in the sidebar
+2. Click **Create Policy**
+3. Configure the policy:
+   - **Name:** "All Alerts"
+   - **Matching Rules:** Leave empty to match all alerts
+   - **Priority:** Leave at default (1)
+
+### Step 3: Add an Escalation Step
+
+In your new policy, add the routing:
+
+1. Click **Add Step**
+2. Select your team as the target
+3. Set timeout to 5 minutes
+4. Save the policy
+
+This means: When an alert matches, notify the team immediately. If not acknowledged within 5 minutes, escalate.
+
+### Step 4: Send a Test Alert
+
+Use curl to send a test alert to your webhook:
+
+```bash
+curl -X POST https://irm.nearlunar.com/api/webhooks/grafana/YOUR_INTEGRATION_ID \
+  -H "Content-Type: application/json" \
+  -d '{
+    "receiver": "webhook",
+    "status": "firing",
+    "alerts": [{
+      "status": "firing",
+      "labels": {
+        "alertname": "TestAlert",
+        "severity": "warning"
+      },
+      "annotations": {
+        "summary": "This is a test alert",
+        "description": "Testing NearIRM integration"
+      }
+    }]
+  }'
+```
+
+Replace `YOUR_INTEGRATION_ID` with your actual integration ID from the webhook URL.
+
+### Step 5: Check Your Alerts
+
+1. Go to **Alerts** in the sidebar
+2. You should see your test alert with status "firing"
+3. Click the alert to view details
+
+### Step 6: Acknowledge the Alert
+
+From the alert detail page:
+
+1. Click **Acknowledge**
+2. The status changes to "acknowledged"
+3. Escalation timer stops
+
+Congratulations! You've completed the full alert lifecycle.
+
+## What's Next?
+
+Now that you understand the basics:
+
+- **[Policies](/docs/features/policies)** - Learn about matching rules and multi-step escalation
+- **[Schedules](/docs/features/schedules)** - Set up on-call rotations
+- **[Integrations](/docs/features/integrations)** - Configure notification channels
+- **[Alerts](/docs/features/alerts)** - Understand alert lifecycle and actions
