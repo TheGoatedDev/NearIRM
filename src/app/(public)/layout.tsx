@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { MarketingHeader } from "@/components/marketing/header";
+import { MarketingFooter } from "@/components/marketing/footer";
 
 export const metadata: Metadata = {
 	title: {
@@ -13,5 +15,11 @@ export default function PublicLayout({
 }: {
 	children: React.ReactNode;
 }) {
-	return children;
+	return (
+		<>
+			<MarketingHeader />
+			<main className="min-h-screen pt-16">{children}</main>
+			<MarketingFooter />
+		</>
+	);
 }
