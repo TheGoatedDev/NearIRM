@@ -5,16 +5,16 @@
 See: .planning/PROJECT.md (updated 2026-01-31)
 
 **Core value:** Alerts reach the right person, reliably, every time.
-**Current focus:** Phase 14 - Documentation (next)
+**Current focus:** Phase 14 - Documentation (in progress)
 
 ## Current Position
 
 Phase: 14 of 15 (Documentation)
-Plan: 0 of TBD in current phase
-Status: Not started
-Last activity: 2026-02-01 — Completed Phase 13 (Marketing Pages)
+Plan: 1 of TBD in current phase
+Status: In progress
+Last activity: 2026-02-01 — Completed 14-01-PLAN.md (Fumadocs setup)
 
-Progress: [██████████████████████░░░░░░] 87% (v1.0+v1.1 complete, v1.2 phases 10-13 complete)
+Progress: [██████████████████████░░░░░░] 88% (v1.0+v1.1 complete, v1.2 phases 10-13 complete, 14-01 done)
 
 ## Previous Milestone Performance (v1.0 + v1.1)
 
@@ -47,6 +47,7 @@ Progress: [██████████████████████░
 | 11-marketing-layout | 2/2 | 4min | 2min |
 | 12-seo-foundation | 3/3 | 11min | 3.7min |
 | 13-marketing-pages | 6/6 | 15min | 2.5min |
+| 14-documentation | 1/? | 8min | 8min |
 
 ## Accumulated Context
 
@@ -102,27 +103,31 @@ Recent decisions affecting current work:
 - Email delivery only for contact form (no database storage)
 - Toast + clear form on success (no thank-you page redirect)
 
+**Phase 14 Implementation Decisions:**
+- Use fumadocs-ui/provider/next for Next.js framework integration
+- @/.source path alias for generated content directory
+- Section separators in meta.json using ---Name--- syntax
+
 ### Pending Todos
 
 None yet.
 
 ### Blockers/Concerns
 
-**Phase 13 Complete — Marketing Pages:**
-All 6 marketing pages built and verified:
-- Home, Features, Pricing, Why NearIRM, Contact pages complete
-- Sitemap updated with all new pages
-- Environment variables refactored to use `NEXT_PUBLIC_APP_URL`
+**Phase 14 In Progress — Documentation:**
+Plan 14-01 complete:
+- Fumadocs v16 framework installed and configured
+- Docs available at /docs with sidebar navigation
+- Search API at /api/search with Orama indexing
+- Section placeholders for Getting Started, Features, API, Migration
 
 **v1.2 Marketing Site — Next Steps:**
-- Phase 14: Documentation (Fumadocs framework, getting started guides)
+- Phase 14: Plans 02-04 remaining (content for each section)
 - Phase 15: Blog (MDX, RSS, author attribution)
-- Research validated: Fumadocs v16 compatible with Tailwind v4
-- Content Collections actively maintained (Contentlayer replacement)
 
 ## Session Continuity
 
 Last session: 2026-02-01
-Stopped at: Completed Phase 13 (Marketing Pages)
+Stopped at: Completed 14-01-PLAN.md
 Resume file: None
-Next: Phase 14 (Documentation) - needs research and planning
+Next: Phase 14 Plan 02 (Getting Started content)
