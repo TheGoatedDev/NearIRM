@@ -10,11 +10,11 @@ See: .planning/PROJECT.md (updated 2026-01-31)
 ## Current Position
 
 Phase: 11 of 15 (Marketing Layout)
-Plan: 1 of 3 in current phase
+Plan: 2 of 3 in current phase
 Status: In progress
-Last activity: 2026-02-01 — Completed 11-01-PLAN.md
+Last activity: 2026-02-01 — Completed 11-02-PLAN.md
 
-Progress: [███████████░░░░░░░░░░░░░░░░░░] 64% (v1.0+v1.1 complete, v1.2 phase 11 in progress)
+Progress: [███████████░░░░░░░░░░░░░░░░░░] 66% (v1.0+v1.1 complete, v1.2 phase 11 in progress)
 
 ## Previous Milestone Performance (v1.0 + v1.1)
 
@@ -44,7 +44,7 @@ Progress: [███████████░░░░░░░░░░░░
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
 | 10-route-structure-foundation | 3/3 | 12min | 4min |
-| 11-marketing-layout | 1/3 | 2min | 2min |
+| 11-marketing-layout | 2/3 | 4min | 2min |
 
 ## Accumulated Context
 
@@ -73,6 +73,9 @@ Recent decisions affecting current work:
 - Purple-400 for hover states (Linear-inspired, using Tailwind built-in colors)
 - 20px scroll threshold for header transformation
 - SheetClose wrapper for auto-close on navigation
+- Purple 270 hue for custom CSS variables (vibrant but not oversaturated)
+- Server component footer (no client JS needed)
+- pt-16 padding for fixed header space
 
 ### Pending Todos
 
@@ -96,7 +99,7 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-02-01 00:22 UTC
-Stopped at: Completed 11-01-PLAN.md (Marketing Header & Mobile Nav)
+Last session: 2026-02-01 00:23 UTC
+Stopped at: Completed 11-02-PLAN.md (Footer and Layout Shell)
 Resume file: None
-Next: Execute 11-02-PLAN.md (Layout Integration)
+Next: Execute 11-03-PLAN.md (Auth State Handling)
