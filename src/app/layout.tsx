@@ -9,9 +9,21 @@ import { TRPCReactProvider } from "@/trpc/react";
 import { SerwistProvider } from "./serwist";
 
 export const metadata: Metadata = {
-	title: "IRM Alerts",
-	description: "Multi-tenant incident response management",
+	metadataBase: new URL("https://nearirm.com"),
+	title: {
+		default: "NearIRM",
+		template: "%s | NearIRM",
+	},
+	description: "Simple, reliable alert routing for incident response teams",
 	icons: [{ rel: "icon", url: "/favicon.ico" }],
+	openGraph: {
+		type: "website",
+		locale: "en_US",
+		siteName: "NearIRM",
+	},
+	twitter: {
+		card: "summary_large_image",
+	},
 };
 
 const poppins = Poppins({
