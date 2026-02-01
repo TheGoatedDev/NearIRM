@@ -5,16 +5,16 @@
 See: .planning/PROJECT.md (updated 2026-01-31)
 
 **Core value:** Alerts reach the right person, reliably, every time.
-**Current focus:** Phase 13 - Marketing Pages (in progress)
+**Current focus:** Phase 14 - Documentation (next)
 
 ## Current Position
 
-Phase: 13 of 15 (Marketing Pages)
-Plan: 5 of 6 in current phase
-Status: In progress
-Last activity: 2026-02-01 — Completed 13-05-PLAN.md (contact page)
+Phase: 14 of 15 (Documentation)
+Plan: 0 of TBD in current phase
+Status: Not started
+Last activity: 2026-02-01 — Completed Phase 13 (Marketing Pages)
 
-Progress: [█████████████████░░░░░░░░░░░] 81% (v1.0+v1.1 complete, v1.2 phases 10-12 complete, 13-01 to 13-05 done)
+Progress: [██████████████████████░░░░░░] 87% (v1.0+v1.1 complete, v1.2 phases 10-13 complete)
 
 ## Previous Milestone Performance (v1.0 + v1.1)
 
@@ -46,7 +46,7 @@ Progress: [█████████████████░░░░░░
 | 10-route-structure-foundation | 3/3 | 12min | 4min |
 | 11-marketing-layout | 2/2 | 4min | 2min |
 | 12-seo-foundation | 3/3 | 11min | 3.7min |
-| 13-marketing-pages | 5/6 | 12min | 2.4min |
+| 13-marketing-pages | 6/6 | 15min | 2.5min |
 
 ## Accumulated Context
 
@@ -81,7 +81,7 @@ Recent decisions affecting current work:
 
 **Phase 12 Implementation Decisions:**
 - Use @takumi-rs/image-response for OG images (native binary performance)
-- Set metadataBase to https://nearirm.com (production URL for all relative metadata resolution)
+- Set metadataBase to https://irm.nearlunar.com (production URL for all relative metadata resolution)
 - Use Node.js runtime for OG images (Takumi native bindings incompatible with Edge runtime in Turbopack)
 - Sitemap includes home/login/signup only (marketing pages added in Phase 13)
 - .tsx extension for JsonLd component (JSX return type)
@@ -108,22 +108,21 @@ None yet.
 
 ### Blockers/Concerns
 
-**Phase 13 In Progress - Marketing Pages:**
-- 13-01: Home page with animated hero, features, social proof, CTAs
-- 13-02: Features page with capability grid, comparison table, integration section
-- 13-03: Pricing page with toggle, FAQ, cost comparison
-- 13-04: Why NearIRM page with pain-focused narrative and comparison table
-- 13-05: Contact page with Turnstile-protected form and SMTP delivery
-- Remaining: 13-06 (verification)
+**Phase 13 Complete — Marketing Pages:**
+All 6 marketing pages built and verified:
+- Home, Features, Pricing, Why NearIRM, Contact pages complete
+- Sitemap updated with all new pages
+- Environment variables refactored to use `NEXT_PUBLIC_APP_URL`
 
 **v1.2 Marketing Site — Next Steps:**
-- No documentation framework installed yet (Phase 14)
+- Phase 14: Documentation (Fumadocs framework, getting started guides)
+- Phase 15: Blog (MDX, RSS, author attribution)
 - Research validated: Fumadocs v16 compatible with Tailwind v4
 - Content Collections actively maintained (Contentlayer replacement)
 
 ## Session Continuity
 
 Last session: 2026-02-01
-Stopped at: Completed 13-05-PLAN.md (contact page)
+Stopped at: Completed Phase 13 (Marketing Pages)
 Resume file: None
-Next: 13-06-PLAN.md (phase verification)
+Next: Phase 14 (Documentation) - needs research and planning
