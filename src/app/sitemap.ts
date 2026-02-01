@@ -1,0 +1,38 @@
+import type { MetadataRoute } from "next";
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+	const baseUrl = "https://nearirm.com";
+
+	// Static marketing pages
+	const staticPages: MetadataRoute.Sitemap = [
+		{
+			url: baseUrl,
+			lastModified: new Date(),
+			changeFrequency: "monthly",
+			priority: 1.0,
+		},
+		{
+			url: `${baseUrl}/login`,
+			lastModified: new Date(),
+			changeFrequency: "yearly",
+			priority: 0.3,
+		},
+		{
+			url: `${baseUrl}/signup`,
+			lastModified: new Date(),
+			changeFrequency: "yearly",
+			priority: 0.5,
+		},
+	];
+
+	// Future: Add blog posts and docs dynamically when Phase 14-15 complete
+	// const posts = await getBlogPosts()
+	// const blogPages = posts.map(post => ({
+	//   url: `${baseUrl}/blog/${post.slug}`,
+	//   lastModified: post.updatedAt,
+	//   changeFrequency: 'monthly' as const,
+	//   priority: 0.7,
+	// }))
+
+	return [...staticPages];
+}
