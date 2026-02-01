@@ -1,4 +1,5 @@
 import "@/styles/globals.css";
+import "fumadocs-ui/style.css";
 
 import type { Metadata } from "next";
 import { Poppins } from "next/font/google";
