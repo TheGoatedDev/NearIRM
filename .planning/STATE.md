@@ -10,11 +10,11 @@ See: .planning/PROJECT.md (updated 2026-01-31)
 ## Current Position
 
 Phase: 11 of 15 (Marketing Layout)
-Plan: 2 of 3 in current phase
-Status: In progress
-Last activity: 2026-02-01 — Completed 11-02-PLAN.md
+Plan: 2 of 2 in current phase (Phase complete)
+Status: Phase complete
+Last activity: 2026-02-01 — Completed Phase 11 (Marketing Layout)
 
-Progress: [███████████░░░░░░░░░░░░░░░░░░] 66% (v1.0+v1.1 complete, v1.2 phase 11 in progress)
+Progress: [████████████░░░░░░░░░░░░░░░░] 66% (v1.0+v1.1 complete, v1.2 phases 10-11 complete)
 
 ## Previous Milestone Performance (v1.0 + v1.1)
 
@@ -44,7 +44,7 @@ Progress: [███████████░░░░░░░░░░░░
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
 | 10-route-structure-foundation | 3/3 | 12min | 4min |
-| 11-marketing-layout | 2/3 | 4min | 2min |
+| 11-marketing-layout | 2/2 | 4min | 2min |
 
 ## Accumulated Context
 
@@ -83,13 +83,13 @@ None yet.
 
 ### Blockers/Concerns
 
-**Phase 10 Complete - Route Structure:**
-- ✓ Route structure fully migrated to (public) and (dashboard) route groups
-- ✓ All authenticated features at /dashboard/* URLs
-- ✓ Old route structure ((authenticated), (app), auth/) removed
-- ✓ All navigation links updated to new paths
-- ✓ All breadcrumb URLs updated to /dashboard prefix (gap closure 10-03)
-- Ready for Phase 11: Marketing Layout & Navigation
+**Phase 11 Complete - Marketing Layout:**
+- ✓ MarketingHeader with scroll-triggered floating pill transformation
+- ✓ MobileNav with Sheet-based drawer from left
+- ✓ MarketingFooter with 4-column responsive grid
+- ✓ Public layout wraps pages with header/footer
+- ✓ Purple CSS variables added for Linear-inspired theme
+- Ready for Phase 12: SEO Foundation
 
 **v1.2 Marketing Site — Next Steps:**
 - No documentation framework installed yet (Phase 14)
@@ -99,7 +99,7 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-02-01 00:23 UTC
-Stopped at: Completed 11-02-PLAN.md (Footer and Layout Shell)
+Last session: 2026-02-01 00:25 UTC
+Stopped at: Completed Phase 11 (Marketing Layout - all 2 plans verified)
 Resume file: None
-Next: Execute 11-03-PLAN.md (Auth State Handling)
+Next: `/gsd:discuss-phase 12` to plan SEO Foundation

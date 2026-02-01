@@ -280,8 +280,8 @@ Plans:
 **Plans**: 2 plans
 
 Plans:
-- [ ] 11-01-PLAN.md — Marketing header with scroll behavior and mobile navigation drawer
-- [ ] 11-02-PLAN.md — Marketing footer and layout integration with purple theme
+- [x] 11-01-PLAN.md — Marketing header with scroll behavior and mobile navigation drawer
+- [x] 11-02-PLAN.md — Marketing footer and layout integration with purple theme
 
 ### Phase 12: SEO Foundation
 **Goal**: All marketing pages have proper SEO infrastructure for search engine visibility and social sharing
@@ -372,7 +372,7 @@ Plans:
 | 8. Alert Management | v1.1 | 4/4 | Complete | 2026-01-31 |
 | 9. Settings Hub | v1.1 | 5/5 | Complete | 2026-01-31 |
 | 10. Route Structure Foundation | v1.2 | 3/3 | Complete | 2026-01-31 |
-| 11. Marketing Layout | v1.2 | 0/2 | Not started | - |
+| 11. Marketing Layout | v1.2 | 2/2 | Complete | 2026-02-01 |
 | 12. SEO Foundation | v1.2 | 0/TBD | Not started | - |
 | 13. Marketing Pages | v1.2 | 0/TBD | Not started | - |
 | 14. Documentation | v1.2 | 0/TBD | Not started | - |
