@@ -39,7 +39,8 @@
 		"**/*.js",
 		".next/types/**/*.ts",
 		".next/dev/types/**/*.ts",
-		".next/dev/dev/types/**/*.ts"
+		".next/dev/dev/types/**/*.ts",
+		"content/**/*.mdx"
 	],
 	"exclude": [
 		"node_modules",
