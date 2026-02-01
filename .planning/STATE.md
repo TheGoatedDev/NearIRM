@@ -9,12 +9,12 @@ See: .planning/PROJECT.md (updated 2026-01-31)
 
 ## Current Position
 
-Phase: 10 of 15 (Route Structure Foundation)
-Plan: 3 of 3 in current phase (Phase complete with gap closure)
-Status: Phase complete
-Last activity: 2026-01-31 — Completed 10-03-PLAN.md (gap closure)
+Phase: 11 of 15 (Marketing Layout)
+Plan: 1 of 3 in current phase
+Status: In progress
+Last activity: 2026-02-01 — Completed 11-01-PLAN.md
 
-Progress: [███████████░░░░░░░░░░░░░░░░░░] 62% (v1.0+v1.1 complete, v1.2 phase 10 complete)
+Progress: [███████████░░░░░░░░░░░░░░░░░░] 64% (v1.0+v1.1 complete, v1.2 phase 11 in progress)
 
 ## Previous Milestone Performance (v1.0 + v1.1)
 
@@ -44,6 +44,7 @@ Progress: [███████████░░░░░░░░░░░░
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
 | 10-route-structure-foundation | 3/3 | 12min | 4min |
+| 11-marketing-layout | 1/3 | 2min | 2min |
 
 ## Accumulated Context
 
@@ -68,6 +69,11 @@ Recent decisions affecting current work:
 - Logo links to /dashboard when authenticated - clearer navigation intent
 - Remove old auth pages - all replaced by (public) routes
 
+**Phase 11 Implementation Decisions:**
+- Purple-400 for hover states (Linear-inspired, using Tailwind built-in colors)
+- 20px scroll threshold for header transformation
+- SheetClose wrapper for auto-close on navigation
+
 ### Pending Todos
 
 None yet.
@@ -90,7 +96,7 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-01-31 23:15 UTC
-Stopped at: Completed Phase 10 (Route Structure Foundation - all 3 plans verified)
+Last session: 2026-02-01 00:22 UTC
+Stopped at: Completed 11-01-PLAN.md (Marketing Header & Mobile Nav)
 Resume file: None
-Next: `/gsd:discuss-phase 11` to plan Marketing Layout
+Next: Execute 11-02-PLAN.md (Layout Integration)
