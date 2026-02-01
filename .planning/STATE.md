@@ -10,11 +10,11 @@ See: .planning/PROJECT.md (updated 2026-01-31)
 ## Current Position
 
 Phase: 13 of 15 (Marketing Pages)
-Plan: 1 of 6 in current phase
+Plan: 2 of 6 in current phase
 Status: In progress
-Last activity: 2026-02-01 — Completed 13-01-PLAN.md (home page with hero animation)
+Last activity: 2026-02-01 — Completed 13-02-PLAN.md (features page)
 
-Progress: [████████████████░░░░░░░░░░░░] 74% (v1.0+v1.1 complete, v1.2 phases 10-12 complete, 13-01 done)
+Progress: [████████████████░░░░░░░░░░░░] 76% (v1.0+v1.1 complete, v1.2 phases 10-12 complete, 13-01 + 13-02 done)
 
 ## Previous Milestone Performance (v1.0 + v1.1)
 
@@ -46,7 +46,7 @@ Progress: [████████████████░░░░░░░
 | 10-route-structure-foundation | 3/3 | 12min | 4min |
 | 11-marketing-layout | 2/2 | 4min | 2min |
 | 12-seo-foundation | 3/3 | 11min | 3.7min |
-| 13-marketing-pages | 1/6 | 2min | 2min |
+| 13-marketing-pages | 2/6 | 5min | 2.5min |
 
 ## Accumulated Context
 
@@ -92,6 +92,7 @@ Recent decisions affecting current work:
 - CSS animations over Framer Motion (zero bundle overhead, native looping)
 - Lucide icons for integration logos (already installed, tree-shakable)
 - Placeholder company logos for social proof (real logos post-launch)
+- role="img" with aria-label for placeholder screenshot divs (accessibility compliance)
 
 ### Pending Todos
 
@@ -101,7 +102,8 @@ None yet.
 
 **Phase 13 In Progress - Marketing Pages:**
 - 13-01: Home page with animated hero, features, social proof, CTAs
-- Remaining: 13-02 (features), 13-03 (pricing), 13-04 (why NearIRM), 13-05 (contact), 13-06 (verification)
+- 13-02: Features page with capability grid, comparison table, integration section
+- Remaining: 13-03 (pricing), 13-04 (why NearIRM), 13-05 (contact), 13-06 (verification)
 
 **v1.2 Marketing Site — Next Steps:**
 - No documentation framework installed yet (Phase 14)
@@ -111,6 +113,6 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-02-01
-Stopped at: Completed 13-01-PLAN.md (home page with hero animation)
+Stopped at: Completed 13-02-PLAN.md (features page)
 Resume file: None
-Next: 13-02-PLAN.md (features page)
+Next: 13-03-PLAN.md (pricing page)
