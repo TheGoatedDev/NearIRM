@@ -7,7 +7,8 @@ import "./src/env.js";
 /** @type {import("next").NextConfig} */
 const config = {
 	output: "standalone",
-	serverExternalPackages: ["esbuild-wasm"],
+	serverExternalPackages: ["esbuild-wasm", "@takumi-rs/core"],
+	trailingSlash: false,
 };
 
 export default config;
