@@ -336,11 +336,11 @@ Plans:
 **Plans**: 5 plans
 
 Plans:
-- [ ] 14-01-PLAN.md — Fumadocs infrastructure with sidebar and Orama search
-- [ ] 14-02-PLAN.md — Getting Started guide (overview, installation, quick start)
-- [ ] 14-03-PLAN.md — Feature documentation (policies, schedules, integrations, alerts)
-- [ ] 14-04-PLAN.md — API reference and migration guides (PagerDuty, Opsgenie)
-- [ ] 14-05-PLAN.md — Sitemap update and verification checkpoint
+- [x] 14-01-PLAN.md — Fumadocs infrastructure with sidebar and Orama search
+- [x] 14-02-PLAN.md — Getting Started guide (overview, installation, quick start)
+- [x] 14-03-PLAN.md — Feature documentation (policies, schedules, integrations, alerts)
+- [x] 14-04-PLAN.md — API reference and migration guides (PagerDuty, Opsgenie)
+- [x] 14-05-PLAN.md — Sitemap update and verification checkpoint
 
 ### Phase 15: Blog
 **Goal**: Marketing team can publish SEO-optimized blog posts to drive organic traffic
@@ -352,11 +352,13 @@ Plans:
   3. RSS feed at `/blog/rss.xml` or `/feed.xml` is valid and includes all posts
   4. Blog posts display author name and avatar
   5. Blog posts are stored as MDX files in the repository (not database)
-**Plans**: TBD
+**Plans**: 4 plans
 
 Plans:
-- [ ] 15-01-PLAN.md — TBD
-- [ ] 15-02-PLAN.md — TBD
+- [ ] 15-01-PLAN.md — Blog infrastructure with Content Collections schema and configs
+- [ ] 15-02-PLAN.md — Blog index page with magazine layout and category filtering
+- [ ] 15-03-PLAN.md — Individual blog post pages with TOC and related posts
+- [ ] 15-04-PLAN.md — RSS feed, sitemap integration, and verification
 
 ## Progress
 
@@ -381,4 +383,4 @@ Plans:
 | 12. SEO Foundation | v1.2 | 3/3 | Complete | 2026-02-01 |
 | 13. Marketing Pages | v1.2 | 6/6 | Complete | 2026-02-01 |
 | 14. Documentation | v1.2 | 5/5 | Complete | 2026-02-01 |
-| 15. Blog | v1.2 | 0/TBD | Not started | - |
+| 15. Blog | v1.2 | 0/4 | Not started | - |
