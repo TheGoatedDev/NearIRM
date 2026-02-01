@@ -245,7 +245,7 @@ Plans:
 - [x] **Phase 10: Route Structure Foundation** - Parallel route groups for marketing and authenticated areas
 - [x] **Phase 11: Marketing Layout** - Header, footer, and responsive marketing shell
 - [x] **Phase 12: SEO Foundation** - Metadata, sitemap, robots, structured data, OG images
-- [ ] **Phase 13: Marketing Pages** - Home, Features, Pricing, Why NearIRM, Contact
+- [x] **Phase 13: Marketing Pages** - Home, Features, Pricing, Why NearIRM, Contact
 - [ ] **Phase 14: Documentation** - Fumadocs framework with getting started and feature docs
 - [ ] **Phase 15: Blog** - MDX blog with categories, RSS, and author attribution
 
@@ -315,12 +315,12 @@ Plans:
 **Plans**: 6 plans
 
 Plans:
-- [ ] 13-01-PLAN.md — Home page with animated hero, value proposition, and CTAs
-- [ ] 13-02-PLAN.md — Features page with capability grid and comparison table
-- [ ] 13-03-PLAN.md — Pricing page with toggle, FAQ, and cost comparison
-- [ ] 13-04-PLAN.md — Why NearIRM page with pain points narrative
-- [ ] 13-05-PLAN.md — Contact page with Turnstile form and email delivery
-- [ ] 13-06-PLAN.md — Sitemap update and visual verification checkpoint
+- [x] 13-01-PLAN.md — Home page with animated hero, value proposition, and CTAs
+- [x] 13-02-PLAN.md — Features page with capability grid and comparison table
+- [x] 13-03-PLAN.md — Pricing page with toggle, FAQ, and cost comparison
+- [x] 13-04-PLAN.md — Why NearIRM page with pain points narrative
+- [x] 13-05-PLAN.md — Contact page with Turnstile form and email delivery
+- [x] 13-06-PLAN.md — Sitemap update and visual verification checkpoint
 
 ### Phase 14: Documentation
 **Goal**: Users can find getting started guides, feature documentation, and API reference
@@ -377,6 +377,6 @@ Plans:
 | 10. Route Structure Foundation | v1.2 | 3/3 | Complete | 2026-01-31 |
 | 11. Marketing Layout | v1.2 | 2/2 | Complete | 2026-02-01 |
 | 12. SEO Foundation | v1.2 | 3/3 | Complete | 2026-02-01 |
-| 13. Marketing Pages | v1.2 | 0/6 | Not started | - |
+| 13. Marketing Pages | v1.2 | 6/6 | Complete | 2026-02-01 |
 | 14. Documentation | v1.2 | 0/TBD | Not started | - |
 | 15. Blog | v1.2 | 0/TBD | Not started | - |
