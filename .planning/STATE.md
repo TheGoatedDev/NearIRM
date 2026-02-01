@@ -5,16 +5,16 @@
 See: .planning/PROJECT.md (updated 2026-01-31)
 
 **Core value:** Alerts reach the right person, reliably, every time.
-**Current focus:** Phase 11 - Marketing Layout
+**Current focus:** Phase 12 - SEO Foundation
 
 ## Current Position
 
-Phase: 11 of 15 (Marketing Layout)
-Plan: 2 of 2 in current phase (Phase complete)
-Status: Phase complete
-Last activity: 2026-02-01 — Completed Phase 11 (Marketing Layout)
+Phase: 12 of 15 (SEO Foundation)
+Plan: 1 of 3 in current phase
+Status: In progress
+Last activity: 2026-02-01 — Completed 12-01-PLAN.md
 
-Progress: [████████████░░░░░░░░░░░░░░░░] 66% (v1.0+v1.1 complete, v1.2 phases 10-11 complete)
+Progress: [█████████████░░░░░░░░░░░░░░░] 68% (v1.0+v1.1 complete, v1.2 phases 10-11 complete, 12-01 complete)
 
 ## Previous Milestone Performance (v1.0 + v1.1)
 
@@ -45,6 +45,7 @@ Progress: [████████████░░░░░░░░░░░
 |-------|-------|-------|----------|
 | 10-route-structure-foundation | 3/3 | 12min | 4min |
 | 11-marketing-layout | 2/2 | 4min | 2min |
+| 12-seo-foundation | 1/3 | 3min | 3min |
 
 ## Accumulated Context
 
@@ -77,29 +78,29 @@ Recent decisions affecting current work:
 - Server component footer (no client JS needed)
 - pt-16 padding for fixed header space
 
+**Phase 12 Implementation Decisions:**
+- Use @takumi-rs/image-response for OG images (native binary performance)
+- Set metadataBase to https://nearirm.com (production URL for all relative metadata resolution)
+
 ### Pending Todos
 
 None yet.
 
 ### Blockers/Concerns
 
-**Phase 11 Complete - Marketing Layout:**
-- ✓ MarketingHeader with scroll-triggered floating pill transformation
-- ✓ MobileNav with Sheet-based drawer from left
-- ✓ MarketingFooter with 4-column responsive grid
-- ✓ Public layout wraps pages with header/footer
-- ✓ Purple CSS variables added for Linear-inspired theme
-- Ready for Phase 12: SEO Foundation
+**Phase 12 In Progress - SEO Foundation:**
+- ✓ 12-01: SEO packages installed (schema-dts, @takumi-rs/image-response)
+- ✓ 12-01: metadataBase configured with title template and social defaults
+- Next: 12-02 JSON-LD structured data, 12-03 OG image routes
 
 **v1.2 Marketing Site — Next Steps:**
 - No documentation framework installed yet (Phase 14)
 - Research validated: Fumadocs v16 compatible with Tailwind v4
 - Content Collections actively maintained (Contentlayer replacement)
-- Next.js 16 built-in APIs cover SEO needs (no external packages needed)
 
 ## Session Continuity
 
-Last session: 2026-02-01 00:25 UTC
-Stopped at: Completed Phase 11 (Marketing Layout - all 2 plans verified)
+Last session: 2026-02-01
+Stopped at: Completed 12-01-PLAN.md (SEO packages and metadata infrastructure)
 Resume file: None
-Next: `/gsd:discuss-phase 12` to plan SEO Foundation
+Next: Execute 12-02-PLAN.md (JSON-LD structured data)
