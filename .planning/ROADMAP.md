@@ -242,7 +242,7 @@ Plans:
 
 **Milestone Goal:** Create a full marketing website to attract and convert users, with SEO optimization, documentation, and a clear value proposition as the simpler PagerDuty alternative.
 
-- [ ] **Phase 10: Route Structure Foundation** - Parallel route groups for marketing and authenticated areas
+- [x] **Phase 10: Route Structure Foundation** - Parallel route groups for marketing and authenticated areas
 - [ ] **Phase 11: Marketing Layout** - Header, footer, and responsive marketing shell
 - [ ] **Phase 12: SEO Foundation** - Metadata, sitemap, robots, structured data, OG images
 - [ ] **Phase 13: Marketing Pages** - Home, Features, Pricing, Why NearIRM, Contact
@@ -277,11 +277,11 @@ Plans:
   2. Marketing footer displays links, legal info, and social links
   3. Marketing pages render correctly on mobile (375px minimum width)
   4. Header CTA buttons navigate to signup/login pages
-**Plans**: TBD
+**Plans**: 2 plans
 
 Plans:
-- [ ] 11-01-PLAN.md — TBD
-- [ ] 11-02-PLAN.md — TBD
+- [ ] 11-01-PLAN.md — Marketing header with scroll behavior and mobile navigation drawer
+- [ ] 11-02-PLAN.md — Marketing footer and layout integration with purple theme
 
 ### Phase 12: SEO Foundation
 **Goal**: All marketing pages have proper SEO infrastructure for search engine visibility and social sharing
@@ -372,7 +372,7 @@ Plans:
 | 8. Alert Management | v1.1 | 4/4 | Complete | 2026-01-31 |
 | 9. Settings Hub | v1.1 | 5/5 | Complete | 2026-01-31 |
 | 10. Route Structure Foundation | v1.2 | 3/3 | Complete | 2026-01-31 |
-| 11. Marketing Layout | v1.2 | 0/TBD | Not started | - |
+| 11. Marketing Layout | v1.2 | 0/2 | Not started | - |
 | 12. SEO Foundation | v1.2 | 0/TBD | Not started | - |
 | 13. Marketing Pages | v1.2 | 0/TBD | Not started | - |
 | 14. Documentation | v1.2 | 0/TBD | Not started | - |
