@@ -10,11 +10,11 @@ See: .planning/PROJECT.md (updated 2026-01-31)
 ## Current Position
 
 Phase: 13 of 15 (Marketing Pages)
-Plan: 4 of 6 in current phase
+Plan: 5 of 6 in current phase
 Status: In progress
-Last activity: 2026-02-01 — Completed 13-04-PLAN.md (why NearIRM page)
+Last activity: 2026-02-01 — Completed 13-05-PLAN.md (contact page)
 
-Progress: [█████████████████░░░░░░░░░░░] 79% (v1.0+v1.1 complete, v1.2 phases 10-12 complete, 13-01 to 13-04 done)
+Progress: [█████████████████░░░░░░░░░░░] 81% (v1.0+v1.1 complete, v1.2 phases 10-12 complete, 13-01 to 13-05 done)
 
 ## Previous Milestone Performance (v1.0 + v1.1)
 
@@ -46,7 +46,7 @@ Progress: [█████████████████░░░░░░
 | 10-route-structure-foundation | 3/3 | 12min | 4min |
 | 11-marketing-layout | 2/2 | 4min | 2min |
 | 12-seo-foundation | 3/3 | 11min | 3.7min |
-| 13-marketing-pages | 4/6 | 8min | 2min |
+| 13-marketing-pages | 5/6 | 12min | 2.4min |
 
 ## Accumulated Context
 
@@ -98,6 +98,9 @@ Recent decisions affecting current work:
 - Migration guide links to /docs placeholder (works after Phase 14)
 - Native details/summary for FAQ (no accordion JS needed)
 - Static cost comparison for 10-person team (not interactive calculator)
+- Turnstile optional for contact form (graceful degradation in dev)
+- Email delivery only for contact form (no database storage)
+- Toast + clear form on success (no thank-you page redirect)
 
 ### Pending Todos
 
@@ -110,7 +113,8 @@ None yet.
 - 13-02: Features page with capability grid, comparison table, integration section
 - 13-03: Pricing page with toggle, FAQ, cost comparison
 - 13-04: Why NearIRM page with pain-focused narrative and comparison table
-- Remaining: 13-05 (contact), 13-06 (verification)
+- 13-05: Contact page with Turnstile-protected form and SMTP delivery
+- Remaining: 13-06 (verification)
 
 **v1.2 Marketing Site — Next Steps:**
 - No documentation framework installed yet (Phase 14)
@@ -120,6 +124,6 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-02-01
-Stopped at: Completed 13-04-PLAN.md (why NearIRM page)
+Stopped at: Completed 13-05-PLAN.md (contact page)
 Resume file: None
-Next: 13-05-PLAN.md (contact page)
+Next: 13-06-PLAN.md (phase verification)
