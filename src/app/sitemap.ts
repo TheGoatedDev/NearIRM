@@ -29,6 +29,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 			changeFrequency: "monthly",
 			priority: 0.8,
 		},
+		{
+			url: `${baseUrl}/pricing`,
+			lastModified: new Date(),
+			changeFrequency: "monthly",
+			priority: 0.8,
+		},
 	];
 
 	// Future: Add blog posts and docs dynamically when Phase 14-15 complete
