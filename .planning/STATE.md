@@ -5,16 +5,16 @@
 See: .planning/PROJECT.md (updated 2026-01-31)
 
 **Core value:** Alerts reach the right person, reliably, every time.
-**Current focus:** Phase 13 - Marketing Pages (next)
+**Current focus:** Phase 13 - Marketing Pages (in progress)
 
 ## Current Position
 
-Phase: 12 of 15 (SEO Foundation)
-Plan: 3 of 3 in current phase
-Status: Phase complete
-Last activity: 2026-02-01 — Completed 12-03-PLAN.md (page metadata)
+Phase: 13 of 15 (Marketing Pages)
+Plan: 1 of 6 in current phase
+Status: In progress
+Last activity: 2026-02-01 — Completed 13-01-PLAN.md (home page with hero animation)
 
-Progress: [███████████████░░░░░░░░░░░░░] 72% (v1.0+v1.1 complete, v1.2 phases 10-12 complete)
+Progress: [████████████████░░░░░░░░░░░░] 74% (v1.0+v1.1 complete, v1.2 phases 10-12 complete, 13-01 done)
 
 ## Previous Milestone Performance (v1.0 + v1.1)
 
@@ -46,6 +46,7 @@ Progress: [███████████████░░░░░░░░
 | 10-route-structure-foundation | 3/3 | 12min | 4min |
 | 11-marketing-layout | 2/2 | 4min | 2min |
 | 12-seo-foundation | 3/3 | 11min | 3.7min |
+| 13-marketing-pages | 1/6 | 2min | 2min |
 
 ## Accumulated Context
 
@@ -87,21 +88,20 @@ Recent decisions affecting current work:
 - Login page noindex (low SEO value for auth pages)
 - Signup page indexed (conversion target)
 
+**Phase 13 Implementation Decisions:**
+- CSS animations over Framer Motion (zero bundle overhead, native looping)
+- Lucide icons for integration logos (already installed, tree-shakable)
+- Placeholder company logos for social proof (real logos post-launch)
+
 ### Pending Todos
 
 None yet.
 
 ### Blockers/Concerns
 
-**Phase 12 Complete - SEO Foundation:**
-- ✓ 12-01: SEO packages installed (schema-dts, @takumi-rs/image-response)
-- ✓ 12-01: metadataBase configured with title template and social defaults
-- ✓ 12-02: Sitemap with marketing pages (home, login, signup)
-- ✓ 12-02: Robots.txt blocking /dashboard/, /api/, /auth/
-- ✓ 12-02: OG image endpoint at /api/og with Takumi
-- ✓ 12-03: JsonLd utility component with XSS protection
-- ✓ 12-03: Home page with Organization and SoftwareApplication JSON-LD
-- ✓ 12-03: Login/signup pages with canonical URLs and OG images
+**Phase 13 In Progress - Marketing Pages:**
+- 13-01: Home page with animated hero, features, social proof, CTAs
+- Remaining: 13-02 (features), 13-03 (pricing), 13-04 (why NearIRM), 13-05 (contact), 13-06 (verification)
 
 **v1.2 Marketing Site — Next Steps:**
 - No documentation framework installed yet (Phase 14)
@@ -111,6 +111,6 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-02-01
-Stopped at: Completed 12-03-PLAN.md (page metadata, JSON-LD)
+Stopped at: Completed 13-01-PLAN.md (home page with hero animation)
 Resume file: None
-Next: Phase 13 - Marketing Pages
+Next: 13-02-PLAN.md (features page)
