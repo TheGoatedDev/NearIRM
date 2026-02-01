@@ -1,8 +1,11 @@
 import { createEnv } from "@t3-oss/env-nextjs";
 import { z } from "zod";
-import dotenv from "dotenv";
 
-dotenv.config();
+// Only load dotenv on server side (Node.js environment)
+if (typeof window === "undefined") {
+	// eslint-disable-next-line @typescript-eslint/no-require-imports
+	require("dotenv").config();
+}
 
 export const env = createEnv({
 	/**
