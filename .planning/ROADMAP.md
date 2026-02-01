@@ -244,7 +244,7 @@ Plans:
 
 - [x] **Phase 10: Route Structure Foundation** - Parallel route groups for marketing and authenticated areas
 - [x] **Phase 11: Marketing Layout** - Header, footer, and responsive marketing shell
-- [ ] **Phase 12: SEO Foundation** - Metadata, sitemap, robots, structured data, OG images
+- [x] **Phase 12: SEO Foundation** - Metadata, sitemap, robots, structured data, OG images
 - [ ] **Phase 13: Marketing Pages** - Home, Features, Pricing, Why NearIRM, Contact
 - [ ] **Phase 14: Documentation** - Fumadocs framework with getting started and feature docs
 - [ ] **Phase 15: Blog** - MDX blog with categories, RSS, and author attribution
@@ -297,9 +297,9 @@ Plans:
 **Plans**: 3 plans
 
 Plans:
-- [ ] 12-01-PLAN.md — Install SEO packages, configure metadataBase in root layout
-- [ ] 12-02-PLAN.md — Create sitemap.ts, robots.ts, and Takumi OG image route
-- [ ] 12-03-PLAN.md — Add page metadata with canonical URLs and JSON-LD structured data
+- [x] 12-01-PLAN.md — Install SEO packages, configure metadataBase in root layout
+- [x] 12-02-PLAN.md — Create sitemap.ts, robots.ts, and Takumi OG image route
+- [x] 12-03-PLAN.md — Add page metadata with canonical URLs and JSON-LD structured data
 
 ### Phase 13: Marketing Pages
 **Goal**: Visitors can explore product value, pricing, and competitor comparison before signing up
@@ -374,7 +374,7 @@ Plans:
 | 9. Settings Hub | v1.1 | 5/5 | Complete | 2026-01-31 |
 | 10. Route Structure Foundation | v1.2 | 3/3 | Complete | 2026-01-31 |
 | 11. Marketing Layout | v1.2 | 2/2 | Complete | 2026-02-01 |
-| 12. SEO Foundation | v1.2 | 0/3 | Not started | - |
+| 12. SEO Foundation | v1.2 | 3/3 | Complete | 2026-02-01 |
 | 13. Marketing Pages | v1.2 | 0/TBD | Not started | - |
 | 14. Documentation | v1.2 | 0/TBD | Not started | - |
 | 15. Blog | v1.2 | 0/TBD | Not started | - |
