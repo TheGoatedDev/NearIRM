@@ -1,6 +1,29 @@
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getSession } from "@/server/better-auth/server";
 import { SignupForm } from "./_components/signup-form";
+
+export const metadata: Metadata = {
+	title: "Sign Up",
+	description:
+		"Create your NearIRM account. Simple, reliable alert routing for incident response teams.",
+	alternates: {
+		canonical: "/signup",
+	},
+	openGraph: {
+		title: "Sign Up for NearIRM",
+		description: "Create your account and start routing alerts in minutes",
+		url: "/signup",
+		images: [
+			{
+				url: "/api/og?title=Get%20Started%20with%20NearIRM&description=Simple%2C%20reliable%20alert%20routing",
+				width: 1200,
+				height: 630,
+				alt: "Sign up for NearIRM",
+			},
+		],
+	},
+};
 
 export default async function SignupPage() {
 	const session = await getSession();
