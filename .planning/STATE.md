@@ -10,11 +10,11 @@ See: .planning/PROJECT.md (updated 2026-01-31)
 ## Current Position
 
 Phase: 13 of 15 (Marketing Pages)
-Plan: 2 of 6 in current phase
+Plan: 3 of 6 in current phase
 Status: In progress
-Last activity: 2026-02-01 — Completed 13-02-PLAN.md (features page)
+Last activity: 2026-02-01 — Completed 13-03-PLAN.md (pricing page)
 
-Progress: [████████████████░░░░░░░░░░░░] 76% (v1.0+v1.1 complete, v1.2 phases 10-12 complete, 13-01 + 13-02 done)
+Progress: [████████████████░░░░░░░░░░░░] 77% (v1.0+v1.1 complete, v1.2 phases 10-12 complete, 13-01 to 13-03 done)
 
 ## Previous Milestone Performance (v1.0 + v1.1)
 
@@ -46,7 +46,7 @@ Progress: [████████████████░░░░░░░
 | 10-route-structure-foundation | 3/3 | 12min | 4min |
 | 11-marketing-layout | 2/2 | 4min | 2min |
 | 12-seo-foundation | 3/3 | 11min | 3.7min |
-| 13-marketing-pages | 2/6 | 5min | 2.5min |
+| 13-marketing-pages | 3/6 | 6min | 2min |
 
 ## Accumulated Context
 
@@ -93,6 +93,11 @@ Recent decisions affecting current work:
 - Lucide icons for integration logos (already installed, tree-shakable)
 - Placeholder company logos for social proof (real logos post-launch)
 - role="img" with aria-label for placeholder screenshot divs (accessibility compliance)
+- Pain point cards with destructive border styling (border-l-destructive/50)
+- Comparison tables use alternating row colors for readability
+- Migration guide links to /docs placeholder (works after Phase 14)
+- Native details/summary for FAQ (no accordion JS needed)
+- Static cost comparison for 10-person team (not interactive calculator)
 
 ### Pending Todos
 
@@ -103,7 +108,8 @@ None yet.
 **Phase 13 In Progress - Marketing Pages:**
 - 13-01: Home page with animated hero, features, social proof, CTAs
 - 13-02: Features page with capability grid, comparison table, integration section
-- Remaining: 13-03 (pricing), 13-04 (why NearIRM), 13-05 (contact), 13-06 (verification)
+- 13-03: Pricing page with toggle, FAQ, cost comparison
+- Remaining: 13-04 (why NearIRM), 13-05 (contact), 13-06 (verification)
 
 **v1.2 Marketing Site — Next Steps:**
 - No documentation framework installed yet (Phase 14)
@@ -113,6 +119,6 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-02-01
-Stopped at: Completed 13-02-PLAN.md (features page)
+Stopped at: Completed 13-03-PLAN.md (pricing page)
 Resume file: None
-Next: 13-03-PLAN.md (pricing page)
+Next: 13-04-PLAN.md (why NearIRM page)
