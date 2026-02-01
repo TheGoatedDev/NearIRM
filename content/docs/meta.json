@@ -1,0 +1,13 @@
+{
+  "title": "Documentation",
+  "pages": [
+    "---Getting Started---",
+    "getting-started",
+    "---Features---",
+    "features",
+    "---API Reference---",
+    "api",
+    "---Migration---",
+    "migration"
+  ]
+}
