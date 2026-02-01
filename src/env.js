@@ -66,13 +66,6 @@ export const env = createEnv({
 		NODE_ENV: z
 			.enum(["development", "test", "production"])
 			.default("development"),
-
-		// App URL (for sitemap, OG images, etc.)
-		// Defaults to localhost in development, required in production
-		APP_URL:
-			process.env.NODE_ENV === "production"
-				? z.string().url()
-				: z.string().url().default("http://localhost:3000"),
 	},
 
 	/**
@@ -84,6 +77,12 @@ export const env = createEnv({
 		NEXT_PUBLIC_WEB_PUSH_PUBLIC_KEY: z.string(),
 		NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: z.string(),
 		NEXT_PUBLIC_TURNSTILE_SITE_KEY: z.string().optional(),
+		// App URL (for sitemap, OG images, metadata, etc.)
+		// Defaults to localhost in development, required in production
+		NEXT_PUBLIC_APP_URL:
+			process.env.NODE_ENV === "production"
+				? z.string().url()
+				: z.string().url().default("http://localhost:3000"),
 	},
 
 	/**
@@ -119,8 +118,8 @@ export const env = createEnv({
 			process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY,
 		NEXT_PUBLIC_TURNSTILE_SITE_KEY:
 			process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY,
+		NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL,
 		NODE_ENV: process.env.NODE_ENV,
-		APP_URL: process.env.APP_URL,
 	},
 	/**
 	 * Run `build` or `dev` with `SKIP_ENV_VALIDATION` to skip env validation. This is especially

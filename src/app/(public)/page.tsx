@@ -15,6 +15,8 @@ import { JsonLd } from "@/lib/json-ld";
 import { HeroAnimation } from "@/components/marketing/hero-animation";
 import { PRICING } from "@/lib/pricing";
 
+const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
+
 export const metadata: Metadata = {
 	title: "Simple, reliable alert routing",
 	description:
@@ -41,8 +43,8 @@ const organizationLd: WithContext<Organization> = {
 	"@context": "https://schema.org",
 	"@type": "Organization",
 	name: "NearIRM",
-	url: "https://nearirm.com",
-	logo: "https://nearirm.com/logo.png",
+	url: appUrl,
+	logo: `${appUrl}/logo.png`,
 };
 
 const softwareAppLd: WithContext<SoftwareApplication> = {
