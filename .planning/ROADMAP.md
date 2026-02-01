@@ -246,7 +246,7 @@ Plans:
 - [x] **Phase 11: Marketing Layout** - Header, footer, and responsive marketing shell
 - [x] **Phase 12: SEO Foundation** - Metadata, sitemap, robots, structured data, OG images
 - [x] **Phase 13: Marketing Pages** - Home, Features, Pricing, Why NearIRM, Contact
-- [ ] **Phase 14: Documentation** - Fumadocs framework with getting started and feature docs
+- [x] **Phase 14: Documentation** - Fumadocs framework with getting started and feature docs
 - [ ] **Phase 15: Blog** - MDX blog with categories, RSS, and author attribution
 
 ## Phase Details
@@ -380,5 +380,5 @@ Plans:
 | 11. Marketing Layout | v1.2 | 2/2 | Complete | 2026-02-01 |
 | 12. SEO Foundation | v1.2 | 3/3 | Complete | 2026-02-01 |
 | 13. Marketing Pages | v1.2 | 6/6 | Complete | 2026-02-01 |
-| 14. Documentation | v1.2 | 0/5 | Not started | - |
+| 14. Documentation | v1.2 | 5/5 | Complete | 2026-02-01 |
 | 15. Blog | v1.2 | 0/TBD | Not started | - |
