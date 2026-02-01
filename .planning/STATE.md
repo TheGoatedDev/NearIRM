@@ -10,11 +10,11 @@ See: .planning/PROJECT.md (updated 2026-01-31)
 ## Current Position
 
 Phase: 14 of 15 (Documentation)
-Plan: 3 of 5 in current phase
+Plan: 4 of 5 in current phase
 Status: In progress
-Last activity: 2026-02-01 — Completed 14-03-PLAN.md (Features content)
+Last activity: 2026-02-01 — Completed 14-04-PLAN.md (API Reference and Migration)
 
-Progress: [██████████████████████░░░░░░] 90% (v1.0+v1.1 complete, v1.2 phases 10-13 complete, 14-01, 14-02, 14-03 done)
+Progress: [███████████████████████░░░░░] 92% (v1.0+v1.1 complete, v1.2 phases 10-13 complete, 14-01 through 14-04 done)
 
 ## Previous Milestone Performance (v1.0 + v1.1)
 
@@ -47,7 +47,7 @@ Progress: [██████████████████████░
 | 11-marketing-layout | 2/2 | 4min | 2min |
 | 12-seo-foundation | 3/3 | 11min | 3.7min |
 | 13-marketing-pages | 6/6 | 15min | 2.5min |
-| 14-documentation | 3/5 | 11min | 3.7min |
+| 14-documentation | 4/5 | 14min | 3.5min |
 
 ## Accumulated Context
 
@@ -107,6 +107,8 @@ Recent decisions affecting current work:
 - Use fumadocs-ui/provider/next for Next.js framework integration
 - @/.source path alias for generated content directory
 - Section separators in meta.json using ---Name--- syntax
+- URL-based authentication (integrationId in URL, no separate API keys)
+- Migration guides focus on essential alerting, not all competitor features
 
 ### Pending Todos
 
@@ -115,20 +117,22 @@ None yet.
 ### Blockers/Concerns
 
 **Phase 14 In Progress — Documentation:**
-Plans 14-01, 14-02, and 14-03 complete:
+Plans 14-01 through 14-04 complete:
 - Fumadocs v16 framework installed and configured
 - Docs available at /docs with sidebar navigation
 - Search API at /api/search with Orama indexing
 - Getting Started section complete (index, installation, quick-start)
 - Features section complete (policies, schedules, integrations, alerts)
+- API Reference section complete (authentication, webhooks, errors)
+- Migration guides complete (PagerDuty, Opsgenie)
 
 **v1.2 Marketing Site — Next Steps:**
-- Phase 14: Plans 04-05 remaining (API, Migration content)
+- Phase 14: Plan 05 remaining (final polish if any)
 - Phase 15: Blog (MDX, RSS, author attribution)
 
 ## Session Continuity
 
 Last session: 2026-02-01
-Stopped at: Completed 14-03-PLAN.md
+Stopped at: Completed 14-04-PLAN.md
 Resume file: None
-Next: Phase 14 Plan 04 (API content)
+Next: Phase 14 Plan 05 (if any remaining content)
