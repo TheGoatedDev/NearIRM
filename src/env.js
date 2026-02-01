@@ -59,6 +59,9 @@ export const env = createEnv({
 			.default("false")
 			.transform((val) => val === "true"),
 
+		// Cloudflare Turnstile (optional - contact form spam protection)
+		TURNSTILE_SECRET_KEY: z.string().optional(),
+
 		// Environment
 		NODE_ENV: z
 			.enum(["development", "test", "production"])
@@ -73,6 +76,7 @@ export const env = createEnv({
 	client: {
 		NEXT_PUBLIC_WEB_PUSH_PUBLIC_KEY: z.string(),
 		NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: z.string(),
+		NEXT_PUBLIC_TURNSTILE_SITE_KEY: z.string().optional(),
 	},
 
 	/**
@@ -101,10 +105,13 @@ export const env = createEnv({
 		WAHA_API_URL: process.env.WAHA_API_URL,
 		WAHA_API_KEY: process.env.WAHA_API_KEY,
 		BYPASS_SUBSCRIPTION_CHECK: process.env.BYPASS_SUBSCRIPTION_CHECK,
+		TURNSTILE_SECRET_KEY: process.env.TURNSTILE_SECRET_KEY,
 		NEXT_PUBLIC_WEB_PUSH_PUBLIC_KEY:
 			process.env.NEXT_PUBLIC_WEB_PUSH_PUBLIC_KEY,
 		NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY:
 			process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY,
+		NEXT_PUBLIC_TURNSTILE_SITE_KEY:
+			process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY,
 		NODE_ENV: process.env.NODE_ENV,
 	},
 	/**
