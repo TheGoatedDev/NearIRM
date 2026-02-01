@@ -10,6 +10,6 @@ export default function robots(): MetadataRoute.Robots {
 				disallow: ["/dashboard/", "/api/", "/auth/"],
 			},
 		],
-		sitemap: `${env.APP_URL}/sitemap.xml`,
+		sitemap: `${env.NEXT_PUBLIC_APP_URL}/sitemap.xml`,
 	};
 }

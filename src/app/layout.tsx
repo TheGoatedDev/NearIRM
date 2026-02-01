@@ -8,8 +8,10 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { TRPCReactProvider } from "@/trpc/react";
 import { SerwistProvider } from "./serwist";
 
+const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
+
 export const metadata: Metadata = {
-	metadataBase: new URL("https://nearirm.com"),
+	metadataBase: new URL(appUrl),
 	title: {
 		default: "NearIRM",
 		template: "%s | NearIRM",
