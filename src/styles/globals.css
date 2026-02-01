@@ -171,3 +171,115 @@
 		@apply bg-background text-foreground;
 	}
 }
+
+/* Hero Animation Keyframes - 15 second loop */
+@keyframes alert-pulse {
+	0%,
+	15% {
+		transform: scale(1);
+		opacity: 1;
+	}
+	7.5% {
+		transform: scale(1.3);
+		opacity: 0.7;
+	}
+	20%,
+	100% {
+		transform: scale(1);
+		opacity: 0;
+	}
+}
+
+@keyframes notification-slide {
+	0%,
+	13% {
+		transform: translateY(-20px);
+		opacity: 0;
+	}
+	20%,
+	53% {
+		transform: translateY(0);
+		opacity: 1;
+	}
+	60%,
+	100% {
+		transform: translateY(-20px);
+		opacity: 0;
+	}
+}
+
+@keyframes tap-gesture {
+	0%,
+	33% {
+		transform: scale(1);
+	}
+	40% {
+		transform: scale(0.95);
+	}
+	47% {
+		transform: scale(1);
+	}
+	100% {
+		transform: scale(1);
+	}
+}
+
+@keyframes tap-ripple {
+	0%,
+	33% {
+		transform: scale(0);
+		opacity: 0;
+	}
+	40% {
+		transform: scale(1.5);
+		opacity: 0.3;
+	}
+	53%,
+	100% {
+		transform: scale(2);
+		opacity: 0;
+	}
+}
+
+@keyframes check-appear {
+	0%,
+	47% {
+		transform: scale(0);
+		opacity: 0;
+	}
+	53% {
+		transform: scale(1.2);
+		opacity: 1;
+	}
+	60%,
+	80% {
+		transform: scale(1);
+		opacity: 1;
+	}
+	87%,
+	100% {
+		transform: scale(0);
+		opacity: 0;
+	}
+}
+
+/* Animation classes */
+.animate-alert-pulse {
+	animation: alert-pulse 15s ease-in-out infinite;
+}
+
+.animate-notification-slide {
+	animation: notification-slide 15s ease-in-out infinite;
+}
+
+.animate-tap-gesture {
+	animation: tap-gesture 15s ease-in-out infinite;
+}
+
+.animate-tap-gesture .tap-ripple {
+	animation: tap-ripple 15s ease-out infinite;
+}
+
+.animate-check-appear {
+	animation: check-appear 15s ease-out infinite;
+}
