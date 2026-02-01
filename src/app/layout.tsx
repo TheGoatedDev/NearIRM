@@ -7,11 +7,10 @@ import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { TRPCReactProvider } from "@/trpc/react";
 import { SerwistProvider } from "./serwist";
-
-const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
+import { env } from "@/env";
 
 export const metadata: Metadata = {
-	metadataBase: new URL(appUrl),
+	metadataBase: new URL(env.NEXT_PUBLIC_APP_URL),
 	title: {
 		default: "NearIRM",
 		template: "%s | NearIRM",
