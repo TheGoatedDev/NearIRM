@@ -1,6 +1,32 @@
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getSession } from "@/server/better-auth/server";
 import { LoginForm } from "./_components/login-form";
+
+export const metadata: Metadata = {
+	title: "Login",
+	description: "Sign in to your NearIRM account to manage alerts and incident response.",
+	alternates: {
+		canonical: "/login",
+	},
+	openGraph: {
+		title: "Login | NearIRM",
+		description: "Sign in to your NearIRM account",
+		url: "/login",
+		images: [
+			{
+				url: "/api/og?title=Login%20to%20NearIRM",
+				width: 1200,
+				height: 630,
+				alt: "Login to NearIRM",
+			},
+		],
+	},
+	robots: {
+		index: false, // Login pages shouldn't be indexed
+		follow: true,
+	},
+};
 
 interface LoginPageProps {
 	searchParams: Promise<{ redirect?: string }>;
