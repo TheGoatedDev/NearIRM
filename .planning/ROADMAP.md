@@ -333,12 +333,14 @@ Plans:
   4. Feature documentation covers policies, schedules, integrations, and alerts
   5. API reference documents webhook formats with examples
   6. Migration from PagerDuty guide helps users switch from competitor
-**Plans**: TBD
+**Plans**: 5 plans
 
 Plans:
-- [ ] 14-01-PLAN.md — TBD
-- [ ] 14-02-PLAN.md — TBD
-- [ ] 14-03-PLAN.md — TBD
+- [ ] 14-01-PLAN.md — Fumadocs infrastructure with sidebar and Orama search
+- [ ] 14-02-PLAN.md — Getting Started guide (overview, installation, quick start)
+- [ ] 14-03-PLAN.md — Feature documentation (policies, schedules, integrations, alerts)
+- [ ] 14-04-PLAN.md — API reference and migration guides (PagerDuty, Opsgenie)
+- [ ] 14-05-PLAN.md — Sitemap update and verification checkpoint
 
 ### Phase 15: Blog
 **Goal**: Marketing team can publish SEO-optimized blog posts to drive organic traffic
@@ -378,5 +380,5 @@ Plans:
 | 11. Marketing Layout | v1.2 | 2/2 | Complete | 2026-02-01 |
 | 12. SEO Foundation | v1.2 | 3/3 | Complete | 2026-02-01 |
 | 13. Marketing Pages | v1.2 | 6/6 | Complete | 2026-02-01 |
-| 14. Documentation | v1.2 | 0/TBD | Not started | - |
+| 14. Documentation | v1.2 | 0/5 | Not started | - |
 | 15. Blog | v1.2 | 0/TBD | Not started | - |
