@@ -96,6 +96,16 @@
 	--status-pending-foreground: hsl(48 100% 88%);
 	--status-error: hsl(0 72% 51%);
 	--status-error-foreground: hsl(0 0% 98%);
+	--purple-50: hsl(270 100% 98%);
+	--purple-100: hsl(270 95% 95%);
+	--purple-200: hsl(270 90% 87%);
+	--purple-300: hsl(270 85% 77%);
+	--purple-400: hsl(270 80% 67%);
+	--purple-500: hsl(270 75% 57%);
+	--purple-600: hsl(270 70% 47%);
+	--purple-700: hsl(270 65% 37%);
+	--purple-800: hsl(270 60% 27%);
+	--purple-900: hsl(270 55% 17%);
 }
 
 @theme inline {
@@ -141,6 +151,16 @@
 	--color-status-pending-foreground: var(--status-pending-foreground);
 	--color-status-error: var(--status-error);
 	--color-status-error-foreground: var(--status-error-foreground);
+	--color-purple-50: var(--purple-50);
+	--color-purple-100: var(--purple-100);
+	--color-purple-200: var(--purple-200);
+	--color-purple-300: var(--purple-300);
+	--color-purple-400: var(--purple-400);
+	--color-purple-500: var(--purple-500);
+	--color-purple-600: var(--purple-600);
+	--color-purple-700: var(--purple-700);
+	--color-purple-800: var(--purple-800);
+	--color-purple-900: var(--purple-900);
 }
 
 @layer base {
