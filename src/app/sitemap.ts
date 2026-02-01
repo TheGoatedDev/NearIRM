@@ -1,7 +1,8 @@
 import type { MetadataRoute } from "next";
+import { env } from "@/env";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-	const baseUrl = "https://nearirm.com";
+	const baseUrl = env.APP_URL;
 
 	// Static marketing pages
 	const staticPages: MetadataRoute.Sitemap = [
