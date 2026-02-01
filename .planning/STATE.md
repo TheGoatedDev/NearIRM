@@ -5,16 +5,16 @@
 See: .planning/PROJECT.md (updated 2026-01-31)
 
 **Core value:** Alerts reach the right person, reliably, every time.
-**Current focus:** Phase 12 - SEO Foundation
+**Current focus:** Phase 13 - Marketing Pages (next)
 
 ## Current Position
 
 Phase: 12 of 15 (SEO Foundation)
-Plan: 2 of 3 in current phase
-Status: In progress
-Last activity: 2026-02-01 — Completed 12-02-PLAN.md
+Plan: 3 of 3 in current phase
+Status: Phase complete
+Last activity: 2026-02-01 — Completed 12-03-PLAN.md (page metadata)
 
-Progress: [██████████████░░░░░░░░░░░░░░] 70% (v1.0+v1.1 complete, v1.2 phases 10-11 complete, 12-01, 12-02 complete)
+Progress: [███████████████░░░░░░░░░░░░░] 72% (v1.0+v1.1 complete, v1.2 phases 10-12 complete)
 
 ## Previous Milestone Performance (v1.0 + v1.1)
 
@@ -45,7 +45,7 @@ Progress: [██████████████░░░░░░░░░
 |-------|-------|-------|----------|
 | 10-route-structure-foundation | 3/3 | 12min | 4min |
 | 11-marketing-layout | 2/2 | 4min | 2min |
-| 12-seo-foundation | 2/3 | 7min | 3.5min |
+| 12-seo-foundation | 3/3 | 11min | 3.7min |
 
 ## Accumulated Context
 
@@ -83,6 +83,9 @@ Recent decisions affecting current work:
 - Set metadataBase to https://nearirm.com (production URL for all relative metadata resolution)
 - Use Node.js runtime for OG images (Takumi native bindings incompatible with Edge runtime in Turbopack)
 - Sitemap includes home/login/signup only (marketing pages added in Phase 13)
+- .tsx extension for JsonLd component (JSX return type)
+- Login page noindex (low SEO value for auth pages)
+- Signup page indexed (conversion target)
 
 ### Pending Todos
 
@@ -90,13 +93,15 @@ None yet.
 
 ### Blockers/Concerns
 
-**Phase 12 In Progress - SEO Foundation:**
+**Phase 12 Complete - SEO Foundation:**
 - ✓ 12-01: SEO packages installed (schema-dts, @takumi-rs/image-response)
 - ✓ 12-01: metadataBase configured with title template and social defaults
 - ✓ 12-02: Sitemap with marketing pages (home, login, signup)
 - ✓ 12-02: Robots.txt blocking /dashboard/, /api/, /auth/
 - ✓ 12-02: OG image endpoint at /api/og with Takumi
-- Next: 12-03 Page-specific metadata
+- ✓ 12-03: JsonLd utility component with XSS protection
+- ✓ 12-03: Home page with Organization and SoftwareApplication JSON-LD
+- ✓ 12-03: Login/signup pages with canonical URLs and OG images
 
 **v1.2 Marketing Site — Next Steps:**
 - No documentation framework installed yet (Phase 14)
@@ -106,6 +111,6 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-02-01
-Stopped at: Completed 12-02-PLAN.md (sitemap, robots, OG images)
+Stopped at: Completed 12-03-PLAN.md (page metadata, JSON-LD)
 Resume file: None
-Next: Execute 12-03-PLAN.md (page-specific metadata)
+Next: Phase 13 - Marketing Pages
