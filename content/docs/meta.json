@@ -2,9 +2,21 @@
   "title": "Documentation",
   "pages": [
     "index",
-    "getting-started",
-    "features",
-    "api",
-    "migration"
+    "---Getting Started---",
+    "getting-started/index",
+    "getting-started/installation",
+    "getting-started/quick-start",
+    "---Features---",
+    "features/policies",
+    "features/schedules",
+    "features/integrations",
+    "features/alerts",
+    "---API Reference---",
+    "api/authentication",
+    "api/webhooks",
+    "api/errors",
+    "---Migration---",
+    "migration/from-pagerduty",
+    "migration/from-opsgenie"
   ]
 }
