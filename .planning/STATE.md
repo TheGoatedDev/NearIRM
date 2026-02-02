@@ -10,11 +10,11 @@ See: .planning/PROJECT.md (updated 2026-01-31)
 ## Current Position
 
 Phase: 15 of 15 (Blog)
-Plan: 1 of TBD in current phase
+Plan: 2 of TBD in current phase
 Status: In progress
-Last activity: 2026-02-01 — Completed 15-01-PLAN.md (Blog Infrastructure)
+Last activity: 2026-02-02 — Completed 15-02-PLAN.md (Blog Index Page)
 
-Progress: [██████████████████████████░░] 95% (v1.0+v1.1 complete, v1.2 phases 10-14 complete, 15-01 complete)
+Progress: [██████████████████████████░░] 96% (v1.0+v1.1 complete, v1.2 phases 10-14 complete, 15-01, 15-02 complete)
 
 ## Previous Milestone Performance (v1.0 + v1.1)
 
@@ -48,7 +48,7 @@ Progress: [███████████████████████
 | 12-seo-foundation | 3/3 | 11min | 3.7min |
 | 13-marketing-pages | 6/6 | 15min | 2.5min |
 | 14-documentation | 5/5 | 20min | 4min |
-| 15-blog | 1/TBD | 24min | 24min |
+| 15-blog | 2/TBD | 28min | 14min |
 
 ## Accumulated Context
 
@@ -78,27 +78,32 @@ Recent decisions affecting current work:
 - Reading time calculated at runtime via getRawText() instead of at build time (fumadocs-mdx limitation)
 - Fixed DocsLayout links prop location (fumadocs-ui API changed in recent version)
 
+**Phase 15-02 Implementation Decisions:**
+- BlogPostPreview type excludes functions for Server/Client Component boundary serialization
+- Date serialized as ISO string for client transport
+- Magazine layout with featured first post spanning 2 columns on desktop
+- 9 posts per page with ellipsis pagination
+
 ### Pending Todos
 
 None yet.
 
 ### Blockers/Concerns
 
-**Phase 15-01 Complete — Blog Infrastructure:**
-- Blog collection schema with Zod validation
-- Author config (team, jane-doe, john-smith)
-- Category config (engineering, product, incident-response, company)
-- Query helpers (getAllPosts, getPostBySlug, getPostsByCategory, getAllCategories)
-- Sample post: content/blog/welcome-to-nearirm.mdx
+**Phase 15-02 Complete — Blog Index Page:**
+- Blog index at /blog with magazine-style layout
+- BlogCard component with author, date, categories
+- Client-side category filtering with CategoryTabs
+- Pagination with numbered pages and ellipsis
+- BlogPostPreview serializable type for client components
 
 **Next Plans in Phase 15:**
-- 15-02: Blog page routes (index, [slug])
-- 15-03: Blog UI components (cards, filtering, TOC)
+- 15-03: Blog post page ([slug] route with TOC)
 - 15-04: RSS feed generation
 
 ## Session Continuity
 
-Last session: 2026-02-01
-Stopped at: Completed 15-01-PLAN.md
+Last session: 2026-02-02
+Stopped at: Completed 15-02-PLAN.md
 Resume file: None
-Next: 15-02-PLAN.md (Blog Pages)
+Next: 15-03-PLAN.md (Blog Post Page)
