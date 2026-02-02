@@ -1,7 +1,8 @@
 "use client";
 
-import { type ColumnDef } from "@tanstack/react-table";
+import type { ColumnDef } from "@tanstack/react-table";
 import { ArrowUpDown, MoreHorizontal } from "lucide-react";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
 	DropdownMenu,
@@ -9,7 +10,6 @@ import {
 	DropdownMenuItem,
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 
 export type TeamListItem = {
 	id: string;
@@ -23,7 +23,7 @@ export type TeamListItem = {
 // Extend TanStack Table's meta type for column metadata
 declare module "@tanstack/react-table" {
 	// eslint-disable-next-line @typescript-eslint/no-unused-vars
-	interface ColumnMeta<TData, TValue> {
+	interface ColumnMeta<_TData, _TValue> {
 		className?: string;
 	}
 }
@@ -105,20 +105,17 @@ export const teamColumns: ColumnDef<TeamListItem>[] = [
 		header: "",
 		cell: ({ row }) => {
 			return (
-				<TeamActions
-					teamId={row.original.id}
-					teamName={row.original.name}
-				/>
+				<TeamActions teamId={row.original.id} teamName={row.original.name} />
 			);
 		},
 	},
 ];
 
 function TeamActions({
-	teamId,
+	_teamId,
 	teamName,
 }: {
-	teamId: string;
+	_teamId: string;
 	teamName: string;
 }) {
 	return (
