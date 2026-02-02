@@ -12,7 +12,7 @@ See: .planning/PROJECT.md (updated 2026-01-31)
 Phase: 15 of 15 (Blog)
 Plan: 3 of TBD in current phase
 Status: In progress
-Last activity: 2026-02-02 — Completed 15-03-PLAN.md (Blog Post Page)
+Last activity: 2026-02-02 — Completed quick task 006: Custom blog MDX components
 
 Progress: [██████████████████████████░░] 97% (v1.0+v1.1 complete, v1.2 phases 10-14 complete, 15-01, 15-02, 15-03 complete)
 
@@ -92,6 +92,12 @@ Recent decisions affecting current work:
 ### Pending Todos
 
 None yet.
+
+### Quick Tasks Completed
+
+| # | Description | Date | Commit | Directory |
+|---|-------------|------|--------|-----------|
+| 006 | Create custom blog MDX components using shadcn/ui | 2026-02-02 | 6fb05e3 | [006-create-custom-blog-mdx-components-using-](./quick/006-create-custom-blog-mdx-components-using-/) |
 
 ### Blockers/Concerns
 
