@@ -34,7 +34,7 @@ export function MarketingHeader() {
 					: "border-b border-border bg-background",
 			)}
 		>
-			<div className="container flex h-16 items-center justify-between px-4 md:px-6">
+			<div className="container mx-auto flex h-16 items-center justify-between px-4 md:px-6">
 				{/* Logo */}
 				<Link
 					href="/"
