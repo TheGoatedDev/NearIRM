@@ -23,14 +23,6 @@ export interface ScheduleListItem {
 	teamCount: number;
 }
 
-// Extend TanStack Table's meta type for column metadata
-declare module "@tanstack/react-table" {
-	// eslint-disable-next-line @typescript-eslint/no-unused-vars
-	interface ColumnMeta<_TData, _TValue> {
-		className?: string;
-	}
-}
-
 export const scheduleColumns: ColumnDef<ScheduleListItem>[] = [
 	{
 		accessorKey: "name",
