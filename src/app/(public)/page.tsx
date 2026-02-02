@@ -1,20 +1,24 @@
-import type { Metadata } from "next";
-import type { Organization, SoftwareApplication, WithContext } from "schema-dts";
-import Link from "next/link";
 import {
-	Bell,
-	Users,
-	Calendar,
 	Activity,
 	AlertCircle,
-	Webhook,
 	ArrowRight,
+	Bell,
+	Calendar,
+	Users,
+	Webhook,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { JsonLd } from "@/lib/json-ld";
+import type { Metadata } from "next";
+import Link from "next/link";
+import type {
+	Organization,
+	SoftwareApplication,
+	WithContext,
+} from "schema-dts";
 import { HeroAnimation } from "@/components/marketing/hero-animation";
-import { PRICING } from "@/lib/pricing";
+import { Button } from "@/components/ui/button";
 import { env } from "@/env";
+import { JsonLd } from "@/lib/json-ld";
+import { PRICING } from "@/lib/pricing";
 
 export const metadata: Metadata = {
 	title: "Simple, reliable alert routing",
@@ -25,7 +29,8 @@ export const metadata: Metadata = {
 	},
 	openGraph: {
 		title: "NearIRM - Simple, reliable alert routing",
-		description: "The simpler PagerDuty alternative for incident response teams",
+		description:
+			"The simpler PagerDuty alternative for incident response teams",
 		url: "/",
 		images: [
 			{
@@ -93,43 +98,49 @@ export default function HomePage() {
 			{/* Hero Section */}
 			<section className="relative overflow-hidden bg-background">
 				<div className="mx-auto max-w-7xl px-4 py-24 sm:px-6 lg:px-8">
-					<div className="grid gap-12 lg:grid-cols-2 lg:gap-8 items-center">
+					<div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-8">
 						{/* Left: Content */}
 						<div className="text-center lg:text-left">
-							<h1 className="text-4xl font-bold tracking-tight sm:text-5xl lg:text-6xl">
+							<h1 className="font-bold text-4xl tracking-tight sm:text-5xl lg:text-6xl">
 								On-call shouldn&apos;t be complicated
 							</h1>
-							<p className="mt-6 text-lg text-muted-foreground max-w-xl mx-auto lg:mx-0">
-								Simple, reliable alert routing that reaches the right person, every
-								time. No feature bloat. No per-user pricing. Just alerts that work.
+							<p className="mx-auto mt-6 max-w-xl text-lg text-muted-foreground lg:mx-0">
+								Simple, reliable alert routing that reaches the right person,
+								every time. No feature bloat. No per-user pricing. Just alerts
+								that work.
 							</p>
 
 							{/* CTAs */}
-							<div className="mt-10 flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
-								<Button asChild size="lg" className="text-base">
+							<div className="mt-10 flex flex-col justify-center gap-4 sm:flex-row lg:justify-start">
+								<Button asChild className="text-base" size="lg">
 									<Link href="/signup">
 										Get started free
 										<ArrowRight className="ml-2 h-4 w-4" />
 									</Link>
 								</Button>
-								<Button asChild size="lg" variant="outline" className="text-base">
+								<Button
+									asChild
+									className="text-base"
+									size="lg"
+									variant="outline"
+								>
 									<Link href="#features">See how it works</Link>
 								</Button>
 							</div>
 
 							{/* Integration logos */}
-							<div className="mt-12 border-t border-border pt-8">
-								<p className="text-sm text-muted-foreground mb-4">
+							<div className="mt-12 border-border border-t pt-8">
+								<p className="mb-4 text-muted-foreground text-sm">
 									Integrates with your monitoring stack
 								</p>
-								<div className="flex flex-wrap gap-6 justify-center lg:justify-start">
+								<div className="flex flex-wrap justify-center gap-6 lg:justify-start">
 									{integrations.map((integration) => (
 										<div
-											key={integration.label}
 											className="flex items-center gap-2 text-muted-foreground"
+											key={integration.label}
 										>
 											<integration.icon className="h-5 w-5" />
-											<span className="text-sm font-medium">
+											<span className="font-medium text-sm">
 												{integration.label}
 											</span>
 										</div>
@@ -147,22 +158,23 @@ export default function HomePage() {
 
 				{/* Background decoration */}
 				<div className="absolute inset-0 -z-10 overflow-hidden">
-					<div className="absolute -top-1/2 left-1/2 -translate-x-1/2 w-[800px] h-[800px] bg-purple-500/5 rounded-full blur-3xl" />
+					<div className="absolute -top-1/2 left-1/2 h-[800px] w-[800px] -translate-x-1/2 rounded-full bg-purple-500/5 blur-3xl" />
 				</div>
 			</section>
 
 			{/* Social Proof Section */}
-			<section className="border-y border-border bg-muted/30">
+			<section className="border-border border-y bg-muted/30">
 				<div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-					<p className="text-center text-sm font-medium text-muted-foreground mb-8">
+					<p className="mb-8 text-center font-medium text-muted-foreground text-sm">
 						Trusted by on-call teams
 					</p>
 					<div className="flex flex-wrap justify-center gap-8 lg:gap-12">
 						{/* Placeholder company logos */}
 						{Array.from({ length: 5 }).map((_, i) => (
 							<div
+								className="h-8 w-24 animate-pulse rounded bg-muted"
+								// biome-ignore lint/suspicious/noArrayIndexKey: Static placeholder skeletons
 								key={`logo-${i}`}
-								className="h-8 w-24 rounded bg-muted animate-pulse"
 							/>
 						))}
 					</div>
@@ -170,28 +182,28 @@ export default function HomePage() {
 			</section>
 
 			{/* Features Section */}
-			<section id="features" className="bg-background">
+			<section className="bg-background" id="features">
 				<div className="mx-auto max-w-7xl px-4 py-24 sm:px-6 lg:px-8">
-					<div className="text-center mb-16">
-						<h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
+					<div className="mb-16 text-center">
+						<h2 className="font-bold text-3xl tracking-tight sm:text-4xl">
 							Everything you need, nothing you don&apos;t
 						</h2>
-						<p className="mt-4 text-lg text-muted-foreground max-w-2xl mx-auto">
-							Purpose-built for teams who want reliable alerts without the enterprise
-							complexity.
+						<p className="mx-auto mt-4 max-w-2xl text-lg text-muted-foreground">
+							Purpose-built for teams who want reliable alerts without the
+							enterprise complexity.
 						</p>
 					</div>
 
 					<div className="grid gap-8 md:grid-cols-3">
 						{features.map((feature) => (
 							<div
+								className="relative rounded-2xl border border-border bg-card p-8 transition-colors hover:border-purple-400/50"
 								key={feature.title}
-								className="relative rounded-2xl border border-border bg-card p-8 hover:border-purple-400/50 transition-colors"
 							>
-								<div className="w-12 h-12 rounded-lg bg-purple-500/10 flex items-center justify-center mb-6">
+								<div className="mb-6 flex h-12 w-12 items-center justify-center rounded-lg bg-purple-500/10">
 									<feature.icon className="h-6 w-6 text-purple-400" />
 								</div>
-								<h3 className="text-xl font-semibold mb-2">{feature.title}</h3>
+								<h3 className="mb-2 font-semibold text-xl">{feature.title}</h3>
 								<p className="text-muted-foreground">{feature.description}</p>
 							</div>
 						))}
@@ -203,14 +215,14 @@ export default function HomePage() {
 			<section className="bg-muted/30">
 				<div className="mx-auto max-w-7xl px-4 py-24 sm:px-6 lg:px-8">
 					<div className="text-center">
-						<h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
+						<h2 className="font-bold text-3xl tracking-tight sm:text-4xl">
 							Ready to simplify on-call?
 						</h2>
-						<p className="mt-4 text-lg text-muted-foreground max-w-2xl mx-auto">
+						<p className="mx-auto mt-4 max-w-2xl text-lg text-muted-foreground">
 							Start your 14-day free trial today. No credit card required.
 						</p>
 						<div className="mt-10">
-							<Button asChild size="lg" className="text-base">
+							<Button asChild className="text-base" size="lg">
 								<Link href="/signup">
 									Get started free
 									<ArrowRight className="ml-2 h-4 w-4" />

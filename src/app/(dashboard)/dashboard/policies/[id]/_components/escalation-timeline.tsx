@@ -1,25 +1,25 @@
 "use client";
 
 import {
-	DndContext,
 	closestCenter,
+	DndContext,
+	type DragEndEvent,
 	PointerSensor,
 	TouchSensor,
 	useSensor,
 	useSensors,
-	type DragEndEvent,
 } from "@dnd-kit/core";
 import {
+	arrayMove,
 	SortableContext,
 	verticalListSortingStrategy,
-	arrayMove,
 } from "@dnd-kit/sortable";
 import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { api } from "@/trpc/react";
-import type { StepData } from "./policy-form";
 import { EscalationStepCard } from "./escalation-step-card";
+import type { StepData } from "./policy-form";
 
 interface EscalationTimelineProps {
 	steps: StepData[];
@@ -108,7 +108,7 @@ export function EscalationTimeline({
 			{steps.length === 0 ? (
 				<div className="rounded-lg border border-dashed p-8 text-center">
 					<p className="text-muted-foreground">No escalation steps defined.</p>
-					<p className="mt-1 text-sm text-muted-foreground">
+					<p className="mt-1 text-muted-foreground text-sm">
 						Add at least one step to define who gets notified.
 					</p>
 				</div>
@@ -116,13 +116,13 @@ export function EscalationTimeline({
 				<div className="relative">
 					{/* Vertical connecting line */}
 					{steps.length > 1 && (
-						<div className="absolute bottom-16 left-7 top-12 w-0.5 bg-border" />
+						<div className="absolute top-12 bottom-16 left-7 w-0.5 bg-border" />
 					)}
 
 					<DndContext
-						sensors={sensors}
 						collisionDetection={closestCenter}
 						onDragEnd={handleDragEnd}
+						sensors={sensors}
 					>
 						<SortableContext
 							items={steps.map((_, i) => `step-${i}`)}
@@ -131,14 +131,15 @@ export function EscalationTimeline({
 							<div className="space-y-4">
 								{steps.map((step, index) => (
 									<EscalationStepCard
-										key={`step-${index}`}
 										id={`step-${index}`}
 										index={index}
-										step={step}
+										// biome-ignore lint/suspicious/noArrayIndexKey: dnd-kit requires stable id pattern matching SortableContext items
+										key={`step-${index}`}
 										onChange={handleStepChange}
 										onRemove={handleStepRemove}
-										teams={teams ?? []}
 										schedules={schedules ?? []}
+										step={step}
+										teams={teams ?? []}
 										users={users ?? []}
 									/>
 								))}
@@ -148,7 +149,7 @@ export function EscalationTimeline({
 				</div>
 			)}
 
-			<Button type="button" variant="outline" onClick={addStep}>
+			<Button onClick={addStep} type="button" variant="outline">
 				<Plus className="mr-2 size-4" />
 				Add Escalation Step
 			</Button>
