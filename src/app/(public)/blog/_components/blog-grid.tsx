@@ -1,13 +1,13 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import type { BlogPost } from "@/lib/blog/get-posts";
+import type { BlogPostPreview } from "@/lib/blog/get-posts";
 import { BlogCard } from "./blog-card";
 import { CategoryTabs } from "./category-tabs";
 import { Pagination } from "./pagination";
 
 interface BlogGridProps {
-  posts: BlogPost[];
+  posts: BlogPostPreview[];
   categories: string[];
 }
 
