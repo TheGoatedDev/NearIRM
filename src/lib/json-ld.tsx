@@ -11,10 +11,11 @@ interface JsonLdProps<T extends Thing> {
 export function JsonLd<T extends Thing>({ data }: JsonLdProps<T>) {
 	return (
 		<script
-			type="application/ld+json"
+			// biome-ignore lint/security/noDangerouslySetInnerHtml: JSON-LD requires script injection, data is XSS-escaped
 			dangerouslySetInnerHTML={{
 				__html: JSON.stringify(data).replace(/</g, "\\u003c"),
 			}}
+			type="application/ld+json"
 		/>
 	);
 }
