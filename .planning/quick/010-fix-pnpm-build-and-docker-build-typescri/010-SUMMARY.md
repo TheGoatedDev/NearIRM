@@ -24,6 +24,9 @@ key-files:
   modified:
     - src/app/(dashboard)/dashboard/schedules/_components/schedule-columns.tsx
     - src/app/(dashboard)/dashboard/teams/_components/team-columns.tsx
+    - src/app/layout.tsx
+    - src/app/api/stripe/webhook/route.ts
+    - src/server/better-auth/config.ts
 
 key-decisions:
   - "Use TData extends RowData to match TanStack Table's actual type parameter constraint"
@@ -54,7 +57,11 @@ completed: 2026-02-02
 - Created shared TanStack Table type declaration file eliminating duplicate module augmentation errors
 - Fixed prop name mismatches causing TypeScript errors in schedules and teams column components
 - Achieved clean `pnpm build` execution with zero TypeScript errors
-- Enabled successful Docker builds through builder stage
+- Added build-time fallbacks for env vars during Docker builds (SKIP_ENV_VALIDATION=1):
+  - metadataBase: fallback to localhost when NEXT_PUBLIC_APP_URL undefined
+  - Stripe webhook: lazy client initialization
+  - Better Auth: placeholder Stripe key during build
+- Enabled successful Docker builds through both builder and runner stages
 
 ## Task Commits
 
@@ -63,6 +70,7 @@ Each task was committed atomically:
 1. **Task 1: Create shared TanStack Table type declaration** - `c8c7767` (feat)
 2. **Task 2: Remove duplicate declarations from column files** - `5e179a7` (fix)
 3. **Task 3: Fix prop name bugs & verify builds** - `7cc8456` (fix)
+4. **Task 4: Docker build env var fallbacks** - `2d9723a` (fix)
 
 ## Files Created/Modified
 - `src/types/tanstack-table.d.ts` - Shared ColumnMeta module augmentation with className property
