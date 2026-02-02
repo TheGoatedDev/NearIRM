@@ -1,9 +1,9 @@
 "use client";
 
-import { type ColumnDef } from "@tanstack/react-table";
+import type { ColumnDef } from "@tanstack/react-table";
 import { ArrowUpDown, MoreHorizontal } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
@@ -26,7 +26,7 @@ export interface ScheduleListItem {
 // Extend TanStack Table's meta type for column metadata
 declare module "@tanstack/react-table" {
 	// eslint-disable-next-line @typescript-eslint/no-unused-vars
-	interface ColumnMeta<TData, TValue> {
+	interface ColumnMeta<_TData, _TValue> {
 		className?: string;
 	}
 }
@@ -110,10 +110,10 @@ export const scheduleColumns: ColumnDef<ScheduleListItem>[] = [
 ];
 
 function ScheduleActions({
-	scheduleId,
+	_scheduleId,
 	scheduleName,
 }: {
-	scheduleId: string;
+	_scheduleId: string;
 	scheduleName: string;
 }) {
 	return (
@@ -133,9 +133,7 @@ function ScheduleActions({
 			</DropdownMenuTrigger>
 			<DropdownMenuContent align="end">
 				<DropdownMenuItem>Edit</DropdownMenuItem>
-				<DropdownMenuItem className="text-destructive">
-					Delete
-				</DropdownMenuItem>
+				<DropdownMenuItem className="text-destructive">Delete</DropdownMenuItem>
 			</DropdownMenuContent>
 		</DropdownMenu>
 	);

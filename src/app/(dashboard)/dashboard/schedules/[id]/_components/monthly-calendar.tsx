@@ -1,16 +1,16 @@
 "use client";
 
 import {
-	startOfMonth,
-	endOfMonth,
-	startOfWeek,
-	endOfWeek,
-	eachDayOfInterval,
-	isSameMonth,
-	isSameDay,
 	differenceInDays,
-	startOfDay,
+	eachDayOfInterval,
 	endOfDay,
+	endOfMonth,
+	endOfWeek,
+	isSameDay,
+	isSameMonth,
+	startOfDay,
+	startOfMonth,
+	startOfWeek,
 } from "date-fns";
 import { toZonedTime } from "date-fns-tz";
 import { CalendarDayCell } from "./calendar-day-cell";
@@ -94,13 +94,16 @@ export function MonthlyCalendar({
 
 	const getTeamColor = (teamId: string): string => {
 		const index = teamIndexMap.get(teamId) ?? 0;
-		return TEAM_COLORS[index % TEAM_COLORS.length] ?? TEAM_COLORS[0]!;
+		return TEAM_COLORS[index % TEAM_COLORS.length] ?? "#3B82F6";
 	};
 
 	// Get on-call team for a specific day
 	const getOnCallForDay = (
 		date: Date,
-	): { team: { id: string; name: string; color: string } | null; isOverride: boolean } => {
+	): {
+		team: { id: string; name: string; color: string } | null;
+		isOverride: boolean;
+	} => {
 		// Check for approved override first
 		const override = overrides.find((o) => {
 			if (o.status !== "approved") return false;
@@ -161,13 +164,13 @@ export function MonthlyCalendar({
 	const today = new Date();
 
 	return (
-		<div className="border rounded-lg overflow-hidden">
+		<div className="overflow-hidden rounded-lg border">
 			{/* Day headers */}
 			<div className="grid grid-cols-7 bg-muted">
 				{["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((day) => (
 					<div
+						className="border-r border-b p-2 text-center font-medium text-sm last:border-r-0"
 						key={day}
-						className="p-2 text-center text-sm font-medium border-b border-r last:border-r-0"
 					>
 						{day}
 					</div>
@@ -180,13 +183,13 @@ export function MonthlyCalendar({
 					const { team, isOverride } = getOnCallForDay(day);
 					return (
 						<CalendarDayCell
-							key={day.toISOString()}
 							date={day}
-							team={team}
+							isCurrentMonth={isSameMonth(day, currentMonth)}
 							isOverride={isOverride}
 							isToday={isSameDay(day, today)}
-							isCurrentMonth={isSameMonth(day, currentMonth)}
+							key={day.toISOString()}
 							onClick={() => onDayClick(day)}
+							team={team}
 						/>
 					);
 				})}
