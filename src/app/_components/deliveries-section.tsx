@@ -112,7 +112,11 @@ export function DeliveriesSection({
 				{deliveriesQuery.isPending ? (
 					<div className="space-y-2">
 						{[...Array(3)].map((_, i) => (
-							<Skeleton className="h-12 w-full" key={i} />
+							<Skeleton
+								className="h-12 w-full"
+								// biome-ignore lint/suspicious/noArrayIndexKey: Loading skeleton placeholders
+								key={i}
+							/>
 						))}
 					</div>
 				) : deliveryRows.length === 0 ? (

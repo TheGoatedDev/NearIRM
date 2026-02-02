@@ -102,7 +102,11 @@ export function AlertsSection({
 						{alertsQuery.isPending ? (
 							<div className="space-y-2">
 								{[...Array(3)].map((_, i) => (
-									<Skeleton className="h-12 w-full" key={i} />
+									<Skeleton
+										className="h-12 w-full"
+										// biome-ignore lint/suspicious/noArrayIndexKey: Loading skeleton placeholders
+										key={i}
+									/>
 								))}
 							</div>
 						) : alertRows.length === 0 ? (
@@ -178,10 +182,10 @@ export function AlertsSection({
 
 					<TabsContent className="space-y-4" value="create">
 						<div className="flex flex-col items-center justify-center py-12 text-center">
-							<p className="text-muted-foreground text-lg font-medium">
+							<p className="font-medium text-lg text-muted-foreground">
 								Alerts are created via webhook integrations
 							</p>
-							<p className="text-muted-foreground text-sm mt-2">
+							<p className="mt-2 text-muted-foreground text-sm">
 								Configure Grafana or generic webhook integrations to send alerts
 								to this system.
 							</p>
