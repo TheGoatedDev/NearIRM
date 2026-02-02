@@ -1,12 +1,6 @@
 import { createEnv } from "@t3-oss/env-nextjs";
 import { z } from "zod";
 
-// Only load dotenv on server side (Node.js environment)
-if (typeof window === "undefined") {
-	// eslint-disable-next-line @typescript-eslint/no-require-imports
-	require("dotenv").config();
-}
-
 export const env = createEnv({
 	/**
 	 * Specify your server-side environment variables schema here. This way you can ensure the app

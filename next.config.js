@@ -12,6 +12,9 @@ const config = {
 	output: "standalone",
 	serverExternalPackages: ["esbuild-wasm", "@takumi-rs/core"],
 	trailingSlash: false,
+	turbopack: {
+		root: process.cwd(),
+	},
 };
 
 export default withMDX(config);
