@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
-import defaultMdxComponents from "fumadocs-ui/mdx";
 import type { BlogPosting, WithContext } from "schema-dts";
 
 import { getAllPosts, getPostBySlug } from "@/lib/blog/get-posts";
@@ -11,6 +10,7 @@ import { getAuthor } from "@/config/authors";
 import { getCategoryConfig } from "@/config/blog-categories";
 import { TableOfContents } from "../_components/table-of-contents";
 import { RelatedPosts } from "../_components/related-posts";
+import { mdxComponents } from "../_components/mdx-components";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -201,7 +201,7 @@ export default async function BlogPostPage({ params }: PageProps) {
 
             {/* MDX content with prose styling */}
             <div className="prose prose-slate dark:prose-invert max-w-none">
-              <MDX components={{ ...defaultMdxComponents }} />
+              <MDX components={mdxComponents} />
             </div>
 
             {/* Related posts section */}
