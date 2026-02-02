@@ -89,6 +89,9 @@ Recent decisions affecting current work:
 - Related posts scored by shared category count, sorted by score then date
 - OG image matches existing /api/og design with NearIRM Blog branding
 
+**Quick Task 007 Implementation Decisions:**
+- Tailwind v4 container class no longer auto-centers (requires explicit mx-auto)
+
 ### Pending Todos
 
 None yet.
@@ -98,6 +101,7 @@ None yet.
 | # | Description | Date | Commit | Directory |
 |---|-------------|------|--------|-----------|
 | 006 | Create custom blog MDX components using shadcn/ui | 2026-02-02 | 6fb05e3 | [006-create-custom-blog-mdx-components-using-](./quick/006-create-custom-blog-mdx-components-using-/) |
+| 007 | Fix header and footer content centering with mx-auto | 2026-02-02 | 50ebda8 | [007-fix-header-footer-content-centering-x-margin](./quick/007-fix-header-footer-content-centering-x-margin/) |
 
 ### Blockers/Concerns
 
@@ -114,6 +118,6 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-02-02
-Stopped at: Phase 15 complete, v1.2 milestone complete
+Stopped at: Completed quick task 007 (header/footer centering fix)
 Resume file: None
 Next: Run /gsd:complete-milestone to archive v1.2
