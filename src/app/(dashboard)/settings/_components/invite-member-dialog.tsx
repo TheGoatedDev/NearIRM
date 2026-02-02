@@ -128,16 +128,14 @@ export function InviteMemberDialog({
 							value={email}
 						/>
 						{emailError && (
-							<p className="text-sm text-destructive">{emailError}</p>
+							<p className="text-destructive text-sm">{emailError}</p>
 						)}
 					</div>
 
 					<div className="space-y-2">
 						<Label htmlFor="role">Role</Label>
 						<Select
-							onValueChange={(value) =>
-								setRole(value as "member" | "admin")
-							}
+							onValueChange={(value) => setRole(value as "member" | "admin")}
 							value={role}
 						>
 							<SelectTrigger className="w-full" id="role">

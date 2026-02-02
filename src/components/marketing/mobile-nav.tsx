@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
 import { Menu } from "lucide-react";
 import Link from "next/link";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
 	Sheet,
@@ -25,14 +25,14 @@ export function MobileNav() {
 	const [open, setOpen] = useState(false);
 
 	return (
-		<Sheet open={open} onOpenChange={setOpen}>
+		<Sheet onOpenChange={setOpen} open={open}>
 			<SheetTrigger asChild>
-				<Button variant="ghost" size="icon" className="md:hidden">
+				<Button className="md:hidden" size="icon" variant="ghost">
 					<Menu className="size-6" />
 					<span className="sr-only">Toggle menu</span>
 				</Button>
 			</SheetTrigger>
-			<SheetContent side="left" className="flex w-[300px] flex-col">
+			<SheetContent className="flex w-[300px] flex-col" side="left">
 				<SheetHeader>
 					<SheetTitle>Navigation</SheetTitle>
 				</SheetHeader>
@@ -42,8 +42,8 @@ export function MobileNav() {
 					{navLinks.map((link) => (
 						<SheetClose asChild key={link.href}>
 							<Link
-								href={link.href}
 								className="text-foreground text-lg transition-colors hover:text-purple-400"
+								href={link.href}
 							>
 								{link.label}
 							</Link>
@@ -54,7 +54,7 @@ export function MobileNav() {
 				{/* CTA Buttons */}
 				<SheetFooter className="mt-auto flex-col gap-2">
 					<SheetClose asChild>
-						<Button variant="outline" asChild className="w-full">
+						<Button asChild className="w-full" variant="outline">
 							<Link href="/login">Login</Link>
 						</Button>
 					</SheetClose>

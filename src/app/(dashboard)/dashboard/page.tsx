@@ -1,14 +1,12 @@
 "use client";
 
 import { useState } from "react";
-
-import { authClient } from "@/server/better-auth/client";
-import { api } from "@/trpc/react";
-
 import { AlertsSection } from "@/app/_components/alerts-section";
 import { DeliveriesSection } from "@/app/_components/deliveries-section";
 import { StatsCards } from "@/app/_components/stats-cards";
 import { TargetsSection } from "@/app/_components/targets-section";
+import { authClient } from "@/server/better-auth/client";
+import { api } from "@/trpc/react";
 import { OnCallWidget } from "../_components/on-call-widget";
 import { useSetPageHeader } from "../_components/page-header-context";
 
@@ -72,7 +70,7 @@ export default function DashboardPage() {
 
 			<div className="grid gap-6 lg:grid-cols-3">
 				{/* Main content - 2 columns */}
-				<div className="lg:col-span-2 space-y-6">
+				<div className="space-y-6 lg:col-span-2">
 					<div className="grid gap-6 lg:grid-cols-2">
 						<AlertsSection
 							onSelectAlert={setSelectedAlertId}

@@ -1,11 +1,11 @@
 "use client";
 
 import {
+	flexRender,
 	getCoreRowModel,
 	getSortedRowModel,
-	useReactTable,
 	type SortingState,
-	flexRender,
+	useReactTable,
 } from "@tanstack/react-table";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -17,7 +17,7 @@ import {
 	TableHeader,
 	TableRow,
 } from "@/components/ui/table";
-import { scheduleColumns, type ScheduleListItem } from "./schedule-columns";
+import { type ScheduleListItem, scheduleColumns } from "./schedule-columns";
 
 interface SchedulesTableProps {
 	data: ScheduleListItem[];
@@ -84,10 +84,7 @@ export function SchedulesTable({ data }: SchedulesTableProps) {
 										}
 										key={cell.id}
 									>
-										{flexRender(
-											cell.column.columnDef.cell,
-											cell.getContext(),
-										)}
+										{flexRender(cell.column.columnDef.cell, cell.getContext())}
 									</TableCell>
 								))}
 							</TableRow>

@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { CheckCircle, UserCheck } from "lucide-react";
+import { useState } from "react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -113,7 +113,7 @@ export function AlertActions({
 	// If resolved, show badge only
 	if (currentState === "resolved") {
 		return (
-			<Badge variant="secondary" className="gap-1.5">
+			<Badge className="gap-1.5" variant="secondary">
 				<CheckCircle className="size-3" />
 				Resolved
 			</Badge>
@@ -125,18 +125,18 @@ export function AlertActions({
 		return (
 			<>
 				<Button
-					variant="outline"
-					onClick={() => setResolveDialogOpen(true)}
 					disabled={resolveMutation.isPending}
+					onClick={() => setResolveDialogOpen(true)}
+					variant="outline"
 				>
 					<CheckCircle className="mr-2 size-4" />
 					Resolve
 				</Button>
 				<ResolveDialog
-					open={resolveDialogOpen}
+					isPending={resolveMutation.isPending}
 					onOpenChange={setResolveDialogOpen}
 					onResolve={handleResolve}
-					isPending={resolveMutation.isPending}
+					open={resolveDialogOpen}
 				/>
 			</>
 		);
@@ -146,26 +146,26 @@ export function AlertActions({
 	return (
 		<div className="flex gap-2">
 			<Button
-				variant="outline"
-				onClick={handleAcknowledge}
 				disabled={acknowledgeMutation.isPending}
+				onClick={handleAcknowledge}
+				variant="outline"
 			>
 				<UserCheck className="mr-2 size-4" />
 				{acknowledgeMutation.isPending ? "Acknowledging..." : "Acknowledge"}
 			</Button>
 			<Button
-				variant="default"
-				onClick={() => setResolveDialogOpen(true)}
 				disabled={resolveMutation.isPending}
+				onClick={() => setResolveDialogOpen(true)}
+				variant="default"
 			>
 				<CheckCircle className="mr-2 size-4" />
 				Resolve
 			</Button>
 			<ResolveDialog
-				open={resolveDialogOpen}
+				isPending={resolveMutation.isPending}
 				onOpenChange={setResolveDialogOpen}
 				onResolve={handleResolve}
-				isPending={resolveMutation.isPending}
+				open={resolveDialogOpen}
 			/>
 		</div>
 	);

@@ -1,11 +1,11 @@
 "use client";
 
 import {
+	flexRender,
 	getCoreRowModel,
 	getSortedRowModel,
-	useReactTable,
 	type SortingState,
-	flexRender,
+	useReactTable,
 } from "@tanstack/react-table";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -17,7 +17,7 @@ import {
 	TableHeader,
 	TableRow,
 } from "@/components/ui/table";
-import { teamColumns, type TeamListItem } from "./team-columns";
+import { type TeamListItem, teamColumns } from "./team-columns";
 
 interface TeamsTableProps {
 	data: TeamListItem[];
@@ -84,10 +84,7 @@ export function TeamsTable({ data }: TeamsTableProps) {
 										}
 										key={cell.id}
 									>
-										{flexRender(
-											cell.column.columnDef.cell,
-											cell.getContext(),
-										)}
+										{flexRender(cell.column.columnDef.cell, cell.getContext())}
 									</TableCell>
 								))}
 							</TableRow>

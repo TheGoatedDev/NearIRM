@@ -28,7 +28,8 @@ export function PolicyDetailContent({
 			policyId: policyId ?? "",
 		},
 		{
-			enabled: mode === "edit" && Boolean(activeOrganization?.id) && Boolean(policyId),
+			enabled:
+				mode === "edit" && Boolean(activeOrganization?.id) && Boolean(policyId),
 		},
 	);
 
@@ -68,8 +69,8 @@ export function PolicyDetailContent({
 		return (
 			<div className="flex flex-1 items-center justify-center">
 				<div className="text-center">
-					<h2 className="text-xl font-semibold">No organization selected</h2>
-					<p className="text-muted-foreground mt-2">
+					<h2 className="font-semibold text-xl">No organization selected</h2>
+					<p className="mt-2 text-muted-foreground">
 						Please select an organization from the sidebar.
 					</p>
 				</div>
@@ -92,8 +93,8 @@ export function PolicyDetailContent({
 		return (
 			<div className="flex flex-1 items-center justify-center">
 				<div className="text-center">
-					<h2 className="text-xl font-semibold">Policy not found</h2>
-					<p className="text-muted-foreground mt-2 mb-4">
+					<h2 className="font-semibold text-xl">Policy not found</h2>
+					<p className="mt-2 mb-4 text-muted-foreground">
 						The policy you are looking for does not exist.
 					</p>
 					<Button asChild>
@@ -108,7 +109,7 @@ export function PolicyDetailContent({
 		<div className="flex flex-col gap-6">
 			{/* Back button */}
 			<div>
-				<Button variant="ghost" size="sm" asChild>
+				<Button asChild size="sm" variant="ghost">
 					<Link href="/dashboard/policies">
 						<ArrowLeft className="mr-2 size-4" />
 						Back to Policies

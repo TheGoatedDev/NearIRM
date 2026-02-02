@@ -1,4 +1,4 @@
-import { type Metadata } from "next";
+import type { Metadata } from "next";
 import { PoliciesPageContent } from "./_components/policies-page-content";
 
 export const metadata: Metadata = {

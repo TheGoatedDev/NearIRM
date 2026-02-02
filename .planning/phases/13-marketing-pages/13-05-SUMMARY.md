@@ -103,7 +103,7 @@ For Cloudflare Turnstile spam protection:
 
 1. Go to Cloudflare Dashboard -> Turnstile -> Add Site
 2. Choose "Managed" challenge type
-3. Add localhost and production domain (nearirm.com)
+3. Add localhost and production domain (irm.nearlunar.com)
 4. Copy Site Key and Secret Key
 5. Add to environment:
    - `TURNSTILE_SECRET_KEY` - Secret key from dashboard

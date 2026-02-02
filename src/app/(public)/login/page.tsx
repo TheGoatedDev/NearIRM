@@ -5,7 +5,8 @@ import { LoginForm } from "./_components/login-form";
 
 export const metadata: Metadata = {
 	title: "Login",
-	description: "Sign in to your NearIRM account to manage alerts and incident response.",
+	description:
+		"Sign in to your NearIRM account to manage alerts and incident response.",
 	alternates: {
 		canonical: "/login",
 	},
@@ -41,7 +42,8 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
 		const returnUrl = params.redirect || "/dashboard";
 
 		// Security: validate return URL is internal
-		const isInternalUrl = returnUrl.startsWith("/") && !returnUrl.startsWith("//");
+		const isInternalUrl =
+			returnUrl.startsWith("/") && !returnUrl.startsWith("//");
 		redirect(isInternalUrl ? returnUrl : "/dashboard");
 	}
 

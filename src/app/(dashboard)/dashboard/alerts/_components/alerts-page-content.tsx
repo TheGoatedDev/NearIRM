@@ -36,7 +36,10 @@ export function AlertsPageContent() {
 
 	// Set page header
 	useSetPageHeader({
-		breadcrumbs: [{ label: "Dashboard", href: "/dashboard" }, { label: "Alerts" }],
+		breadcrumbs: [
+			{ label: "Dashboard", href: "/dashboard" },
+			{ label: "Alerts" },
+		],
 		title: "Alerts",
 	});
 

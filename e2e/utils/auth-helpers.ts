@@ -45,7 +45,10 @@ export async function getVerificationToken(
 			// Email verification: identifier = "email-verification:" + token, value = email
 			// Search by value (email) and extract token from identifier
 			records = await db
-				.select({ identifier: verification.identifier, value: verification.value })
+				.select({
+					identifier: verification.identifier,
+					value: verification.value,
+				})
 				.from(verification)
 				.where(
 					and(
@@ -71,7 +74,10 @@ export async function getVerificationToken(
 			if (users.length === 0) return null;
 
 			records = await db
-				.select({ identifier: verification.identifier, value: verification.value })
+				.select({
+					identifier: verification.identifier,
+					value: verification.value,
+				})
 				.from(verification)
 				.where(
 					and(
@@ -90,7 +96,10 @@ export async function getVerificationToken(
 			// Magic link: identifier is the token, value is JSON with email
 			// We need to find records where value contains the email
 			const allRecords = await db
-				.select({ identifier: verification.identifier, value: verification.value })
+				.select({
+					identifier: verification.identifier,
+					value: verification.value,
+				})
 				.from(verification)
 				.where(gt(verification.expiresAt, new Date()))
 				.orderBy(desc(verification.createdAt))
@@ -113,7 +122,10 @@ export async function getVerificationToken(
 		default:
 			// Fallback: try value = email pattern
 			records = await db
-				.select({ identifier: verification.identifier, value: verification.value })
+				.select({
+					identifier: verification.identifier,
+					value: verification.value,
+				})
 				.from(verification)
 				.where(
 					and(

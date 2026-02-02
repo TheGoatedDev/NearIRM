@@ -16,42 +16,42 @@ import type { BlogPost } from "./get-posts";
  * @returns Array of related posts
  */
 export function getRelatedPosts(
-  currentSlug: string,
-  allPosts: BlogPost[],
-  limit = 3
+	currentSlug: string,
+	allPosts: BlogPost[],
+	limit = 3,
 ): BlogPost[] {
-  // Find the current post to get its categories
-  const currentPost = allPosts.find((post) => post.slug === currentSlug);
-  if (!currentPost) {
-    return [];
-  }
+	// Find the current post to get its categories
+	const currentPost = allPosts.find((post) => post.slug === currentSlug);
+	if (!currentPost) {
+		return [];
+	}
 
-  const currentCategories = new Set(currentPost.categories);
+	const currentCategories = new Set(currentPost.categories);
 
-  // Score candidates by shared categories
-  const scoredPosts = allPosts
-    .filter((post) => post.slug !== currentSlug && post.published)
-    .map((post) => {
-      // Count shared categories
-      const sharedCount = post.categories.filter((cat) =>
-        currentCategories.has(cat)
-      ).length;
+	// Score candidates by shared categories
+	const scoredPosts = allPosts
+		.filter((post) => post.slug !== currentSlug && post.published)
+		.map((post) => {
+			// Count shared categories
+			const sharedCount = post.categories.filter((cat) =>
+				currentCategories.has(cat),
+			).length;
 
-      return {
-        post,
-        score: sharedCount,
-      };
-    })
-    // Only include posts with at least one shared category
-    .filter((item) => item.score > 0)
-    // Sort by score (desc), then by date (desc)
-    .sort((a, b) => {
-      if (b.score !== a.score) {
-        return b.score - a.score;
-      }
-      return b.post.date.getTime() - a.post.date.getTime();
-    });
+			return {
+				post,
+				score: sharedCount,
+			};
+		})
+		// Only include posts with at least one shared category
+		.filter((item) => item.score > 0)
+		// Sort by score (desc), then by date (desc)
+		.sort((a, b) => {
+			if (b.score !== a.score) {
+				return b.score - a.score;
+			}
+			return b.post.date.getTime() - a.post.date.getTime();
+		});
 
-  // Return top `limit` posts
-  return scoredPosts.slice(0, limit).map((item) => item.post);
+	// Return top `limit` posts
+	return scoredPosts.slice(0, limit).map((item) => item.post);
 }

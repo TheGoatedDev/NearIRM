@@ -1,4 +1,4 @@
-import { sendTextMessage, isWhatsAppConfigured } from "./client";
+import { isWhatsAppConfigured, sendTextMessage } from "./client";
 
 interface AlertNotificationParams {
 	to: string;

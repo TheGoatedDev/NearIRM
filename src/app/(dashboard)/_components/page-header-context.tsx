@@ -2,11 +2,11 @@
 
 import {
 	createContext,
-	useContext,
-	useState,
-	useCallback,
-	useEffect,
 	type ReactNode,
+	useCallback,
+	useContext,
+	useEffect,
+	useState,
 } from "react";
 
 interface Breadcrumb {
@@ -58,5 +58,5 @@ export function useSetPageHeader(header: Omit<PageHeaderState, "actions">) {
 
 	useEffect(() => {
 		setHeader(header);
-	}, [header.title, JSON.stringify(header.breadcrumbs), setHeader]);
+	}, [header.title, setHeader, header]);
 }

@@ -42,7 +42,7 @@ export function SeverityBadge({ severity }: SeverityBadgeProps) {
 	const Icon = config.icon;
 
 	return (
-		<Badge variant={config.variant} className="gap-1">
+		<Badge className="gap-1" variant={config.variant}>
 			<Icon className="size-3" />
 			{config.label}
 		</Badge>

@@ -14,23 +14,19 @@ export function PricingToggle() {
 		<div className="space-y-8">
 			{/* Toggle */}
 			<div className="flex items-center justify-center gap-4">
-				<span
-					className={!isAnnual ? "font-semibold" : "text-muted-foreground"}
-				>
+				<span className={!isAnnual ? "font-semibold" : "text-muted-foreground"}>
 					Monthly
 				</span>
 				<Switch
+					aria-label="Toggle billing period"
 					checked={isAnnual}
 					onCheckedChange={setIsAnnual}
-					aria-label="Toggle billing period"
 				/>
-				<span
-					className={isAnnual ? "font-semibold" : "text-muted-foreground"}
-				>
+				<span className={isAnnual ? "font-semibold" : "text-muted-foreground"}>
 					Annual
 				</span>
 				{isAnnual && (
-					<span className="text-sm bg-green-500/10 text-green-600 px-2 py-1 rounded-full font-medium">
+					<span className="rounded-full bg-green-500/10 px-2 py-1 font-medium text-green-600 text-sm">
 						Save {PRICING.savings}%
 					</span>
 				)}
@@ -39,11 +35,13 @@ export function PricingToggle() {
 			{/* Price display with smooth transition */}
 			<div className="text-center">
 				<div className="transition-all duration-300">
-					<span className="text-6xl font-bold">${displayPrice}</span>
-					<span className="text-2xl text-muted-foreground">/{billingPeriod}</span>
+					<span className="font-bold text-6xl">${displayPrice}</span>
+					<span className="text-2xl text-muted-foreground">
+						/{billingPeriod}
+					</span>
 				</div>
 				{isAnnual && (
-					<p className="text-sm text-muted-foreground mt-2">
+					<p className="mt-2 text-muted-foreground text-sm">
 						${PRICING.monthly}/month billed annually
 					</p>
 				)}

@@ -1,7 +1,7 @@
+import { and, eq } from "drizzle-orm";
+import { isWhatsAppConfigured } from "@/lib/whatsapp";
 import { db } from "@/server/db";
 import { userNotificationPreferences } from "@/server/db/schema/preferences";
-import { isWhatsAppConfigured } from "@/lib/whatsapp";
-import { eq, and } from "drizzle-orm";
 
 type NotificationChannel = "push" | "whatsapp_message" | "whatsapp_call";
 type NotificationSeverity = "standard" | "important" | "critical";

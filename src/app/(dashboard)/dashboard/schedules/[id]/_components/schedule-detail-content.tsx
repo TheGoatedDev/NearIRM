@@ -1,21 +1,17 @@
 "use client";
 
+import { addMonths, format, subMonths } from "date-fns";
 import { ChevronLeft, ChevronRight, Settings } from "lucide-react";
 import Link from "next/link";
-import { useState, useEffect } from "react";
-import {
-	addMonths,
-	subMonths,
-	format,
-} from "date-fns";
+import { useEffect, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { authClient } from "@/server/better-auth/client";
 import { api } from "@/trpc/react";
 import { usePageHeader } from "../../../../_components/page-header-context";
-import { MonthlyCalendar } from "./monthly-calendar";
 import { DayDetailPanel } from "./day-detail-panel";
+import { MonthlyCalendar } from "./monthly-calendar";
 import { OverrideFormDialog } from "./override-form-dialog";
 
 interface ScheduleDetailContentProps {
@@ -104,8 +100,8 @@ export function ScheduleDetailContent({
 		return (
 			<div className="flex flex-1 items-center justify-center">
 				<div className="text-center">
-					<h2 className="text-xl font-semibold">No organization selected</h2>
-					<p className="text-muted-foreground mt-2">
+					<h2 className="font-semibold text-xl">No organization selected</h2>
+					<p className="mt-2 text-muted-foreground">
 						Please select an organization from the sidebar.
 					</p>
 				</div>
@@ -126,8 +122,8 @@ export function ScheduleDetailContent({
 		return (
 			<div className="flex flex-1 items-center justify-center">
 				<div className="text-center">
-					<h2 className="text-xl font-semibold">Schedule not found</h2>
-					<p className="text-muted-foreground mt-2 mb-4">
+					<h2 className="font-semibold text-xl">Schedule not found</h2>
+					<p className="mt-2 mb-4 text-muted-foreground">
 						The schedule you are looking for does not exist.
 					</p>
 					<Button asChild>
@@ -160,13 +156,13 @@ export function ScheduleDetailContent({
 							</Badge>
 						</div>
 						{schedule.description && (
-							<p className="text-muted-foreground text-sm mt-1">
+							<p className="mt-1 text-muted-foreground text-sm">
 								{schedule.description}
 							</p>
 						)}
 					</div>
 				</div>
-				<Button variant="outline" size="sm">
+				<Button size="sm" variant="outline">
 					<Settings className="mr-2 size-4" />
 					Edit Settings
 				</Button>
@@ -176,24 +172,24 @@ export function ScheduleDetailContent({
 			<div className="space-y-4">
 				{/* Month navigation */}
 				<div className="flex items-center justify-between">
-					<Button variant="outline" size="sm" onClick={handlePreviousMonth}>
+					<Button onClick={handlePreviousMonth} size="sm" variant="outline">
 						<ChevronLeft className="size-4" />
 					</Button>
-					<h2 className="text-lg font-semibold">
+					<h2 className="font-semibold text-lg">
 						{format(currentMonth, "MMMM yyyy")}
 					</h2>
-					<Button variant="outline" size="sm" onClick={handleNextMonth}>
+					<Button onClick={handleNextMonth} size="sm" variant="outline">
 						<ChevronRight className="size-4" />
 					</Button>
 				</div>
 
 				{/* Monthly calendar */}
 				<MonthlyCalendar
-					schedule={schedule}
-					overrides={overrides ?? []}
 					currentMonth={currentMonth}
-					userTimezone={schedule.timezone}
 					onDayClick={handleDayClick}
+					overrides={overrides ?? []}
+					schedule={schedule}
+					userTimezone={schedule.timezone}
 				/>
 			</div>
 
@@ -201,21 +197,21 @@ export function ScheduleDetailContent({
 			{selectedDay && (
 				<DayDetailPanel
 					date={selectedDay}
-					schedule={schedule}
-					overrides={overrides ?? []}
-					userTimezone={schedule.timezone}
 					onClose={handleClosePanel}
 					onCreateOverride={handleCreateOverride}
+					overrides={overrides ?? []}
+					schedule={schedule}
+					userTimezone={schedule.timezone}
 				/>
 			)}
 
 			{/* Override creation dialog */}
 			<OverrideFormDialog
-				open={overrideDialogOpen}
-				onOpenChange={setOverrideDialogOpen}
-				scheduleId={scheduleId}
-				organizationId={activeOrganization.id}
 				defaultDate={selectedDay ?? new Date()}
+				onOpenChange={setOverrideDialogOpen}
+				open={overrideDialogOpen}
+				organizationId={activeOrganization.id}
+				scheduleId={scheduleId}
 				teams={teams}
 			/>
 		</div>

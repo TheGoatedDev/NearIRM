@@ -1,20 +1,20 @@
 import { createId } from "@paralleldrive/cuid2";
 import { TRPCError } from "@trpc/server";
-import { eq, and, desc, sql, gte, lte } from "drizzle-orm";
+import { and, desc, eq, gte, lte, sql } from "drizzle-orm";
 import { z } from "zod";
 import {
 	orgGuard,
 	orgGuardWithSubscription,
 } from "@/server/api/routers/org-guard";
 import { createTRPCRouter } from "@/server/api/trpc";
+import { member } from "@/server/db/schema/better-auth";
 import {
 	notificationPolicies,
 	policyEscalationSteps,
 	suppressionWindows,
 } from "@/server/db/schema/policies";
-import { teams } from "@/server/db/schema/teams";
 import { schedules } from "@/server/db/schema/schedules";
-import { member } from "@/server/db/schema/better-auth";
+import { teams } from "@/server/db/schema/teams";
 
 // ============================================================================
 // Validation Schemas
@@ -27,7 +27,9 @@ const labelMatcherSchema = z.object({
 });
 
 const matchingRulesSchema = z.object({
-	severity: z.array(z.enum(["critical", "high", "medium", "low", "info"])).optional(),
+	severity: z
+		.array(z.enum(["critical", "high", "medium", "low", "info"]))
+		.optional(),
 	sources: z.array(z.string()).optional(),
 	labels: z.array(labelMatcherSchema).optional(),
 });
@@ -38,7 +40,9 @@ const escalationStepSchema = z.object({
 	targetScheduleId: z.string().optional(),
 	targetUserId: z.string().optional(),
 	timeoutMinutes: z.number().int().min(1).max(1440), // 1 min to 24 hours
-	notificationTier: z.enum(["standard", "important", "critical"]).default("standard"),
+	notificationTier: z
+		.enum(["standard", "important", "critical"])
+		.default("standard"),
 });
 
 // ============================================================================
@@ -318,13 +322,18 @@ export const policiesRouter = createTRPCRouter({
 			await ctx.db.transaction(async (tx) => {
 				// Load all org policies ordered by position
 				const allPolicies = await tx
-					.select({ id: notificationPolicies.id, isDefault: notificationPolicies.isDefault })
+					.select({
+						id: notificationPolicies.id,
+						isDefault: notificationPolicies.isDefault,
+					})
 					.from(notificationPolicies)
 					.where(eq(notificationPolicies.organizationId, input.organizationId))
 					.orderBy(notificationPolicies.position);
 
 				// Remove target policy from list
-				const targetIndex = allPolicies.findIndex((p) => p.id === input.policyId);
+				const targetIndex = allPolicies.findIndex(
+					(p) => p.id === input.policyId,
+				);
 				if (targetIndex === -1) {
 					throw new TRPCError({ code: "NOT_FOUND" });
 				}
@@ -401,12 +410,14 @@ export const policiesRouter = createTRPCRouter({
 		)
 		.mutation(async ({ ctx, input }) => {
 			// Check if default policy already exists
-			const existingDefault = await ctx.db.query.notificationPolicies.findFirst({
-				where: and(
-					eq(notificationPolicies.organizationId, input.organizationId),
-					eq(notificationPolicies.isDefault, true),
-				),
-			});
+			const existingDefault = await ctx.db.query.notificationPolicies.findFirst(
+				{
+					where: and(
+						eq(notificationPolicies.organizationId, input.organizationId),
+						eq(notificationPolicies.isDefault, true),
+					),
+				},
+			);
 
 			if (existingDefault) {
 				throw new TRPCError({
@@ -423,7 +434,8 @@ export const policiesRouter = createTRPCRouter({
 					id: policyId,
 					organizationId: input.organizationId,
 					name: "Default Policy (catch-all)",
-					description: "This policy matches all alerts that don't match other policies",
+					description:
+						"This policy matches all alerts that don't match other policies",
 					position: 999999,
 					isActive: true,
 					isDefault: true,

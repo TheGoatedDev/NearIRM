@@ -102,8 +102,8 @@ export function MemberList({
 
 					return (
 						<li
-							key={member.id}
 							className="flex items-center justify-between py-4 first:pt-0 last:pb-0"
+							key={member.id}
 						>
 							<div className="flex items-center gap-3">
 								<Avatar>
@@ -119,7 +119,7 @@ export function MemberList({
 								</Avatar>
 								<div>
 									<p className="font-medium">{member.user.name}</p>
-									<p className="text-sm text-muted-foreground">
+									<p className="text-muted-foreground text-sm">
 										{member.user.email}
 									</p>
 								</div>
@@ -160,8 +160,8 @@ export function MemberList({
 					<AlertDialogHeader>
 						<AlertDialogTitle>Remove Member</AlertDialogTitle>
 						<AlertDialogDescription>
-							Remove {memberToDelete?.user.name} from this organization?
-							They will lose access immediately.
+							Remove {memberToDelete?.user.name} from this organization? They
+							will lose access immediately.
 						</AlertDialogDescription>
 					</AlertDialogHeader>
 					<AlertDialogFooter>

@@ -6,6 +6,8 @@
  */
 
 import { eq } from "drizzle-orm";
+import { env } from "@/env";
+import { generateAckToken } from "@/server/alerts/tokens";
 import { db } from "@/server/db";
 import { alerts } from "@/server/db/schema/alerts";
 import { user } from "@/server/db/schema/better-auth";
@@ -16,8 +18,6 @@ import {
 	sendSlackWebhook,
 	sendWebPush,
 } from "./senders";
-import { generateAckToken } from "@/server/alerts/tokens";
-import { env } from "@/env";
 
 interface SendNotificationParams {
 	alertId: string;
@@ -109,7 +109,10 @@ export async function sendNotification(
 
 		// Build notification payload
 		const title = alert.alertname;
-		const body = alert.annotations?.summary ?? alert.annotations?.description ?? "Alert fired";
+		const body =
+			alert.annotations?.summary ??
+			alert.annotations?.description ??
+			"Alert fired";
 		const severity = alert.severity;
 
 		let providerMessageId: string | undefined;

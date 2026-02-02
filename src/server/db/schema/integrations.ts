@@ -39,9 +39,10 @@ export const integrations = mysqlTable(
 		apiKeyHash: varchar("api_key_hash", { length: 64 }).notNull(),
 		apiKeyPrefix: varchar("api_key_prefix", { length: 8 }).notNull(),
 		isEnabled: boolean("is_enabled").default(true).notNull(),
-		severityMapping: json("severity_mapping").$type<
-			Record<string, string> | null
-		>(),
+		severityMapping: json("severity_mapping").$type<Record<
+			string,
+			string
+		> | null>(),
 		dedupWindowHours: int("dedup_window_hours").default(24).notNull(),
 		createdAt: timestamp("created_at", { fsp: 3 }).defaultNow().notNull(),
 		updatedAt: timestamp("updated_at", { fsp: 3 }).$onUpdate(

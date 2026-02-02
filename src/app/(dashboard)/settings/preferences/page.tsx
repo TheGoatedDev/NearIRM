@@ -70,9 +70,7 @@ export default function PreferencesPage() {
 		return (
 			<div className="flex flex-1 items-center justify-center">
 				<div className="text-center">
-					<h2 className="font-semibold text-xl">
-						No organization selected
-					</h2>
+					<h2 className="font-semibold text-xl">No organization selected</h2>
 					<p className="mt-2 text-muted-foreground">
 						Select an organization to manage preferences.
 					</p>
@@ -86,12 +84,9 @@ export default function PreferencesPage() {
 	return (
 		<div className="space-y-6">
 			<div>
-				<h2 className="text-lg font-semibold">
-					Notification Preferences
-				</h2>
-				<p className="text-sm text-muted-foreground">
-					Configure how you receive notifications at different
-					severity levels.
+				<h2 className="font-semibold text-lg">Notification Preferences</h2>
+				<p className="text-muted-foreground text-sm">
+					Configure how you receive notifications at different severity levels.
 				</p>
 			</div>
 
@@ -100,16 +95,15 @@ export default function PreferencesPage() {
 				<div className="flex items-center gap-3 rounded-lg border border-amber-200 bg-amber-50 p-4 dark:border-amber-900 dark:bg-amber-950/50">
 					<AlertTriangle className="size-5 text-amber-600 dark:text-amber-400" />
 					<div className="flex-1">
-						<p className="text-sm font-medium text-amber-800 dark:text-amber-200">
+						<p className="font-medium text-amber-800 text-sm dark:text-amber-200">
 							Set up WhatsApp to enable WhatsApp notifications
 						</p>
-						<p className="text-sm text-amber-700 dark:text-amber-300">
-							WhatsApp channels are disabled until you verify your
-							phone number.
+						<p className="text-amber-700 text-sm dark:text-amber-300">
+							WhatsApp channels are disabled until you verify your phone number.
 						</p>
 					</div>
 					<button
-						className="text-sm font-medium text-amber-800 underline hover:no-underline dark:text-amber-200"
+						className="font-medium text-amber-800 text-sm underline hover:no-underline dark:text-amber-200"
 						onClick={() => setWhatsAppDialogOpen(true)}
 						type="button"
 					>

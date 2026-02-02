@@ -42,7 +42,10 @@ void (async () => {
 		await smtpTransporter.verify();
 		console.log("[SMTP] Connection verified successfully");
 	} catch (error) {
-		console.error("[SMTP] Connection verification failed - emails will not work:", error);
+		console.error(
+			"[SMTP] Connection verification failed - emails will not work:",
+			error,
+		);
 	}
 })();
 
@@ -52,7 +55,9 @@ export const sendEmailSMTP = async (params: {
 	html?: string;
 	text?: string;
 }) => {
-	console.log(`[SMTP] Sending email to=${params.to} subject="${params.subject}"`);
+	console.log(
+		`[SMTP] Sending email to=${params.to} subject="${params.subject}"`,
+	);
 
 	try {
 		await smtpTransporter.sendMail({
@@ -64,7 +69,10 @@ export const sendEmailSMTP = async (params: {
 		});
 		console.log(`[SMTP] Successfully sent email to=${params.to}`);
 	} catch (error) {
-		console.error(`[SMTP] Failed to send email to=${params.to} subject="${params.subject}"`, error);
+		console.error(
+			`[SMTP] Failed to send email to=${params.to} subject="${params.subject}"`,
+			error,
+		);
 		throw error;
 	}
 };

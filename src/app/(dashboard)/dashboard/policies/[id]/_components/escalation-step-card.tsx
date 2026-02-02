@@ -24,7 +24,11 @@ interface EscalationStepCardProps {
 	onRemove: (index: number) => void;
 	teams: Array<{ id: string; name: string }>;
 	schedules: Array<{ id: string; name: string }>;
-	users: Array<{ userId: string; userName: string | null; userEmail: string | null }>;
+	users: Array<{
+		userId: string;
+		userName: string | null;
+		userEmail: string | null;
+	}>;
 	disabled?: boolean;
 }
 
@@ -84,21 +88,21 @@ export function EscalationStepCard({
 
 	return (
 		<div
-			ref={setNodeRef}
-			style={style}
 			className={cn(
 				"relative flex gap-4 rounded-lg border bg-card p-4 transition-all",
 				isDragging && "opacity-50 shadow-lg",
 			)}
+			ref={setNodeRef}
+			style={style}
 		>
 			{/* Drag handle */}
 			<button
-				type="button"
 				className={cn(
 					"flex h-8 w-6 shrink-0 cursor-grab items-center justify-center rounded text-muted-foreground transition-colors hover:bg-accent hover:text-foreground active:cursor-grabbing",
 					disabled && "cursor-not-allowed opacity-30",
 				)}
 				disabled={disabled}
+				type="button"
 				{...attributes}
 				{...listeners}
 			>
@@ -109,16 +113,16 @@ export function EscalationStepCard({
 			<div className="flex flex-1 flex-col gap-4">
 				{/* Step number badge */}
 				<div className="flex items-center justify-between">
-					<span className="inline-flex items-center rounded-md bg-primary/10 px-2 py-1 text-xs font-medium text-primary">
+					<span className="inline-flex items-center rounded-md bg-primary/10 px-2 py-1 font-medium text-primary text-xs">
 						Step {index + 1}
 					</span>
 					<Button
+						className="size-8 text-muted-foreground hover:text-destructive"
+						disabled={disabled}
+						onClick={() => onRemove(index)}
+						size="icon"
 						type="button"
 						variant="ghost"
-						size="icon"
-						className="size-8 text-muted-foreground hover:text-destructive"
-						onClick={() => onRemove(index)}
-						disabled={disabled}
 					>
 						<X className="size-4" />
 						<span className="sr-only">Remove step</span>
@@ -131,11 +135,11 @@ export function EscalationStepCard({
 					<div className="space-y-2">
 						<Label htmlFor={`${id}-target-type`}>Notify</Label>
 						<Select
-							value={step.targetType}
+							disabled={disabled}
 							onValueChange={(value) =>
 								handleFieldChange("targetType", value as StepData["targetType"])
 							}
-							disabled={disabled}
+							value={step.targetType}
 						>
 							<SelectTrigger id={`${id}-target-type`}>
 								<SelectValue placeholder="Select type" />
@@ -158,9 +162,9 @@ export function EscalationStepCard({
 									: "User"}
 						</Label>
 						<Select
-							value={step.targetId}
-							onValueChange={(value) => handleFieldChange("targetId", value)}
 							disabled={disabled}
+							onValueChange={(value) => handleFieldChange("targetId", value)}
+							value={step.targetId}
 						>
 							<SelectTrigger id={`${id}-target`}>
 								<SelectValue placeholder={`Select ${step.targetType}`} />
@@ -173,7 +177,7 @@ export function EscalationStepCard({
 										</SelectItem>
 									))
 								) : (
-									<SelectItem value="none" disabled>
+									<SelectItem disabled value="none">
 										No {step.targetType}s available
 									</SelectItem>
 								)}
@@ -186,19 +190,22 @@ export function EscalationStepCard({
 						<Label htmlFor={`${id}-timeout`}>Timeout (minutes)</Label>
 						<div className="flex items-center gap-2">
 							<Input
-								id={`${id}-timeout`}
-								type="number"
-								min={1}
-								max={1440}
-								value={step.timeoutMinutes}
-								onChange={(e) =>
-									handleFieldChange("timeoutMinutes", Number(e.target.value) || 15)
-								}
-								disabled={disabled}
 								className="w-full"
+								disabled={disabled}
+								id={`${id}-timeout`}
+								max={1440}
+								min={1}
+								onChange={(e) =>
+									handleFieldChange(
+										"timeoutMinutes",
+										Number(e.target.value) || 15,
+									)
+								}
+								type="number"
+								value={step.timeoutMinutes}
 							/>
 						</div>
-						<p className="text-xs text-muted-foreground">
+						<p className="text-muted-foreground text-xs">
 							Escalate to next step if not acknowledged within this time
 						</p>
 					</div>
@@ -207,14 +214,14 @@ export function EscalationStepCard({
 					<div className="space-y-2">
 						<Label htmlFor={`${id}-tier`}>Notification Tier</Label>
 						<Select
-							value={step.notificationTier}
+							disabled={disabled}
 							onValueChange={(value) =>
 								handleFieldChange(
 									"notificationTier",
 									value as StepData["notificationTier"],
 								)
 							}
-							disabled={disabled}
+							value={step.notificationTier}
 						>
 							<SelectTrigger id={`${id}-tier`}>
 								<SelectValue placeholder="Select tier" />
@@ -225,7 +232,7 @@ export function EscalationStepCard({
 								<SelectItem value="critical">Critical</SelectItem>
 							</SelectContent>
 						</Select>
-						<p className="text-xs text-muted-foreground">
+						<p className="text-muted-foreground text-xs">
 							Higher tiers use more urgent notification channels
 						</p>
 					</div>

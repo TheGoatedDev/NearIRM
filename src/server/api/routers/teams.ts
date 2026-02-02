@@ -1,6 +1,6 @@
 import { createId } from "@paralleldrive/cuid2";
 import { TRPCError } from "@trpc/server";
-import { eq, and, desc, sql } from "drizzle-orm";
+import { and, desc, eq, sql } from "drizzle-orm";
 import { z } from "zod";
 import {
 	orgGuard,
@@ -8,9 +8,9 @@ import {
 	requireOrgMember,
 } from "@/server/api/routers/org-guard";
 import { createTRPCRouter } from "@/server/api/trpc";
-import { teams, teamMembers, teamAuditLog } from "@/server/db/schema/teams";
+import type { db } from "@/server/db";
 import { member, user } from "@/server/db/schema/better-auth";
-import { db } from "@/server/db";
+import { teamAuditLog, teamMembers, teams } from "@/server/db/schema/teams";
 
 // Validation schemas
 const teamNameSchema = z.string().min(3).max(100);
@@ -338,12 +338,7 @@ export const teamsRouter = createTRPCRouter({
 					.where(eq(teams.id, input.teamId));
 
 				// Create audit log entry
-				await createAuditEntry(
-					tx,
-					input.teamId,
-					"team_archived",
-					ctx.user.id,
-				);
+				await createAuditEntry(tx, input.teamId, "team_archived", ctx.user.id);
 			});
 		}),
 
@@ -530,10 +525,7 @@ export const teamsRouter = createTRPCRouter({
 			}
 
 			// If demoting from admin, verify not last admin
-			if (
-				currentMember.role === "admin" &&
-				input.newRole === "member"
-			) {
+			if (currentMember.role === "admin" && input.newRole === "member") {
 				const adminCount = await ctx.db
 					.select({ count: sql<number>`count(*)` })
 					.from(teamMembers)
@@ -547,8 +539,7 @@ export const teamsRouter = createTRPCRouter({
 				if (adminCount[0]?.count === 1) {
 					throw new TRPCError({
 						code: "BAD_REQUEST",
-						message:
-							"Cannot demote the last admin. Add another admin first.",
+						message: "Cannot demote the last admin. Add another admin first.",
 					});
 				}
 			}

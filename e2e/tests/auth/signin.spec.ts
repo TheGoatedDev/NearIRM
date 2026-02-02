@@ -114,8 +114,12 @@ test.describe("Signin Flow", () => {
 		// Better Auth either redirects or shows an error message
 		// Wait for either redirect or error to appear
 		await Promise.race([
-			page.waitForURL("**/auth/verify-email**", { timeout: 5000 }).catch(() => null),
-			page.waitForSelector(authSelectors.errorMessage, { timeout: 5000 }).catch(() => null),
+			page
+				.waitForURL("**/auth/verify-email**", { timeout: 5000 })
+				.catch(() => null),
+			page
+				.waitForSelector(authSelectors.errorMessage, { timeout: 5000 })
+				.catch(() => null),
 		]);
 
 		const url = page.url();
@@ -125,8 +129,9 @@ test.describe("Signin Flow", () => {
 		let hasVerifyError = false;
 		const errorElement = page.locator(authSelectors.errorMessage);
 		if (await errorElement.isVisible().catch(() => false)) {
-			const errorText = await errorElement.textContent() ?? "";
-			hasVerifyError = errorText.toLowerCase().includes("verify") ||
+			const errorText = (await errorElement.textContent()) ?? "";
+			hasVerifyError =
+				errorText.toLowerCase().includes("verify") ||
 				errorText.toLowerCase().includes("verified") ||
 				errorText.toLowerCase().includes("email not verified");
 		}

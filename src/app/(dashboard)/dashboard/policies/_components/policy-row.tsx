@@ -41,22 +41,23 @@ export function PolicyRow({
 
 	return (
 		<div
-			ref={setNodeRef}
-			style={style}
 			className={cn(
 				"group relative flex items-center gap-3 rounded-lg border bg-card p-4 transition-colors hover:bg-accent/50",
 				isDragging && "opacity-50 shadow-lg",
-				isDefault && "border-dashed"
+				isDefault && "border-dashed",
 			)}
+			ref={setNodeRef}
+			style={style}
 		>
 			{/* Drag handle */}
 			<button
-				type="button"
 				className={cn(
 					"flex size-8 shrink-0 cursor-grab items-center justify-center rounded text-muted-foreground transition-colors hover:bg-accent hover:text-foreground active:cursor-grabbing",
-					isDefault && "cursor-not-allowed opacity-30 hover:bg-transparent hover:text-muted-foreground"
+					isDefault &&
+						"cursor-not-allowed opacity-30 hover:bg-transparent hover:text-muted-foreground",
 				)}
 				disabled={isDefault}
+				type="button"
 				{...attributes}
 				{...listeners}
 			>
@@ -65,15 +66,15 @@ export function PolicyRow({
 
 			{/* Policy info - clickable to detail page */}
 			<Link
-				href={`/dashboard/policies/${id}`}
 				className="flex flex-1 items-center gap-4"
+				href={`/dashboard/policies/${id}`}
 			>
 				{/* Name and badges */}
 				<div className="flex flex-1 flex-col gap-1">
 					<div className="flex items-center gap-2">
 						<span className="font-medium">{name}</span>
 						{isDefault && (
-							<Badge variant="outline" className="text-xs">
+							<Badge className="text-xs" variant="outline">
 								<Shield className="mr-1 size-3" />
 								Default
 							</Badge>
@@ -83,17 +84,17 @@ export function PolicyRow({
 
 				{/* Status badge */}
 				<Badge
-					variant={isActive ? "default" : "secondary"}
 					className={cn(
 						"shrink-0",
-						isActive && "bg-green-500/10 text-green-600 hover:bg-green-500/20"
+						isActive && "bg-green-500/10 text-green-600 hover:bg-green-500/20",
 					)}
+					variant={isActive ? "default" : "secondary"}
 				>
 					{isActive ? "Active" : "Inactive"}
 				</Badge>
 
 				{/* Step count */}
-				<div className="flex shrink-0 items-center gap-1 text-sm text-muted-foreground">
+				<div className="flex shrink-0 items-center gap-1 text-muted-foreground text-sm">
 					<Workflow className="size-4" />
 					<span>
 						{stepCount} {stepCount === 1 ? "step" : "steps"}

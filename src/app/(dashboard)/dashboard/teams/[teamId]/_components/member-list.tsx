@@ -3,15 +3,6 @@
 import { Trash2 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Button } from "@/components/ui/button";
-import {
-	Select,
-	SelectContent,
-	SelectItem,
-	SelectTrigger,
-	SelectValue,
-} from "@/components/ui/select";
 import {
 	AlertDialog,
 	AlertDialogAction,
@@ -22,6 +13,15 @@ import {
 	AlertDialogHeader,
 	AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
+import {
+	Select,
+	SelectContent,
+	SelectItem,
+	SelectTrigger,
+	SelectValue,
+} from "@/components/ui/select";
 import { api } from "@/trpc/react";
 
 interface Member {
@@ -105,12 +105,12 @@ export function MemberList({
 			<div className="space-y-2">
 				{members.map((member) => (
 					<div
-						key={member.id}
 						className="flex items-center justify-between rounded-lg border p-4"
+						key={member.id}
 					>
 						<div className="flex items-center gap-3">
 							<Avatar>
-								<AvatarImage src={""} alt={member.userName ?? ""} />
+								<AvatarImage alt={member.userName ?? ""} src={""} />
 								<AvatarFallback>
 									{member.userName?.charAt(0).toUpperCase() ?? "?"}
 								</AvatarFallback>
@@ -132,11 +132,11 @@ export function MemberList({
 						</div>
 						<div className="flex items-center gap-2">
 							<Select
-								value={member.role}
+								disabled={updateRoleMutation.isPending}
 								onValueChange={(value) =>
 									handleRoleChange(member.userId, value)
 								}
-								disabled={updateRoleMutation.isPending}
+								value={member.role}
 							>
 								<SelectTrigger className="w-32">
 									<SelectValue />
@@ -147,10 +147,10 @@ export function MemberList({
 								</SelectContent>
 							</Select>
 							<Button
-								variant="ghost"
-								size="icon"
-								onClick={() => setMemberToRemove(member)}
 								disabled={removeMemberMutation.isPending}
+								onClick={() => setMemberToRemove(member)}
+								size="icon"
+								variant="ghost"
 							>
 								<Trash2 className="size-4 text-destructive" />
 							</Button>
@@ -161,27 +161,25 @@ export function MemberList({
 
 			{/* Remove member confirmation dialog */}
 			<AlertDialog
-				open={Boolean(memberToRemove)}
 				onOpenChange={(open) => {
 					if (!open) setMemberToRemove(null);
 				}}
+				open={Boolean(memberToRemove)}
 			>
 				<AlertDialogContent>
 					<AlertDialogHeader>
 						<AlertDialogTitle>Remove team member</AlertDialogTitle>
 						<AlertDialogDescription>
 							Are you sure you want to remove{" "}
-							<span className="font-semibold">
-								{memberToRemove?.userName}
-							</span>{" "}
+							<span className="font-semibold">{memberToRemove?.userName}</span>{" "}
 							from this team? They will lose access to team resources.
 						</AlertDialogDescription>
 					</AlertDialogHeader>
 					<AlertDialogFooter>
 						<AlertDialogCancel>Cancel</AlertDialogCancel>
 						<AlertDialogAction
-							onClick={handleRemoveMember}
 							className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+							onClick={handleRemoveMember}
 						>
 							Remove
 						</AlertDialogAction>

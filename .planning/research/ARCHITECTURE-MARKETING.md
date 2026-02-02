@@ -323,7 +323,7 @@ export function useMDXComponents(components: MDXComponents): MDXComponents {
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://nearirm.com'),
+  metadataBase: new URL('https://irm.nearlunar.com'),
   title: {
     default: 'NearIRM - Incident Response Management',
     template: '%s | NearIRM',
@@ -332,7 +332,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     locale: 'en_US',
-    url: 'https://nearirm.com',
+    url: 'https://irm.nearlunar.com',
     siteName: 'NearIRM',
     images: [{ url: '/og-image.png', width: 1200, height: 630 }],
   },
@@ -407,7 +407,7 @@ import { allPosts, allDocs } from 'contentlayer/generated';
 import type { MetadataRoute } from 'next';
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = 'https://nearirm.com';
+  const baseUrl = 'https://irm.nearlunar.com';
 
   // Static marketing pages
   const staticPages = [
@@ -453,7 +453,7 @@ export default function robots(): MetadataRoute.Robots {
         disallow: ['/api/', '/dashboard/', '/auth/', '/_next/'],
       },
     ],
-    sitemap: 'https://nearirm.com/sitemap.xml',
+    sitemap: 'https://irm.nearlunar.com/sitemap.xml',
   };
 }
 ```

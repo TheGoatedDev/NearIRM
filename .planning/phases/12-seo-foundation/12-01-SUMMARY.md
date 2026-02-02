@@ -18,7 +18,7 @@ decisions:
     decision: "Use @takumi-rs/image-response for OG images"
     rationale: "Native binary performance, handles serverless edge runtime"
   - id: seo-02
-    decision: "Set metadataBase to https://nearirm.com"
+    decision: "Set metadataBase to https://irm.nearlunar.com"
     rationale: "Required for relative URL resolution in all metadata"
 metrics:
   duration: 3min
@@ -40,7 +40,7 @@ metrics:
 - Set `trailingSlash: false` for consistent URL structure
 
 ### Root Layout Metadata
-- Added `metadataBase` pointing to `https://nearirm.com` for all relative URL resolution
+- Added `metadataBase` pointing to `https://irm.nearlunar.com` for all relative URL resolution
 - Configured title template `%s | NearIRM` with default `NearIRM`
 - Added default OpenGraph configuration (website type, en_US locale, siteName)
 - Added default Twitter card configuration (summary_large_image)

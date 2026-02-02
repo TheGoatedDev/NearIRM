@@ -373,7 +373,7 @@ export function CreateScheduleDialog({
 											const isSelected = selectedTeamIds.includes(team.id);
 											const orderIndex = selectedTeamIds.indexOf(team.id);
 											return (
-												<div key={team.id} className="flex items-center gap-3">
+												<div className="flex items-center gap-3" key={team.id}>
 													<Checkbox
 														checked={isSelected}
 														disabled={createSchedule.isPending}
@@ -387,7 +387,7 @@ export function CreateScheduleDialog({
 														htmlFor={`team-${team.id}`}
 													>
 														{isSelected && (
-															<span className="bg-primary text-primary-foreground flex size-5 items-center justify-center rounded-full text-xs font-medium">
+															<span className="flex size-5 items-center justify-center rounded-full bg-primary font-medium text-primary-foreground text-xs">
 																{orderIndex + 1}
 															</span>
 														)}
@@ -398,7 +398,7 @@ export function CreateScheduleDialog({
 										})}
 									</div>
 								) : (
-									<p className="text-muted-foreground py-4 text-center text-sm">
+									<p className="py-4 text-center text-muted-foreground text-sm">
 										No teams available. Create a team first.
 									</p>
 								)}

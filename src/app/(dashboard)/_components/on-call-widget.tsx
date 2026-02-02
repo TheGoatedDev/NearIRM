@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { formatDistanceToNow } from "date-fns";
+import { Calendar, Clock, Users } from "lucide-react";
 import Link from "next/link";
-import { formatDistanceToNow, addDays } from "date-fns";
-import { Clock, Users, Calendar } from "lucide-react";
+import { useEffect, useState } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -27,7 +27,7 @@ export function OnCallWidget({ organizationId }: OnCallWidgetProps) {
 	// Fetch schedules list to get primary (first active) schedule
 	const schedulesQuery = api.schedules.list.useQuery(
 		{ organizationId },
-		{ enabled: Boolean(organizationId) }
+		{ enabled: Boolean(organizationId) },
 	);
 
 	const primarySchedule = schedulesQuery.data?.[0];
@@ -35,26 +35,26 @@ export function OnCallWidget({ organizationId }: OnCallWidgetProps) {
 	// Fetch full schedule details (includes layers and teams)
 	const scheduleDetailQuery = api.schedules.get.useQuery(
 		{ organizationId, scheduleId: primarySchedule?.id ?? "" },
-		{ enabled: Boolean(primarySchedule?.id) }
+		{ enabled: Boolean(primarySchedule?.id) },
 	);
 
 	// Fetch current on-call team for primary schedule
 	const onCallQuery = api.schedules.getCurrentOnCall.useQuery(
 		{ organizationId, scheduleId: primarySchedule?.id ?? "" },
-		{ enabled: Boolean(primarySchedule?.id) }
+		{ enabled: Boolean(primarySchedule?.id) },
 	);
 
 	// Fetch team members for the current on-call team
 	const teamId = onCallQuery.data ?? "";
 	const teamMembersQuery = api.teams.getMembers.useQuery(
 		{ organizationId, teamId },
-		{ enabled: Boolean(teamId) }
+		{ enabled: Boolean(teamId) },
 	);
 
 	// Fetch team details for name
 	const teamQuery = api.teams.get.useQuery(
 		{ organizationId, teamId },
-		{ enabled: Boolean(teamId) }
+		{ enabled: Boolean(teamId) },
 	);
 
 	// Calculate countdown to next rotation
@@ -62,7 +62,7 @@ export function OnCallWidget({ organizationId }: OnCallWidgetProps) {
 		if (!scheduleDetailQuery.data?.layers?.[0]) return;
 
 		const layer = scheduleDetailQuery.data.layers[0];
-		const scheduleTimezone = scheduleDetailQuery.data.timezone;
+		const _scheduleTimezone = scheduleDetailQuery.data.timezone;
 
 		const updateCountdown = () => {
 			const now = new Date();
@@ -77,7 +77,9 @@ export function OnCallWidget({ organizationId }: OnCallWidgetProps) {
 
 			if (elapsedMs < 0) {
 				// Rotation hasn't started yet
-				setCountdown(formatDistanceToNow(rotationStartDate, { addSuffix: true }));
+				setCountdown(
+					formatDistanceToNow(rotationStartDate, { addSuffix: true }),
+				);
 				return;
 			}
 
@@ -133,11 +135,11 @@ export function OnCallWidget({ organizationId }: OnCallWidgetProps) {
 				</CardHeader>
 				<CardContent>
 					<div className="flex flex-col items-center justify-center py-4 text-center">
-						<Calendar className="size-10 text-muted-foreground mb-3" />
+						<Calendar className="mb-3 size-10 text-muted-foreground" />
 						<p className="text-muted-foreground text-sm">
 							No schedules configured
 						</p>
-						<p className="text-muted-foreground text-xs mt-1">
+						<p className="mt-1 text-muted-foreground text-xs">
 							Create a schedule to see on-call status
 						</p>
 					</div>
@@ -179,7 +181,11 @@ export function OnCallWidget({ organizationId }: OnCallWidgetProps) {
 	}
 
 	// Loading on-call data
-	if (onCallQuery.isPending || teamQuery.isPending || teamMembersQuery.isPending) {
+	if (
+		onCallQuery.isPending ||
+		teamQuery.isPending ||
+		teamMembersQuery.isPending
+	) {
 		return (
 			<Card>
 				<CardHeader>
@@ -226,7 +232,7 @@ export function OnCallWidget({ organizationId }: OnCallWidgetProps) {
 					<p className="text-muted-foreground text-sm">
 						No team currently on-call
 					</p>
-					<p className="text-muted-foreground text-xs mt-1">
+					<p className="mt-1 text-muted-foreground text-xs">
 						Configure rotation teams in the schedule
 					</p>
 				</CardContent>
@@ -254,7 +260,7 @@ export function OnCallWidget({ organizationId }: OnCallWidgetProps) {
 			</CardHeader>
 			<CardContent>
 				{/* Team name */}
-				<div className="mb-3 text-lg font-semibold">{currentTeam.name}</div>
+				<div className="mb-3 font-semibold text-lg">{currentTeam.name}</div>
 
 				{/* Team member avatars */}
 				{teamMembers.length > 0 && (
@@ -273,7 +279,7 @@ export function OnCallWidget({ organizationId }: OnCallWidgetProps) {
 							</Avatar>
 						))}
 						{teamMembers.length > 5 && (
-							<div className="flex size-8 items-center justify-center rounded-full border-2 border-background bg-muted text-xs font-medium">
+							<div className="flex size-8 items-center justify-center rounded-full border-2 border-background bg-muted font-medium text-xs">
 								+{teamMembers.length - 5}
 							</div>
 						)}

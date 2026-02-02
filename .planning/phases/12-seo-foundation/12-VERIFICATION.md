@@ -38,7 +38,7 @@ score: 6/6 must-haves verified
 | `src/app/(public)/page.tsx` | Home page with metadata and JSON-LD | VERIFIED | Has metadata export with canonical "/", openGraph.images to /api/og, Organization + SoftwareApplication JSON-LD |
 | `src/app/(public)/login/page.tsx` | Login page with SEO metadata | VERIFIED | Has metadata with canonical "/login", robots.index: false, openGraph.images |
 | `src/app/(public)/signup/page.tsx` | Signup page with SEO metadata | VERIFIED | Has metadata with canonical "/signup", openGraph.images |
-| `src/app/layout.tsx` | Root layout with metadataBase | VERIFIED | metadataBase: new URL("https://nearirm.com"), title template, openGraph defaults |
+| `src/app/layout.tsx` | Root layout with metadataBase | VERIFIED | metadataBase: new URL("https://irm.nearlunar.com"), title template, openGraph defaults |
 | `package.json` | SEO packages installed | VERIFIED | schema-dts@1.1.5, @takumi-rs/image-response@0.66.13 |
 | `next.config.js` | Takumi native binary config | VERIFIED | serverExternalPackages includes @takumi-rs/core |
 
@@ -50,8 +50,8 @@ score: 6/6 must-haves verified
 | `src/app/(public)/login/page.tsx` | `/api/og` | openGraph.images | WIRED | URL "/api/og?title=..." in metadata |
 | `src/app/(public)/signup/page.tsx` | `/api/og` | openGraph.images | WIRED | URL "/api/og?title=..." in metadata |
 | `src/app/(public)/page.tsx` | `src/lib/json-ld.tsx` | import | WIRED | `import { JsonLd } from "@/lib/json-ld"` |
-| `src/app/robots.ts` | sitemap.xml | sitemap reference | WIRED | `sitemap: 'https://nearirm.com/sitemap.xml'` |
-| `src/app/layout.tsx` | metadataBase | URL resolution | WIRED | `metadataBase: new URL("https://nearirm.com")` |
+| `src/app/robots.ts` | sitemap.xml | sitemap reference | WIRED | `sitemap: 'https://irm.nearlunar.com/sitemap.xml'` |
+| `src/app/layout.tsx` | metadataBase | URL resolution | WIRED | `metadataBase: new URL("https://irm.nearlunar.com")` |
 
 ### Requirements Coverage
 

@@ -5,12 +5,12 @@
  * Checks alert state before resolving (race condition defense).
  */
 
-import { Worker, type Job } from "bullmq";
+import { type Job, Worker } from "bullmq";
 import { eq } from "drizzle-orm";
-import { workerConnection } from "@/server/queue/connection";
+import { resolveAlert } from "@/server/alerts/resolve";
 import { db } from "@/server/db";
 import { alerts } from "@/server/db/schema/alerts";
-import { resolveAlert } from "@/server/alerts/resolve";
+import { workerConnection } from "@/server/queue/connection";
 
 interface ResolutionJobData {
 	alertId: string;
@@ -24,7 +24,7 @@ interface ResolutionJobData {
  * If already resolved, return early (idempotent).
  */
 async function processResolutionJob(
-	job: Job<ResolutionJobData>
+	job: Job<ResolutionJobData>,
 ): Promise<void> {
 	const { alertId } = job.data;
 
@@ -45,7 +45,9 @@ async function processResolutionJob(
 
 	// Only auto-resolve acknowledged alerts
 	if (alert.state !== "acknowledged") {
-		console.log(`Alert ${alertId} not acknowledged (state=${alert.state}), skipping auto-resolution`);
+		console.log(
+			`Alert ${alertId} not acknowledged (state=${alert.state}), skipping auto-resolution`,
+		);
 		return;
 	}
 
@@ -72,11 +74,13 @@ export function startResolutionWorker(): Worker<ResolutionJobData> {
 		{
 			connection: workerConnection,
 			concurrency: 5, // Process 5 jobs in parallel
-		}
+		},
 	);
 
 	worker.on("completed", (job) => {
-		console.log(`Resolution job ${job.id} completed for alert ${job.data.alertId}`);
+		console.log(
+			`Resolution job ${job.id} completed for alert ${job.data.alertId}`,
+		);
 	});
 
 	worker.on("failed", (job, err) => {

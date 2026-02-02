@@ -12,8 +12,8 @@ import {
 	varchar,
 } from "drizzle-orm/mysql-core";
 import { alerts } from "./alerts";
-import { alertEscalations } from "./policies";
 import { organization, user } from "./better-auth";
+import { alertEscalations } from "./policies";
 
 // ============================================================================
 // Notification Tables
@@ -125,9 +125,7 @@ export const notificationDeliveries = mysqlTable(
 			table.alertId,
 			table.userId,
 		),
-		index("notification_delivery_provider_msg_idx").on(
-			table.providerMessageId,
-		),
+		index("notification_delivery_provider_msg_idx").on(table.providerMessageId),
 		index("notification_delivery_status_idx").on(table.status),
 	],
 );

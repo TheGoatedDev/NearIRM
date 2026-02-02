@@ -5,14 +5,14 @@
  * Executes when step timeout expires and alert hasn't been acknowledged.
  */
 
-import { Worker, type Job } from "bullmq";
-import { workerConnection } from "@/server/queue/connection";
+import { type Job, Worker } from "bullmq";
 import {
+	type EscalationJobData,
 	executeEscalationStep,
 	executeReEscalation,
-	type EscalationJobData,
 	type ReEscalationJobData,
 } from "@/lib/policies/escalation";
+import { workerConnection } from "@/server/queue/connection";
 
 /**
  * Start the escalation worker.

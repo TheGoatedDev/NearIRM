@@ -5,11 +5,10 @@
  * Handles timezone conversion, rotation calculation, and override application.
  */
 
-import { db } from "@/server/db";
-import { schedules, scheduleLayers, scheduleLayerTeams, scheduleOverrides } from "@/server/db/schema/schedules";
-import { eq, and, lte, gte } from "drizzle-orm";
-import { toZonedTime, fromZonedTime } from "date-fns-tz";
 import { addSeconds, differenceInSeconds } from "date-fns";
+import { and, eq, gte, lte } from "drizzle-orm";
+import { db } from "@/server/db";
+import { scheduleOverrides, schedules } from "@/server/db/schema/schedules";
 
 export interface ScheduleResolution {
 	scheduleId: string;
@@ -113,7 +112,10 @@ export async function getScheduleResolution(
 	if (!baseTeam) return null;
 
 	// Calculate shift boundaries
-	const shiftStart = addSeconds(rotationStartDate, cyclesPassed * rotationLengthSeconds);
+	const shiftStart = addSeconds(
+		rotationStartDate,
+		cyclesPassed * rotationLengthSeconds,
+	);
 	const shiftEnd = addSeconds(shiftStart, rotationLengthSeconds);
 	const nextHandoff = shiftEnd;
 
@@ -125,13 +127,13 @@ export async function getScheduleResolution(
 			eq(scheduleOverrides.scheduleId, scheduleId),
 			eq(scheduleOverrides.status, "approved"),
 			lte(scheduleOverrides.startTime, queryTime),
-			gte(scheduleOverrides.endTime, queryTime)
+			gte(scheduleOverrides.endTime, queryTime),
 		),
 	});
 
 	// Apply override if one exists for the current base team
 	const matchingOverride = activeOverrides.find(
-		override => override.originalTeamId === finalTeamId
+		(override) => override.originalTeamId === finalTeamId,
 	);
 	if (matchingOverride) {
 		finalTeamId = matchingOverride.replacementTeamId;

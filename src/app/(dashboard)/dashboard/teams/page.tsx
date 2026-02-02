@@ -1,4 +1,4 @@
-import { type Metadata } from "next";
+import type { Metadata } from "next";
 import { TeamsPageContent } from "./_components/teams-page-content";
 
 export const metadata: Metadata = {

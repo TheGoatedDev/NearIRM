@@ -155,7 +155,7 @@ export function SuppressionWindowDialog({
 		return now.toISOString().slice(0, 16);
 	};
 
-	const getDefaultEndTime = () => {
+	const _getDefaultEndTime = () => {
 		const later = new Date();
 		later.setHours(later.getHours() + 1);
 		later.setMinutes(later.getMinutes() - later.getTimezoneOffset());
@@ -163,7 +163,12 @@ export function SuppressionWindowDialog({
 	};
 
 	const isFormValid =
-		name.trim().length >= 3 && startTime && endTime && !nameError && !startTimeError && !endTimeError;
+		name.trim().length >= 3 &&
+		startTime &&
+		endTime &&
+		!nameError &&
+		!startTimeError &&
+		!endTimeError;
 
 	return (
 		<Dialog onOpenChange={handleDialogOpenChange} open={open}>

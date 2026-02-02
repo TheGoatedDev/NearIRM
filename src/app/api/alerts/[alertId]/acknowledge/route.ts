@@ -11,7 +11,7 @@
  * (per architectural decision to keep business logic in business layer, not API layer)
  */
 
-import { NextRequest, NextResponse } from "next/server";
+import { type NextRequest, NextResponse } from "next/server";
 import { acknowledgeAlertByToken } from "@/server/alerts/acknowledge";
 
 interface RouteContext {

@@ -41,22 +41,22 @@ export function SettingsSidebar() {
 	const pathname = usePathname();
 
 	return (
-		<nav className="w-48 shrink-0 flex flex-col gap-1 border-r pr-6">
+		<nav className="flex w-48 shrink-0 flex-col gap-1 border-r pr-6">
 			{navItems.map((item) => {
 				const isActive =
-					pathname === item.href || pathname.startsWith(item.href + "/");
+					pathname === item.href || pathname.startsWith(`${item.href}/`);
 
 				return (
 					<Link
-						key={item.href}
-						href={item.href}
 						className={cn(
-							"flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors",
+							"flex items-center gap-3 rounded-md px-3 py-2 font-medium text-sm transition-colors",
 							isActive
 								? "bg-muted text-foreground"
 								: "text-muted-foreground hover:bg-muted/50 hover:text-foreground",
-							item.indent && "pl-7"
+							item.indent && "pl-7",
 						)}
+						href={item.href}
+						key={item.href}
 					>
 						<item.icon className="size-4" />
 						<span>{item.title}</span>

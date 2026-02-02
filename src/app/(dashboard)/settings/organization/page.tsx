@@ -32,11 +32,16 @@ interface SubscriptionInfo {
 }
 
 export default function OrganizationPage() {
-	const { data: org, isPending: orgLoading, refetch: refetchOrg } =
-		authClient.useActiveOrganization();
+	const {
+		data: org,
+		isPending: orgLoading,
+		refetch: refetchOrg,
+	} = authClient.useActiveOrganization();
 	const { data: session } = authClient.useSession();
 	const [billingLoading, setBillingLoading] = useState(false);
-	const [subscription, setSubscription] = useState<SubscriptionInfo | null>(null);
+	const [subscription, setSubscription] = useState<SubscriptionInfo | null>(
+		null,
+	);
 	const [subscriptionLoading, setSubscriptionLoading] = useState(false);
 
 	// Fetch subscription data when org changes
@@ -79,7 +84,6 @@ export default function OrganizationPage() {
 
 		fetchSubscription();
 	}, [org?.id]);
-
 
 	const handleBillingPortal = async () => {
 		if (!org?.id) {
@@ -155,8 +159,8 @@ export default function OrganizationPage() {
 		<div className="space-y-6">
 			{/* Header */}
 			<div>
-				<h2 className="text-lg font-semibold">Organization</h2>
-				<p className="text-sm text-muted-foreground">
+				<h2 className="font-semibold text-lg">Organization</h2>
+				<p className="text-muted-foreground text-sm">
 					Manage your organization settings and subscription.
 				</p>
 			</div>
@@ -182,7 +186,7 @@ export default function OrganizationPage() {
 				<CardContent>
 					<dl className="space-y-4">
 						<div className="flex flex-col gap-1">
-							<dt className="text-sm font-medium text-muted-foreground">
+							<dt className="font-medium text-muted-foreground text-sm">
 								Name
 							</dt>
 							<dd>
@@ -198,27 +202,25 @@ export default function OrganizationPage() {
 							</dd>
 						</div>
 						<div className="flex flex-col gap-1">
-							<dt className="text-sm font-medium text-muted-foreground">
+							<dt className="font-medium text-muted-foreground text-sm">
 								Slug
 							</dt>
 							<dd className="text-sm">{org?.slug ?? "N/A"}</dd>
 						</div>
 						<div className="flex flex-col gap-1">
-							<dt className="text-sm font-medium text-muted-foreground">
+							<dt className="font-medium text-muted-foreground text-sm">
 								Owner
 							</dt>
-							<dd className="text-sm">
-								{session?.user?.email ?? "Unknown"}
-							</dd>
+							<dd className="text-sm">{session?.user?.email ?? "Unknown"}</dd>
 						</div>
 						<div className="flex flex-col gap-1">
-							<dt className="text-sm font-medium text-muted-foreground">
+							<dt className="font-medium text-muted-foreground text-sm">
 								Created
 							</dt>
 							<dd className="text-sm">{createdAt}</dd>
 						</div>
 						<div className="flex flex-col gap-1">
-							<dt className="text-sm font-medium text-muted-foreground">
+							<dt className="font-medium text-muted-foreground text-sm">
 								<span className="flex items-center gap-1">
 									<Users className="size-4" />
 									Members

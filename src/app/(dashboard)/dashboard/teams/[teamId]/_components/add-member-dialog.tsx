@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import {
 	Select,
 	SelectContent,
@@ -21,7 +22,6 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from "@/components/ui/select";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { Skeleton } from "@/components/ui/skeleton";
 import { api } from "@/trpc/react";
 
@@ -89,16 +89,12 @@ export function AddMemberDialog({
 	const filteredMembers =
 		orgMembers?.filter(
 			(member) =>
-				member.userName
-					?.toLowerCase()
-					.includes(searchQuery.toLowerCase()) ||
-				member.userEmail
-					?.toLowerCase()
-					.includes(searchQuery.toLowerCase()),
+				member.userName?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+				member.userEmail?.toLowerCase().includes(searchQuery.toLowerCase()),
 		) ?? [];
 
 	return (
-		<Dialog open={open} onOpenChange={onOpenChange}>
+		<Dialog onOpenChange={onOpenChange} open={open}>
 			<DialogContent className="sm:max-w-md">
 				<DialogHeader>
 					<DialogTitle>Add team member</DialogTitle>
@@ -112,9 +108,9 @@ export function AddMemberDialog({
 					<div className="space-y-2">
 						<Label>Search members</Label>
 						<Input
+							onChange={(e) => setSearchQuery(e.target.value)}
 							placeholder="Search by name or email..."
 							value={searchQuery}
-							onChange={(e) => setSearchQuery(e.target.value)}
 						/>
 					</div>
 
@@ -140,32 +136,24 @@ export function AddMemberDialog({
 								<div className="space-y-1 p-2">
 									{filteredMembers.map((member) => (
 										<button
-											key={member.userId}
-											type="button"
-											onClick={() =>
-												setSelectedUserId(member.userId)
-											}
 											className={`flex w-full items-center gap-3 rounded-md p-3 text-left transition-colors hover:bg-accent ${
-												selectedUserId === member.userId
-													? "bg-accent"
-													: ""
+												selectedUserId === member.userId ? "bg-accent" : ""
 											}`}
+											key={member.userId}
+											onClick={() => setSelectedUserId(member.userId)}
+											type="button"
 										>
 											<Avatar>
 												<AvatarImage
-													src={member.userImage ?? ""}
 													alt={member.userName ?? ""}
+													src={member.userImage ?? ""}
 												/>
 												<AvatarFallback>
-													{member.userName
-														?.charAt(0)
-														.toUpperCase() ?? "?"}
+													{member.userName?.charAt(0).toUpperCase() ?? "?"}
 												</AvatarFallback>
 											</Avatar>
 											<div className="flex-1">
-												<p className="text-sm font-medium">
-													{member.userName}
-												</p>
+												<p className="font-medium text-sm">{member.userName}</p>
 												<p className="text-muted-foreground text-xs">
 													{member.userEmail}
 												</p>
@@ -181,10 +169,10 @@ export function AddMemberDialog({
 					<div className="space-y-2">
 						<Label>Role</Label>
 						<Select
-							value={selectedRole}
 							onValueChange={(value: "member" | "admin") =>
 								setSelectedRole(value)
 							}
+							value={selectedRole}
 						>
 							<SelectTrigger>
 								<SelectValue />
@@ -199,17 +187,15 @@ export function AddMemberDialog({
 
 				<DialogFooter>
 					<Button
-						variant="outline"
-						onClick={() => onOpenChange(false)}
 						disabled={addMemberMutation.isPending}
+						onClick={() => onOpenChange(false)}
+						variant="outline"
 					>
 						Cancel
 					</Button>
 					<Button
+						disabled={!selectedUserId || addMemberMutation.isPending}
 						onClick={handleSubmit}
-						disabled={
-							!selectedUserId || addMemberMutation.isPending
-						}
 					>
 						Add Member
 					</Button>

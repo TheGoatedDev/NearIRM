@@ -33,8 +33,8 @@ export function SchedulesPageContent() {
 		return (
 			<div className="flex flex-1 items-center justify-center">
 				<div className="text-center">
-					<h2 className="text-xl font-semibold">No organization selected</h2>
-					<p className="text-muted-foreground mt-2">
+					<h2 className="font-semibold text-xl">No organization selected</h2>
+					<p className="mt-2 text-muted-foreground">
 						Please select an organization from the sidebar to view schedules.
 					</p>
 				</div>
@@ -65,8 +65,8 @@ export function SchedulesPageContent() {
 			) : (
 				<div className="flex flex-1 items-center justify-center rounded-lg border border-dashed p-12">
 					<div className="text-center">
-						<h2 className="text-xl font-semibold">No schedules yet</h2>
-						<p className="text-muted-foreground mt-2 mb-4">
+						<h2 className="font-semibold text-xl">No schedules yet</h2>
+						<p className="mt-2 mb-4 text-muted-foreground">
 							Create your first on-call schedule to manage team rotations.
 						</p>
 						<Button onClick={() => setDialogOpen(true)}>

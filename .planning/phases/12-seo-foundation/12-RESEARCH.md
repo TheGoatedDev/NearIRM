@@ -180,7 +180,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const posts = await getBlogPosts()
 
   const blogUrls = posts.map((post) => ({
-    url: `https://nearirm.com/blog/${post.slug}`,
+    url: `https://irm.nearlunar.com/blog/${post.slug}`,
     lastModified: post.updatedAt,
     changeFrequency: 'monthly' as const,
     priority: 0.7,
@@ -188,13 +188,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const staticUrls = [
     {
-      url: 'https://nearirm.com',
+      url: 'https://irm.nearlunar.com',
       lastModified: new Date(),
       changeFrequency: 'monthly' as const,
       priority: 1,
     },
     {
-      url: 'https://nearirm.com/pricing',
+      url: 'https://irm.nearlunar.com/pricing',
       lastModified: new Date(),
       changeFrequency: 'monthly' as const,
       priority: 0.8,
@@ -236,7 +236,7 @@ Problems that look simple but have existing solutions:
 **How to avoid:** Always set metadataBase in root `app/layout.tsx`:
 ```typescript
 export const metadata: Metadata = {
-  metadataBase: new URL('https://nearirm.com'),
+  metadataBase: new URL('https://irm.nearlunar.com'),
 }
 ```
 **Warning signs:** Social media preview debuggers show broken images, Google Search Console reports invalid canonical URLs
@@ -316,7 +316,7 @@ Verified patterns from official sources:
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://nearirm.com'),
+  metadataBase: new URL('https://irm.nearlunar.com'),
   title: {
     default: 'NearIRM',
     template: '%s | NearIRM',
@@ -374,7 +374,7 @@ export default function robots(): MetadataRoute.Robots {
         disallow: ['/dashboard/', '/api/'],
       },
     ],
-    sitemap: 'https://nearirm.com/sitemap.xml',
+    sitemap: 'https://irm.nearlunar.com/sitemap.xml',
   }
 }
 ```
@@ -386,7 +386,7 @@ export default function robots(): MetadataRoute.Robots {
 import type { MetadataRoute } from 'next'
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = 'https://nearirm.com'
+  const baseUrl = 'https://irm.nearlunar.com'
 
   // Static marketing pages
   const staticPages: MetadataRoute.Sitemap = [
@@ -450,8 +450,8 @@ export default function HomePage() {
     '@context': 'https://schema.org',
     '@type': 'Organization',
     name: 'NearIRM',
-    url: 'https://nearirm.com',
-    logo: 'https://nearirm.com/logo.png',
+    url: 'https://irm.nearlunar.com',
+    logo: 'https://irm.nearlunar.com/logo.png',
     sameAs: [
       'https://twitter.com/nearirm',
       'https://github.com/nearirm',
@@ -508,7 +508,7 @@ export default function PricingPage() {
     },
     offers: {
       '@type': 'Offer',
-      url: 'https://nearirm.com/pricing',
+      url: 'https://irm.nearlunar.com/pricing',
       priceCurrency: 'USD',
       price: '29.00',
       priceValidUntil: '2026-12-31',
@@ -545,7 +545,7 @@ export default async function BlogPost({ params }: { params: Promise<{ slug: str
     '@type': 'Article',
     headline: post.title,
     description: post.excerpt,
-    image: `https://nearirm.com/api/og?title=${encodeURIComponent(post.title)}`,
+    image: `https://irm.nearlunar.com/api/og?title=${encodeURIComponent(post.title)}`,
     datePublished: post.publishedAt.toISOString(),
     dateModified: post.updatedAt.toISOString(),
     author: {

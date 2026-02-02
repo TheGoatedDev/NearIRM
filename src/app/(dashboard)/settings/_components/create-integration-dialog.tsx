@@ -1,13 +1,9 @@
 "use client";
 
+import { CheckCircle, Copy } from "lucide-react";
 import { useState } from "react";
-import { Copy, CheckCircle } from "lucide-react";
 import { toast } from "sonner";
-
-import { api } from "@/trpc/react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import {
 	Dialog,
 	DialogContent,
@@ -16,6 +12,8 @@ import {
 	DialogHeader,
 	DialogTitle,
 } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import {
 	Select,
 	SelectContent,
@@ -23,6 +21,7 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from "@/components/ui/select";
+import { api } from "@/trpc/react";
 
 interface CreateIntegrationDialogProps {
 	open: boolean;
@@ -114,7 +113,7 @@ export function CreateIntegrationDialog({
 	};
 
 	return (
-		<Dialog open={open} onOpenChange={handleClose}>
+		<Dialog onOpenChange={handleClose} open={open}>
 			<DialogContent>
 				{step === "form" ? (
 					<form onSubmit={handleSubmit}>
@@ -129,21 +128,21 @@ export function CreateIntegrationDialog({
 							<div className="space-y-2">
 								<Label htmlFor="name">Name</Label>
 								<Input
+									autoFocus
 									id="name"
+									onChange={(e) => setName(e.target.value)}
 									placeholder="e.g., Production Grafana"
 									value={name}
-									onChange={(e) => setName(e.target.value)}
-									autoFocus
 								/>
 							</div>
 
 							<div className="space-y-2">
 								<Label htmlFor="type">Type</Label>
 								<Select
-									value={type}
 									onValueChange={(v) => setType(v as "grafana" | "generic")}
+									value={type}
 								>
-									<SelectTrigger id="type" className="w-full">
+									<SelectTrigger className="w-full" id="type">
 										<SelectValue />
 									</SelectTrigger>
 									<SelectContent>
@@ -156,13 +155,13 @@ export function CreateIntegrationDialog({
 
 						<DialogFooter className="mt-6">
 							<Button
+								onClick={() => handleClose(false)}
 								type="button"
 								variant="outline"
-								onClick={() => handleClose(false)}
 							>
 								Cancel
 							</Button>
-							<Button type="submit" disabled={createMutation.isPending}>
+							<Button disabled={createMutation.isPending} type="submit">
 								{createMutation.isPending ? "Creating..." : "Create"}
 							</Button>
 						</DialogFooter>
@@ -183,14 +182,14 @@ export function CreateIntegrationDialog({
 							<div className="space-y-2">
 								<Label>Webhook URL</Label>
 								<div className="flex items-center gap-2">
-									<code className="flex-1 truncate rounded bg-muted px-2 py-1.5 text-xs font-mono">
+									<code className="flex-1 truncate rounded bg-muted px-2 py-1.5 font-mono text-xs">
 										{result?.webhookUrl}
 									</code>
 									<Button
+										onClick={handleCopyUrl}
+										size="icon-sm"
 										type="button"
 										variant="ghost"
-										size="icon-sm"
-										onClick={handleCopyUrl}
 									>
 										<Copy className="size-4" />
 									</Button>
@@ -200,19 +199,19 @@ export function CreateIntegrationDialog({
 							<div className="space-y-2">
 								<Label>API Key</Label>
 								<div className="flex items-center gap-2">
-									<code className="flex-1 truncate rounded bg-muted px-2 py-1.5 text-xs font-mono">
+									<code className="flex-1 truncate rounded bg-muted px-2 py-1.5 font-mono text-xs">
 										{result?.apiKey}
 									</code>
 									<Button
+										onClick={handleCopyApiKey}
+										size="icon-sm"
 										type="button"
 										variant="ghost"
-										size="icon-sm"
-										onClick={handleCopyApiKey}
 									>
 										<Copy className="size-4" />
 									</Button>
 								</div>
-								<p className="text-sm text-amber-600 dark:text-amber-400">
+								<p className="text-amber-600 text-sm dark:text-amber-400">
 									Save this API key now - it cannot be retrieved again.
 								</p>
 							</div>

@@ -6,17 +6,17 @@
  */
 
 import { createId } from "@paralleldrive/cuid2";
-import { eq, and } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
+import { resolveNotificationChannel } from "@/lib/preferences";
+import { getCurrentOnCallTeam } from "@/lib/schedules";
 import { db } from "@/server/db";
+import { alertAuditLog, alerts } from "@/server/db/schema/alerts";
 import {
 	alertEscalations,
-	policyEscalationSteps,
 	notificationPolicies,
+	policyEscalationSteps,
 } from "@/server/db/schema/policies";
-import { alerts, alertAuditLog } from "@/server/db/schema/alerts";
 import { teamMembers } from "@/server/db/schema/teams";
-import { getCurrentOnCallTeam } from "@/lib/schedules";
-import { resolveNotificationChannel } from "@/lib/preferences";
 import { escalationQueue, notificationQueue } from "@/server/queue/queues";
 import type { MatchedPolicy } from "./match";
 

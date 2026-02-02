@@ -1,23 +1,20 @@
 import { createId } from "@paralleldrive/cuid2";
 import { TRPCError } from "@trpc/server";
-import { eq, and, desc, sql } from "drizzle-orm";
+import { and, desc, eq, sql } from "drizzle-orm";
 import { z } from "zod";
+import { cancelShiftSwap, createShiftSwap } from "@/lib/schedules/shift-swap";
 import {
 	orgGuard,
 	orgGuardWithSubscription,
 } from "@/server/api/routers/org-guard";
 import { createTRPCRouter } from "@/server/api/trpc";
 import {
-	schedules,
 	scheduleLayers,
 	scheduleLayerTeams,
 	scheduleOverrides,
+	schedules,
 } from "@/server/db/schema/schedules";
 import { teams } from "@/server/db/schema/teams";
-import {
-	createShiftSwap,
-	cancelShiftSwap,
-} from "@/lib/schedules/shift-swap";
 
 // Validation schemas
 const timezoneSchema = z.string().refine(
@@ -118,10 +115,7 @@ export const schedulesRouter = createTRPCRouter({
 				)
 				.leftJoin(teams, eq(scheduleLayerTeams.teamId, teams.id))
 				.where(eq(scheduleLayers.scheduleId, input.scheduleId))
-				.orderBy(
-					scheduleLayers.id,
-					scheduleLayerTeams.orderIndex,
-				);
+				.orderBy(scheduleLayers.id, scheduleLayerTeams.orderIndex);
 
 			// Group teams by layer
 			const layersWithTeams = layers.reduce(
@@ -320,8 +314,7 @@ export const schedulesRouter = createTRPCRouter({
 			if (input.name !== undefined) updateData.name = input.name;
 			if (input.description !== undefined)
 				updateData.description = input.description;
-			if (input.timezone !== undefined)
-				updateData.timezone = input.timezone;
+			if (input.timezone !== undefined) updateData.timezone = input.timezone;
 
 			if (Object.keys(updateData).length === 0) {
 				throw new TRPCError({
@@ -494,9 +487,7 @@ export const schedulesRouter = createTRPCRouter({
 			}
 
 			// Delete schedule (cascade will handle layers, teams, overrides)
-			await ctx.db
-				.delete(schedules)
-				.where(eq(schedules.id, input.scheduleId));
+			await ctx.db.delete(schedules).where(eq(schedules.id, input.scheduleId));
 
 			return { success: true };
 		}),
@@ -532,7 +523,7 @@ export const schedulesRouter = createTRPCRouter({
 				where: eq(teams.organizationId, input.organizationId),
 			});
 
-			const teamIds = teamRecords.map(t => t.id);
+			const teamIds = teamRecords.map((t) => t.id);
 			if (!teamIds.includes(input.originalTeamId)) {
 				throw new TRPCError({
 					code: "BAD_REQUEST",
@@ -591,7 +582,9 @@ export const schedulesRouter = createTRPCRouter({
 			}
 
 			// Query overrides with team names
-			const whereConditions = [eq(scheduleOverrides.scheduleId, input.scheduleId)];
+			const whereConditions = [
+				eq(scheduleOverrides.scheduleId, input.scheduleId),
+			];
 			if (input.status) {
 				whereConditions.push(eq(scheduleOverrides.status, input.status));
 			}
@@ -616,7 +609,7 @@ export const schedulesRouter = createTRPCRouter({
 
 			// Fetch team names separately to avoid complex joins
 			const teamIds = new Set<string>();
-			overrides.forEach(o => {
+			overrides.forEach((o) => {
 				teamIds.add(o.originalTeamId);
 				teamIds.add(o.replacementTeamId);
 			});
@@ -625,10 +618,10 @@ export const schedulesRouter = createTRPCRouter({
 				where: eq(teams.organizationId, input.organizationId),
 			});
 
-			const teamMap = new Map(teamsData.map(t => [t.id, t.name]));
+			const teamMap = new Map(teamsData.map((t) => [t.id, t.name]));
 
 			// Enhance overrides with team names
-			return overrides.map(o => ({
+			return overrides.map((o) => ({
 				...o,
 				originalTeamName: teamMap.get(o.originalTeamId) ?? "Unknown",
 				replacementTeamName: teamMap.get(o.replacementTeamId) ?? "Unknown",

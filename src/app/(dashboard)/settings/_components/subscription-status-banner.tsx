@@ -64,7 +64,7 @@ function parseDate(value: Date | string | null | undefined): Date | null {
 	if (!value) return null;
 	if (value instanceof Date) return value;
 	const parsed = new Date(value);
-	return isNaN(parsed.getTime()) ? null : parsed;
+	return Number.isNaN(parsed.getTime()) ? null : parsed;
 }
 
 function getStatusDetail(
@@ -132,7 +132,7 @@ export function SubscriptionStatusBanner({
 					</Badge>
 				</div>
 				{detail && (
-					<span className="text-sm text-muted-foreground">{detail}</span>
+					<span className="text-muted-foreground text-sm">{detail}</span>
 				)}
 			</CardContent>
 		</Card>

@@ -32,8 +32,8 @@ export function PoliciesPageContent() {
 		return (
 			<div className="flex flex-1 items-center justify-center">
 				<div className="text-center">
-					<h2 className="text-xl font-semibold">No organization selected</h2>
-					<p className="text-muted-foreground mt-2">
+					<h2 className="font-semibold text-xl">No organization selected</h2>
+					<p className="mt-2 text-muted-foreground">
 						Please select an organization from the sidebar to view policies.
 					</p>
 				</div>
@@ -69,8 +69,8 @@ export function PoliciesPageContent() {
 			) : (
 				<div className="flex flex-1 items-center justify-center rounded-lg border border-dashed p-12">
 					<div className="text-center">
-						<h2 className="text-xl font-semibold">No policies yet</h2>
-						<p className="text-muted-foreground mt-2 mb-4">
+						<h2 className="font-semibold text-xl">No policies yet</h2>
+						<p className="mt-2 mb-4 text-muted-foreground">
 							Get started by creating your first notification policy.
 						</p>
 						<Button asChild>
