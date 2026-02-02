@@ -19,9 +19,7 @@ export default async function globalTeardown() {
 
 			// Stop the dev server process
 			if (serverInfo.serverPid) {
-				console.log(
-					`🌐 Stopping dev server (PID: ${serverInfo.serverPid})...`,
-				);
+				console.log(`🌐 Stopping dev server (PID: ${serverInfo.serverPid})...`);
 				try {
 					// Kill the process group (negative PID kills the group)
 					process.kill(-serverInfo.serverPid, "SIGTERM");

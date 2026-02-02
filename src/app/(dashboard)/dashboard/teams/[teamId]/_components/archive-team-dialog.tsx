@@ -52,15 +52,14 @@ export function ArchiveTeamDialog({
 	};
 
 	return (
-		<AlertDialog open={open} onOpenChange={onOpenChange}>
+		<AlertDialog onOpenChange={onOpenChange} open={open}>
 			<AlertDialogContent>
 				<AlertDialogHeader>
 					<AlertDialogTitle>Archive team</AlertDialogTitle>
 					<AlertDialogDescription>
 						Are you sure you want to archive{" "}
-						<span className="font-semibold">{teamName}</span>? This team
-						will be hidden from view but can be restored by an
-						administrator later.
+						<span className="font-semibold">{teamName}</span>? This team will be
+						hidden from view but can be restored by an administrator later.
 					</AlertDialogDescription>
 				</AlertDialogHeader>
 				<AlertDialogFooter>
@@ -68,9 +67,9 @@ export function ArchiveTeamDialog({
 						Cancel
 					</AlertDialogCancel>
 					<AlertDialogAction
-						onClick={handleArchive}
-						disabled={archiveMutation.isPending}
 						className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+						disabled={archiveMutation.isPending}
+						onClick={handleArchive}
 					>
 						{archiveMutation.isPending ? "Archiving..." : "Archive Team"}
 					</AlertDialogAction>

@@ -65,9 +65,7 @@ export async function sendTextMessage(
 
 		if (!response.ok) {
 			const errorText = await response.text();
-			throw new Error(
-				`WAHA API error: ${response.status} - ${errorText}`,
-			);
+			throw new Error(`WAHA API error: ${response.status} - ${errorText}`);
 		}
 
 		const result = (await response.json()) as SendTextResponse;
@@ -92,19 +90,14 @@ export async function getWahaSessionStatus(): Promise<{ status: string }> {
 	}
 
 	try {
-		const response = await fetch(
-			`${env.WAHA_API_URL}/api/sessions/default`,
-			{
-				method: "GET",
-				headers: getWahaHeaders(),
-			},
-		);
+		const response = await fetch(`${env.WAHA_API_URL}/api/sessions/default`, {
+			method: "GET",
+			headers: getWahaHeaders(),
+		});
 
 		if (!response.ok) {
 			const errorText = await response.text();
-			throw new Error(
-				`WAHA API error: ${response.status} - ${errorText}`,
-			);
+			throw new Error(`WAHA API error: ${response.status} - ${errorText}`);
 		}
 
 		const result = (await response.json()) as SessionStatusResponse;

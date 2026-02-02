@@ -32,7 +32,7 @@ const sections = [
 
 export function MarketingFooter() {
 	return (
-		<footer className="border-t border-border bg-background">
+		<footer className="border-border border-t bg-background">
 			<div className="container mx-auto px-4 py-12">
 				{/* Link Columns */}
 				<div className="grid grid-cols-2 gap-8 md:grid-cols-4">
@@ -45,8 +45,8 @@ export function MarketingFooter() {
 								{section.links.map((link) => (
 									<li key={link.href}>
 										<Link
-											href={link.href}
 											className="text-muted-foreground text-sm transition-colors hover:text-purple-400"
+											href={link.href}
 										>
 											{link.label}
 										</Link>
@@ -58,11 +58,11 @@ export function MarketingFooter() {
 				</div>
 
 				{/* Bottom Row */}
-				<div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-border pt-8 md:flex-row">
+				<div className="mt-12 flex flex-col items-center justify-between gap-4 border-border border-t pt-8 md:flex-row">
 					{/* Logo */}
 					<Link
-						href="/"
 						className="font-bold text-lg transition-colors hover:text-purple-400"
+						href="/"
 					>
 						NearIRM
 					</Link>
@@ -75,14 +75,14 @@ export function MarketingFooter() {
 					{/* Quick Legal Links */}
 					<div className="flex gap-6">
 						<Link
-							href="/privacy"
 							className="text-muted-foreground text-sm transition-colors hover:text-purple-400"
+							href="/privacy"
 						>
 							Privacy
 						</Link>
 						<Link
-							href="/terms"
 							className="text-muted-foreground text-sm transition-colors hover:text-purple-400"
+							href="/terms"
 						>
 							Terms
 						</Link>

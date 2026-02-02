@@ -20,7 +20,7 @@ export default function SettingsLayout({
 	}, [setHeader]);
 
 	return (
-		<div className="min-h-full flex">
+		<div className="flex min-h-full">
 			<SettingsSidebar />
 			<div className="flex-1 pl-6">{children}</div>
 		</div>

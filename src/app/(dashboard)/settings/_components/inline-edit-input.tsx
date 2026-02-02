@@ -83,7 +83,9 @@ export function InlineEditInput({
 			});
 
 			if (result.error) {
-				toast.error(result.error.message ?? "Failed to update organization name");
+				toast.error(
+					result.error.message ?? "Failed to update organization name",
+				);
 				return;
 			}
 
@@ -119,7 +121,6 @@ export function InlineEditInput({
 			<div className="flex flex-col gap-1">
 				<div className="inline-flex items-center gap-2">
 					<Input
-						ref={inputRef}
 						aria-invalid={!!error}
 						className="h-8 w-64"
 						disabled={isSaving}
@@ -128,6 +129,7 @@ export function InlineEditInput({
 							setError(null);
 						}}
 						onKeyDown={handleKeyDown}
+						ref={inputRef}
 						value={editValue}
 					/>
 					<Button
@@ -149,9 +151,7 @@ export function InlineEditInput({
 						<X className="size-4" />
 					</Button>
 				</div>
-				{error && (
-					<p className="text-sm text-destructive">{error}</p>
-				)}
+				{error && <p className="text-destructive text-sm">{error}</p>}
 			</div>
 		);
 	}
@@ -159,14 +159,14 @@ export function InlineEditInput({
 	return (
 		<div className="group inline-flex items-center gap-2">
 			<button
-				className="text-lg font-semibold hover:underline focus:outline-none focus:underline"
+				className="font-semibold text-lg hover:underline focus:underline focus:outline-none"
 				onClick={handleStartEdit}
 				type="button"
 			>
 				{value}
 			</button>
 			<Button
-				className="opacity-0 group-hover:opacity-100 group-focus-within:opacity-100"
+				className="opacity-0 group-focus-within:opacity-100 group-hover:opacity-100"
 				onClick={handleStartEdit}
 				size="icon-sm"
 				title="Edit organization name"

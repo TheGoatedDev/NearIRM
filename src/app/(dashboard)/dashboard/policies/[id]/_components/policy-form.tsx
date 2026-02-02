@@ -1,17 +1,23 @@
 "use client";
 
-import { useState, useMemo } from "react";
 import { useRouter } from "next/navigation";
+import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import {
+	Card,
+	CardContent,
+	CardDescription,
+	CardHeader,
+	CardTitle,
+} from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { api } from "@/trpc/react";
-import { MatchingRulesInput } from "./matching-rules-input";
 import { EscalationTimeline } from "./escalation-timeline";
+import { MatchingRulesInput } from "./matching-rules-input";
 
 // Step data structure used in form
 export interface StepData {
@@ -31,7 +37,11 @@ interface PolicyFormProps {
 		matchingRules: {
 			severity?: string[];
 			sources?: string[];
-			labels?: Array<{ key: string; operator: "equals" | "exists"; value: string }>;
+			labels?: Array<{
+				key: string;
+				operator: "equals" | "exists";
+				value: string;
+			}>;
 		} | null;
 		escalationSteps: Array<{
 			id: string;
@@ -57,7 +67,9 @@ function labelsToStrings(
 	labels?: Array<{ key: string; operator: "equals" | "exists"; value: string }>,
 ): string[] {
 	if (!labels) return [];
-	return labels.map((l) => (l.operator === "exists" ? `${l.key}:*` : `${l.key}:${l.value}`));
+	return labels.map((l) =>
+		l.operator === "exists" ? `${l.key}:*` : `${l.key}:${l.value}`,
+	);
 }
 
 // Convert display format back to stored format
@@ -84,10 +96,10 @@ function escalationStepsToStepData(
 		targetType: step.targetType,
 		targetId:
 			step.targetType === "team"
-				? step.targetTeamId ?? ""
+				? (step.targetTeamId ?? "")
 				: step.targetType === "schedule"
-					? step.targetScheduleId ?? ""
-					: step.targetUserId ?? "",
+					? (step.targetScheduleId ?? "")
+					: (step.targetUserId ?? ""),
 		timeoutMinutes: step.timeoutMinutes,
 		notificationTier: step.notificationTier,
 	}));
@@ -98,7 +110,8 @@ function stepDataToApiFormat(steps: StepData[]) {
 	return steps.map((step) => ({
 		targetType: step.targetType,
 		targetTeamId: step.targetType === "team" ? step.targetId : undefined,
-		targetScheduleId: step.targetType === "schedule" ? step.targetId : undefined,
+		targetScheduleId:
+			step.targetType === "schedule" ? step.targetId : undefined,
 		targetUserId: step.targetType === "user" ? step.targetId : undefined,
 		timeoutMinutes: step.timeoutMinutes,
 		notificationTier: step.notificationTier,
@@ -174,12 +187,18 @@ export function PolicyForm({ mode, organizationId, policy }: PolicyFormProps) {
 		const isNameValid = name.trim().length >= 3;
 		const hasSteps = steps.length > 0;
 		const allStepsValid = steps.every(
-			(step) => step.targetId && step.timeoutMinutes >= 1 && step.timeoutMinutes <= 1440,
+			(step) =>
+				step.targetId &&
+				step.timeoutMinutes >= 1 &&
+				step.timeoutMinutes <= 1440,
 		);
 		return isNameValid && hasSteps && allStepsValid;
 	}, [name, steps]);
 
-	const isPending = createMutation.isPending || updateMutation.isPending || updateStepsMutation.isPending;
+	const isPending =
+		createMutation.isPending ||
+		updateMutation.isPending ||
+		updateStepsMutation.isPending;
 
 	// Submit handler
 	const handleSubmit = (e: React.FormEvent) => {
@@ -197,10 +216,13 @@ export function PolicyForm({ mode, organizationId, policy }: PolicyFormProps) {
 		}
 
 		const invalidStep = steps.find(
-			(step) => !step.targetId || step.timeoutMinutes < 1 || step.timeoutMinutes > 1440,
+			(step) =>
+				!step.targetId || step.timeoutMinutes < 1 || step.timeoutMinutes > 1440,
 		);
 		if (invalidStep) {
-			toast.error("All escalation steps must have a target and valid timeout (1-1440 minutes)");
+			toast.error(
+				"All escalation steps must have a target and valid timeout (1-1440 minutes)",
+			);
 			return;
 		}
 
@@ -208,9 +230,16 @@ export function PolicyForm({ mode, organizationId, policy }: PolicyFormProps) {
 		const preparedMatchingRules = {
 			severity:
 				matchingRules.severity.length > 0
-					? (matchingRules.severity as ("critical" | "high" | "medium" | "low" | "info")[])
+					? (matchingRules.severity as (
+							| "critical"
+							| "high"
+							| "medium"
+							| "low"
+							| "info"
+						)[])
 					: undefined,
-			sources: matchingRules.sources.length > 0 ? matchingRules.sources : undefined,
+			sources:
+				matchingRules.sources.length > 0 ? matchingRules.sources : undefined,
 			labels:
 				matchingRules.labels.length > 0
 					? stringsToLabels(matchingRules.labels)
@@ -250,7 +279,7 @@ export function PolicyForm({ mode, organizationId, policy }: PolicyFormProps) {
 	};
 
 	return (
-		<form onSubmit={handleSubmit} className="space-y-6">
+		<form className="space-y-6" onSubmit={handleSubmit}>
 			{/* Basic Info */}
 			<Card>
 				<CardHeader>
@@ -265,23 +294,25 @@ export function PolicyForm({ mode, organizationId, policy }: PolicyFormProps) {
 							Name <span className="text-destructive">*</span>
 						</Label>
 						<Input
-							id="name"
-							value={name}
-							onChange={(e) => setName(e.target.value)}
-							onBlur={() => name && validateName(name)}
-							placeholder="Production Alerts Policy"
 							disabled={isPending}
+							id="name"
+							onBlur={() => name && validateName(name)}
+							onChange={(e) => setName(e.target.value)}
+							placeholder="Production Alerts Policy"
+							value={name}
 						/>
-						{nameError && <p className="text-sm text-destructive">{nameError}</p>}
+						{nameError && (
+							<p className="text-destructive text-sm">{nameError}</p>
+						)}
 					</div>
 					<div className="space-y-2">
 						<Label htmlFor="description">Description</Label>
 						<Textarea
+							disabled={isPending}
 							id="description"
-							value={description}
 							onChange={(e) => setDescription(e.target.value)}
 							placeholder="Optional description for this policy"
-							disabled={isPending}
+							value={description}
 						/>
 					</div>
 				</CardContent>
@@ -292,50 +323,54 @@ export function PolicyForm({ mode, organizationId, policy }: PolicyFormProps) {
 				<CardHeader>
 					<CardTitle>Matching Rules</CardTitle>
 					<CardDescription>
-						Define which alerts this policy should match. Leave empty to match all alerts.
+						Define which alerts this policy should match. Leave empty to match
+						all alerts.
 					</CardDescription>
 				</CardHeader>
 				<CardContent className="space-y-4">
 					<div className="space-y-2">
 						<Label>Severity</Label>
 						<MatchingRulesInput
-							type="severity"
-							value={matchingRules.severity}
 							onChange={(value) =>
 								setMatchingRules((prev) => ({ ...prev, severity: value }))
 							}
 							placeholder="Match alerts with these severity levels"
+							type="severity"
+							value={matchingRules.severity}
 						/>
-						<p className="text-xs text-muted-foreground">
-							Select severity levels to match. Multiple selections are OR&apos;d together.
+						<p className="text-muted-foreground text-xs">
+							Select severity levels to match. Multiple selections are OR&apos;d
+							together.
 						</p>
 					</div>
 					<div className="space-y-2">
 						<Label>Source</Label>
 						<MatchingRulesInput
-							type="source"
-							value={matchingRules.sources}
 							onChange={(value) =>
 								setMatchingRules((prev) => ({ ...prev, sources: value }))
 							}
 							placeholder="Match alerts from these sources"
+							type="source"
+							value={matchingRules.sources}
 						/>
-						<p className="text-xs text-muted-foreground">
-							Select or type custom sources. Multiple selections are OR&apos;d together.
+						<p className="text-muted-foreground text-xs">
+							Select or type custom sources. Multiple selections are OR&apos;d
+							together.
 						</p>
 					</div>
 					<div className="space-y-2">
 						<Label>Labels</Label>
 						<MatchingRulesInput
-							type="label"
-							value={matchingRules.labels}
 							onChange={(value) =>
 								setMatchingRules((prev) => ({ ...prev, labels: value }))
 							}
 							placeholder="Match alerts with these labels"
+							type="label"
+							value={matchingRules.labels}
 						/>
-						<p className="text-xs text-muted-foreground">
-							Type key:value pairs. Use key:* to match any value (exists operator).
+						<p className="text-muted-foreground text-xs">
+							Type key:value pairs. Use key:* to match any value (exists
+							operator).
 						</p>
 					</div>
 				</CardContent>
@@ -348,15 +383,15 @@ export function PolicyForm({ mode, organizationId, policy }: PolicyFormProps) {
 						Escalation Steps <span className="text-destructive">*</span>
 					</CardTitle>
 					<CardDescription>
-						Define the escalation chain. If an alert is not acknowledged within the timeout,
-						it escalates to the next step.
+						Define the escalation chain. If an alert is not acknowledged within
+						the timeout, it escalates to the next step.
 					</CardDescription>
 				</CardHeader>
 				<CardContent>
 					<EscalationTimeline
-						steps={steps}
 						onChange={setSteps}
 						organizationId={organizationId}
+						steps={steps}
 					/>
 				</CardContent>
 			</Card>
@@ -364,14 +399,14 @@ export function PolicyForm({ mode, organizationId, policy }: PolicyFormProps) {
 			{/* Actions */}
 			<div className="flex justify-end gap-4">
 				<Button
+					disabled={isPending}
+					onClick={() => router.push("/policies")}
 					type="button"
 					variant="outline"
-					onClick={() => router.push("/policies")}
-					disabled={isPending}
 				>
 					Cancel
 				</Button>
-				<Button type="submit" disabled={!isFormValid || isPending}>
+				<Button disabled={!isFormValid || isPending} type="submit">
 					{isPending
 						? mode === "create"
 							? "Creating..."

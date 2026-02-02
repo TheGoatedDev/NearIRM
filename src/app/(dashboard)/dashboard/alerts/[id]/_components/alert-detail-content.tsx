@@ -1,22 +1,22 @@
 "use client";
 
-import { useEffect, useMemo } from "react";
 import { formatDistanceToNow } from "date-fns";
 import Link from "next/link";
+import { useEffect, useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { authClient } from "@/server/better-auth/client";
 import { api } from "@/trpc/react";
 import { usePageHeader } from "../../../../_components/page-header-context";
-import { StatusDot } from "../../_components/status-dot";
 import { SeverityBadge } from "../../_components/severity-badge";
+import { StatusDot } from "../../_components/status-dot";
 import { AlertActions } from "./alert-actions";
 import {
 	AlertTimeline,
-	type TimelineEvent,
-	mapActionToEventType,
 	formatActionTitle,
+	mapActionToEventType,
+	type TimelineEvent,
 } from "./alert-timeline";
 
 interface AlertDetailContentProps {
@@ -44,7 +44,9 @@ function CurrentOnCallCard({
 		{ enabled: Boolean(organizationId) },
 	);
 
-	const teamName = teams?.find((t: { id: string; name: string }) => t.id === onCallTeamId)?.name;
+	const teamName = teams?.find(
+		(t: { id: string; name: string }) => t.id === onCallTeamId,
+	)?.name;
 
 	// Don't render if loading or no on-call team
 	if (onCallPending) {
@@ -69,7 +71,7 @@ function CurrentOnCallCard({
 			</CardHeader>
 			<CardContent>
 				<p className="font-medium">{teamName ?? "Unknown team"}</p>
-				<p className="text-muted-foreground mt-1 text-sm">
+				<p className="mt-1 text-muted-foreground text-sm">
 					From schedule rotation
 				</p>
 			</CardContent>
@@ -175,8 +177,8 @@ export function AlertDetailContent({ alertId }: AlertDetailContentProps) {
 		return (
 			<div className="flex flex-1 items-center justify-center">
 				<div className="text-center">
-					<h2 className="text-xl font-semibold">No organization selected</h2>
-					<p className="text-muted-foreground mt-2">
+					<h2 className="font-semibold text-xl">No organization selected</h2>
+					<p className="mt-2 text-muted-foreground">
 						Please select an organization from the sidebar.
 					</p>
 				</div>
@@ -210,8 +212,8 @@ export function AlertDetailContent({ alertId }: AlertDetailContentProps) {
 		return (
 			<div className="flex flex-1 items-center justify-center">
 				<div className="text-center">
-					<h2 className="text-xl font-semibold">Alert not found</h2>
-					<p className="text-muted-foreground mt-2 mb-4">
+					<h2 className="font-semibold text-xl">Alert not found</h2>
+					<p className="mt-2 mb-4 text-muted-foreground">
 						The alert you are looking for does not exist.
 					</p>
 					<Button asChild>
@@ -247,7 +249,7 @@ export function AlertDetailContent({ alertId }: AlertDetailContentProps) {
 						<StatusDot state={alert.state} />
 						<SeverityBadge severity={alert.severity} />
 					</div>
-					<p className="text-muted-foreground mt-2">
+					<p className="mt-2 text-muted-foreground">
 						First seen{" "}
 						{formatDistanceToNow(new Date(alert.firstSeenAt), {
 							addSuffix: true,
@@ -274,7 +276,7 @@ export function AlertDetailContent({ alertId }: AlertDetailContentProps) {
 					</CardHeader>
 					<CardContent>
 						<p className="font-mono text-sm">{alert.source}</p>
-						<p className="text-muted-foreground text-sm mt-2">
+						<p className="mt-2 text-muted-foreground text-sm">
 							Integration: {alert.integrationId}
 						</p>
 					</CardContent>
@@ -288,8 +290,8 @@ export function AlertDetailContent({ alertId }: AlertDetailContentProps) {
 						{Object.keys(labels).length > 0 ? (
 							<div className="space-y-1">
 								{Object.entries(labels).map(([key, value]) => (
-									<div key={key} className="flex gap-2">
-										<span className="text-muted-foreground font-mono text-sm">
+									<div className="flex gap-2" key={key}>
+										<span className="font-mono text-muted-foreground text-sm">
 											{key}:
 										</span>
 										<span className="font-mono text-sm">{String(value)}</span>
@@ -310,13 +312,13 @@ export function AlertDetailContent({ alertId }: AlertDetailContentProps) {
 						</CardHeader>
 						<CardContent>
 							<Link
+								className="font-medium text-primary hover:underline"
 								href={`/dashboard/policies/${matchedPolicy.id}`}
-								className="text-primary hover:underline font-medium"
 							>
 								{matchedPolicy.name}
 							</Link>
 							{matchedEscalation && (
-								<p className="text-muted-foreground mt-2 text-sm">
+								<p className="mt-2 text-muted-foreground text-sm">
 									Escalation status: {matchedEscalation.escalationStatus}
 								</p>
 							)}
@@ -327,8 +329,8 @@ export function AlertDetailContent({ alertId }: AlertDetailContentProps) {
 				{/* Current On-Call card */}
 				{scheduleId && (
 					<CurrentOnCallCard
-						scheduleId={scheduleId}
 						organizationId={organizationId}
+						scheduleId={scheduleId}
 					/>
 				)}
 			</div>
@@ -346,7 +348,7 @@ export function AlertDetailContent({ alertId }: AlertDetailContentProps) {
 									alert.annotations as Record<string, string>,
 								).map(([key, value]) => (
 									<div key={key}>
-										<p className="text-muted-foreground text-sm font-medium">
+										<p className="font-medium text-muted-foreground text-sm">
 											{key}
 										</p>
 										<p className="text-sm">{String(value)}</p>
@@ -364,7 +366,7 @@ export function AlertDetailContent({ alertId }: AlertDetailContentProps) {
 						<CardTitle>Raw Payload</CardTitle>
 					</CardHeader>
 					<CardContent>
-						<pre className="bg-muted p-4 rounded-md overflow-auto text-sm max-h-96">
+						<pre className="max-h-96 overflow-auto rounded-md bg-muted p-4 text-sm">
 							{JSON.stringify(alert.rawPayload, null, 2)}
 						</pre>
 					</CardContent>

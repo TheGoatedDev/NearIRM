@@ -1,3 +1,4 @@
+import { createId } from "@paralleldrive/cuid2";
 import { relations } from "drizzle-orm";
 import {
 	boolean,
@@ -8,7 +9,6 @@ import {
 	uniqueIndex,
 	varchar,
 } from "drizzle-orm/mysql-core";
-import { createId } from "@paralleldrive/cuid2";
 import { organization, user } from "./better-auth";
 
 export const teams = mysqlTable(

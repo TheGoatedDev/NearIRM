@@ -14,7 +14,9 @@ export async function generateMetadata({
 	};
 }
 
-export default async function AlertDetailPage({ params }: AlertDetailPageProps) {
+export default async function AlertDetailPage({
+	params,
+}: AlertDetailPageProps) {
 	const { id } = await params;
 
 	return <AlertDetailContent alertId={id} />;

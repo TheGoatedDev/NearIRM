@@ -131,7 +131,10 @@ export const scheduleOverrides = mysqlTable(
 	(table) => [
 		index("schedule_override_schedule_idx").on(table.scheduleId),
 		index("schedule_override_status_idx").on(table.status),
-		index("schedule_override_time_range_idx").on(table.startTime, table.endTime),
+		index("schedule_override_time_range_idx").on(
+			table.startTime,
+			table.endTime,
+		),
 	],
 );
 

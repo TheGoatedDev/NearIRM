@@ -1,9 +1,9 @@
+import { Check, ChevronDown } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Check, ChevronDown } from "lucide-react";
-import { Card, CardContent } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { PricingToggle } from "@/components/marketing/pricing-toggle";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
 import { PRICING } from "@/lib/pricing";
 
 export const metadata: Metadata = {
@@ -46,15 +46,9 @@ const faqs = [
 	},
 ];
 
-function FAQItem({
-	question,
-	answer,
-}: {
-	question: string;
-	answer: string;
-}) {
+function FAQItem({ question, answer }: { question: string; answer: string }) {
 	return (
-		<details className="group border-b border-border py-4">
+		<details className="group border-border border-b py-4">
 			<summary className="flex cursor-pointer list-none items-center justify-between font-medium">
 				{question}
 				<ChevronDown className="size-5 text-muted-foreground transition-transform group-open:rotate-180" />
@@ -74,36 +68,36 @@ export default function PricingPage() {
 	return (
 		<div className="container mx-auto max-w-5xl px-4 py-16 sm:py-24">
 			{/* Hero Section */}
-			<div className="text-center mb-16">
-				<h1 className="text-4xl font-bold tracking-tight sm:text-5xl mb-4">
+			<div className="mb-16 text-center">
+				<h1 className="mb-4 font-bold text-4xl tracking-tight sm:text-5xl">
 					Simple, transparent pricing
 				</h1>
-				<p className="text-xl text-muted-foreground">
+				<p className="text-muted-foreground text-xl">
 					One plan. Everything included. No per-user fees.
 				</p>
 			</div>
 
 			{/* Pricing Card */}
-			<Card className="mx-auto max-w-lg p-8 md:p-12 mb-24">
-				<CardContent className="p-0 space-y-8">
+			<Card className="mx-auto mb-24 max-w-lg p-8 md:p-12">
+				<CardContent className="space-y-8 p-0">
 					<PricingToggle />
 
 					{/* Feature List */}
 					<ul className="space-y-3">
 						{features.map((feature) => (
-							<li key={feature} className="flex items-start gap-3">
-								<Check className="size-5 shrink-0 text-green-600 mt-0.5" />
+							<li className="flex items-start gap-3" key={feature}>
+								<Check className="mt-0.5 size-5 shrink-0 text-green-600" />
 								<span>{feature}</span>
 							</li>
 						))}
 					</ul>
 
-					<p className="text-xs text-muted-foreground">
+					<p className="text-muted-foreground text-xs">
 						*Extended retention available on request
 					</p>
 
 					{/* CTA Button */}
-					<Button asChild size="lg" className="w-full">
+					<Button asChild className="w-full" size="lg">
 						<Link href="/signup">Start free trial</Link>
 					</Button>
 				</CardContent>
@@ -111,7 +105,7 @@ export default function PricingPage() {
 
 			{/* FAQ Section */}
 			<section className="mb-24">
-				<h2 className="text-2xl font-bold text-center mb-8">
+				<h2 className="mb-8 text-center font-bold text-2xl">
 					Frequently asked questions
 				</h2>
 				<div className="mx-auto max-w-2xl">
@@ -123,23 +117,23 @@ export default function PricingPage() {
 
 			{/* Cost Comparison Section */}
 			<section className="mb-24">
-				<h2 className="text-2xl font-bold text-center mb-8">
+				<h2 className="mb-8 text-center font-bold text-2xl">
 					How much you could save
 				</h2>
 				<div className="mx-auto max-w-2xl">
 					<div className="grid grid-cols-2 gap-8 text-center">
 						<div className="space-y-2">
-							<p className="text-sm text-muted-foreground uppercase tracking-wide">
+							<p className="text-muted-foreground text-sm uppercase tracking-wide">
 								NearIRM
 							</p>
-							<p className="text-4xl font-bold">${PRICING.monthly}</p>
+							<p className="font-bold text-4xl">${PRICING.monthly}</p>
 							<p className="text-muted-foreground">/month flat</p>
 						</div>
 						<div className="space-y-2">
-							<p className="text-sm text-muted-foreground uppercase tracking-wide">
+							<p className="text-muted-foreground text-sm uppercase tracking-wide">
 								Per-user pricing
 							</p>
-							<p className="text-4xl font-bold">${traditionalCost}</p>
+							<p className="font-bold text-4xl">${traditionalCost}</p>
 							<p className="text-muted-foreground">
 								${perUserPrice}/user x {teamSize} users
 							</p>
@@ -156,7 +150,7 @@ export default function PricingPage() {
 
 			{/* Bottom CTA */}
 			<section className="text-center">
-				<h2 className="text-2xl font-bold mb-4">Ready to simplify on-call?</h2>
+				<h2 className="mb-4 font-bold text-2xl">Ready to simplify on-call?</h2>
 				<Button asChild size="lg">
 					<Link href="/signup">Start free trial</Link>
 				</Button>

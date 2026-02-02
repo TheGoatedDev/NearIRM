@@ -11,8 +11,8 @@ import {
 	timestamp,
 	varchar,
 } from "drizzle-orm/mysql-core";
-import { organization, user } from "./better-auth";
 import { alerts } from "./alerts";
+import { organization, user } from "./better-auth";
 import { schedules } from "./schedules";
 import { teams } from "./teams";
 
@@ -83,9 +83,7 @@ export const notificationPolicies = mysqlTable(
 
 		// Alert lifecycle configuration
 		autoResolveTimeoutMinutes: int("auto_resolve_timeout_minutes"), // null = use org default of 60 minutes
-		reAckBehavior: reAckBehaviorEnum
-			.default("keep_acknowledged")
-			.notNull(), // 'clear_on_fire' or 'keep_acknowledged'
+		reAckBehavior: reAckBehaviorEnum.default("keep_acknowledged").notNull(), // 'clear_on_fire' or 'keep_acknowledged'
 
 		createdAt: timestamp("created_at", { fsp: 3 }).defaultNow().notNull(),
 		updatedAt: timestamp("updated_at", { fsp: 3 }).$onUpdate(

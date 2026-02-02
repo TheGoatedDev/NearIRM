@@ -1,28 +1,16 @@
 "use client";
 
-import { useState } from "react";
 import { formatDistanceToNow } from "date-fns";
 import {
+	Activity,
 	Copy,
 	MoreVertical,
 	RefreshCw,
 	Trash2,
-	Activity,
 	Webhook,
 } from "lucide-react";
+import { useState } from "react";
 import { toast } from "sonner";
-
-import { api } from "@/trpc/react";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import {
-	Card,
-	CardHeader,
-	CardTitle,
-	CardDescription,
-	CardContent,
-	CardFooter,
-} from "@/components/ui/card";
 import {
 	AlertDialog,
 	AlertDialogAction,
@@ -33,6 +21,16 @@ import {
 	AlertDialogHeader,
 	AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
+	Card,
+	CardContent,
+	CardDescription,
+	CardFooter,
+	CardHeader,
+	CardTitle,
+} from "@/components/ui/card";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
@@ -40,6 +38,7 @@ import {
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { api } from "@/trpc/react";
 
 interface IntegrationCardProps {
 	integration: {
@@ -144,29 +143,27 @@ export function IntegrationCard({
 						<div className="flex items-center gap-2">
 							<Webhook className="size-5 text-muted-foreground" />
 							<Badge
-								variant="outline"
 								className={getTypeBadgeStyles(integration.type)}
+								variant="outline"
 							>
 								{integration.type === "grafana" ? "Grafana" : "Generic"}
 							</Badge>
 						</div>
 						<DropdownMenu>
 							<DropdownMenuTrigger asChild>
-								<Button variant="ghost" size="icon-sm">
+								<Button size="icon-sm" variant="ghost">
 									<MoreVertical className="size-4" />
 								</Button>
 							</DropdownMenuTrigger>
 							<DropdownMenuContent align="end">
-								<DropdownMenuItem
-									onClick={() => setRegenerateDialogOpen(true)}
-								>
+								<DropdownMenuItem onClick={() => setRegenerateDialogOpen(true)}>
 									<RefreshCw className="size-4" />
 									Regenerate API Key
 								</DropdownMenuItem>
 								<DropdownMenuSeparator />
 								<DropdownMenuItem
-									variant="destructive"
 									onClick={() => setDeleteDialogOpen(true)}
+									variant="destructive"
 								>
 									<Trash2 className="size-4" />
 									Delete
@@ -184,7 +181,7 @@ export function IntegrationCard({
 				</CardHeader>
 
 				<CardContent className="space-y-4">
-					<div className="flex items-center gap-2 text-sm text-muted-foreground">
+					<div className="flex items-center gap-2 text-muted-foreground text-sm">
 						<Activity className="size-4" />
 						{hasRecentActivity ? (
 							<span>
@@ -196,16 +193,16 @@ export function IntegrationCard({
 					</div>
 
 					<div className="space-y-1">
-						<p className="text-sm font-medium">Webhook URL</p>
+						<p className="font-medium text-sm">Webhook URL</p>
 						<div className="flex items-center gap-2">
-							<code className="flex-1 truncate rounded bg-muted px-2 py-1 text-xs font-mono">
+							<code className="flex-1 truncate rounded bg-muted px-2 py-1 font-mono text-xs">
 								{truncateUrl(fullUrl)}
 							</code>
 							<Button
-								variant="ghost"
-								size="icon-sm"
 								onClick={handleCopyToClipboard}
+								size="icon-sm"
 								title="Copy webhook URL"
+								variant="ghost"
 							>
 								<Copy className="size-4" />
 							</Button>
@@ -213,8 +210,8 @@ export function IntegrationCard({
 					</div>
 
 					<div className="space-y-1">
-						<p className="text-sm font-medium">API Key Prefix</p>
-						<code className="block rounded bg-muted px-2 py-1 text-xs font-mono">
+						<p className="font-medium text-sm">API Key Prefix</p>
+						<code className="block rounded bg-muted px-2 py-1 font-mono text-xs">
 							{integration.apiKeyPrefix}...
 						</code>
 					</div>
@@ -222,29 +219,32 @@ export function IntegrationCard({
 
 				<CardFooter>
 					<Button
-						variant="outline"
-						size="sm"
 						onClick={() => toast.info("Test webhooks coming soon")}
+						size="sm"
+						variant="outline"
 					>
 						Test
 					</Button>
 				</CardFooter>
 			</Card>
 
-			<AlertDialog open={regenerateDialogOpen} onOpenChange={setRegenerateDialogOpen}>
+			<AlertDialog
+				onOpenChange={setRegenerateDialogOpen}
+				open={regenerateDialogOpen}
+			>
 				<AlertDialogContent>
 					<AlertDialogHeader>
 						<AlertDialogTitle>Regenerate API Key</AlertDialogTitle>
 						<AlertDialogDescription>
-							This will invalidate the current API key immediately. Any
-							services using the old key will stop working. Are you sure?
+							This will invalidate the current API key immediately. Any services
+							using the old key will stop working. Are you sure?
 						</AlertDialogDescription>
 					</AlertDialogHeader>
 					<AlertDialogFooter>
 						<AlertDialogCancel>Cancel</AlertDialogCancel>
 						<AlertDialogAction
-							onClick={handleRegenerate}
 							disabled={regenerateMutation.isPending}
+							onClick={handleRegenerate}
 						>
 							{regenerateMutation.isPending ? "Regenerating..." : "Regenerate"}
 						</AlertDialogAction>
@@ -252,7 +252,7 @@ export function IntegrationCard({
 				</AlertDialogContent>
 			</AlertDialog>
 
-			<AlertDialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
+			<AlertDialog onOpenChange={setDeleteDialogOpen} open={deleteDialogOpen}>
 				<AlertDialogContent>
 					<AlertDialogHeader>
 						<AlertDialogTitle>Delete Integration</AlertDialogTitle>
@@ -264,9 +264,9 @@ export function IntegrationCard({
 					<AlertDialogFooter>
 						<AlertDialogCancel>Cancel</AlertDialogCancel>
 						<AlertDialogAction
-							onClick={handleDelete}
-							disabled={deleteMutation.isPending}
 							className="bg-destructive text-white hover:bg-destructive/90"
+							disabled={deleteMutation.isPending}
+							onClick={handleDelete}
 						>
 							{deleteMutation.isPending ? "Deleting..." : "Delete"}
 						</AlertDialogAction>

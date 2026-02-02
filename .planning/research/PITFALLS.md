@@ -175,7 +175,7 @@ Docs frameworks are often designed as standalone projects. Integrating into an e
    - Review source.config.ts requirements
 3. Install in isolated branch, test full build before merging
 4. Consider `/docs` as a separate route group with its own layout
-5. If conflicts persist, consider docs as separate Vercel project with subdomain (`docs.nearirm.com`)
+5. If conflicts persist, consider docs as separate Vercel project with subdomain (`docs.irm.nearlunar.com`)
 6. Alternatively: Use simple MDX with `@next/mdx` without a framework—more work but fewer conflicts
 
 **Phase to address:**
@@ -203,14 +203,14 @@ Sitemap generation needs explicit configuration to know which routes are public 
    ```typescript
    export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
      const staticPages = [
-       { url: 'https://nearirm.com/', lastModified: new Date() },
-       { url: 'https://nearirm.com/pricing', lastModified: new Date() },
-       { url: 'https://nearirm.com/features', lastModified: new Date() },
+       { url: 'https://irm.nearlunar.com/', lastModified: new Date() },
+       { url: 'https://irm.nearlunar.com/pricing', lastModified: new Date() },
+       { url: 'https://irm.nearlunar.com/features', lastModified: new Date() },
      ]
 
      const blogPosts = await getBlogPosts() // Fetch from MDX files
      const blogUrls = blogPosts.map(post => ({
-       url: `https://nearirm.com/blog/${post.slug}`,
+       url: `https://irm.nearlunar.com/blog/${post.slug}`,
        lastModified: post.updatedAt,
      }))
 
@@ -219,7 +219,7 @@ Sitemap generation needs explicit configuration to know which routes are public 
    ```
 2. Explicitly exclude authenticated routes—don't use automatic discovery
 3. Add `robots.txt` with `Disallow: /alerts/`, `Disallow: /settings/`, etc.
-4. Test sitemap manually: `curl https://nearirm.com/sitemap.xml`
+4. Test sitemap manually: `curl https://irm.nearlunar.com/sitemap.xml`
 5. Submit sitemap to Google Search Console and monitor crawl status
 
 **Phase to address:**
@@ -253,7 +253,7 @@ Developers add `Disallow` rules too broadly. Blocking `/_next/` or `/static/` br
          allow: '/',
          disallow: ['/alerts/', '/settings/', '/teams/', '/schedules/', '/policies/', '/auth/'],
        },
-       sitemap: 'https://nearirm.com/sitemap.xml',
+       sitemap: 'https://irm.nearlunar.com/sitemap.xml',
      }
    }
    ```

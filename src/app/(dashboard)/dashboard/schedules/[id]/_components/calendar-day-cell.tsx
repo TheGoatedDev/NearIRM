@@ -22,19 +22,19 @@ export function CalendarDayCell({
 }: CalendarDayCellProps) {
 	return (
 		<button
-			type="button"
-			onClick={onClick}
 			className={cn(
-				"relative p-2 text-left hover:bg-accent transition-colors min-h-[80px] border-b border-r",
+				"relative min-h-[80px] border-r border-b p-2 text-left transition-colors hover:bg-accent",
 				!isCurrentMonth && "bg-muted/20 text-muted-foreground",
 				isToday && "ring-2 ring-primary ring-inset",
 			)}
+			onClick={onClick}
+			type="button"
 		>
-			<div className="text-sm font-medium mb-1">{format(date, "d")}</div>
+			<div className="mb-1 font-medium text-sm">{format(date, "d")}</div>
 			{team && (
 				<div
 					className={cn(
-						"rounded px-2 py-1 text-xs truncate",
+						"truncate rounded px-2 py-1 text-xs",
 						isOverride ? "border-2 border-dashed" : "border",
 					)}
 					style={{

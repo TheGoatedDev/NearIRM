@@ -1,8 +1,4 @@
 {
-  "title": "API Reference",
-  "pages": [
-    "authentication",
-    "webhooks",
-    "errors"
-  ]
+	"title": "API Reference",
+	"pages": ["authentication", "webhooks", "errors"]
 }

@@ -1,9 +1,19 @@
 "use client";
 
-import { useState } from "react";
 import { format } from "date-fns";
-import { Plus, Trash2, Clock, CalendarClock } from "lucide-react";
+import { CalendarClock, Clock, Plus, Trash2 } from "lucide-react";
+import { useState } from "react";
 import { toast } from "sonner";
+import {
+	AlertDialog,
+	AlertDialogAction,
+	AlertDialogCancel,
+	AlertDialogContent,
+	AlertDialogDescription,
+	AlertDialogFooter,
+	AlertDialogHeader,
+	AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -22,16 +32,6 @@ import {
 	TableHeader,
 	TableRow,
 } from "@/components/ui/table";
-import {
-	AlertDialog,
-	AlertDialogAction,
-	AlertDialogCancel,
-	AlertDialogContent,
-	AlertDialogDescription,
-	AlertDialogFooter,
-	AlertDialogHeader,
-	AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
 import { api } from "@/trpc/react";
 import { SuppressionWindowDialog } from "./suppression-window-dialog";
 
@@ -52,19 +52,19 @@ function StatusBadge({ status }: { status: WindowStatus }) {
 	switch (status) {
 		case "active":
 			return (
-				<Badge className="bg-green-500/20 text-green-700 border-green-500/30">
+				<Badge className="border-green-500/30 bg-green-500/20 text-green-700">
 					Active
 				</Badge>
 			);
 		case "scheduled":
 			return (
-				<Badge className="bg-blue-500/20 text-blue-700 border-blue-500/30">
+				<Badge className="border-blue-500/30 bg-blue-500/20 text-blue-700">
 					Scheduled
 				</Badge>
 			);
 		case "expired":
 			return (
-				<Badge className="bg-gray-500/20 text-gray-500 border-gray-500/30">
+				<Badge className="border-gray-500/30 bg-gray-500/20 text-gray-500">
 					Expired
 				</Badge>
 			);
@@ -82,7 +82,7 @@ export function SuppressionWindowsSection({
 	const { data: windows, isPending } =
 		api.policies.listSuppressionWindows.useQuery(
 			{ organizationId, activeOnly: false },
-			{ enabled: Boolean(organizationId) }
+			{ enabled: Boolean(organizationId) },
 		);
 
 	const deleteWindow = api.policies.deleteSuppressionWindow.useMutation({
@@ -147,7 +147,7 @@ export function SuppressionWindowsSection({
 								{windows.map((window) => {
 									const status = getWindowStatus(
 										window.startTime,
-										window.endTime
+										window.endTime,
 									);
 									const canDelete = status !== "expired";
 
@@ -168,7 +168,7 @@ export function SuppressionWindowsSection({
 											<TableCell>
 												<StatusBadge status={status} />
 											</TableCell>
-											<TableCell className="text-muted-foreground max-w-[200px] truncate">
+											<TableCell className="max-w-[200px] truncate text-muted-foreground">
 												{window.reason || "-"}
 											</TableCell>
 											<TableCell>
@@ -195,11 +195,9 @@ export function SuppressionWindowsSection({
 						</Table>
 					) : (
 						<div className="flex flex-col items-center justify-center py-8 text-center">
-							<CalendarClock className="size-12 text-muted-foreground mb-4" />
-							<p className="text-muted-foreground">
-								No suppression windows.
-							</p>
-							<p className="text-muted-foreground text-sm mt-1">
+							<CalendarClock className="mb-4 size-12 text-muted-foreground" />
+							<p className="text-muted-foreground">No suppression windows.</p>
+							<p className="mt-1 text-muted-foreground text-sm">
 								Create one to mute alerts during maintenance.
 							</p>
 						</div>

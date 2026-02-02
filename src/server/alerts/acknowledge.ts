@@ -5,21 +5,24 @@
  * Uses transactions for atomic state changes per RESEARCH.md Pitfall 3.
  */
 
-import { eq, and, ne } from "drizzle-orm";
 import { createId } from "@paralleldrive/cuid2";
-import { db } from "@/server/db";
-import { alerts, alertAuditLog } from "@/server/db/schema/alerts";
-import { alertEscalations, notificationPolicies } from "@/server/db/schema/policies";
-import { validateAckToken, consumeAckToken } from "./tokens";
+import { and, eq, ne } from "drizzle-orm";
 import { stopEscalation } from "@/lib/policies/escalation";
+import { db } from "@/server/db";
+import { alertAuditLog, alerts } from "@/server/db/schema/alerts";
+import {
+	alertEscalations,
+	notificationPolicies,
+} from "@/server/db/schema/policies";
 import { escalationQueue } from "@/server/queue/queues";
+import { consumeAckToken, validateAckToken } from "./tokens";
 
 // ============================================================================
 // Constants
 // ============================================================================
 
 const DEFAULT_RE_ESCALATION_TIMEOUT_MINUTES = 30;
-const DEFAULT_MAX_RE_ESCALATION_CYCLES = 3;
+const _DEFAULT_MAX_RE_ESCALATION_CYCLES = 3;
 
 // ============================================================================
 // Types

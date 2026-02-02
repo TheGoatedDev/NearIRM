@@ -1,11 +1,11 @@
 import { createId } from "@paralleldrive/cuid2";
-import { z } from "zod";
-import { eq, and, desc, count, sql } from "drizzle-orm";
 import { TRPCError } from "@trpc/server";
-import { createTRPCRouter } from "@/server/api/trpc";
-import { integrations } from "@/server/db/schema/integrations";
-import { alerts } from "@/server/db/schema/alerts";
+import { and, count, desc, eq, sql } from "drizzle-orm";
+import { z } from "zod";
 import { generateApiKey } from "@/server/alerts/auth";
+import { createTRPCRouter } from "@/server/api/trpc";
+import { alerts } from "@/server/db/schema/alerts";
+import { integrations } from "@/server/db/schema/integrations";
 import { orgGuard, orgGuardWithSubscription } from "./org-guard";
 
 export const integrationsRouter = createTRPCRouter({
@@ -56,7 +56,12 @@ export const integrationsRouter = createTRPCRouter({
 		return results.map(({ apiKeyHash, ...rest }) => ({
 			...rest,
 			webhookUrl: `/api/webhooks/${rest.type}/${rest.id}`,
-			alertStats: countMap.get(rest.id) ?? { total: 0, today: 0, week: 0, month: 0 },
+			alertStats: countMap.get(rest.id) ?? {
+				total: 0,
+				today: 0,
+				week: 0,
+				month: 0,
+			},
 		}));
 	}),
 
@@ -103,12 +108,7 @@ export const integrationsRouter = createTRPCRouter({
 				name: z.string().min(1).max(255),
 				type: z.enum(["grafana", "generic"]),
 				severityMapping: z.record(z.string(), z.string()).optional(),
-				dedupWindowHours: z
-					.number()
-					.int()
-					.min(1)
-					.max(168)
-					.optional(), // 1 hour to 1 week
+				dedupWindowHours: z.number().int().min(1).max(168).optional(), // 1 hour to 1 week
 			}),
 		)
 		.mutation(async ({ ctx, input }) => {
@@ -155,10 +155,7 @@ export const integrationsRouter = createTRPCRouter({
 				organizationId: z.string().min(1),
 				id: z.string(),
 				name: z.string().min(1).max(255).optional(),
-				severityMapping: z
-					.record(z.string(), z.string())
-					.nullable()
-					.optional(),
+				severityMapping: z.record(z.string(), z.string()).nullable().optional(),
 				dedupWindowHours: z.number().int().min(1).max(168).optional(),
 				isEnabled: z.boolean().optional(),
 			}),
@@ -274,9 +271,7 @@ export const integrationsRouter = createTRPCRouter({
 				});
 			}
 
-			await ctx.db
-				.delete(integrations)
-				.where(eq(integrations.id, input.id));
+			await ctx.db.delete(integrations).where(eq(integrations.id, input.id));
 
 			return { success: true };
 		}),

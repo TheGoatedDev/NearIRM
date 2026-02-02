@@ -62,7 +62,7 @@ export function CreateTeamDialog({
 
 			return { previousTeams };
 		},
-		onError: (err, newTeam, context) => {
+		onError: (_err, _newTeam, context) => {
 			// Rollback on error
 			utils.teams.list.setData({ organizationId }, context?.previousTeams);
 			toast.error("Failed to create team");
@@ -176,7 +176,10 @@ export function CreateTeamDialog({
 						>
 							Cancel
 						</Button>
-						<Button disabled={!name.trim() || createTeam.isPending} type="submit">
+						<Button
+							disabled={!name.trim() || createTeam.isPending}
+							type="submit"
+						>
 							{createTeam.isPending ? "Creating..." : "Create"}
 						</Button>
 					</DialogFooter>

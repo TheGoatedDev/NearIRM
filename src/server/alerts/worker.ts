@@ -1,30 +1,31 @@
-import { Worker, type Job } from "bullmq";
 import { createId } from "@paralleldrive/cuid2";
+import { type Job, Worker } from "bullmq";
 import { and, eq, gt } from "drizzle-orm";
-import { workerConnection } from "@/server/queue/connection";
-import { db } from "@/server/db";
-import { alerts } from "@/server/db/schema/alerts";
-import { alertAuditLog } from "@/server/db/schema/alerts";
-import { alertEscalations } from "@/server/db/schema/policies";
-import { integrations } from "@/server/db/schema/integrations";
-import { computeIncidentKey } from "./fingerprint";
-import {
-	extractGrafanaSeverity,
-	normalizeSeverity,
-	type InternalSeverity,
-} from "./normalize";
-import { createAlertAuditEntry } from "./audit";
 import {
 	findMatchingPolicy,
 	isAlertSuppressed,
 	startEscalation,
 } from "@/lib/policies";
-import { resolveAlert, cancelAutoResolution } from "./resolve";
-import { notificationPolicies } from "@/server/db/schema/policies";
+import { db } from "@/server/db";
+import { alertAuditLog, alerts } from "@/server/db/schema/alerts";
+import { integrations } from "@/server/db/schema/integrations";
+import {
+	alertEscalations,
+	notificationPolicies,
+} from "@/server/db/schema/policies";
+import { workerConnection } from "@/server/queue/connection";
+import { createAlertAuditEntry } from "./audit";
+import { computeIncidentKey } from "./fingerprint";
+import {
+	extractGrafanaSeverity,
+	type InternalSeverity,
+	normalizeSeverity,
+} from "./normalize";
+import { cancelAutoResolution, resolveAlert } from "./resolve";
 import type {
-	GrafanaWebhookPayload,
-	GenericWebhookPayload,
 	AlertJobData,
+	GenericWebhookPayload,
+	GrafanaWebhookPayload,
 } from "./schemas";
 
 interface ProcessedAlert {
@@ -102,9 +103,7 @@ async function processGrafanaAlert(
 ): Promise<ProcessedAlert> {
 	// Extract alertname from labels (Grafana convention)
 	const alertname =
-		alert.labels.alertname ??
-		alert.labels.__alert_rule_title__ ??
-		"unknown";
+		alert.labels.alertname ?? alert.labels.__alert_rule_title__ ?? "unknown";
 
 	// Compute incident key from alertname + labels
 	const incidentKey = await computeIncidentKey({
@@ -194,9 +193,7 @@ interface AlertData {
 	receivedAt: string;
 }
 
-async function deduplicateAndInsert(
-	data: AlertData,
-): Promise<ProcessedAlert> {
+async function deduplicateAndInsert(data: AlertData): Promise<ProcessedAlert> {
 	const cutoff = new Date();
 	cutoff.setHours(cutoff.getHours() - data.dedupWindowHours);
 
@@ -222,15 +219,10 @@ async function deduplicateAndInsert(
 				})
 				.where(eq(alerts.id, existingAlert.id));
 
-			await createAlertAuditEntry(
-				tx,
-				existingAlert.id,
-				"alert_deduplicated",
-				{
-					occurrenceCount: newCount,
-					receivedAt: data.receivedAt,
-				},
-			);
+			await createAlertAuditEntry(tx, existingAlert.id, "alert_deduplicated", {
+				occurrenceCount: newCount,
+				receivedAt: data.receivedAt,
+			});
 		});
 
 		// Handle external resolution signal (after transaction)
@@ -240,10 +232,7 @@ async function deduplicateAndInsert(
 		}
 
 		// Handle re-fire: new firing event for acknowledged alert
-		if (
-			data.state === "firing" &&
-			existingAlert.state === "acknowledged"
-		) {
+		if (data.state === "firing" && existingAlert.state === "acknowledged") {
 			await handleAlertRefire(existingAlert.id, data.organizationId);
 		}
 
@@ -328,7 +317,7 @@ async function handleAlertRefire(
 	const policy = escalation.policyId
 		? await db.query.notificationPolicies.findFirst({
 				where: eq(notificationPolicies.id, escalation.policyId),
-		  })
+			})
 		: null;
 
 	const reAckBehavior = policy?.reAckBehavior ?? "keep_acknowledged";
@@ -509,14 +498,10 @@ async function logAlertAudit(
  * Call this from a separate worker process (not the Next.js API).
  */
 export function startAlertWorker(): Worker<AlertJobData> {
-	const worker = new Worker<AlertJobData>(
-		"alert-ingestion",
-		processAlertJob,
-		{
-			connection: workerConnection,
-			concurrency: 5, // Process 5 jobs in parallel
-		},
-	);
+	const worker = new Worker<AlertJobData>("alert-ingestion", processAlertJob, {
+		connection: workerConnection,
+		concurrency: 5, // Process 5 jobs in parallel
+	});
 
 	worker.on("completed", (job, result) => {
 		console.log(`Alert job ${job.id} completed:`, result);

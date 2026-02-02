@@ -1,20 +1,20 @@
 "use client";
 
+import { Turnstile } from "@marsidev/react-turnstile";
 import { useActionState, useEffect, useRef } from "react";
 import { useFormStatus } from "react-dom";
-import { Turnstile } from "@marsidev/react-turnstile";
 import { toast } from "sonner";
 import { submitContactForm } from "@/app/(public)/contact/actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { env } from "@/env";
 
 function SubmitButton() {
 	const { pending } = useFormStatus();
 	return (
-		<Button type="submit" disabled={pending} className="w-full">
+		<Button className="w-full" disabled={pending} type="submit">
 			{pending ? "Sending..." : "Send Message"}
 		</Button>
 	);
@@ -35,12 +35,12 @@ export function ContactForm() {
 	const turnstileSiteKey = env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
 
 	return (
-		<form ref={formRef} action={formAction} className="space-y-6">
+		<form action={formAction} className="space-y-6" ref={formRef}>
 			<div className="space-y-2">
 				<Label htmlFor="name">Name</Label>
 				<Input id="name" name="name" placeholder="Your name" required />
 				{state?.errors?.name && (
-					<p className="text-sm text-destructive">{state.errors.name[0]}</p>
+					<p className="text-destructive text-sm">{state.errors.name[0]}</p>
 				)}
 			</div>
 
@@ -49,12 +49,12 @@ export function ContactForm() {
 				<Input
 					id="email"
 					name="email"
-					type="email"
 					placeholder="you@example.com"
 					required
+					type="email"
 				/>
 				{state?.errors?.email && (
-					<p className="text-sm text-destructive">{state.errors.email[0]}</p>
+					<p className="text-destructive text-sm">{state.errors.email[0]}</p>
 				)}
 			</div>
 
@@ -64,18 +64,18 @@ export function ContactForm() {
 					id="message"
 					name="message"
 					placeholder="How can we help?"
-					rows={5}
 					required
+					rows={5}
 				/>
 				{state?.errors?.message && (
-					<p className="text-sm text-destructive">{state.errors.message[0]}</p>
+					<p className="text-destructive text-sm">{state.errors.message[0]}</p>
 				)}
 			</div>
 
 			{turnstileSiteKey && <Turnstile siteKey={turnstileSiteKey} />}
 
 			{state?.errors?._form && (
-				<p className="text-sm text-destructive">{state.errors._form[0]}</p>
+				<p className="text-destructive text-sm">{state.errors._form[0]}</p>
 			)}
 
 			<SubmitButton />

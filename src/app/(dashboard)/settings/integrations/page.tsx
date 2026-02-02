@@ -1,15 +1,14 @@
 "use client";
 
-import { useState } from "react";
 import { Plus, Webhook } from "lucide-react";
-
-import { api } from "@/trpc/react";
-import { authClient } from "@/server/better-auth/client";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { IntegrationCard } from "../_components/integration-card";
+import { authClient } from "@/server/better-auth/client";
+import { api } from "@/trpc/react";
 import { CreateIntegrationDialog } from "../_components/create-integration-dialog";
+import { IntegrationCard } from "../_components/integration-card";
 
 export default function IntegrationsPage() {
 	const [createDialogOpen, setCreateDialogOpen] = useState(false);
@@ -33,8 +32,8 @@ export default function IntegrationsPage() {
 		return (
 			<div className="space-y-6">
 				<div>
-					<h2 className="text-lg font-semibold">Integrations</h2>
-					<p className="text-sm text-muted-foreground">
+					<h2 className="font-semibold text-lg">Integrations</h2>
+					<p className="text-muted-foreground text-sm">
 						Please select an organization to manage integrations.
 					</p>
 				</div>
@@ -46,8 +45,8 @@ export default function IntegrationsPage() {
 		<div className="space-y-6">
 			<div className="flex items-center justify-between">
 				<div>
-					<h2 className="text-lg font-semibold">Integrations</h2>
-					<p className="text-sm text-muted-foreground">
+					<h2 className="font-semibold text-lg">Integrations</h2>
+					<p className="text-muted-foreground text-sm">
 						Manage webhook integrations for receiving alerts
 					</p>
 				</div>
@@ -76,10 +75,10 @@ export default function IntegrationsPage() {
 				<div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
 					{integrations.map((integration) => (
 						<IntegrationCard
-							key={integration.id}
 							integration={integration}
-							organizationId={activeOrg.id}
+							key={integration.id}
 							onDeleted={handleIntegrationDeleted}
+							organizationId={activeOrg.id}
 						/>
 					))}
 				</div>
@@ -87,15 +86,12 @@ export default function IntegrationsPage() {
 				<Card className="border-dashed">
 					<CardContent className="flex flex-col items-center justify-center py-12 text-center">
 						<Webhook className="size-12 text-muted-foreground/50" />
-						<h3 className="mt-4 text-lg font-medium">No integrations</h3>
-						<p className="mt-2 text-sm text-muted-foreground">
+						<h3 className="mt-4 font-medium text-lg">No integrations</h3>
+						<p className="mt-2 text-muted-foreground text-sm">
 							Create an integration to start receiving alerts from external
 							sources.
 						</p>
-						<Button
-							className="mt-4"
-							onClick={() => setCreateDialogOpen(true)}
-						>
+						<Button className="mt-4" onClick={() => setCreateDialogOpen(true)}>
 							<Plus className="size-4" />
 							Create Integration
 						</Button>
@@ -104,10 +100,10 @@ export default function IntegrationsPage() {
 			)}
 
 			<CreateIntegrationDialog
-				open={createDialogOpen}
-				onOpenChange={setCreateDialogOpen}
-				organizationId={activeOrg.id}
 				onCreated={handleIntegrationCreated}
+				onOpenChange={setCreateDialogOpen}
+				open={createDialogOpen}
+				organizationId={activeOrg.id}
 			/>
 		</div>
 	);

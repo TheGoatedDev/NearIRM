@@ -66,7 +66,8 @@ export function LoginForm() {
 		const redirectUrl = searchParams.get("redirect") || "/dashboard";
 
 		// Security: validate return URL is internal
-		const isInternalUrl = redirectUrl.startsWith("/") && !redirectUrl.startsWith("//");
+		const isInternalUrl =
+			redirectUrl.startsWith("/") && !redirectUrl.startsWith("//");
 		router.push(isInternalUrl ? redirectUrl : "/dashboard");
 	};
 
@@ -76,7 +77,8 @@ export function LoginForm() {
 		setIsLoading(true);
 
 		const redirectUrl = searchParams.get("redirect") || "/dashboard";
-		const isInternalUrl = redirectUrl.startsWith("/") && !redirectUrl.startsWith("//");
+		const isInternalUrl =
+			redirectUrl.startsWith("/") && !redirectUrl.startsWith("//");
 		const callbackURL = isInternalUrl ? redirectUrl : "/dashboard";
 
 		await authClient.signIn.magicLink(

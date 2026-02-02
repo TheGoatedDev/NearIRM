@@ -1,15 +1,15 @@
-import type { Metadata } from "next";
-import Link from "next/link";
 import {
-	DollarSign,
-	Clock,
-	Layers,
+	ArrowRight,
 	Building2,
 	Check,
-	X,
-	ArrowRight,
+	Clock,
+	DollarSign,
 	FileText,
+	Layers,
+	X,
 } from "lucide-react";
+import type { Metadata } from "next";
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
 
 export const metadata: Metadata = {
@@ -119,12 +119,12 @@ export default function WhyNearIRMPage() {
 	return (
 		<div className="flex flex-col">
 			{/* Hero Section */}
-			<section className="py-16 md:py-24 px-4">
-				<div className="max-w-4xl mx-auto text-center space-y-6">
-					<h1 className="font-bold text-4xl md:text-5xl tracking-tight">
+			<section className="px-4 py-16 md:py-24">
+				<div className="mx-auto max-w-4xl space-y-6 text-center">
+					<h1 className="font-bold text-4xl tracking-tight md:text-5xl">
 						On-call doesn&apos;t have to be painful
 					</h1>
-					<p className="text-muted-foreground text-xl max-w-2xl mx-auto">
+					<p className="mx-auto max-w-2xl text-muted-foreground text-xl">
 						We built NearIRM because we were tired of the same problems
 						you&apos;re facing.
 					</p>
@@ -132,23 +132,23 @@ export default function WhyNearIRMPage() {
 			</section>
 
 			{/* Pain Points Section (COMPARE-01) */}
-			<section className="py-16 md:py-24 px-4 bg-muted/30">
-				<div className="max-w-4xl mx-auto">
-					<h2 className="font-bold text-3xl tracking-tight text-center mb-4">
+			<section className="bg-muted/30 px-4 py-16 md:py-24">
+				<div className="mx-auto max-w-4xl">
+					<h2 className="mb-4 text-center font-bold text-3xl tracking-tight">
 						You&apos;ve tried the enterprise tools...
 					</h2>
-					<p className="text-muted-foreground text-lg text-center mb-12 max-w-2xl mx-auto">
+					<p className="mx-auto mb-12 max-w-2xl text-center text-lg text-muted-foreground">
 						And you&apos;ve hit the same walls every time.
 					</p>
 
-					<div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+					<div className="grid grid-cols-1 gap-6 md:grid-cols-2">
 						{painPoints.map((point) => (
 							<div
+								className="rounded-lg border border-border border-l-4 border-l-destructive/50 bg-card p-6"
 								key={point.title}
-								className="bg-card border border-border rounded-lg p-6 border-l-4 border-l-destructive/50"
 							>
 								<div className="flex items-start gap-4">
-									<div className="shrink-0 w-10 h-10 rounded-lg bg-destructive/10 flex items-center justify-center">
+									<div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-destructive/10">
 										<point.icon className="h-5 w-5 text-destructive" />
 									</div>
 									<div className="space-y-2">
@@ -163,12 +163,12 @@ export default function WhyNearIRMPage() {
 			</section>
 
 			{/* Transition Section */}
-			<section className="py-16 md:py-24 px-4">
-				<div className="max-w-4xl mx-auto text-center space-y-6">
+			<section className="px-4 py-16 md:py-24">
+				<div className="mx-auto max-w-4xl space-y-6 text-center">
 					<h2 className="font-bold text-3xl tracking-tight">
 						You need something simpler
 					</h2>
-					<p className="text-muted-foreground text-lg max-w-2xl mx-auto">
+					<p className="mx-auto max-w-2xl text-lg text-muted-foreground">
 						Alert routing that works out of the box. No sales calls. No
 						enterprise contracts. No complexity.
 					</p>
@@ -176,26 +176,26 @@ export default function WhyNearIRMPage() {
 			</section>
 
 			{/* Comparison Table (COMPARE-02) */}
-			<section className="py-16 md:py-24 px-4 bg-muted/30">
-				<div className="max-w-4xl mx-auto">
-					<div className="text-center mb-12">
+			<section className="bg-muted/30 px-4 py-16 md:py-24">
+				<div className="mx-auto max-w-4xl">
+					<div className="mb-12 text-center">
 						<h2 className="font-bold text-3xl tracking-tight">
 							NearIRM vs Traditional Tools
 						</h2>
-						<p className="text-muted-foreground text-lg mt-4">
+						<p className="mt-4 text-lg text-muted-foreground">
 							See how we stack up
 						</p>
 					</div>
 
-					<div className="bg-card border rounded-lg overflow-x-auto">
+					<div className="overflow-x-auto rounded-lg border bg-card">
 						<table className="w-full min-w-[500px]">
 							<thead className="sticky top-0 bg-muted/50">
 								<tr className="border-b">
-									<th className="text-left p-4 font-semibold">Aspect</th>
-									<th className="text-center p-4 font-semibold text-primary">
+									<th className="p-4 text-left font-semibold">Aspect</th>
+									<th className="p-4 text-center font-semibold text-primary">
 										NearIRM
 									</th>
-									<th className="text-center p-4 font-semibold text-muted-foreground">
+									<th className="p-4 text-center font-semibold text-muted-foreground">
 										Traditional Tools
 									</th>
 								</tr>
@@ -203,21 +203,21 @@ export default function WhyNearIRMPage() {
 							<tbody>
 								{comparisonRows.map((row, index) => (
 									<tr
-										key={row.aspect}
 										className={`${
 											index % 2 === 0 ? "bg-background" : "bg-muted/20"
 										} ${index < comparisonRows.length - 1 ? "border-b" : ""}`}
+										key={row.aspect}
 									>
 										<td className="p-4 font-medium">{row.aspect}</td>
 										<td className="p-4 text-center">
 											<div className="flex items-center justify-center gap-2">
-												<Check className="h-5 w-5 text-green-500 shrink-0" />
+												<Check className="h-5 w-5 shrink-0 text-green-500" />
 												<span className="text-sm">{row.nearirm}</span>
 											</div>
 										</td>
 										<td className="p-4 text-center">
 											<div className="flex items-center justify-center gap-2 text-muted-foreground">
-												<X className="h-5 w-5 text-red-500 shrink-0" />
+												<X className="h-5 w-5 shrink-0 text-red-500" />
 												<span className="text-sm">{row.traditional}</span>
 											</div>
 										</td>
@@ -230,17 +230,17 @@ export default function WhyNearIRMPage() {
 			</section>
 
 			{/* NearIRM Benefits Section */}
-			<section className="py-16 md:py-24 px-4">
-				<div className="max-w-4xl mx-auto">
-					<h2 className="font-bold text-3xl tracking-tight text-center mb-12">
+			<section className="px-4 py-16 md:py-24">
+				<div className="mx-auto max-w-4xl">
+					<h2 className="mb-12 text-center font-bold text-3xl tracking-tight">
 						NearIRM is built for teams like yours
 					</h2>
 
-					<div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+					<div className="grid grid-cols-1 gap-6 md:grid-cols-3">
 						{benefits.map((benefit) => (
 							<div
+								className="space-y-3 rounded-lg border border-border bg-card p-6 text-center transition-colors hover:border-purple-400/50"
 								key={benefit.title}
-								className="bg-card border border-border rounded-lg p-6 text-center space-y-3 hover:border-purple-400/50 transition-colors"
 							>
 								<h3 className="font-semibold text-xl">{benefit.title}</h3>
 								<p className="text-muted-foreground">{benefit.description}</p>
@@ -251,18 +251,18 @@ export default function WhyNearIRMPage() {
 			</section>
 
 			{/* Migration Guide Teaser (COMPARE-03) */}
-			<section className="py-16 md:py-24 px-4 bg-muted/30">
-				<div className="max-w-2xl mx-auto text-center space-y-6">
+			<section className="bg-muted/30 px-4 py-16 md:py-24">
+				<div className="mx-auto max-w-2xl space-y-6 text-center">
 					<h2 className="font-bold text-3xl tracking-tight">
 						Ready to switch?
 					</h2>
-					<p className="text-muted-foreground text-lg">
+					<p className="text-lg text-muted-foreground">
 						Migrating from another tool? Our docs walk you through it step by
 						step.
 					</p>
 					<Link
+						className="inline-flex items-center gap-2 font-medium text-primary hover:underline"
 						href="/docs"
-						className="inline-flex items-center gap-2 text-primary hover:underline font-medium"
 					>
 						<FileText className="h-4 w-4" />
 						Read the migration guide
@@ -272,15 +272,15 @@ export default function WhyNearIRMPage() {
 			</section>
 
 			{/* Bottom CTA */}
-			<section className="py-16 md:py-24 px-4">
-				<div className="max-w-2xl mx-auto text-center space-y-6">
+			<section className="px-4 py-16 md:py-24">
+				<div className="mx-auto max-w-2xl space-y-6 text-center">
 					<h2 className="font-bold text-3xl tracking-tight">
 						Ready to simplify?
 					</h2>
-					<p className="text-muted-foreground text-lg">
+					<p className="text-lg text-muted-foreground">
 						Start your 14-day free trial today. No credit card required.
 					</p>
-					<Button asChild size="lg" className="text-base">
+					<Button asChild className="text-base" size="lg">
 						<Link href="/signup">
 							Get started free
 							<ArrowRight className="ml-2 h-4 w-4" />

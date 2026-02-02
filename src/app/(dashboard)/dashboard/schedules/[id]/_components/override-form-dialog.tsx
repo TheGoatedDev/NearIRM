@@ -1,7 +1,7 @@
 "use client";
 
+import { addDays, endOfDay, format, startOfDay } from "date-fns";
 import { useState } from "react";
-import { format, addDays, startOfDay, endOfDay } from "date-fns";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
@@ -98,8 +98,13 @@ export function OverrideFormDialog({
 			newErrors.replacementTeamId = "Please select the replacement team";
 		}
 
-		if (originalTeamId && replacementTeamId && originalTeamId === replacementTeamId) {
-			newErrors.replacementTeamId = "Replacement team must be different from original team";
+		if (
+			originalTeamId &&
+			replacementTeamId &&
+			originalTeamId === replacementTeamId
+		) {
+			newErrors.replacementTeamId =
+				"Replacement team must be different from original team";
 		}
 
 		const startDateTime = new Date(`${startDate}T${startTime}:00`);
@@ -140,7 +145,7 @@ export function OverrideFormDialog({
 	};
 
 	return (
-		<Dialog open={open} onOpenChange={handleOpenChange}>
+		<Dialog onOpenChange={handleOpenChange} open={open}>
 			<DialogContent className="sm:max-w-md">
 				<DialogHeader>
 					<DialogTitle>Create Override</DialogTitle>
@@ -149,14 +154,11 @@ export function OverrideFormDialog({
 					</DialogDescription>
 				</DialogHeader>
 
-				<form onSubmit={handleSubmit} className="space-y-4">
+				<form className="space-y-4" onSubmit={handleSubmit}>
 					{/* Original Team */}
 					<div className="space-y-2">
 						<Label htmlFor="original-team">Original Team</Label>
-						<Select
-							value={originalTeamId}
-							onValueChange={setOriginalTeamId}
-						>
+						<Select onValueChange={setOriginalTeamId} value={originalTeamId}>
 							<SelectTrigger id="original-team">
 								<SelectValue placeholder="Select team being replaced" />
 							</SelectTrigger>
@@ -169,7 +171,9 @@ export function OverrideFormDialog({
 							</SelectContent>
 						</Select>
 						{errors.originalTeamId && (
-							<p className="text-sm text-destructive">{errors.originalTeamId}</p>
+							<p className="text-destructive text-sm">
+								{errors.originalTeamId}
+							</p>
 						)}
 					</div>
 
@@ -177,8 +181,8 @@ export function OverrideFormDialog({
 					<div className="space-y-2">
 						<Label htmlFor="replacement-team">Replacement Team</Label>
 						<Select
-							value={replacementTeamId}
 							onValueChange={setReplacementTeamId}
+							value={replacementTeamId}
 						>
 							<SelectTrigger id="replacement-team">
 								<SelectValue placeholder="Select team taking over" />
@@ -192,7 +196,9 @@ export function OverrideFormDialog({
 							</SelectContent>
 						</Select>
 						{errors.replacementTeamId && (
-							<p className="text-sm text-destructive">{errors.replacementTeamId}</p>
+							<p className="text-destructive text-sm">
+								{errors.replacementTeamId}
+							</p>
 						)}
 					</div>
 
@@ -202,18 +208,18 @@ export function OverrideFormDialog({
 							<Label htmlFor="start-date">Start Date</Label>
 							<Input
 								id="start-date"
+								onChange={(e) => setStartDate(e.target.value)}
 								type="date"
 								value={startDate}
-								onChange={(e) => setStartDate(e.target.value)}
 							/>
 						</div>
 						<div className="space-y-2">
 							<Label htmlFor="start-time">Start Time</Label>
 							<Input
 								id="start-time"
+								onChange={(e) => setStartTime(e.target.value)}
 								type="time"
 								value={startTime}
-								onChange={(e) => setStartTime(e.target.value)}
 							/>
 						</div>
 					</div>
@@ -224,23 +230,23 @@ export function OverrideFormDialog({
 							<Label htmlFor="end-date">End Date</Label>
 							<Input
 								id="end-date"
+								onChange={(e) => setEndDate(e.target.value)}
 								type="date"
 								value={endDate}
-								onChange={(e) => setEndDate(e.target.value)}
 							/>
 						</div>
 						<div className="space-y-2">
 							<Label htmlFor="end-time">End Time</Label>
 							<Input
 								id="end-time"
+								onChange={(e) => setEndTime(e.target.value)}
 								type="time"
 								value={endTime}
-								onChange={(e) => setEndTime(e.target.value)}
 							/>
 						</div>
 					</div>
 					{errors.dateTime && (
-						<p className="text-sm text-destructive">{errors.dateTime}</p>
+						<p className="text-destructive text-sm">{errors.dateTime}</p>
 					)}
 
 					{/* Reason */}
@@ -248,26 +254,25 @@ export function OverrideFormDialog({
 						<Label htmlFor="reason">Reason (optional)</Label>
 						<Textarea
 							id="reason"
-							placeholder="e.g., Vacation coverage, sick leave"
-							value={reason}
 							onChange={(e) => setReason(e.target.value)}
+							placeholder="e.g., Vacation coverage, sick leave"
 							rows={2}
+							value={reason}
 						/>
 					</div>
 
 					<DialogFooter>
 						<Button
+							onClick={() => handleOpenChange(false)}
 							type="button"
 							variant="outline"
-							onClick={() => handleOpenChange(false)}
 						>
 							Cancel
 						</Button>
-						<Button
-							type="submit"
-							disabled={createOverrideMutation.isPending}
-						>
-							{createOverrideMutation.isPending ? "Creating..." : "Create Override"}
+						<Button disabled={createOverrideMutation.isPending} type="submit">
+							{createOverrideMutation.isPending
+								? "Creating..."
+								: "Create Override"}
 						</Button>
 					</DialogFooter>
 				</form>

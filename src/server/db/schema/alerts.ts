@@ -1,7 +1,6 @@
 import { createId } from "@paralleldrive/cuid2";
 import { relations } from "drizzle-orm";
 import {
-	boolean,
 	index,
 	int,
 	json,
@@ -58,9 +57,7 @@ export const alerts = mysqlTable(
 		source: varchar("source", { length: 50 }).notNull(),
 		rawPayload: json("raw_payload").$type<Record<string, unknown>>(),
 		occurrenceCount: int("occurrence_count").default(1).notNull(),
-		firstSeenAt: timestamp("first_seen_at", { fsp: 3 })
-			.defaultNow()
-			.notNull(),
+		firstSeenAt: timestamp("first_seen_at", { fsp: 3 }).defaultNow().notNull(),
 		lastSeenAt: timestamp("last_seen_at", { fsp: 3 }).defaultNow().notNull(),
 		acknowledgedAt: timestamp("acknowledged_at", { fsp: 3 }),
 		acknowledgedBy: varchar("acknowledged_by", { length: 36 }).references(

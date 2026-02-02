@@ -14,8 +14,8 @@
 import "dotenv/config";
 import { startAlertWorker } from "../src/server/alerts/worker";
 import { startEscalationWorker } from "../src/server/queue/workers/escalation";
-import { startResolutionWorker } from "../src/server/queue/workers/resolution";
 import { startNotificationWorker } from "../src/server/queue/workers/notification";
+import { startResolutionWorker } from "../src/server/queue/workers/resolution";
 
 console.log("Starting workers...");
 console.log(

@@ -17,7 +17,7 @@ export function NewAlertsBanner({ newCount, onRefresh }: NewAlertsBannerProps) {
 			type="button"
 		>
 			<Info className="size-4" />
-			<span className="text-sm font-medium">
+			<span className="font-medium text-sm">
 				{newCount} new {newCount === 1 ? "alert" : "alerts"}
 			</span>
 			<span className="text-xs opacity-80">Click to refresh</span>

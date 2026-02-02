@@ -9,11 +9,11 @@ export async function GET(request: Request) {
 
 	return new ImageResponse(
 		<div
-			tw="bg-slate-900 w-full h-full flex flex-col items-center justify-center p-16"
 			style={{
 				background:
 					"linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0f172a 100%)",
 			}}
+			tw="bg-slate-900 w-full h-full flex flex-col items-center justify-center p-16"
 		>
 			{/* Logo area - purple accent square */}
 			<div tw="flex items-center mb-8">
@@ -29,7 +29,9 @@ export async function GET(request: Request) {
 			</h1>
 
 			{/* Description */}
-			<p tw="text-xl text-center text-slate-400 max-w-3xl mt-6">{description}</p>
+			<p tw="text-xl text-center text-slate-400 max-w-3xl mt-6">
+				{description}
+			</p>
 		</div>,
 		{
 			width: 1200,

@@ -1,17 +1,17 @@
 "use client";
 
-import { UserPlus, Archive } from "lucide-react";
+import { Archive, UserPlus } from "lucide-react";
 import Link from "next/link";
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { authClient } from "@/server/better-auth/client";
 import { api } from "@/trpc/react";
 import { usePageHeader } from "../../../../_components/page-header-context";
-import { MemberList } from "./member-list";
 import { AddMemberDialog } from "./add-member-dialog";
 import { ArchiveTeamDialog } from "./archive-team-dialog";
+import { MemberList } from "./member-list";
 
 interface TeamDetailContentProps {
 	teamId: string;
@@ -58,8 +58,8 @@ export function TeamDetailContent({ teamId }: TeamDetailContentProps) {
 		return (
 			<div className="flex flex-1 items-center justify-center">
 				<div className="text-center">
-					<h2 className="text-xl font-semibold">No organization selected</h2>
-					<p className="text-muted-foreground mt-2">
+					<h2 className="font-semibold text-xl">No organization selected</h2>
+					<p className="mt-2 text-muted-foreground">
 						Please select an organization from the sidebar.
 					</p>
 				</div>
@@ -80,8 +80,8 @@ export function TeamDetailContent({ teamId }: TeamDetailContentProps) {
 		return (
 			<div className="flex flex-1 items-center justify-center">
 				<div className="text-center">
-					<h2 className="text-xl font-semibold">Team not found</h2>
-					<p className="text-muted-foreground mt-2 mb-4">
+					<h2 className="font-semibold text-xl">Team not found</h2>
+					<p className="mt-2 mb-4 text-muted-foreground">
 						The team you are looking for does not exist.
 					</p>
 					<Button asChild>
@@ -122,7 +122,7 @@ export function TeamDetailContent({ teamId }: TeamDetailContentProps) {
 			{/* Members section */}
 			<div className="space-y-4">
 				<div className="flex items-center justify-between">
-					<h2 className="text-xl font-semibold">
+					<h2 className="font-semibold text-xl">
 						Members ({team.members.length})
 					</h2>
 					<Button onClick={() => setAddMemberOpen(true)}>
@@ -132,8 +132,8 @@ export function TeamDetailContent({ teamId }: TeamDetailContentProps) {
 				</div>
 				<MemberList
 					members={team.members}
-					teamId={teamId}
 					organizationId={activeOrganization.id}
+					teamId={teamId}
 				/>
 			</div>
 
@@ -152,8 +152,8 @@ export function TeamDetailContent({ teamId }: TeamDetailContentProps) {
 							</p>
 						</div>
 						<Button
-							variant="destructive"
 							onClick={() => setArchiveDialogOpen(true)}
+							variant="destructive"
 						>
 							<Archive className="mr-2 size-4" />
 							Archive Team
@@ -164,17 +164,17 @@ export function TeamDetailContent({ teamId }: TeamDetailContentProps) {
 
 			{/* Dialogs */}
 			<AddMemberDialog
-				open={addMemberOpen}
 				onOpenChange={setAddMemberOpen}
-				teamId={teamId}
+				open={addMemberOpen}
 				organizationId={activeOrganization.id}
+				teamId={teamId}
 			/>
 			<ArchiveTeamDialog
-				open={archiveDialogOpen}
 				onOpenChange={setArchiveDialogOpen}
+				open={archiveDialogOpen}
+				organizationId={activeOrganization.id}
 				teamId={teamId}
 				teamName={team.name}
-				organizationId={activeOrganization.id}
 			/>
 		</div>
 	);

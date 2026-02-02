@@ -1,4 +1,4 @@
-import { type Metadata } from "next";
+import type { Metadata } from "next";
 import { ScheduleDetailContent } from "./_components/schedule-detail-content";
 
 export const metadata: Metadata = {

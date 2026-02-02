@@ -34,8 +34,8 @@ export function AlertFilters({
 	return (
 		<div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
 			<Tabs
-				value={statusFilter}
 				onValueChange={(value) => onStatusChange(value as AlertStatus)}
+				value={statusFilter}
 			>
 				<TabsList>
 					<TabsTrigger value="all">All</TabsTrigger>
@@ -47,8 +47,8 @@ export function AlertFilters({
 
 			<div className="flex items-center gap-2">
 				<Select
-					value={severityFilter}
 					onValueChange={(value) => onSeverityChange(value as AlertSeverity)}
+					value={severityFilter}
 				>
 					<SelectTrigger className="w-32">
 						<SelectValue placeholder="Severity" />
@@ -66,10 +66,10 @@ export function AlertFilters({
 				<div className="relative w-full sm:w-64">
 					<Search className="absolute top-2.5 left-2 size-4 text-muted-foreground" />
 					<Input
+						className="pl-8"
+						onChange={(e) => onSearchChange(e.target.value)}
 						placeholder="Search alerts..."
 						value={searchQuery}
-						onChange={(e) => onSearchChange(e.target.value)}
-						className="pl-8"
 					/>
 				</div>
 			</div>

@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
-import { env } from "@/env";
 import { source } from "@/app/docs/source";
+import { env } from "@/env";
 import { getAllPosts } from "@/lib/blog/get-posts";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -90,5 +90,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 			priority: 0.7,
 		}));
 
-	return [...staticPages, ...docsIndex, ...docsPages, ...blogIndex, ...blogPosts];
+	return [
+		...staticPages,
+		...docsIndex,
+		...docsPages,
+		...blogIndex,
+		...blogPosts,
+	];
 }

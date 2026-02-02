@@ -72,8 +72,7 @@ export function PreferenceTierCard({
 	const tierData = tierDisplayData[tier];
 
 	const isWhatsAppChannel =
-		currentChannel === "whatsapp_message" ||
-		currentChannel === "whatsapp_call";
+		currentChannel === "whatsapp_message" || currentChannel === "whatsapp_call";
 
 	const handleTestClick = () => {
 		toast("Test notifications coming soon");
@@ -87,10 +86,7 @@ export function PreferenceTierCard({
 			</CardHeader>
 			<CardContent className="space-y-4">
 				<div className="space-y-2">
-					<label
-						className="text-sm font-medium"
-						htmlFor={`channel-${tier}`}
-					>
+					<label className="font-medium text-sm" htmlFor={`channel-${tier}`}>
 						Notification Channel
 					</label>
 					<Select
@@ -98,19 +94,13 @@ export function PreferenceTierCard({
 						onValueChange={onChannelChange}
 						value={currentChannel ?? undefined}
 					>
-						<SelectTrigger
-							className="w-full"
-							id={`channel-${tier}`}
-						>
+						<SelectTrigger className="w-full" id={`channel-${tier}`}>
 							<SelectValue placeholder="Select channel" />
 						</SelectTrigger>
 						<SelectContent>
 							{channelOptions.map((option) => (
 								<SelectItem
-									disabled={
-										option.requiresWhatsApp &&
-										!whatsappVerified
-									}
+									disabled={option.requiresWhatsApp && !whatsappVerified}
 									key={option.value}
 									value={option.value}
 								>

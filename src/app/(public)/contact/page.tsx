@@ -1,6 +1,6 @@
+import { Mail } from "lucide-react";
 import type { Metadata } from "next";
 import { ContactForm } from "@/components/marketing/contact-form";
-import { Mail } from "lucide-react";
 
 export const metadata: Metadata = {
 	title: "Contact",
@@ -36,8 +36,8 @@ export default function ContactPage() {
 				<p className="mt-8 text-center text-muted-foreground text-sm">
 					Or email us directly at{" "}
 					<a
-						href="mailto:irm@nearlunar.com"
 						className="text-primary hover:underline"
+						href="mailto:irm@nearlunar.com"
 					>
 						irm@nearlunar.com
 					</a>

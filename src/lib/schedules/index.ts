@@ -1,4 +1,8 @@
-export { getCurrentOnCallTeam, getScheduleResolution } from "./resolve";
 export type { ScheduleResolution } from "./resolve";
-export { createShiftSwap, validateShiftSwap, cancelShiftSwap } from "./shift-swap";
+export { getCurrentOnCallTeam, getScheduleResolution } from "./resolve";
 export type { ShiftSwapRequest, ShiftSwapValidation } from "./shift-swap";
+export {
+	cancelShiftSwap,
+	createShiftSwap,
+	validateShiftSwap,
+} from "./shift-swap";

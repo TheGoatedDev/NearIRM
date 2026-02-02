@@ -87,9 +87,7 @@ export function WhatsAppVerificationDialog({
 			return false;
 		}
 		if (!phoneRegex.test(value)) {
-			setPhoneError(
-				"Phone number must be in E.164 format (e.g., +1234567890)",
-			);
+			setPhoneError("Phone number must be in E.164 format (e.g., +1234567890)");
 			return false;
 		}
 		setPhoneError("");
@@ -146,9 +144,8 @@ export function WhatsAppVerificationDialog({
 						<DialogHeader>
 							<DialogTitle>Set Up WhatsApp</DialogTitle>
 							<DialogDescription>
-								Enter your phone number to receive WhatsApp
-								notifications. We&apos;ll send a verification
-								code.
+								Enter your phone number to receive WhatsApp notifications.
+								We&apos;ll send a verification code.
 							</DialogDescription>
 						</DialogHeader>
 						<div className="space-y-4 py-4">
@@ -168,21 +165,16 @@ export function WhatsAppVerificationDialog({
 									type="tel"
 									value={phone}
 								/>
-								<p className="text-sm text-muted-foreground">
+								<p className="text-muted-foreground text-sm">
 									Enter in E.164 format (e.g., +1234567890)
 								</p>
 								{phoneError && (
-									<p className="text-sm text-destructive">
-										{phoneError}
-									</p>
+									<p className="text-destructive text-sm">{phoneError}</p>
 								)}
 							</div>
 						</div>
 						<DialogFooter>
-							<Button
-								onClick={() => handleOpenChange(false)}
-								variant="outline"
-							>
+							<Button onClick={() => handleOpenChange(false)} variant="outline">
 								Cancel
 							</Button>
 							<Button
@@ -211,10 +203,7 @@ export function WhatsAppVerificationDialog({
 									maxLength={6}
 									onChange={(e) => {
 										// Only allow digits
-										const value = e.target.value.replace(
-											/\D/g,
-											"",
-										);
+										const value = e.target.value.replace(/\D/g, "");
 										setCode(value);
 									}}
 									placeholder="123456"
@@ -237,17 +226,13 @@ export function WhatsAppVerificationDialog({
 								onClick={handleResendCode}
 								variant="outline"
 							>
-								{sendCode.isPending
-									? "Sending..."
-									: "Resend Code"}
+								{sendCode.isPending ? "Sending..." : "Resend Code"}
 							</Button>
 							<Button
 								disabled={!isCodeValid || isPending}
 								onClick={handleVerify}
 							>
-								{verifyCode.isPending
-									? "Verifying..."
-									: "Verify"}
+								{verifyCode.isPending ? "Verifying..." : "Verify"}
 							</Button>
 						</DialogFooter>
 					</>
@@ -261,9 +246,8 @@ export function WhatsAppVerificationDialog({
 						<div className="flex flex-col items-center gap-4 py-8">
 							<CheckCircle2 className="size-16 text-green-500" />
 							<p className="text-center text-muted-foreground">
-								Your WhatsApp number has been verified
-								successfully. You can now receive notifications
-								via WhatsApp.
+								Your WhatsApp number has been verified successfully. You can now
+								receive notifications via WhatsApp.
 							</p>
 						</div>
 						<DialogFooter>

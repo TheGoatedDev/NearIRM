@@ -1,13 +1,13 @@
 "use client";
 
 import {
-	DndContext,
 	closestCenter,
+	DndContext,
+	type DragEndEvent,
 	PointerSensor,
 	TouchSensor,
 	useSensor,
 	useSensors,
-	type DragEndEvent,
 } from "@dnd-kit/core";
 import {
 	SortableContext,
@@ -43,7 +43,7 @@ export function PoliciesList({ organizationId, policies }: PoliciesListProps) {
 				delay: 250,
 				tolerance: 5,
 			},
-		})
+		}),
 	);
 
 	// Reorder mutation with optimistic update
@@ -79,7 +79,10 @@ export function PoliciesList({ organizationId, policies }: PoliciesListProps) {
 		onError: (err, _vars, context) => {
 			// Rollback on error
 			if (context?.previousPolicies) {
-				utils.policies.list.setData({ organizationId }, context.previousPolicies);
+				utils.policies.list.setData(
+					{ organizationId },
+					context.previousPolicies,
+				);
 			}
 			toast.error("Failed to reorder policy");
 			console.error("Reorder error:", err);
@@ -121,9 +124,9 @@ export function PoliciesList({ organizationId, policies }: PoliciesListProps) {
 
 	return (
 		<DndContext
-			sensors={sensors}
 			collisionDetection={closestCenter}
 			onDragEnd={handleDragEnd}
+			sensors={sensors}
 		>
 			<SortableContext
 				items={policies.map((p) => p.id)}
@@ -132,11 +135,11 @@ export function PoliciesList({ organizationId, policies }: PoliciesListProps) {
 				<div className="space-y-2">
 					{policies.map((policy) => (
 						<PolicyRow
-							key={policy.id}
 							id={policy.id}
-							name={policy.name}
 							isActive={policy.isActive}
 							isDefault={policy.isDefault}
+							key={policy.id}
+							name={policy.name}
 							stepCount={policy.stepCount}
 						/>
 					))}

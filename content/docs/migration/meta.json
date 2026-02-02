@@ -1,7 +1,4 @@
 {
-  "title": "Migration",
-  "pages": [
-    "from-pagerduty",
-    "from-opsgenie"
-  ]
+	"title": "Migration",
+	"pages": ["from-pagerduty", "from-opsgenie"]
 }

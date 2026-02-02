@@ -1,7 +1,9 @@
 import { createId } from "@paralleldrive/cuid2";
 import { TRPCError } from "@trpc/server";
-import { eq, and } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { z } from "zod";
+import { resolveNotificationChannel } from "@/lib/preferences";
+import { isWhatsAppConfigured, sendVerificationMessage } from "@/lib/whatsapp";
 import {
 	orgGuard,
 	orgGuardWithSubscription,
@@ -11,11 +13,6 @@ import {
 	userNotificationPreferences,
 	whatsappVerificationCodes,
 } from "@/server/db/schema/preferences";
-import { resolveNotificationChannel } from "@/lib/preferences";
-import {
-	isWhatsAppConfigured,
-	sendVerificationMessage,
-} from "@/lib/whatsapp";
 
 // Validation schemas
 const channelSchema = z.enum(["push", "whatsapp_message", "whatsapp_call"]);
@@ -37,10 +34,7 @@ export const preferencesRouter = createTRPCRouter({
 			await ctx.db.query.userNotificationPreferences.findFirst({
 				where: and(
 					eq(userNotificationPreferences.userId, ctx.user.id),
-					eq(
-						userNotificationPreferences.organizationId,
-						input.organizationId,
-					),
+					eq(userNotificationPreferences.organizationId, input.organizationId),
 				),
 			});
 
@@ -78,8 +72,8 @@ export const preferencesRouter = createTRPCRouter({
 		)
 		.mutation(async ({ ctx, input }) => {
 			// Get existing preferences
-			const existing =
-				await ctx.db.query.userNotificationPreferences.findFirst({
+			const existing = await ctx.db.query.userNotificationPreferences.findFirst(
+				{
 					where: and(
 						eq(userNotificationPreferences.userId, ctx.user.id),
 						eq(
@@ -87,7 +81,8 @@ export const preferencesRouter = createTRPCRouter({
 							input.organizationId,
 						),
 					),
-				});
+				},
+			);
 
 			// Validate WhatsApp channel requirements
 			const channels = [
@@ -96,8 +91,7 @@ export const preferencesRouter = createTRPCRouter({
 				input.criticalChannel,
 			];
 			const hasWhatsAppChannel = channels.some(
-				(ch) =>
-					ch === "whatsapp_message" || ch === "whatsapp_call",
+				(ch) => ch === "whatsapp_message" || ch === "whatsapp_call",
 			);
 
 			if (hasWhatsAppChannel) {
@@ -112,8 +106,7 @@ export const preferencesRouter = createTRPCRouter({
 
 				// Require phone number if using WhatsApp channels
 				const phoneNumber =
-					input.whatsappPhoneNumber ??
-					existing?.whatsappPhoneNumber;
+					input.whatsappPhoneNumber ?? existing?.whatsappPhoneNumber;
 				if (!phoneNumber) {
 					throw new TRPCError({
 						code: "BAD_REQUEST",
@@ -130,18 +123,9 @@ export const preferencesRouter = createTRPCRouter({
 
 			// Build update data
 			const updateData: {
-				standardChannel?:
-					| "push"
-					| "whatsapp_message"
-					| "whatsapp_call";
-				importantChannel?:
-					| "push"
-					| "whatsapp_message"
-					| "whatsapp_call";
-				criticalChannel?:
-					| "push"
-					| "whatsapp_message"
-					| "whatsapp_call";
+				standardChannel?: "push" | "whatsapp_message" | "whatsapp_call";
+				importantChannel?: "push" | "whatsapp_message" | "whatsapp_call";
+				criticalChannel?: "push" | "whatsapp_message" | "whatsapp_call";
 				whatsappPhoneNumber?: string | null;
 				whatsappVerified?: boolean;
 			} = {};
@@ -156,8 +140,7 @@ export const preferencesRouter = createTRPCRouter({
 				updateData.criticalChannel = input.criticalChannel;
 			}
 			if (input.whatsappPhoneNumber !== undefined) {
-				updateData.whatsappPhoneNumber =
-					input.whatsappPhoneNumber || null;
+				updateData.whatsappPhoneNumber = input.whatsappPhoneNumber || null;
 			}
 
 			// Reset verification if phone number changed
@@ -187,10 +170,7 @@ export const preferencesRouter = createTRPCRouter({
 				// Return updated preferences
 				const updated =
 					await ctx.db.query.userNotificationPreferences.findFirst({
-						where: eq(
-							userNotificationPreferences.id,
-							existing.id,
-						),
+						where: eq(userNotificationPreferences.id, existing.id),
 					});
 
 				return updated;
@@ -201,14 +181,10 @@ export const preferencesRouter = createTRPCRouter({
 					id,
 					userId: ctx.user.id,
 					organizationId: input.organizationId,
-					standardChannel:
-						input.standardChannel ?? "push",
-					importantChannel:
-						input.importantChannel ?? "push",
-					criticalChannel:
-						input.criticalChannel ?? "push",
-					whatsappPhoneNumber:
-						input.whatsappPhoneNumber ?? null,
+					standardChannel: input.standardChannel ?? "push",
+					importantChannel: input.importantChannel ?? "push",
+					criticalChannel: input.criticalChannel ?? "push",
+					whatsappPhoneNumber: input.whatsappPhoneNumber ?? null,
 					whatsappVerified: false,
 				});
 
@@ -234,19 +210,12 @@ export const preferencesRouter = createTRPCRouter({
 			}
 
 			// Get user's preferences to find their phone number
-			const prefs =
-				await ctx.db.query.userNotificationPreferences.findFirst({
-					where: and(
-						eq(
-							userNotificationPreferences.userId,
-							ctx.user.id,
-						),
-						eq(
-							userNotificationPreferences.organizationId,
-							input.organizationId,
-						),
-					),
-				});
+			const prefs = await ctx.db.query.userNotificationPreferences.findFirst({
+				where: and(
+					eq(userNotificationPreferences.userId, ctx.user.id),
+					eq(userNotificationPreferences.organizationId, input.organizationId),
+				),
+			});
 
 			if (!prefs?.whatsappPhoneNumber) {
 				throw new TRPCError({
@@ -265,14 +234,8 @@ export const preferencesRouter = createTRPCRouter({
 				.delete(whatsappVerificationCodes)
 				.where(
 					and(
-						eq(
-							whatsappVerificationCodes.userId,
-							ctx.user.id,
-						),
-						eq(
-							whatsappVerificationCodes.organizationId,
-							input.organizationId,
-						),
+						eq(whatsappVerificationCodes.userId, ctx.user.id),
+						eq(whatsappVerificationCodes.organizationId, input.organizationId),
 					),
 				);
 
@@ -295,8 +258,7 @@ export const preferencesRouter = createTRPCRouter({
 			if (!result) {
 				throw new TRPCError({
 					code: "INTERNAL_SERVER_ERROR",
-					message:
-						"Failed to send verification code. Please try again.",
+					message: "Failed to send verification code. Please try again.",
 				});
 			}
 
@@ -318,25 +280,17 @@ export const preferencesRouter = createTRPCRouter({
 		)
 		.mutation(async ({ ctx, input }) => {
 			// Find pending verification code
-			const pending =
-				await ctx.db.query.whatsappVerificationCodes.findFirst({
-					where: and(
-						eq(
-							whatsappVerificationCodes.userId,
-							ctx.user.id,
-						),
-						eq(
-							whatsappVerificationCodes.organizationId,
-							input.organizationId,
-						),
-					),
-				});
+			const pending = await ctx.db.query.whatsappVerificationCodes.findFirst({
+				where: and(
+					eq(whatsappVerificationCodes.userId, ctx.user.id),
+					eq(whatsappVerificationCodes.organizationId, input.organizationId),
+				),
+			});
 
 			if (!pending) {
 				throw new TRPCError({
 					code: "NOT_FOUND",
-					message:
-						"No pending verification code. Please request a new code.",
+					message: "No pending verification code. Please request a new code.",
 				});
 			}
 
@@ -345,14 +299,11 @@ export const preferencesRouter = createTRPCRouter({
 				// Delete expired code
 				await ctx.db
 					.delete(whatsappVerificationCodes)
-					.where(
-						eq(whatsappVerificationCodes.id, pending.id),
-					);
+					.where(eq(whatsappVerificationCodes.id, pending.id));
 
 				throw new TRPCError({
 					code: "BAD_REQUEST",
-					message:
-						"Verification code has expired. Please request a new code.",
+					message: "Verification code has expired. Please request a new code.",
 				});
 			}
 
@@ -360,8 +311,7 @@ export const preferencesRouter = createTRPCRouter({
 			if (pending.code !== input.code) {
 				throw new TRPCError({
 					code: "BAD_REQUEST",
-					message:
-						"Invalid verification code. Please check and try again.",
+					message: "Invalid verification code. Please check and try again.",
 				});
 			}
 
@@ -371,10 +321,7 @@ export const preferencesRouter = createTRPCRouter({
 				.set({ whatsappVerified: true })
 				.where(
 					and(
-						eq(
-							userNotificationPreferences.userId,
-							ctx.user.id,
-						),
+						eq(userNotificationPreferences.userId, ctx.user.id),
 						eq(
 							userNotificationPreferences.organizationId,
 							input.organizationId,

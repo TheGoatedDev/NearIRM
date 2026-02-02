@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { MarketingHeader } from "@/components/marketing/header";
 import { MarketingFooter } from "@/components/marketing/footer";
+import { MarketingHeader } from "@/components/marketing/header";
 
 export const metadata: Metadata = {
 	title: {

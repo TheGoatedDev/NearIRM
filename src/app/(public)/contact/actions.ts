@@ -1,8 +1,8 @@
 "use server";
 
+import { env } from "@/env";
 import { contactSchema } from "@/lib/validation/contact";
 import { sendEmailSMTP } from "@/server/notifications/senders";
-import { env } from "@/env";
 
 interface TurnstileResponse {
 	success: boolean;
@@ -20,7 +20,7 @@ type FormState = {
 } | null;
 
 export async function submitContactForm(
-	prevState: FormState,
+	_prevState: FormState,
 	formData: FormData,
 ): Promise<FormState> {
 	const rawData = {

@@ -5,13 +5,13 @@
  * Evaluates ordered policies and returns the first match, or falls back to default policy.
  */
 
+import { and, asc, eq } from "drizzle-orm";
 import { db } from "@/server/db";
 import {
+	type MatchingRules,
 	notificationPolicies,
 	policyEscalationSteps,
-	type MatchingRules,
 } from "@/server/db/schema/policies";
-import { eq, and, asc } from "drizzle-orm";
 
 export interface AlertForMatching {
 	severity: "critical" | "high" | "medium" | "low" | "info";

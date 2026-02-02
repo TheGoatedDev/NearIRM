@@ -5,13 +5,13 @@
  * Sends via channel with retry on failure (BullMQ handles backoff).
  */
 
-import { Worker, type Job } from "bullmq";
+import { type Job, Worker } from "bullmq";
 import { eq } from "drizzle-orm";
-import { workerConnection } from "@/server/queue/connection";
 import { db } from "@/server/db";
 import { alerts } from "@/server/db/schema/alerts";
 import { alertEscalations } from "@/server/db/schema/policies";
 import { sendNotification } from "@/server/notifications/send";
+import { workerConnection } from "@/server/queue/connection";
 
 interface NotificationJobData {
 	userId: string;

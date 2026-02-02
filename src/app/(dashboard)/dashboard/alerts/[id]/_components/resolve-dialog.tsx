@@ -41,7 +41,7 @@ export function ResolveDialog({
 	};
 
 	return (
-		<Dialog open={open} onOpenChange={handleOpenChange}>
+		<Dialog onOpenChange={handleOpenChange} open={open}>
 			<DialogContent>
 				<DialogHeader>
 					<DialogTitle>Resolve Alert</DialogTitle>
@@ -53,10 +53,10 @@ export function ResolveDialog({
 
 				<div className="space-y-2">
 					<Textarea
+						className="min-h-24"
+						onChange={(e) => setComment(e.target.value)}
 						placeholder="Add a comment (optional)..."
 						value={comment}
-						onChange={(e) => setComment(e.target.value)}
-						className="min-h-24"
 					/>
 					<p className="text-muted-foreground text-xs">
 						Add a comment explaining why this alert is being resolved (optional)
@@ -65,13 +65,13 @@ export function ResolveDialog({
 
 				<DialogFooter>
 					<Button
-						variant="outline"
-						onClick={() => handleOpenChange(false)}
 						disabled={isPending}
+						onClick={() => handleOpenChange(false)}
+						variant="outline"
 					>
 						Cancel
 					</Button>
-					<Button onClick={handleResolve} disabled={isPending}>
+					<Button disabled={isPending} onClick={handleResolve}>
 						{isPending ? "Resolving..." : "Resolve Alert"}
 					</Button>
 				</DialogFooter>

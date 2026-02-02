@@ -6,11 +6,11 @@
  * Uses timing-safe comparison to prevent timing attacks per RESEARCH.md Pitfall 2.
  */
 
-import { randomBytes, createHmac, timingSafeEqual } from "crypto";
-import { eq, and, isNull, gt } from "drizzle-orm";
+import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
+import { and, eq, gt, isNull } from "drizzle-orm";
+import { env } from "@/env";
 import { db } from "@/server/db";
 import { acknowledgmentTokens } from "@/server/db/schema/tokens";
-import { env } from "@/env";
 
 // ============================================================================
 // Types

@@ -5,9 +5,9 @@ import { Poppins } from "next/font/google";
 
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { env } from "@/env";
 import { TRPCReactProvider } from "@/trpc/react";
 import { SerwistProvider } from "./serwist";
-import { env } from "@/env";
 
 export const metadata: Metadata = {
 	metadataBase: new URL(env.NEXT_PUBLIC_APP_URL),
