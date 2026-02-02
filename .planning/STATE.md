@@ -10,11 +10,11 @@ See: .planning/PROJECT.md (updated 2026-01-31)
 ## Current Position
 
 Phase: 15 of 15 (Blog)
-Plan: 2 of TBD in current phase
+Plan: 3 of TBD in current phase
 Status: In progress
-Last activity: 2026-02-02 — Completed 15-02-PLAN.md (Blog Index Page)
+Last activity: 2026-02-02 — Completed 15-03-PLAN.md (Blog Post Page)
 
-Progress: [██████████████████████████░░] 96% (v1.0+v1.1 complete, v1.2 phases 10-14 complete, 15-01, 15-02 complete)
+Progress: [██████████████████████████░░] 97% (v1.0+v1.1 complete, v1.2 phases 10-14 complete, 15-01, 15-02, 15-03 complete)
 
 ## Previous Milestone Performance (v1.0 + v1.1)
 
@@ -48,7 +48,7 @@ Progress: [███████████████████████
 | 12-seo-foundation | 3/3 | 11min | 3.7min |
 | 13-marketing-pages | 6/6 | 15min | 2.5min |
 | 14-documentation | 5/5 | 20min | 4min |
-| 15-blog | 2/TBD | 28min | 14min |
+| 15-blog | 3/TBD | 32min | 10.7min |
 
 ## Accumulated Context
 
@@ -84,26 +84,30 @@ Recent decisions affecting current work:
 - Magazine layout with featured first post spanning 2 columns on desktop
 - 9 posts per page with ellipsis pagination
 
+**Phase 15-03 Implementation Decisions:**
+- Used fumadocs-core TOCItemType for TOC structure (consistent with docs)
+- Related posts scored by shared category count, sorted by score then date
+- OG image matches existing /api/og design with NearIRM Blog branding
+
 ### Pending Todos
 
 None yet.
 
 ### Blockers/Concerns
 
-**Phase 15-02 Complete — Blog Index Page:**
-- Blog index at /blog with magazine-style layout
-- BlogCard component with author, date, categories
-- Client-side category filtering with CategoryTabs
-- Pagination with numbered pages and ellipsis
-- BlogPostPreview serializable type for client components
+**Phase 15-03 Complete — Blog Post Page:**
+- Individual blog post route with MDX rendering
+- TOC sidebar navigation (sticky, desktop only)
+- Related posts section with category scoring
+- Dynamic OG images per post
+- JSON-LD BlogPosting structured data
 
 **Next Plans in Phase 15:**
-- 15-03: Blog post page ([slug] route with TOC)
 - 15-04: RSS feed generation
 
 ## Session Continuity
 
 Last session: 2026-02-02
-Stopped at: Completed 15-02-PLAN.md
+Stopped at: Completed 15-03-PLAN.md
 Resume file: None
-Next: 15-03-PLAN.md (Blog Post Page)
+Next: 15-04-PLAN.md (RSS Feed)
