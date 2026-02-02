@@ -1,9 +1,8 @@
 "use client";
 
-import { useState, useRef, useCallback } from "react";
-import { X, Check, ChevronDown } from "lucide-react";
+import { Check, ChevronDown, X } from "lucide-react";
+import { useCallback, useRef, useState } from "react";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import {
 	Popover,
 	PopoverContent,
@@ -45,7 +44,8 @@ export function MatchingRulesInput({
 	const inputRef = useRef<HTMLInputElement>(null);
 
 	const availableSuggestions = suggestions[type].filter(
-		(s) => !value.includes(s) && s.toLowerCase().includes(inputValue.toLowerCase()),
+		(s) =>
+			!value.includes(s) && s.toLowerCase().includes(inputValue.toLowerCase()),
 	);
 
 	const handleSelect = useCallback(
@@ -81,7 +81,10 @@ export function MatchingRulesInput({
 
 				// For source, allow custom values
 				// For severity, only allow predefined values
-				if (type === "severity" && !suggestions.severity.includes(trimmedValue)) {
+				if (
+					type === "severity" &&
+					!suggestions.severity.includes(trimmedValue)
+				) {
 					return;
 				}
 
@@ -122,8 +125,9 @@ export function MatchingRulesInput({
 	};
 
 	return (
-		<Popover open={open} onOpenChange={setOpen}>
+		<Popover onOpenChange={setOpen} open={open}>
 			<PopoverTrigger asChild>
+				{/* biome-ignore lint/a11y/useSemanticElements: Custom multi-select with focusable input inside requires div wrapper */}
 				<div
 					className={cn(
 						"flex min-h-[42px] w-full flex-wrap items-center gap-1.5 rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background",
@@ -141,21 +145,21 @@ export function MatchingRulesInput({
 				>
 					{value.map((tag) => (
 						<Badge
-							key={tag}
-							variant="secondary"
 							className={cn(
 								"gap-1 pr-1",
 								type === "severity" && severityColors[tag],
 							)}
+							key={tag}
+							variant="secondary"
 						>
 							{type === "label" ? formatLabelDisplay(tag) : tag}
 							<button
-								type="button"
+								className="ml-1 rounded-full p-0.5 hover:bg-secondary-foreground/20"
 								onClick={(e) => {
 									e.stopPropagation();
 									handleRemove(tag);
 								}}
-								className="ml-1 rounded-full p-0.5 hover:bg-secondary-foreground/20"
+								type="button"
 							>
 								<X className="size-3" />
 								<span className="sr-only">Remove {tag}</span>
@@ -163,31 +167,39 @@ export function MatchingRulesInput({
 						</Badge>
 					))}
 					<input
-						ref={inputRef}
-						type="text"
-						value={inputValue}
+						className="min-w-[120px] flex-1 bg-transparent outline-none placeholder:text-muted-foreground"
 						onChange={(e) => {
 							setInputValue(e.target.value);
 							if (!open) setOpen(true);
 						}}
-						onKeyDown={handleKeyDown}
 						onFocus={() => setOpen(true)}
-						placeholder={value.length === 0 ? (placeholder ?? getDefaultPlaceholder()) : ""}
-						className="flex-1 bg-transparent outline-none placeholder:text-muted-foreground min-w-[120px]"
+						onKeyDown={handleKeyDown}
+						placeholder={
+							value.length === 0 ? (placeholder ?? getDefaultPlaceholder()) : ""
+						}
+						ref={inputRef}
+						type="text"
+						value={inputValue}
 					/>
 					<ChevronDown className="size-4 shrink-0 opacity-50" />
 				</div>
 			</PopoverTrigger>
 
 			<PopoverContent
-				className="w-[--radix-popover-trigger-width] p-0"
 				align="start"
+				className="w-[--radix-popover-trigger-width] p-0"
 				onOpenAutoFocus={(e) => e.preventDefault()}
 			>
 				{type === "label" ? (
-					<div className="p-3 text-sm text-muted-foreground">
-						<p>Type labels in <code className="rounded bg-muted px-1">key:value</code> format.</p>
-						<p className="mt-1">Use <code className="rounded bg-muted px-1">key:*</code> to match any value (exists).</p>
+					<div className="p-3 text-muted-foreground text-sm">
+						<p>
+							Type labels in{" "}
+							<code className="rounded bg-muted px-1">key:value</code> format.
+						</p>
+						<p className="mt-1">
+							Use <code className="rounded bg-muted px-1">key:*</code> to match
+							any value (exists).
+						</p>
 						<p className="mt-2">Press Enter to add.</p>
 					</div>
 				) : availableSuggestions.length > 0 ? (
@@ -196,15 +208,15 @@ export function MatchingRulesInput({
 							const isSelected = value.includes(suggestion);
 							return (
 								<button
-									key={suggestion}
-									type="button"
 									className={cn(
 										"relative flex w-full cursor-pointer select-none items-center px-3 py-2 text-sm outline-none",
 										"hover:bg-accent hover:text-accent-foreground",
 										"focus:bg-accent focus:text-accent-foreground",
 										isSelected && "bg-accent",
 									)}
+									key={suggestion}
 									onClick={() => handleSelect(suggestion)}
+									type="button"
 								>
 									<Check
 										className={cn(
@@ -225,7 +237,7 @@ export function MatchingRulesInput({
 						})}
 					</div>
 				) : (
-					<div className="p-3 text-sm text-muted-foreground">
+					<div className="p-3 text-muted-foreground text-sm">
 						{inputValue ? (
 							type === "source" ? (
 								<p>Press Enter to add &quot;{inputValue}&quot;</p>
