@@ -103,6 +103,7 @@ None yet.
 | 006 | Create custom blog MDX components using shadcn/ui | 2026-02-02 | 6fb05e3 | [006-create-custom-blog-mdx-components-using-](./quick/006-create-custom-blog-mdx-components-using-/) |
 | 007 | Fix header and footer content centering with mx-auto | 2026-02-02 | 50ebda8 | [007-fix-header-footer-content-centering-x-margin](./quick/007-fix-header-footer-content-centering-x-margin/) |
 | 008 | Fix Docker build ESM require error in env.js | 2026-02-02 | 7ef9667 | [008-fix-docker-build-esm-require-error-in-en](./quick/008-fix-docker-build-esm-require-error-in-en/) |
+| 009 | Fix all lint issues from pnpm check --unsafe | 2026-02-02 | 3a80a8b | [009-pnpm-check-unsafe-and-fix-all-issues](./quick/009-pnpm-check-unsafe-and-fix-all-issues/) |
 
 ### Blockers/Concerns
 
@@ -119,6 +120,6 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-02-02
-Stopped at: Completed quick task 008 (Docker build ESM fix)
+Stopped at: Completed quick task 009 (lint fixes - zero errors/warnings)
 Resume file: None
 Next: Run /gsd:complete-milestone to archive v1.2
