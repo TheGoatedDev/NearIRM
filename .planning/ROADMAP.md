@@ -247,7 +247,7 @@ Plans:
 - [x] **Phase 12: SEO Foundation** - Metadata, sitemap, robots, structured data, OG images
 - [x] **Phase 13: Marketing Pages** - Home, Features, Pricing, Why NearIRM, Contact
 - [x] **Phase 14: Documentation** - Fumadocs framework with getting started and feature docs
-- [ ] **Phase 15: Blog** - MDX blog with categories, RSS, and author attribution
+- [x] **Phase 15: Blog** - MDX blog with categories, RSS, and author attribution
 
 ## Phase Details
 
@@ -355,10 +355,10 @@ Plans:
 **Plans**: 4 plans
 
 Plans:
-- [ ] 15-01-PLAN.md — Blog infrastructure with Content Collections schema and configs
-- [ ] 15-02-PLAN.md — Blog index page with magazine layout and category filtering
-- [ ] 15-03-PLAN.md — Individual blog post pages with TOC and related posts
-- [ ] 15-04-PLAN.md — RSS feed, sitemap integration, and verification
+- [x] 15-01-PLAN.md — Blog infrastructure with Content Collections schema and configs
+- [x] 15-02-PLAN.md — Blog index page with magazine layout and category filtering
+- [x] 15-03-PLAN.md — Individual blog post pages with TOC and related posts
+- [x] 15-04-PLAN.md — RSS feed, sitemap integration, and verification
 
 ## Progress
 
@@ -383,4 +383,4 @@ Plans:
 | 12. SEO Foundation | v1.2 | 3/3 | Complete | 2026-02-01 |
 | 13. Marketing Pages | v1.2 | 6/6 | Complete | 2026-02-01 |
 | 14. Documentation | v1.2 | 5/5 | Complete | 2026-02-01 |
-| 15. Blog | v1.2 | 0/4 | Not started | - |
+| 15. Blog | v1.2 | 4/4 | Complete | 2026-02-02 |
