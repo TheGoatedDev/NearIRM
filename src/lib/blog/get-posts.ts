@@ -85,3 +85,40 @@ export function getAllCategories(): string[] {
   }
   return Array.from(categories).sort();
 }
+
+/**
+ * Serializable blog post preview for client components.
+ * Excludes functions that can't be passed to Client Components.
+ */
+export interface BlogPostPreview {
+  slug: string;
+  title: string;
+  description: string;
+  /** ISO date string for serialization */
+  date: string;
+  author: string;
+  categories: string[];
+  image?: string;
+}
+
+/**
+ * Convert BlogPost to serializable preview for client components.
+ */
+export function toPostPreview(post: BlogPost): BlogPostPreview {
+  return {
+    slug: post.slug,
+    title: post.title,
+    description: post.description,
+    date: post.date.toISOString(),
+    author: post.author,
+    categories: post.categories,
+    image: post.image,
+  };
+}
+
+/**
+ * Get all posts as serializable previews for client components.
+ */
+export function getAllPostPreviews(): BlogPostPreview[] {
+  return getAllPosts().map(toPostPreview);
+}

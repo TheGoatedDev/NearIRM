@@ -1,10 +1,10 @@
 import Link from "next/link";
 import { getAuthor } from "@/config/authors";
 import { getCategoryConfig } from "@/config/blog-categories";
-import type { BlogPost } from "@/lib/blog/get-posts";
+import type { BlogPostPreview } from "@/lib/blog/get-posts";
 
 interface BlogCardProps {
-  post: BlogPost;
+  post: BlogPostPreview;
   variant?: "featured" | "default";
 }
 
@@ -113,7 +113,7 @@ export function BlogCard({ post, variant = "default" }: BlogCardProps) {
         <div className="mt-auto flex items-center gap-4 pt-4 text-sm text-muted-foreground">
           <span>{author.name}</span>
           <span aria-hidden="true">·</span>
-          <time dateTime={post.date.toISOString()}>{formatDate(post.date)}</time>
+          <time dateTime={post.date}>{formatDate(new Date(post.date))}</time>
           <span aria-hidden="true">·</span>
           <span>{estimateReadingTime(post.description)}</span>
         </div>
