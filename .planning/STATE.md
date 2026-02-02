@@ -5,16 +5,16 @@
 See: .planning/PROJECT.md (updated 2026-01-31)
 
 **Core value:** Alerts reach the right person, reliably, every time.
-**Current focus:** Phase 15 - Blog (next)
+**Current focus:** Phase 15 - Blog (in progress)
 
 ## Current Position
 
 Phase: 15 of 15 (Blog)
-Plan: 0 of TBD in current phase
-Status: Not started
-Last activity: 2026-02-01 — Completed Phase 14 (Documentation)
+Plan: 1 of TBD in current phase
+Status: In progress
+Last activity: 2026-02-01 — Completed 15-01-PLAN.md (Blog Infrastructure)
 
-Progress: [█████████████████████████░░░] 93% (v1.0+v1.1 complete, v1.2 phases 10-14 complete)
+Progress: [██████████████████████████░░] 95% (v1.0+v1.1 complete, v1.2 phases 10-14 complete, 15-01 complete)
 
 ## Previous Milestone Performance (v1.0 + v1.1)
 
@@ -48,6 +48,7 @@ Progress: [███████████████████████
 | 12-seo-foundation | 3/3 | 11min | 3.7min |
 | 13-marketing-pages | 6/6 | 15min | 2.5min |
 | 14-documentation | 5/5 | 20min | 4min |
+| 15-blog | 1/TBD | 24min | 24min |
 
 ## Accumulated Context
 
@@ -72,28 +73,32 @@ Recent decisions affecting current work:
 - URL-based authentication (integrationId in URL, no separate API keys)
 - Migration guides focus on essential alerting, not all competitor features
 
+**Phase 15-01 Implementation Decisions:**
+- Used fumadocs-mdx defineCollections (not separate content-collections package) for consistency with docs
+- Reading time calculated at runtime via getRawText() instead of at build time (fumadocs-mdx limitation)
+- Fixed DocsLayout links prop location (fumadocs-ui API changed in recent version)
+
 ### Pending Todos
 
 None yet.
 
 ### Blockers/Concerns
 
-**Phase 14 Complete — Documentation:**
-All 5 plans executed and verified:
-- Fumadocs v16 framework with sidebar navigation and Orama search
-- Getting Started guide (3 pages)
-- Feature documentation (4 pages)
-- API reference (3 pages)
-- Migration guides (2 pages)
-- Sitemap updated with all /docs/* pages
+**Phase 15-01 Complete — Blog Infrastructure:**
+- Blog collection schema with Zod validation
+- Author config (team, jane-doe, john-smith)
+- Category config (engineering, product, incident-response, company)
+- Query helpers (getAllPosts, getPostBySlug, getPostsByCategory, getAllCategories)
+- Sample post: content/blog/welcome-to-nearirm.mdx
 
-**v1.2 Marketing Site — Next Steps:**
-- Phase 15: Blog (MDX, RSS, author attribution)
-- Research validated: Content Collections actively maintained
+**Next Plans in Phase 15:**
+- 15-02: Blog page routes (index, [slug])
+- 15-03: Blog UI components (cards, filtering, TOC)
+- 15-04: RSS feed generation
 
 ## Session Continuity
 
 Last session: 2026-02-01
-Stopped at: Completed Phase 14 (Documentation)
+Stopped at: Completed 15-01-PLAN.md
 Resume file: None
-Next: Phase 15 (Blog) - needs research and planning
+Next: 15-02-PLAN.md (Blog Pages)
