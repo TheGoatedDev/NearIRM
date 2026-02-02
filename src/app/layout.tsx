@@ -10,7 +10,8 @@ import { TRPCReactProvider } from "@/trpc/react";
 import { SerwistProvider } from "./serwist";
 
 export const metadata: Metadata = {
-	metadataBase: new URL(env.NEXT_PUBLIC_APP_URL),
+	// Fallback to localhost during build when SKIP_ENV_VALIDATION=1
+	metadataBase: new URL(env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000"),
 	title: {
 		default: "NearIRM",
 		template: "%s | NearIRM",

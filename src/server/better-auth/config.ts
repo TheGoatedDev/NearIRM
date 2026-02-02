@@ -18,7 +18,9 @@ import { hashPassword, verifyPassword } from "@/server/utils/password";
 import { schema } from "../db";
 import { member, subscription } from "../db/schema/better-auth";
 
-const stripeClient = new Stripe(env.STRIPE_SECRET_KEY, {
+// Use placeholder during build when env vars are not available (SKIP_ENV_VALIDATION=1)
+// The actual key will be required at runtime
+const stripeClient = new Stripe(env.STRIPE_SECRET_KEY ?? "sk_placeholder_for_build", {
 	apiVersion: "2025-12-15.clover",
 });
 

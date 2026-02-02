@@ -5,9 +5,16 @@ import { env } from "@/env";
 import { auth } from "@/server/better-auth/config";
 import { sendEmailTemplate } from "@/server/notifications/senders";
 
-const stripeClient = new Stripe(env.STRIPE_SECRET_KEY, {
-	apiVersion: "2025-12-15.clover",
-});
+// Lazy initialization to avoid build-time errors when env vars are not set
+let _stripeClient: Stripe | null = null;
+function getStripeClient() {
+	if (!_stripeClient) {
+		_stripeClient = new Stripe(env.STRIPE_SECRET_KEY, {
+			apiVersion: "2025-12-15.clover",
+		});
+	}
+	return _stripeClient;
+}
 
 export async function POST(req: Request) {
 	const body = await req.text();
@@ -25,7 +32,7 @@ export async function POST(req: Request) {
 		} as unknown as Parameters<typeof auth.api.stripeWebhook>[0]);
 
 		// Also handle custom webhook events
-		const event = stripeClient.webhooks.constructEvent(
+		const event = getStripeClient().webhooks.constructEvent(
 			body,
 			signature,
 			env.STRIPE_WEBHOOK_SECRET,
