@@ -16,12 +16,12 @@ export default function Layout({ children }: { children: ReactNode }) {
               NearIRM
             </Link>
           ),
-          links: [
-            { label: 'Home', href: '/', external: false },
-            { label: 'Pricing', href: '/pricing', external: false },
-            { label: 'Dashboard', href: '/dashboard', external: false },
-          ],
         }}
+        links={[
+          { text: 'Home', url: '/', external: false },
+          { text: 'Pricing', url: '/pricing', external: false },
+          { text: 'Dashboard', url: '/dashboard', external: false },
+        ]}
         sidebar={{
           defaultOpenLevel: 1,
         }}
