@@ -57,6 +57,7 @@
 		"@serwist/next": "^9.5.0",
 		"@serwist/window": "^9.5.0",
 		"@t3-oss/env-nextjs": "^0.13.10",
+		"@tailwindcss/typography": "^0.5.19",
 		"@takumi-rs/image-response": "^0.66.13",
 		"@tanstack/react-query": "^5.90.18",
 		"@tanstack/react-table": "^8.21.3",
