@@ -1,11 +1,9 @@
 import type { ReactNode } from "react";
-import { RootProvider } from "fumadocs-ui/provider/next";
-import "fumadocs-ui/style.css";
 
 /**
- * Blog layout that provides fumadocs styling for MDX content.
- * Imports fumadocs-ui styles for proper heading, code block, and prose rendering.
+ * Blog layout - simple passthrough.
+ * MDX styling is now handled by custom components in mdx-components.tsx.
  */
 export default function BlogLayout({ children }: { children: ReactNode }) {
-  return <RootProvider>{children}</RootProvider>;
+  return <>{children}</>;
 }
