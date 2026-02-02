@@ -97,7 +97,7 @@ export const teamColumns: ColumnDef<TeamListItem>[] = [
 		header: "",
 		cell: ({ row }) => {
 			return (
-				<TeamActions teamId={row.original.id} teamName={row.original.name} />
+				<TeamActions _teamId={row.original.id} teamName={row.original.name} />
 			);
 		},
 	},
