@@ -93,7 +93,7 @@ export const scheduleColumns: ColumnDef<ScheduleListItem>[] = [
 		cell: ({ row }) => {
 			return (
 				<ScheduleActions
-					scheduleId={row.original.id}
+					_scheduleId={row.original.id}
 					scheduleName={row.original.name}
 				/>
 			);
