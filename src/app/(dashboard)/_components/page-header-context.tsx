@@ -55,8 +55,10 @@ export function usePageHeader() {
 // Hook for pages to set their header content
 export function useSetPageHeader(header: Omit<PageHeaderState, "actions">) {
 	const { setHeader } = usePageHeader();
+	const breadcrumbsKey = JSON.stringify(header.breadcrumbs);
 
 	useEffect(() => {
 		setHeader(header);
-	}, [header.title, setHeader, header]);
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [header.title, breadcrumbsKey, setHeader]);
 }

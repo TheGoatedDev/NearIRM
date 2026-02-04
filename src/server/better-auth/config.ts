@@ -27,6 +27,7 @@ const stripeClient = new Stripe(env.STRIPE_SECRET_KEY ?? "sk_placeholder_for_bui
 export const auth = betterAuth({
 	appName: "near-irm",
 	secret: env.BETTER_AUTH_SECRET,
+	baseURL: env.BETTER_AUTH_URL,
 
 	database: drizzleAdapter(db, {
 		provider: "mysql", // or "pg" or "mysql"
@@ -37,6 +38,7 @@ export const auth = betterAuth({
 		database: {
 			generateId: () => createId(),
 		},
+		useSecureCookies: process.env.NODE_ENV === "production",
 	},
 
 	emailAndPassword: {
