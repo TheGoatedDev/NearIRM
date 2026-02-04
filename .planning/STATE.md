@@ -107,6 +107,7 @@ None yet.
 | 010 | Fix pnpm build and Docker build errors | 2026-02-02 | 2d9723a | [010-fix-pnpm-build-and-docker-build-typescri](./quick/010-fix-pnpm-build-and-docker-build-typescri/) |
 | 011 | Update shadcn theme to violet/zinc mira style | 2026-02-04 | 0509876 | [011-update-shadcn-theme-violet-zinc-mira](./quick/011-update-shadcn-theme-violet-zinc-mira/) |
 | 012 | Create iPhone mockup component with interactive React support | 2026-02-04 | b807c30 | [012-create-iphone-mockup-component-with-inte](./quick/012-create-iphone-mockup-component-with-inte/) |
+| 013 | Integrate homepage animation into iPhone mockup | 2026-02-04 | 60cc616 | [013-integrate-homepage-animation-into-iphone](./quick/013-integrate-homepage-animation-into-iphone/) |
 
 ### Blockers/Concerns
 
@@ -123,6 +124,6 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-02-04
-Stopped at: Completed quick task 012 (iPhone 15 Pro mockup component with interactive React support)
+Stopped at: Completed quick task 013 (Integrated homepage animation into iPhone mockup)
 Resume file: None
 Next: Run /gsd:complete-milestone to archive v1.2
