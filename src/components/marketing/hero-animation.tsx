@@ -2,12 +2,12 @@
 
 import { AlertCircle, Bell, Check, Smartphone } from "lucide-react";
 
+import { IPhoneMockup } from "@/components/ui/iphone-mockup";
+
 export function HeroAnimation() {
 	return (
-		<div className="relative mx-auto h-[500px] w-64">
-			{/* Phone frame */}
-			<div className="absolute inset-0 overflow-hidden rounded-[2.5rem] border-4 border-foreground/20 bg-card shadow-2xl">
-				{/* Phone screen */}
+		<div className="relative mx-auto w-64">
+			<IPhoneMockup>
 				<div className="relative h-full w-full bg-gradient-to-b from-muted/50 to-background p-4">
 					{/* Status bar */}
 					<div className="mb-8 flex items-center justify-between text-muted-foreground text-xs">
@@ -77,7 +77,7 @@ export function HeroAnimation() {
 						</div>
 					</div>
 				</div>
-			</div>
+			</IPhoneMockup>
 
 			{/* Subtle glow effect */}
 			<div className="absolute -inset-4 -z-10 rounded-[3rem] bg-purple-500/5 blur-xl" />
