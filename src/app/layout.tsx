@@ -1,7 +1,7 @@
 import "@/styles/globals.css";
 
 import type { Metadata } from "next";
-import { Poppins } from "next/font/google";
+import { JetBrains_Mono } from "next/font/google";
 
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -28,17 +28,16 @@ export const metadata: Metadata = {
 	},
 };
 
-const poppins = Poppins({
+const jetbrainsMono = JetBrains_Mono({
 	subsets: ["latin"],
-	weight: ["400", "500", "600", "700"],
-	variable: "--font-poppins",
+	variable: "--font-jetbrains-mono",
 });
 
 export default function RootLayout({
 	children,
 }: Readonly<{ children: React.ReactNode }>) {
 	return (
-		<html className={`${poppins.variable} dark`} lang="en">
+		<html className={`${jetbrainsMono.variable} dark`} lang="en">
 			<body>
 				<SerwistProvider swUrl="/serwist/sw.js">
 					<TRPCReactProvider>
