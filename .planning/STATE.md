@@ -108,6 +108,7 @@ None yet.
 | 011 | Update shadcn theme to violet/zinc mira style | 2026-02-04 | 0509876 | [011-update-shadcn-theme-violet-zinc-mira](./quick/011-update-shadcn-theme-violet-zinc-mira/) |
 | 012 | Create iPhone mockup component with interactive React support | 2026-02-04 | b807c30 | [012-create-iphone-mockup-component-with-inte](./quick/012-create-iphone-mockup-component-with-inte/) |
 | 013 | Integrate homepage animation into iPhone mockup | 2026-02-04 | 60cc616 | [013-integrate-homepage-animation-into-iphone](./quick/013-integrate-homepage-animation-into-iphone/) |
+| 014 | Scale down hero animation content for iPhone mockup | 2026-02-04 | 7964a6b | [014-scale-down-hero-animation-content-for-ip](./quick/014-scale-down-hero-animation-content-for-ip/) |
 
 ### Blockers/Concerns
 
@@ -124,6 +125,6 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-02-04
-Stopped at: Completed quick task 013 (Integrated homepage animation into iPhone mockup)
+Stopped at: Completed quick task 014 (Scaled down hero animation content for iPhone mockup)
 Resume file: None
 Next: Run /gsd:complete-milestone to archive v1.2
