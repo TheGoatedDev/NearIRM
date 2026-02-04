@@ -105,6 +105,7 @@ None yet.
 | 008 | Fix Docker build ESM require error in env.js | 2026-02-02 | 7ef9667 | [008-fix-docker-build-esm-require-error-in-en](./quick/008-fix-docker-build-esm-require-error-in-en/) |
 | 009 | Fix all lint issues from pnpm check --unsafe | 2026-02-02 | 3a80a8b | [009-pnpm-check-unsafe-and-fix-all-issues](./quick/009-pnpm-check-unsafe-and-fix-all-issues/) |
 | 010 | Fix pnpm build and Docker build errors | 2026-02-02 | 2d9723a | [010-fix-pnpm-build-and-docker-build-typescri](./quick/010-fix-pnpm-build-and-docker-build-typescri/) |
+| 011 | Update shadcn theme to violet/zinc mira style | 2026-02-04 | 0509876 | [011-update-shadcn-theme-violet-zinc-mira](./quick/011-update-shadcn-theme-violet-zinc-mira/) |
 
 ### Blockers/Concerns
 
@@ -120,7 +121,7 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-02-02
-Stopped at: Completed quick task 010 (TypeScript build fixes - clean builds)
+Last session: 2026-02-04
+Stopped at: Completed quick task 011 (violet/zinc theme with OKLCH, JetBrains Mono, 0 radius)
 Resume file: None
 Next: Run /gsd:complete-milestone to archive v1.2
