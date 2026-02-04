@@ -97,7 +97,7 @@ export default function HomePage() {
 
 			{/* Hero Section */}
 			<section className="relative overflow-hidden bg-background">
-				<div className="mx-auto max-w-7xl px-4 py-24 sm:px-6 lg:px-8">
+				<div className="container px-4 py-24 sm:px-6 lg:px-8">
 					<div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-8">
 						{/* Left: Content */}
 						<div className="text-center lg:text-left">
@@ -164,7 +164,7 @@ export default function HomePage() {
 
 			{/* Social Proof Section */}
 			<section className="border-border border-y bg-muted/30">
-				<div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+				<div className="container px-4 py-16 sm:px-6 lg:px-8">
 					<p className="mb-8 text-center font-medium text-muted-foreground text-sm">
 						Trusted by on-call teams
 					</p>
@@ -183,7 +183,7 @@ export default function HomePage() {
 
 			{/* Features Section */}
 			<section className="bg-background" id="features">
-				<div className="mx-auto max-w-7xl px-4 py-24 sm:px-6 lg:px-8">
+				<div className="container px-4 py-24 sm:px-6 lg:px-8">
 					<div className="mb-16 text-center">
 						<h2 className="font-bold text-3xl tracking-tight sm:text-4xl">
 							Everything you need, nothing you don&apos;t
@@ -213,7 +213,7 @@ export default function HomePage() {
 
 			{/* Bottom CTA Section */}
 			<section className="bg-muted/30">
-				<div className="mx-auto max-w-7xl px-4 py-24 sm:px-6 lg:px-8">
+				<div className="container px-4 py-24 sm:px-6 lg:px-8">
 					<div className="text-center">
 						<h2 className="font-bold text-3xl tracking-tight sm:text-4xl">
 							Ready to simplify on-call?
