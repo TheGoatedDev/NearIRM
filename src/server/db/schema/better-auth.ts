@@ -21,7 +21,8 @@ export const user = mysqlTable("user", {
 		.defaultNow()
 		.$onUpdate(() => /* @__PURE__ */ new Date())
 		.notNull(),
-	stripeCustomerId: text("stripe_customer_id"),
+	// DEPRECATED: Historical Stripe data - DO NOT USE. Remove after 2026-05-05
+	stripeCustomerId_deprecated: text("stripe_customer_id"),
 });
 
 export const session = mysqlTable(
@@ -142,8 +143,10 @@ export const subscription = mysqlTable("subscription", {
 	id: varchar("id", { length: 36 }).primaryKey(),
 	plan: text("plan").notNull(),
 	referenceId: text("reference_id").notNull(),
-	stripeCustomerId: text("stripe_customer_id"),
-	stripeSubscriptionId: text("stripe_subscription_id"),
+	// DEPRECATED: Historical Stripe data - DO NOT USE. Remove after 2026-05-05
+	stripeCustomerId_deprecated: text("stripe_customer_id"),
+	// DEPRECATED: Historical Stripe data - DO NOT USE. Remove after 2026-05-05
+	stripeSubscriptionId_deprecated: text("stripe_subscription_id"),
 	status: text("status").default("incomplete"),
 	periodStart: timestamp("period_start", { fsp: 3 }),
 	periodEnd: timestamp("period_end", { fsp: 3 }),
