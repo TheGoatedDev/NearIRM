@@ -10,11 +10,11 @@ See: .planning/PROJECT.md (updated 2026-01-31)
 ## Current Position
 
 Phase: 16 of 16 (Polar Payment Integration)
-Plan: 3 of 4 in current phase
-Status: In Progress
-Last activity: 2026-02-05 — Completed 16-03-PLAN.md (Billing UI Polar Migration)
+Plan: 4 of 4 in current phase
+Status: Phase Complete
+Last activity: 2026-02-05 — Completed 16-04-PLAN.md (Complete Polar Integration Gaps)
 
-Progress: [████████████████████████████░░] 98% (v1.0+v1.1 complete, v1.2 in progress)
+Progress: [██████████████████████████████] 100% (v1.0+v1.1+v1.2 complete)
 
 ## Previous Milestone Performance (v1.0 + v1.1)
 
@@ -49,7 +49,7 @@ Progress: [███████████████████████
 | 13-marketing-pages | 6/6 | 15min | 2.5min |
 | 14-documentation | 5/5 | 20min | 4min |
 | 15-blog | 4/4 | 44min | 11min |
-| 16-polar-payment-integration | 3/4 | 8.5min | 2.8min |
+| 16-polar-payment-integration | 4/4 | 12.5min | 3.1min |
 
 ## Accumulated Context
 
@@ -110,6 +110,12 @@ Recent decisions affecting current work:
 - Removed Stripe-specific parameters (customerType, returnUrl, successUrl, cancelUrl) from all Polar API calls
 - Changed button text from "Open Billing Portal" to "Manage Billing" for consistency
 
+**Phase 16-04 Implementation Decisions:**
+- Extract PricingCTA as client component to keep pricing page as server component (preserves SEO)
+- Link to Polar portal for payment method details (BetterAuth API doesn't expose card last 4)
+- Query local tRPC routes for usage stats (app-specific data, not Polar billing data)
+- Replace Stripe test keys with Polar placeholders in e2e setup (maintain env validation structure)
+
 ### Pending Todos
 
 None yet.
@@ -131,20 +137,24 @@ None yet.
 
 ### Blockers/Concerns
 
-**Phase 16-03 Complete — Billing UI Polar Migration:**
-- All billing UI components now use Polar APIs (checkout, portal, subscriptions)
-- Subscription manager uses authClient.checkout for plan upgrades
-- Organization page uses authClient.customer.portal for billing management
-- Welcome to Pro page created at /dashboard/welcome-pro
-- No Stripe references remain in billing UI components
-- Pre-existing TypeScript errors in pricing page and old Stripe webhook (16-04 will address)
+**Phase 16 Complete — Polar Payment Integration:**
+- ✅ BetterAuth Polar plugin configured (checkout, portal, webhooks)
+- ✅ Billing UI fully migrated to Polar APIs
+- ✅ Auth-aware pricing page with Polar checkout
+- ✅ Enhanced billing details (payment method, invoices, usage stats)
+- ✅ Zero Stripe code remains (except deprecated DB columns scheduled for removal 2026-05-05)
 
-**Next Plans in Phase 16:**
-- 16-04: Enhanced billing details and cleanup (payment method, invoices, usage stats, remove old Stripe webhook)
+**Production Readiness:**
+- Replace placeholder product IDs with real Polar product IDs
+- Set real POLAR_ACCESS_TOKEN and POLAR_WEBHOOK_SECRET in production
+- Verify webhook endpoint /api/auth/polar/webhooks receives events
+- Test full checkout flow: signup → trial → subscription → portal
+
+**No blockers for future phases. v1.2 milestone complete.**
 
 ## Session Continuity
 
-Last session: 2026-02-05 22:53:54 UTC
-Stopped at: Completed 16-03-PLAN.md (Billing UI Polar Migration)
+Last session: 2026-02-05 23:01:30 UTC
+Stopped at: Completed 16-04-PLAN.md (Complete Polar Integration Gaps)
 Resume file: None
-Next: Execute 16-04-PLAN.md (Enhanced billing details and cleanup)
+Next: Phase 16 complete. All v1.2 milestone work complete. Ready for production deployment.
