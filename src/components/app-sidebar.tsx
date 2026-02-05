@@ -67,7 +67,7 @@ const navItems = [
 	{
 		title: "Settings",
 		icon: Settings,
-		href: "/settings",
+		href: "/dashboard/settings",
 	},
 ];
 

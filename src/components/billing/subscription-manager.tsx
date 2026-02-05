@@ -72,7 +72,7 @@ export function SubscriptionManager() {
 			const result = await authClient.subscription.billingPortal({
 				customerType: "organization",
 				referenceId: activeOrgId,
-				returnUrl: `${window.location.origin}/settings/billing`,
+				returnUrl: `${window.location.origin}/dashboard/settings/billing`,
 			});
 
 			if (result.data?.url) {

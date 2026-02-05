@@ -97,7 +97,7 @@ export default function OrganizationPage() {
 			const result = await authClient.subscription.billingPortal({
 				referenceId: org.id,
 				customerType: "organization",
-				returnUrl: `${window.location.origin}/settings/organization`,
+				returnUrl: `${window.location.origin}/dashboard/settings/organization`,
 			});
 
 			if (result.error) {
