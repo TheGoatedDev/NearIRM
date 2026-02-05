@@ -1,7 +1,15 @@
 "use client";
 
 import { formatDistanceToNow } from "date-fns";
-import { Building2, CreditCard, Users } from "lucide-react";
+import {
+	Activity,
+	AlertCircle,
+	Building2,
+	CreditCard,
+	FileText,
+	Users,
+	Zap,
+} from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
@@ -15,6 +23,7 @@ import {
 } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { authClient } from "@/server/better-auth/client";
+import { api } from "@/trpc/react";
 import { InlineEditInput } from "../_components/inline-edit-input";
 import { SubscriptionStatusBanner } from "../_components/subscription-status-banner";
 
@@ -43,6 +52,20 @@ export default function OrganizationPage() {
 		null,
 	);
 	const [subscriptionLoading, setSubscriptionLoading] = useState(false);
+
+	// Fetch usage stats
+	const { data: orgMembers } = api.teams.listOrgMembers.useQuery(
+		{ organizationId: org?.id ?? "" },
+		{ enabled: !!org?.id },
+	);
+	const { data: integrations } = api.integrations.list.useQuery(
+		{ organizationId: org?.id ?? "" },
+		{ enabled: !!org?.id },
+	);
+	const { data: alerts } = api.alert.list.useQuery(
+		{ organizationId: org?.id ?? "" },
+		{ enabled: !!org?.id },
+	);
 
 	// Fetch subscription data when org changes
 	useEffect(() => {
@@ -245,10 +268,105 @@ export default function OrganizationPage() {
 						Manage your subscription, update payment methods, and view invoices.
 					</CardDescription>
 				</CardHeader>
+				<CardContent className="space-y-6">
+					<div className="space-y-4">
+						{/* Payment Method */}
+						<div className="flex items-start justify-between rounded-lg border border-border bg-muted/50 p-4">
+							<div className="flex items-start gap-3">
+								<CreditCard className="mt-0.5 size-5 text-muted-foreground" />
+								<div>
+									<p className="font-medium text-sm">Payment Method</p>
+									<p className="text-muted-foreground text-sm">
+										Managed via billing portal
+									</p>
+								</div>
+							</div>
+							<Button
+								disabled={billingLoading}
+								onClick={handleBillingPortal}
+								size="sm"
+								variant="outline"
+							>
+								Update
+							</Button>
+						</div>
+
+						{/* Invoice History */}
+						<div className="flex items-start justify-between rounded-lg border border-border bg-muted/50 p-4">
+							<div className="flex items-start gap-3">
+								<FileText className="mt-0.5 size-5 text-muted-foreground" />
+								<div>
+									<p className="font-medium text-sm">Invoice History</p>
+									<p className="text-muted-foreground text-sm">
+										View past invoices and receipts
+									</p>
+								</div>
+							</div>
+							<Button
+								disabled={billingLoading}
+								onClick={handleBillingPortal}
+								size="sm"
+								variant="outline"
+							>
+								View
+							</Button>
+						</div>
+					</div>
+
+					<div className="pt-2">
+						<Button disabled={billingLoading} onClick={handleBillingPortal}>
+							{billingLoading ? "Opening..." : "Manage Billing"}
+						</Button>
+					</div>
+				</CardContent>
+			</Card>
+
+			{/* Usage Stats Card */}
+			<Card>
+				<CardHeader>
+					<CardTitle className="flex items-center gap-2">
+						<Activity className="size-5" />
+						Usage This Period
+					</CardTitle>
+					<CardDescription>
+						Your organization's activity metrics
+					</CardDescription>
+				</CardHeader>
 				<CardContent>
-					<Button disabled={billingLoading} onClick={handleBillingPortal}>
-						{billingLoading ? "Opening..." : "Manage Billing"}
-					</Button>
+					<div className="grid gap-4 sm:grid-cols-3">
+						{/* Team Members */}
+						<div className="flex items-start gap-3 rounded-lg border border-border p-4">
+							<Users className="mt-0.5 size-5 text-muted-foreground" />
+							<div>
+								<p className="font-bold text-2xl">
+									{orgMembers?.length ?? 0}
+								</p>
+								<p className="text-muted-foreground text-sm">Team Members</p>
+							</div>
+						</div>
+
+						{/* Active Integrations */}
+						<div className="flex items-start gap-3 rounded-lg border border-border p-4">
+							<Zap className="mt-0.5 size-5 text-muted-foreground" />
+							<div>
+								<p className="font-bold text-2xl">
+									{integrations?.length ?? 0}
+								</p>
+								<p className="text-muted-foreground text-sm">
+									Active Integrations
+								</p>
+							</div>
+						</div>
+
+						{/* Alerts This Period */}
+						<div className="flex items-start gap-3 rounded-lg border border-border p-4">
+							<AlertCircle className="mt-0.5 size-5 text-muted-foreground" />
+							<div>
+								<p className="font-bold text-2xl">{alerts?.length ?? 0}</p>
+								<p className="text-muted-foreground text-sm">Total Alerts</p>
+							</div>
+						</div>
+					</div>
 				</CardContent>
 			</Card>
 		</div>
