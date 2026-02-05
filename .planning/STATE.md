@@ -10,11 +10,11 @@ See: .planning/PROJECT.md (updated 2026-01-31)
 ## Current Position
 
 Phase: 16 of 16 (Polar Payment Integration)
-Plan: 2 of 4 in current phase
+Plan: 3 of 4 in current phase
 Status: In Progress
-Last activity: 2026-02-05 — Completed 16-02-PLAN.md (BetterAuth Polar Plugin Configuration)
+Last activity: 2026-02-05 — Completed 16-03-PLAN.md (Billing UI Polar Migration)
 
-Progress: [████████████████████████████░░] 96% (v1.0+v1.1 complete, v1.2 in progress)
+Progress: [████████████████████████████░░] 98% (v1.0+v1.1 complete, v1.2 in progress)
 
 ## Previous Milestone Performance (v1.0 + v1.1)
 
@@ -49,7 +49,7 @@ Progress: [███████████████████████
 | 13-marketing-pages | 6/6 | 15min | 2.5min |
 | 14-documentation | 5/5 | 20min | 4min |
 | 15-blog | 4/4 | 44min | 11min |
-| 16-polar-payment-integration | 2/4 | 6min | 3min |
+| 16-polar-payment-integration | 3/4 | 8.5min | 2.8min |
 
 ## Accumulated Context
 
@@ -105,6 +105,11 @@ Recent decisions affecting current work:
 - Remove trial email hooks from config (Polar handles trials via standard subscription webhooks)
 - Use placeholder product IDs (REPLACE_WITH_POLAR_*_PRODUCT_ID) until Polar products created
 
+**Phase 16-03 Implementation Decisions:**
+- Portal opens in new tab instead of redirect (better UX - user doesn't lose dashboard context)
+- Removed Stripe-specific parameters (customerType, returnUrl, successUrl, cancelUrl) from all Polar API calls
+- Changed button text from "Open Billing Portal" to "Manage Billing" for consistency
+
 ### Pending Todos
 
 None yet.
@@ -126,20 +131,20 @@ None yet.
 
 ### Blockers/Concerns
 
-**Phase 16-02 Complete — BetterAuth Polar Plugin Configuration:**
-- BetterAuth server configured with Polar plugin (checkout, portal, webhooks)
-- BetterAuth client configured with polarClient plugin
-- Webhook endpoint created at /api/auth/polar/webhooks
-- No Stripe references remain in BetterAuth configs
-- Expected TypeScript errors in billing UI (will be fixed in 16-03)
+**Phase 16-03 Complete — Billing UI Polar Migration:**
+- All billing UI components now use Polar APIs (checkout, portal, subscriptions)
+- Subscription manager uses authClient.checkout for plan upgrades
+- Organization page uses authClient.customer.portal for billing management
+- Welcome to Pro page created at /dashboard/welcome-pro
+- No Stripe references remain in billing UI components
+- Pre-existing TypeScript errors in pricing page and old Stripe webhook (16-04 will address)
 
 **Next Plans in Phase 16:**
-- 16-03: Update billing UI components for Polar APIs
-- 16-04: Create welcome page and remove old Stripe webhook
+- 16-04: Enhanced billing details and cleanup (payment method, invoices, usage stats, remove old Stripe webhook)
 
 ## Session Continuity
 
-Last session: 2026-02-05 22:48:01 UTC
-Stopped at: Completed 16-02-PLAN.md (BetterAuth Polar Plugin Configuration)
+Last session: 2026-02-05 22:53:54 UTC
+Stopped at: Completed 16-03-PLAN.md (Billing UI Polar Migration)
 Resume file: None
-Next: Execute 16-03-PLAN.md (Update billing UI components for Polar)
+Next: Execute 16-04-PLAN.md (Enhanced billing details and cleanup)
