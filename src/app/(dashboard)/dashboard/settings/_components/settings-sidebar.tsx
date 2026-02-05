@@ -16,22 +16,22 @@ interface NavItem {
 const navItems: NavItem[] = [
 	{
 		title: "Preferences",
-		href: "/settings/preferences",
+		href: "/dashboard/settings/preferences",
 		icon: Bell,
 	},
 	{
 		title: "Integrations",
-		href: "/settings/integrations",
+		href: "/dashboard/settings/integrations",
 		icon: Webhook,
 	},
 	{
 		title: "Organization",
-		href: "/settings/organization",
+		href: "/dashboard/settings/organization",
 		icon: Building2,
 	},
 	{
 		title: "Members",
-		href: "/settings/organization/members",
+		href: "/dashboard/settings/organization/members",
 		icon: Users,
 		indent: true,
 	},
