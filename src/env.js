@@ -37,9 +37,9 @@ export const env = createEnv({
 		WEB_PUSH_PRIVATE_KEY: z.string(),
 		WEB_PUSH_SUBJECT: z.string(),
 
-		// Stripe
-		STRIPE_SECRET_KEY: z.string(),
-		STRIPE_WEBHOOK_SECRET: z.string(),
+		// Polar
+		POLAR_ACCESS_TOKEN: z.string(),
+		POLAR_WEBHOOK_SECRET: z.string(),
 
 		// Redis (for BullMQ job queue)
 		REDIS_HOST: z.string().default("localhost"),
@@ -72,7 +72,6 @@ export const env = createEnv({
 	 */
 	client: {
 		NEXT_PUBLIC_WEB_PUSH_PUBLIC_KEY: z.string(),
-		NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: z.string(),
 		NEXT_PUBLIC_TURNSTILE_SITE_KEY: z.string().optional(),
 		// App URL (for sitemap, OG images, metadata, etc.)
 		// Defaults to localhost in development, required in production
@@ -100,8 +99,8 @@ export const env = createEnv({
 		WEB_PUSH_PUBLIC_KEY: process.env.WEB_PUSH_PUBLIC_KEY,
 		WEB_PUSH_PRIVATE_KEY: process.env.WEB_PUSH_PRIVATE_KEY,
 		WEB_PUSH_SUBJECT: process.env.WEB_PUSH_SUBJECT,
-		STRIPE_SECRET_KEY: process.env.STRIPE_SECRET_KEY,
-		STRIPE_WEBHOOK_SECRET: process.env.STRIPE_WEBHOOK_SECRET,
+		POLAR_ACCESS_TOKEN: process.env.POLAR_ACCESS_TOKEN,
+		POLAR_WEBHOOK_SECRET: process.env.POLAR_WEBHOOK_SECRET,
 		REDIS_HOST: process.env.REDIS_HOST,
 		REDIS_PORT: process.env.REDIS_PORT,
 		REDIS_PASSWORD: process.env.REDIS_PASSWORD,
@@ -111,8 +110,6 @@ export const env = createEnv({
 		TURNSTILE_SECRET_KEY: process.env.TURNSTILE_SECRET_KEY,
 		NEXT_PUBLIC_WEB_PUSH_PUBLIC_KEY:
 			process.env.NEXT_PUBLIC_WEB_PUSH_PUBLIC_KEY,
-		NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY:
-			process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY,
 		NEXT_PUBLIC_TURNSTILE_SITE_KEY: process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY,
 		NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL,
 		NODE_ENV: process.env.NODE_ENV,
