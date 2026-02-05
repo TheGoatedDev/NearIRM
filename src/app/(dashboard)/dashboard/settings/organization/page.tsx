@@ -54,20 +54,21 @@ export default function OrganizationPage() {
 		const fetchSubscription = async () => {
 			setSubscriptionLoading(true);
 			try {
-				const result = await authClient.subscription.list({
+				const result = await authClient.customer.subscriptions.list({
 					query: {
 						referenceId: org.id,
-						customerType: "organization",
 					},
 				});
 
-				if (result.data && result.data.length > 0) {
-					const sub = result.data[0];
+				if (result.data?.items && result.data.items.length > 0) {
+					const sub = result.data.items[0];
 					if (sub) {
 						setSubscription({
 							status: (sub.status ?? null) as SubscriptionStatus,
-							trialEnd: sub.trialEnd ? String(sub.trialEnd) : null,
-							periodEnd: sub.periodEnd ? String(sub.periodEnd) : null,
+							trialEnd: sub.trial_end ? String(sub.trial_end) : null,
+							periodEnd: sub.current_period_end
+								? String(sub.current_period_end)
+								: null,
 						});
 					} else {
 						setSubscription({ status: null });
@@ -94,10 +95,8 @@ export default function OrganizationPage() {
 		setBillingLoading(true);
 
 		try {
-			const result = await authClient.subscription.billingPortal({
+			const result = await authClient.customer.portal({
 				referenceId: org.id,
-				customerType: "organization",
-				returnUrl: `${window.location.origin}/dashboard/settings/organization`,
 			});
 
 			if (result.error) {
@@ -106,9 +105,9 @@ export default function OrganizationPage() {
 				return;
 			}
 
-			// Auto-redirect to Stripe billing portal
 			if (result.data?.url) {
-				window.location.href = result.data.url;
+				window.open(result.data.url, "_blank");
+				setBillingLoading(false);
 			}
 		} catch (err) {
 			const message = err instanceof Error ? err.message : "An error occurred";

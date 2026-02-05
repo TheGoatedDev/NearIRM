@@ -27,59 +27,87 @@ export function SubscriptionManager() {
 	} | null>(null);
 
 	useEffect(() => {
-		// TODO: Fetch subscription status from API
-		// For now, we'll show a placeholder
-		setSubscriptionStatus({
-			hasAccess: false,
-			isTrialing: false,
-			daysLeftInTrial: null,
-			requiresUpgrade: true,
-			plan: null,
-		});
-	}, []);
+		if (!activeOrgId) return;
 
-	const handleUpgrade = async (plan: string) => {
+		const fetchStatus = async () => {
+			try {
+				const result = await authClient.customer.subscriptions.list({
+					query: {
+						referenceId: activeOrgId,
+					},
+				});
+
+				const activeSub = result.data?.items?.[0];
+				if (activeSub) {
+					setSubscriptionStatus({
+						hasAccess:
+							activeSub.status === "active" || activeSub.status === "trialing",
+						isTrialing: activeSub.status === "trialing",
+						daysLeftInTrial: activeSub.trial_end
+							? Math.ceil(
+									(new Date(activeSub.trial_end).getTime() - Date.now()) /
+										(1000 * 60 * 60 * 24),
+								)
+							: null,
+						requiresUpgrade: false,
+						plan: activeSub.product?.name?.toLowerCase() ?? null,
+					});
+				} else {
+					setSubscriptionStatus({
+						hasAccess: false,
+						isTrialing: false,
+						daysLeftInTrial: null,
+						requiresUpgrade: true,
+						plan: null,
+					});
+				}
+			} catch {
+				setSubscriptionStatus({
+					hasAccess: false,
+					isTrialing: false,
+					daysLeftInTrial: null,
+					requiresUpgrade: true,
+					plan: null,
+				});
+			}
+		};
+
+		fetchStatus();
+	}, [activeOrgId]);
+
+	const handleUpgrade = async (slug: "basic" | "pro") => {
 		if (!activeOrgId) {
 			console.error("No active organization");
 			return;
 		}
 
 		try {
-			const result = await authClient.subscription.upgrade({
-				plan,
-				customerType: "organization",
+			const result = await authClient.checkout({
+				slug,
 				referenceId: activeOrgId,
-				successUrl: `${window.location.origin}/dashboard?success=true`,
-				cancelUrl: `${window.location.origin}/pricing`,
 			});
 
-			// Redirect to Stripe Checkout
 			if (result.data?.url) {
 				window.location.href = result.data.url;
 			}
 		} catch (error) {
-			console.error("Upgrade error:", error);
+			console.error("Checkout error:", error);
 		}
 	};
 
 	const handleBillingPortal = async () => {
-		if (!activeOrgId) {
-			console.error("No active organization");
-			return;
-		}
+		if (!activeOrgId) return;
 
 		try {
-			const result = await authClient.subscription.billingPortal({
-				customerType: "organization",
+			const result = await authClient.customer.portal({
 				referenceId: activeOrgId,
-				returnUrl: `${window.location.origin}/dashboard/settings/billing`,
 			});
 
 			if (result.data?.url) {
-				window.location.href = result.data.url;
+				window.open(result.data.url, "_blank");
 			}
 		} catch (error) {
-			console.error("Billing portal error:", error);
+			console.error("Portal error:", error);
 		}
 	};
 
@@ -288,7 +316,7 @@ export function SubscriptionManager() {
 						</CardDescription>
 					</CardHeader>
 					<CardContent>
-						<Button onClick={handleBillingPortal}>Open Billing Portal</Button>
+						<Button onClick={handleBillingPortal}>Manage Billing</Button>
 					</CardContent>
 				</Card>
 			)}
