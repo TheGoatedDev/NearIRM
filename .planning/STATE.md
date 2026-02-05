@@ -109,6 +109,7 @@ None yet.
 | 012 | Create iPhone mockup component with interactive React support | 2026-02-04 | b807c30 | [012-create-iphone-mockup-component-with-inte](./quick/012-create-iphone-mockup-component-with-inte/) |
 | 013 | Integrate homepage animation into iPhone mockup | 2026-02-04 | 60cc616 | [013-integrate-homepage-animation-into-iphone](./quick/013-integrate-homepage-animation-into-iphone/) |
 | 014 | Scale down hero animation content for iPhone mockup | 2026-02-04 | 7964a6b | [014-scale-down-hero-animation-content-for-ip](./quick/014-scale-down-hero-animation-content-for-ip/) |
+| 015 | Move settings pages to /dashboard/settings route | 2026-02-05 | 27f6189 | [015-move-settings-page-to-dashboard-route-gr](./quick/015-move-settings-page-to-dashboard-route-gr/) |
 
 ### Blockers/Concerns
 
@@ -124,7 +125,7 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-02-04
-Stopped at: Completed quick task 014 (Scaled down hero animation content for iPhone mockup)
+Last session: 2026-02-05
+Stopped at: Completed quick task 015 (Move settings pages to /dashboard/settings route)
 Resume file: None
 Next: Run /gsd:complete-milestone to archive v1.2
