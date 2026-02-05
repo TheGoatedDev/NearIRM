@@ -10,11 +10,11 @@ See: .planning/PROJECT.md (updated 2026-01-31)
 ## Current Position
 
 Phase: 16 of 16 (Polar Payment Integration)
-Plan: 1 of 4 in current phase
+Plan: 2 of 4 in current phase
 Status: In Progress
-Last activity: 2026-02-05 — Completed 16-01-PLAN.md (Package & Environment Migration)
+Last activity: 2026-02-05 — Completed 16-02-PLAN.md (BetterAuth Polar Plugin Configuration)
 
-Progress: [████████████████████████████░░] 95% (v1.0+v1.1 complete, v1.2 in progress)
+Progress: [████████████████████████████░░] 96% (v1.0+v1.1 complete, v1.2 in progress)
 
 ## Previous Milestone Performance (v1.0 + v1.1)
 
@@ -49,7 +49,7 @@ Progress: [███████████████████████
 | 13-marketing-pages | 6/6 | 15min | 2.5min |
 | 14-documentation | 5/5 | 20min | 4min |
 | 15-blog | 4/4 | 44min | 11min |
-| 16-polar-payment-integration | 1/4 | 2.3min | 2.3min |
+| 16-polar-payment-integration | 2/4 | 6min | 3min |
 
 ## Accumulated Context
 
@@ -100,6 +100,11 @@ Recent decisions affecting current work:
 - Rename TypeScript properties with _deprecated suffix (keeps DB column names unchanged, no migration needed)
 - 90-day deprecation timeline for Stripe columns (remove after 2026-05-05)
 
+**Phase 16-02 Implementation Decisions:**
+- Use toNextJsHandler for Polar webhook route (type-safe Next.js integration with BetterAuth)
+- Remove trial email hooks from config (Polar handles trials via standard subscription webhooks)
+- Use placeholder product IDs (REPLACE_WITH_POLAR_*_PRODUCT_ID) until Polar products created
+
 ### Pending Todos
 
 None yet.
@@ -121,20 +126,20 @@ None yet.
 
 ### Blockers/Concerns
 
-**Phase 16-01 Complete — Package & Environment Migration:**
-- Polar SDK packages installed (@polar-sh/better-auth, @polar-sh/sdk)
-- Environment schema accepts Polar credentials (POLAR_ACCESS_TOKEN, POLAR_WEBHOOK_SECRET)
-- Stripe database columns deprecated with _deprecated suffix
-- Expected TypeScript errors (will be fixed in 16-02)
+**Phase 16-02 Complete — BetterAuth Polar Plugin Configuration:**
+- BetterAuth server configured with Polar plugin (checkout, portal, webhooks)
+- BetterAuth client configured with polarClient plugin
+- Webhook endpoint created at /api/auth/polar/webhooks
+- No Stripe references remain in BetterAuth configs
+- Expected TypeScript errors in billing UI (will be fixed in 16-03)
 
 **Next Plans in Phase 16:**
-- 16-02: BetterAuth Polar plugin configuration
-- 16-03: Polar webhook handler
-- 16-04: Update billing UI for Polar
+- 16-03: Update billing UI components for Polar APIs
+- 16-04: Create welcome page and remove old Stripe webhook
 
 ## Session Continuity
 
-Last session: 2026-02-05 22:41:47 UTC
-Stopped at: Completed 16-01-PLAN.md (Package & Environment Migration)
+Last session: 2026-02-05 22:48:01 UTC
+Stopped at: Completed 16-02-PLAN.md (BetterAuth Polar Plugin Configuration)
 Resume file: None
-Next: Execute 16-02-PLAN.md (BetterAuth Polar plugin configuration)
+Next: Execute 16-03-PLAN.md (Update billing UI components for Polar)
