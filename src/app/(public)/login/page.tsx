@@ -34,18 +34,23 @@ interface LoginPageProps {
 }
 
 export default async function LoginPage({ searchParams }: LoginPageProps) {
+	console.log("[LoginPage] Checking session...");
 	const session = await getSession();
 	const params = await searchParams;
+	console.log("[LoginPage] Session:", session ? "found" : "null");
+	console.log("[LoginPage] Redirect param:", params.redirect);
 
 	if (session) {
 		// Already authenticated - honor return URL or default to dashboard
 		const returnUrl = params.redirect || "/dashboard";
+		console.log("[LoginPage] Session found, redirecting to:", returnUrl);
 
 		// Security: validate return URL is internal
 		const isInternalUrl =
 			returnUrl.startsWith("/") && !returnUrl.startsWith("//");
 		redirect(isInternalUrl ? returnUrl : "/dashboard");
 	}
+	console.log("[LoginPage] No session, showing login form");
 
 	return (
 		<main className="flex min-h-screen items-center justify-center bg-background">
