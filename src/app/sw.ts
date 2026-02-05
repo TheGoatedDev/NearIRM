@@ -1,9 +1,8 @@
 /// <reference no-default-lib="true" />
 /// <reference lib="esnext" />
 /// <reference lib="webworker" />
-import { defaultCache } from "@serwist/turbopack/worker";
 import type { PrecacheEntry, SerwistGlobalConfig } from "serwist";
-import { Serwist } from "serwist";
+import { CacheFirst, Serwist } from "serwist";
 
 declare global {
 	interface WorkerGlobalScope extends SerwistGlobalConfig {
@@ -17,18 +16,26 @@ const serwist = new Serwist({
 	precacheEntries: self.__SW_MANIFEST,
 	skipWaiting: true,
 	clientsClaim: true,
-	navigationPreload: true,
-	runtimeCaching: defaultCache,
-	fallbacks: {
-		entries: [
-			{
-				url: "/~offline",
-				matcher({ request }) {
-					return request.destination === "document";
-				},
-			},
-		],
-	},
+	// Disable navigation preload to prevent caching navigation responses
+	navigationPreload: false,
+	// Only cache static assets (fonts, images), NOT HTML/navigation
+	runtimeCaching: [
+		{
+			// Cache fonts
+			matcher: ({ request }) => request.destination === "font",
+			handler: new CacheFirst({
+				cacheName: "fonts",
+			}),
+		},
+		{
+			// Cache images
+			matcher: ({ request }) => request.destination === "image",
+			handler: new CacheFirst({
+				cacheName: "images",
+			}),
+		},
+	],
+	// No offline fallback for navigation - let the server handle it
 });
 
 // Push notification handling
