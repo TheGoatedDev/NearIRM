@@ -19,6 +19,16 @@ import {
 	sendWebPush,
 } from "./senders";
 
+/** Escape HTML special characters to prevent XSS in email content. */
+function escapeHtml(str: string): string {
+	return str
+		.replace(/&/g, "&amp;")
+		.replace(/</g, "&lt;")
+		.replace(/>/g, "&gt;")
+		.replace(/"/g, "&quot;")
+		.replace(/'/g, "&#39;");
+}
+
 interface SendNotificationParams {
 	alertId: string;
 	userId: string;
@@ -120,14 +130,19 @@ export async function sendNotification(
 		// Dispatch to channel
 		switch (channel) {
 			case "email": {
+				const safeTitle = escapeHtml(title);
+				const safeSeverity = escapeHtml(severity);
+				const safeBody = escapeHtml(body);
+				const safeAckUrl = encodeURI(ackUrl);
+
 				await sendEmailSMTP({
 					to: destination,
 					subject: `[${severity.toUpperCase()}] ${title}`,
 					html: `
-						<h2>${title}</h2>
-						<p><strong>Severity:</strong> ${severity}</p>
-						<p>${body}</p>
-						<p><a href="${ackUrl}">Acknowledge Alert</a></p>
+						<h2>${safeTitle}</h2>
+						<p><strong>Severity:</strong> ${safeSeverity}</p>
+						<p>${safeBody}</p>
+						<p><a href="${safeAckUrl}">Acknowledge Alert</a></p>
 					`,
 					text: `${title}\nSeverity: ${severity}\n\n${body}\n\nAcknowledge: ${ackUrl}`,
 				});
