@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 
-import { usePageHeader } from "../_components/page-header-context";
+import { usePageHeader } from "../../_components/page-header-context";
 import { SettingsSidebar } from "./_components/settings-sidebar";
 
 export default function SettingsLayout({
