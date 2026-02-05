@@ -5,16 +5,16 @@
 See: .planning/PROJECT.md (updated 2026-01-31)
 
 **Core value:** Alerts reach the right person, reliably, every time.
-**Current focus:** v1.2 Milestone complete - ready for archive
+**Current focus:** Phase 16 - Polar.sh payment integration (replacing Stripe)
 
 ## Current Position
 
-Phase: 15 of 15 (Blog)
-Plan: 4 of 4 in current phase
-Status: Complete
-Last activity: 2026-02-02 — Phase 15 verified (5/5 criteria passed)
+Phase: 16 of 16 (Polar Payment Integration)
+Plan: 1 of 4 in current phase
+Status: In Progress
+Last activity: 2026-02-05 — Completed 16-01-PLAN.md (Package & Environment Migration)
 
-Progress: [██████████████████████████████] 100% (v1.0+v1.1+v1.2 complete)
+Progress: [████████████████████████████░░] 95% (v1.0+v1.1 complete, v1.2 in progress)
 
 ## Previous Milestone Performance (v1.0 + v1.1)
 
@@ -49,6 +49,7 @@ Progress: [███████████████████████
 | 13-marketing-pages | 6/6 | 15min | 2.5min |
 | 14-documentation | 5/5 | 20min | 4min |
 | 15-blog | 4/4 | 44min | 11min |
+| 16-polar-payment-integration | 1/4 | 2.3min | 2.3min |
 
 ## Accumulated Context
 
@@ -63,6 +64,7 @@ Recent decisions affecting current work:
 - v1.2: Content Collections for blog (replaces abandoned Contentlayer)
 - v1.2: Static MDX blog (no CMS, keeps deployment simple)
 - v1.2: English only for v1.2 (defer multi-language until international demand)
+- v1.2: Polar.sh replaces Stripe (better BetterAuth integration, simpler subscription management)
 
 **Phase 14 Implementation Decisions:**
 - Use fumadocs-ui/provider/next for Next.js framework integration
@@ -92,6 +94,12 @@ Recent decisions affecting current work:
 **Quick Task 007 Implementation Decisions:**
 - Tailwind v4 container class no longer auto-centers (requires explicit mx-auto)
 
+**Phase 16-01 Implementation Decisions:**
+- Use @polar-sh/better-auth and @polar-sh/sdk packages (official Polar integration)
+- Remove NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY without replacement (Polar uses server-side checkout)
+- Rename TypeScript properties with _deprecated suffix (keeps DB column names unchanged, no migration needed)
+- 90-day deprecation timeline for Stripe columns (remove after 2026-05-05)
+
 ### Pending Todos
 
 None yet.
@@ -113,19 +121,20 @@ None yet.
 
 ### Blockers/Concerns
 
-**Phase 15-03 Complete — Blog Post Page:**
-- Individual blog post route with MDX rendering
-- TOC sidebar navigation (sticky, desktop only)
-- Related posts section with category scoring
-- Dynamic OG images per post
-- JSON-LD BlogPosting structured data
+**Phase 16-01 Complete — Package & Environment Migration:**
+- Polar SDK packages installed (@polar-sh/better-auth, @polar-sh/sdk)
+- Environment schema accepts Polar credentials (POLAR_ACCESS_TOKEN, POLAR_WEBHOOK_SECRET)
+- Stripe database columns deprecated with _deprecated suffix
+- Expected TypeScript errors (will be fixed in 16-02)
 
-**Next Plans in Phase 15:**
-- 15-04: RSS feed generation
+**Next Plans in Phase 16:**
+- 16-02: BetterAuth Polar plugin configuration
+- 16-03: Polar webhook handler
+- 16-04: Update billing UI for Polar
 
 ## Session Continuity
 
-Last session: 2026-02-05
-Stopped at: Completed quick task 015 (Move settings pages to /dashboard/settings route)
+Last session: 2026-02-05 22:41:47 UTC
+Stopped at: Completed 16-01-PLAN.md (Package & Environment Migration)
 Resume file: None
-Next: Run /gsd:complete-milestone to archive v1.2
+Next: Execute 16-02-PLAN.md (BetterAuth Polar plugin configuration)
