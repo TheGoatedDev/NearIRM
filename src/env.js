@@ -40,8 +40,8 @@ export const env = createEnv({
 		// Polar
 		POLAR_ACCESS_TOKEN: z.string(),
 		POLAR_WEBHOOK_SECRET: z.string(),
-		POLAR_PRODUCT_ID_BASIC: z.string(),
-		POLAR_PRODUCT_ID_PRO: z.string(),
+		POLAR_PRODUCT_ID_MONTHLY: z.string(),
+		POLAR_PRODUCT_ID_YEARLY: z.string(),
 
 		// Redis (for BullMQ job queue)
 		REDIS_HOST: z.string().default("localhost"),
@@ -103,8 +103,8 @@ export const env = createEnv({
 		WEB_PUSH_SUBJECT: process.env.WEB_PUSH_SUBJECT,
 		POLAR_ACCESS_TOKEN: process.env.POLAR_ACCESS_TOKEN,
 		POLAR_WEBHOOK_SECRET: process.env.POLAR_WEBHOOK_SECRET,
-		POLAR_PRODUCT_ID_BASIC: process.env.POLAR_PRODUCT_ID_BASIC,
-		POLAR_PRODUCT_ID_PRO: process.env.POLAR_PRODUCT_ID_PRO,
+		POLAR_PRODUCT_ID_MONTHLY: process.env.POLAR_PRODUCT_ID_MONTHLY,
+		POLAR_PRODUCT_ID_YEARLY: process.env.POLAR_PRODUCT_ID_YEARLY,
 		REDIS_HOST: process.env.REDIS_HOST,
 		REDIS_PORT: process.env.REDIS_PORT,
 		REDIS_PASSWORD: process.env.REDIS_PASSWORD,

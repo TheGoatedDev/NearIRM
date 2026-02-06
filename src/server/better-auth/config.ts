@@ -128,8 +128,8 @@ export const auth = betterAuth({
 			use: [
 				checkout({
 					products: [
-						{ productId: env.POLAR_PRODUCT_ID_BASIC, slug: "basic" },
-						{ productId: env.POLAR_PRODUCT_ID_PRO, slug: "pro" },
+						{ productId: env.POLAR_PRODUCT_ID_MONTHLY, slug: "monthly" },
+						{ productId: env.POLAR_PRODUCT_ID_YEARLY, slug: "yearly" },
 					],
 					successUrl:
 						"{BETTER_AUTH_URL}/dashboard/welcome-pro?checkout_id={CHECKOUT_ID}",
