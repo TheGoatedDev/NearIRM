@@ -8,7 +8,7 @@ This roadmap delivers a complete incident response management system from infras
 
 - v1.0 MVP Backend - Phases 1-5 (shipped 2026-01-29)
 - v1.1 Frontend UI - Phases 6-9 (shipped 2026-01-31)
-- v1.2 Marketing Site & Public Presence - Phases 10-16 (shipped 2026-02-05)
+- v1.2 Marketing Site & Public Presence - Phases 10-17 (in progress)
 
 ## Phases
 
@@ -249,6 +249,7 @@ Plans:
 - [x] **Phase 14: Documentation** - Fumadocs framework with getting started and feature docs
 - [x] **Phase 15: Blog** - MDX blog with categories, RSS, and author attribution
 - [x] **Phase 16: Polar Payment Integration** - Replace Stripe with Polar.sh for BetterAuth compatibility
+- [ ] **Phase 17: Organisation Billing & Plan Management** - Billing per organisation with plan selection and switching
 
 ## Phase Details
 
@@ -380,12 +381,29 @@ Plans:
 - [x] 16-03-PLAN.md — Update billing UI for Polar checkout/portal, create Welcome to Pro page
 - [x] 16-04-PLAN.md — Pricing page checkout, enhanced billing details, Stripe code cleanup
 
+### Phase 17: Organisation Billing & Plan Management
+**Goal**: Billing is scoped to organisations (not individual users), with the ability to select and change subscription plans per organisation
+**Depends on**: Phase 16 (Polar payment integration must be in place)
+**Requirements**: [To be defined]
+**Success Criteria** (what must be TRUE):
+  1. Subscription is tied to organisation, not individual user
+  2. Organisation admin can select a plan (monthly/yearly) for their organisation
+  3. Organisation admin can change/upgrade/downgrade the plan
+  4. All organisation members inherit the subscription status from their organisation
+  5. Billing portal and subscription management are organisation-scoped
+**Plans**: 3 plans
+
+Plans:
+- [ ] 17-01-PLAN.md — Backend foundation: trial auto-start, owner guard, billing router
+- [ ] 17-02-PLAN.md — Global subscription banner, plan selection UI, role-aware org settings
+- [ ] 17-03-PLAN.md — Plan change and cancellation confirmation dialogs
+
 ## Progress
 
 **Execution Order:**
 - v1.0 Backend: Phases 1 → 2 → 3 → 4 → 5 (Complete)
 - v1.1 Frontend UI: Phases 6 → 7 → 8 → 9 (Complete)
-- v1.2 Marketing Site: Phases 10 → 11 → 12 → 13 → 14 → 15 → 16 (Complete)
+- v1.2 Marketing Site: Phases 10 → 11 → 12 → 13 → 14 → 15 → 16 → 17
 
 | Phase | Milestone | Plans Complete | Status | Completed |
 |-------|-----------|----------------|--------|-----------|
