@@ -5,14 +5,14 @@
 See: .planning/PROJECT.md (updated 2026-01-31)
 
 **Core value:** Alerts reach the right person, reliably, every time.
-**Current focus:** v1.2 Milestone complete - ready for archive
+**Current focus:** v1.2 milestone complete — ready for audit
 
 ## Current Position
 
-Phase: 15 of 15 (Blog)
+Phase: 16 of 16 (Polar Payment Integration)
 Plan: 4 of 4 in current phase
-Status: Complete
-Last activity: 2026-02-02 — Phase 15 verified (5/5 criteria passed)
+Status: Phase Complete
+Last activity: 2026-02-05 — Completed 16-04-PLAN.md (Complete Polar Integration Gaps)
 
 Progress: [██████████████████████████████] 100% (v1.0+v1.1+v1.2 complete)
 
@@ -49,6 +49,7 @@ Progress: [███████████████████████
 | 13-marketing-pages | 6/6 | 15min | 2.5min |
 | 14-documentation | 5/5 | 20min | 4min |
 | 15-blog | 4/4 | 44min | 11min |
+| 16-polar-payment-integration | 4/4 | 12.5min | 3.1min |
 
 ## Accumulated Context
 
@@ -63,6 +64,7 @@ Recent decisions affecting current work:
 - v1.2: Content Collections for blog (replaces abandoned Contentlayer)
 - v1.2: Static MDX blog (no CMS, keeps deployment simple)
 - v1.2: English only for v1.2 (defer multi-language until international demand)
+- v1.2: Polar.sh replaces Stripe (better BetterAuth integration, simpler subscription management)
 
 **Phase 14 Implementation Decisions:**
 - Use fumadocs-ui/provider/next for Next.js framework integration
@@ -92,6 +94,28 @@ Recent decisions affecting current work:
 **Quick Task 007 Implementation Decisions:**
 - Tailwind v4 container class no longer auto-centers (requires explicit mx-auto)
 
+**Phase 16-01 Implementation Decisions:**
+- Use @polar-sh/better-auth and @polar-sh/sdk packages (official Polar integration)
+- Remove NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY without replacement (Polar uses server-side checkout)
+- Rename TypeScript properties with _deprecated suffix (keeps DB column names unchanged, no migration needed)
+- 90-day deprecation timeline for Stripe columns (remove after 2026-05-05)
+
+**Phase 16-02 Implementation Decisions:**
+- Use toNextJsHandler for Polar webhook route (type-safe Next.js integration with BetterAuth)
+- Remove trial email hooks from config (Polar handles trials via standard subscription webhooks)
+- Use placeholder product IDs (REPLACE_WITH_POLAR_*_PRODUCT_ID) until Polar products created
+
+**Phase 16-03 Implementation Decisions:**
+- Portal opens in new tab instead of redirect (better UX - user doesn't lose dashboard context)
+- Removed Stripe-specific parameters (customerType, returnUrl, successUrl, cancelUrl) from all Polar API calls
+- Changed button text from "Open Billing Portal" to "Manage Billing" for consistency
+
+**Phase 16-04 Implementation Decisions:**
+- Extract PricingCTA as client component to keep pricing page as server component (preserves SEO)
+- Link to Polar portal for payment method details (BetterAuth API doesn't expose card last 4)
+- Query local tRPC routes for usage stats (app-specific data, not Polar billing data)
+- Replace Stripe test keys with Polar placeholders in e2e setup (maintain env validation structure)
+
 ### Pending Todos
 
 None yet.
@@ -113,19 +137,24 @@ None yet.
 
 ### Blockers/Concerns
 
-**Phase 15-03 Complete — Blog Post Page:**
-- Individual blog post route with MDX rendering
-- TOC sidebar navigation (sticky, desktop only)
-- Related posts section with category scoring
-- Dynamic OG images per post
-- JSON-LD BlogPosting structured data
+**Phase 16 Complete — Polar Payment Integration:**
+- ✅ BetterAuth Polar plugin configured (checkout, portal, webhooks)
+- ✅ Billing UI fully migrated to Polar APIs
+- ✅ Auth-aware pricing page with Polar checkout
+- ✅ Enhanced billing details (payment method, invoices, usage stats)
+- ✅ Zero Stripe code remains (except deprecated DB columns scheduled for removal 2026-05-05)
 
-**Next Plans in Phase 15:**
-- 15-04: RSS feed generation
+**Production Readiness:**
+- Replace placeholder product IDs with real Polar product IDs
+- Set real POLAR_ACCESS_TOKEN and POLAR_WEBHOOK_SECRET in production
+- Verify webhook endpoint /api/auth/polar/webhooks receives events
+- Test full checkout flow: signup → trial → subscription → portal
+
+**No blockers for future phases. v1.2 milestone complete.**
 
 ## Session Continuity
 
 Last session: 2026-02-05
-Stopped at: Completed quick task 015 (Move settings pages to /dashboard/settings route)
+Stopped at: Phase 16 execution complete, verification passed (6/6)
 Resume file: None
-Next: Run /gsd:complete-milestone to archive v1.2
+Next: Run /gsd:audit-milestone to verify v1.2 completion

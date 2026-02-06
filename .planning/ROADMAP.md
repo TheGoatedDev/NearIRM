@@ -8,7 +8,7 @@ This roadmap delivers a complete incident response management system from infras
 
 - v1.0 MVP Backend - Phases 1-5 (shipped 2026-01-29)
 - v1.1 Frontend UI - Phases 6-9 (shipped 2026-01-31)
-- v1.2 Marketing Site & Public Presence - Phases 10-15 (in progress)
+- v1.2 Marketing Site & Public Presence - Phases 10-16 (shipped 2026-02-05)
 
 ## Phases
 
@@ -248,6 +248,7 @@ Plans:
 - [x] **Phase 13: Marketing Pages** - Home, Features, Pricing, Why NearIRM, Contact
 - [x] **Phase 14: Documentation** - Fumadocs framework with getting started and feature docs
 - [x] **Phase 15: Blog** - MDX blog with categories, RSS, and author attribution
+- [x] **Phase 16: Polar Payment Integration** - Replace Stripe with Polar.sh for BetterAuth compatibility
 
 ## Phase Details
 
@@ -360,12 +361,31 @@ Plans:
 - [x] 15-03-PLAN.md — Individual blog post pages with TOC and related posts
 - [x] 15-04-PLAN.md — RSS feed, sitemap integration, and verification
 
+### Phase 16: Polar Payment Integration
+**Goal**: Polar.sh replaces Stripe as the payment provider, fully integrated with BetterAuth for seamless subscription management
+**Depends on**: Phase 15 (all marketing and core features complete before payment migration)
+**Requirements**: POLAR-01, POLAR-02, POLAR-03, POLAR-04, POLAR-05
+**Success Criteria** (what must be TRUE):
+  1. Polar.sh SDK installed and configured with BetterAuth integration
+  2. Subscription checkout flow works end-to-end (user can subscribe)
+  3. Billing portal accessible from settings page (replaces Stripe portal)
+  4. Webhook handlers process Polar events (subscription created, cancelled, updated)
+  5. Existing Stripe code and references fully removed from codebase
+  6. Production environment configured with Polar credentials
+**Plans**: 4 plans
+
+Plans:
+- [x] 16-01-PLAN.md — Swap Stripe packages for Polar, update env vars, deprecate DB columns
+- [x] 16-02-PLAN.md — Replace BetterAuth Stripe plugin with Polar plugin, create webhook handler
+- [x] 16-03-PLAN.md — Update billing UI for Polar checkout/portal, create Welcome to Pro page
+- [x] 16-04-PLAN.md — Pricing page checkout, enhanced billing details, Stripe code cleanup
+
 ## Progress
 
 **Execution Order:**
 - v1.0 Backend: Phases 1 → 2 → 3 → 4 → 5 (Complete)
 - v1.1 Frontend UI: Phases 6 → 7 → 8 → 9 (Complete)
-- v1.2 Marketing Site: Phases 10 → 11 → 12 → 13 → 14 → 15 (In Progress)
+- v1.2 Marketing Site: Phases 10 → 11 → 12 → 13 → 14 → 15 → 16 (Complete)
 
 | Phase | Milestone | Plans Complete | Status | Completed |
 |-------|-----------|----------------|--------|-----------|
@@ -384,3 +404,4 @@ Plans:
 | 13. Marketing Pages | v1.2 | 6/6 | Complete | 2026-02-01 |
 | 14. Documentation | v1.2 | 5/5 | Complete | 2026-02-01 |
 | 15. Blog | v1.2 | 4/4 | Complete | 2026-02-02 |
+| 16. Polar Payment Integration | v1.2 | 4/4 | Complete | 2026-02-05 |

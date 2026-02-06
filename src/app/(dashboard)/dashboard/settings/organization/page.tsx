@@ -1,7 +1,15 @@
 "use client";
 
 import { formatDistanceToNow } from "date-fns";
-import { Building2, CreditCard, Users } from "lucide-react";
+import {
+	Activity,
+	AlertCircle,
+	Building2,
+	CreditCard,
+	FileText,
+	Users,
+	Zap,
+} from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
@@ -15,6 +23,7 @@ import {
 } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { authClient } from "@/server/better-auth/client";
+import { api } from "@/trpc/react";
 import { InlineEditInput } from "../_components/inline-edit-input";
 import { SubscriptionStatusBanner } from "../_components/subscription-status-banner";
 
@@ -44,6 +53,20 @@ export default function OrganizationPage() {
 	);
 	const [subscriptionLoading, setSubscriptionLoading] = useState(false);
 
+	// Fetch usage stats
+	const { data: orgMembers } = api.teams.listOrgMembers.useQuery(
+		{ organizationId: org?.id ?? "" },
+		{ enabled: !!org?.id },
+	);
+	const { data: integrations } = api.integrations.list.useQuery(
+		{ organizationId: org?.id ?? "" },
+		{ enabled: !!org?.id },
+	);
+	const { data: alerts } = api.alert.list.useQuery(
+		{ organizationId: org?.id ?? "" },
+		{ enabled: !!org?.id },
+	);
+
 	// Fetch subscription data when org changes
 	useEffect(() => {
 		if (!org?.id) {
@@ -54,20 +77,21 @@ export default function OrganizationPage() {
 		const fetchSubscription = async () => {
 			setSubscriptionLoading(true);
 			try {
-				const result = await authClient.subscription.list({
+				const result = await authClient.customer.subscriptions.list({
 					query: {
 						referenceId: org.id,
-						customerType: "organization",
 					},
 				});
 
-				if (result.data && result.data.length > 0) {
-					const sub = result.data[0];
+				if (result.data?.items && result.data.items.length > 0) {
+					const sub = result.data.items[0];
 					if (sub) {
 						setSubscription({
 							status: (sub.status ?? null) as SubscriptionStatus,
-							trialEnd: sub.trialEnd ? String(sub.trialEnd) : null,
-							periodEnd: sub.periodEnd ? String(sub.periodEnd) : null,
+							trialEnd: sub.trial_end ? String(sub.trial_end) : null,
+							periodEnd: sub.current_period_end
+								? String(sub.current_period_end)
+								: null,
 						});
 					} else {
 						setSubscription({ status: null });
@@ -94,10 +118,8 @@ export default function OrganizationPage() {
 		setBillingLoading(true);
 
 		try {
-			const result = await authClient.subscription.billingPortal({
+			const result = await authClient.customer.portal({
 				referenceId: org.id,
-				customerType: "organization",
-				returnUrl: `${window.location.origin}/dashboard/settings/organization`,
 			});
 
 			if (result.error) {
@@ -106,9 +128,9 @@ export default function OrganizationPage() {
 				return;
 			}
 
-			// Auto-redirect to Stripe billing portal
 			if (result.data?.url) {
-				window.location.href = result.data.url;
+				window.open(result.data.url, "_blank");
+				setBillingLoading(false);
 			}
 		} catch (err) {
 			const message = err instanceof Error ? err.message : "An error occurred";
@@ -246,10 +268,105 @@ export default function OrganizationPage() {
 						Manage your subscription, update payment methods, and view invoices.
 					</CardDescription>
 				</CardHeader>
+				<CardContent className="space-y-6">
+					<div className="space-y-4">
+						{/* Payment Method */}
+						<div className="flex items-start justify-between rounded-lg border border-border bg-muted/50 p-4">
+							<div className="flex items-start gap-3">
+								<CreditCard className="mt-0.5 size-5 text-muted-foreground" />
+								<div>
+									<p className="font-medium text-sm">Payment Method</p>
+									<p className="text-muted-foreground text-sm">
+										Managed via billing portal
+									</p>
+								</div>
+							</div>
+							<Button
+								disabled={billingLoading}
+								onClick={handleBillingPortal}
+								size="sm"
+								variant="outline"
+							>
+								Update
+							</Button>
+						</div>
+
+						{/* Invoice History */}
+						<div className="flex items-start justify-between rounded-lg border border-border bg-muted/50 p-4">
+							<div className="flex items-start gap-3">
+								<FileText className="mt-0.5 size-5 text-muted-foreground" />
+								<div>
+									<p className="font-medium text-sm">Invoice History</p>
+									<p className="text-muted-foreground text-sm">
+										View past invoices and receipts
+									</p>
+								</div>
+							</div>
+							<Button
+								disabled={billingLoading}
+								onClick={handleBillingPortal}
+								size="sm"
+								variant="outline"
+							>
+								View
+							</Button>
+						</div>
+					</div>
+
+					<div className="pt-2">
+						<Button disabled={billingLoading} onClick={handleBillingPortal}>
+							{billingLoading ? "Opening..." : "Manage Billing"}
+						</Button>
+					</div>
+				</CardContent>
+			</Card>
+
+			{/* Usage Stats Card */}
+			<Card>
+				<CardHeader>
+					<CardTitle className="flex items-center gap-2">
+						<Activity className="size-5" />
+						Usage This Period
+					</CardTitle>
+					<CardDescription>
+						Your organization's activity metrics
+					</CardDescription>
+				</CardHeader>
 				<CardContent>
-					<Button disabled={billingLoading} onClick={handleBillingPortal}>
-						{billingLoading ? "Opening..." : "Manage Billing"}
-					</Button>
+					<div className="grid gap-4 sm:grid-cols-3">
+						{/* Team Members */}
+						<div className="flex items-start gap-3 rounded-lg border border-border p-4">
+							<Users className="mt-0.5 size-5 text-muted-foreground" />
+							<div>
+								<p className="font-bold text-2xl">
+									{orgMembers?.length ?? 0}
+								</p>
+								<p className="text-muted-foreground text-sm">Team Members</p>
+							</div>
+						</div>
+
+						{/* Active Integrations */}
+						<div className="flex items-start gap-3 rounded-lg border border-border p-4">
+							<Zap className="mt-0.5 size-5 text-muted-foreground" />
+							<div>
+								<p className="font-bold text-2xl">
+									{integrations?.length ?? 0}
+								</p>
+								<p className="text-muted-foreground text-sm">
+									Active Integrations
+								</p>
+							</div>
+						</div>
+
+						{/* Alerts This Period */}
+						<div className="flex items-start gap-3 rounded-lg border border-border p-4">
+							<AlertCircle className="mt-0.5 size-5 text-muted-foreground" />
+							<div>
+								<p className="font-bold text-2xl">{alerts?.length ?? 0}</p>
+								<p className="text-muted-foreground text-sm">Total Alerts</p>
+							</div>
+						</div>
+					</div>
 				</CardContent>
 			</Card>
 		</div>
