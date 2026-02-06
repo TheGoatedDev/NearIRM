@@ -164,6 +164,26 @@ CREATE TABLE `alert_delivery` (
 	CONSTRAINT `alert_delivery_id` PRIMARY KEY(`id`)
 );
 --> statement-breakpoint
+CREATE TABLE `notification_delivery` (
+	`id` varchar(24) NOT NULL,
+	`alert_id` varchar(24) NOT NULL,
+	`escalation_id` varchar(24),
+	`user_id` varchar(36) NOT NULL,
+	`channel` varchar(20) NOT NULL,
+	`destination` varchar(255) NOT NULL,
+	`tier` varchar(20) NOT NULL,
+	`delivery_status` enum('pending','sending','sent','delivered','read','failed') NOT NULL,
+	`sent_at` timestamp(3),
+	`delivered_at` timestamp(3),
+	`read_at` timestamp(3),
+	`provider_message_id` varchar(255),
+	`error` text,
+	`attempt_number` int NOT NULL DEFAULT 1,
+	`created_at` timestamp(3) NOT NULL DEFAULT (now()),
+	`updated_at` timestamp(3),
+	CONSTRAINT `notification_delivery_id` PRIMARY KEY(`id`)
+);
+--> statement-breakpoint
 CREATE TABLE `notification_target` (
 	`id` varchar(24) NOT NULL,
 	`organization_id` varchar(24) NOT NULL,
@@ -174,6 +194,65 @@ CREATE TABLE `notification_target` (
 	`created_by_id` varchar(24) NOT NULL,
 	`created_at` timestamp NOT NULL,
 	CONSTRAINT `notification_target_id` PRIMARY KEY(`id`)
+);
+--> statement-breakpoint
+CREATE TABLE `alert_escalation` (
+	`id` varchar(24) NOT NULL,
+	`alert_id` varchar(24) NOT NULL,
+	`policy_id` varchar(24),
+	`current_step_number` int NOT NULL,
+	`escalation_status` enum('active','acknowledged','exhausted','suppressed') NOT NULL,
+	`started_at` timestamp(3) NOT NULL,
+	`last_escalated_at` timestamp(3),
+	`acknowledged_at` timestamp(3),
+	`acknowledged_by` varchar(36),
+	`created_at` timestamp(3) NOT NULL DEFAULT (now()),
+	`updated_at` timestamp(3),
+	CONSTRAINT `alert_escalation_id` PRIMARY KEY(`id`)
+);
+--> statement-breakpoint
+CREATE TABLE `notification_policy` (
+	`id` varchar(24) NOT NULL,
+	`organization_id` varchar(36) NOT NULL,
+	`name` varchar(255) NOT NULL,
+	`description` text,
+	`position` int NOT NULL,
+	`is_active` boolean NOT NULL DEFAULT true,
+	`is_default` boolean NOT NULL DEFAULT false,
+	`matching_rules` json NOT NULL,
+	`auto_resolve_timeout_minutes` int,
+	`re_ack_behavior` enum('clear_on_fire','keep_acknowledged') NOT NULL DEFAULT 'keep_acknowledged',
+	`created_at` timestamp(3) NOT NULL DEFAULT (now()),
+	`updated_at` timestamp(3),
+	CONSTRAINT `notification_policy_id` PRIMARY KEY(`id`)
+);
+--> statement-breakpoint
+CREATE TABLE `policy_escalation_step` (
+	`id` varchar(24) NOT NULL,
+	`policy_id` varchar(24) NOT NULL,
+	`step_number` int NOT NULL,
+	`escalation_target_type` enum('team','schedule','user') NOT NULL,
+	`target_team_id` varchar(24),
+	`target_schedule_id` varchar(24),
+	`target_user_id` varchar(36),
+	`timeout_minutes` int NOT NULL,
+	`notification_tier` enum('standard','important','critical') NOT NULL,
+	`created_at` timestamp(3) NOT NULL DEFAULT (now()),
+	`updated_at` timestamp(3),
+	CONSTRAINT `policy_escalation_step_id` PRIMARY KEY(`id`)
+);
+--> statement-breakpoint
+CREATE TABLE `suppression_window` (
+	`id` varchar(24) NOT NULL,
+	`organization_id` varchar(36) NOT NULL,
+	`name` varchar(255) NOT NULL,
+	`reason` text,
+	`start_time` timestamp(3) NOT NULL,
+	`end_time` timestamp(3) NOT NULL,
+	`created_by` varchar(36) NOT NULL,
+	`created_at` timestamp(3) NOT NULL DEFAULT (now()),
+	`updated_at` timestamp(3),
+	CONSTRAINT `suppression_window_id` PRIMARY KEY(`id`)
 );
 --> statement-breakpoint
 CREATE TABLE `user_notification_preference` (
@@ -189,6 +268,18 @@ CREATE TABLE `user_notification_preference` (
 	`updated_at` timestamp(3),
 	CONSTRAINT `user_notification_preference_id` PRIMARY KEY(`id`),
 	CONSTRAINT `user_pref_unique_idx` UNIQUE(`user_id`,`organization_id`)
+);
+--> statement-breakpoint
+CREATE TABLE `whatsapp_verification_codes` (
+	`id` varchar(30) NOT NULL,
+	`user_id` varchar(36) NOT NULL,
+	`organization_id` varchar(36) NOT NULL,
+	`phone_number` varchar(20) NOT NULL,
+	`code` varchar(6) NOT NULL,
+	`expires_at` timestamp(3) NOT NULL,
+	`created_at` timestamp(3) NOT NULL DEFAULT (now()),
+	CONSTRAINT `whatsapp_verification_codes_id` PRIMARY KEY(`id`),
+	CONSTRAINT `whatsapp_verification_user_org_idx` UNIQUE(`user_id`,`organization_id`)
 );
 --> statement-breakpoint
 CREATE TABLE `schedule_layer_team` (
@@ -274,6 +365,16 @@ CREATE TABLE `team` (
 	CONSTRAINT `team_id` PRIMARY KEY(`id`)
 );
 --> statement-breakpoint
+CREATE TABLE `acknowledgment_token` (
+	`id` varchar(24) NOT NULL,
+	`alert_id` varchar(24) NOT NULL,
+	`token_hash` varchar(64) NOT NULL,
+	`expires_at` timestamp(3) NOT NULL,
+	`used_at` timestamp(3),
+	`created_at` timestamp(3) NOT NULL DEFAULT (now()),
+	CONSTRAINT `acknowledgment_token_id` PRIMARY KEY(`id`)
+);
+--> statement-breakpoint
 ALTER TABLE `alert_audit_log` ADD CONSTRAINT `alert_audit_log_alert_id_alert_id_fk` FOREIGN KEY (`alert_id`) REFERENCES `alert`(`id`) ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE `alert_audit_log` ADD CONSTRAINT `alert_audit_log_actor_id_user_id_fk` FOREIGN KEY (`actor_id`) REFERENCES `user`(`id`) ON DELETE no action ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE `alert` ADD CONSTRAINT `alert_organization_id_organization_id_fk` FOREIGN KEY (`organization_id`) REFERENCES `organization`(`id`) ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
@@ -289,10 +390,25 @@ ALTER TABLE `integration` ADD CONSTRAINT `integration_organization_id_organizati
 ALTER TABLE `alert_delivery` ADD CONSTRAINT `alert_delivery_organization_id_organization_id_fk` FOREIGN KEY (`organization_id`) REFERENCES `organization`(`id`) ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE `alert_delivery` ADD CONSTRAINT `alert_delivery_alert_id_alert_id_fk` FOREIGN KEY (`alert_id`) REFERENCES `alert`(`id`) ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE `alert_delivery` ADD CONSTRAINT `alert_delivery_target_id_notification_target_id_fk` FOREIGN KEY (`target_id`) REFERENCES `notification_target`(`id`) ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE `notification_delivery` ADD CONSTRAINT `notification_delivery_alert_id_alert_id_fk` FOREIGN KEY (`alert_id`) REFERENCES `alert`(`id`) ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE `notification_delivery` ADD CONSTRAINT `notification_delivery_escalation_id_alert_escalation_id_fk` FOREIGN KEY (`escalation_id`) REFERENCES `alert_escalation`(`id`) ON DELETE no action ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE `notification_delivery` ADD CONSTRAINT `notification_delivery_user_id_user_id_fk` FOREIGN KEY (`user_id`) REFERENCES `user`(`id`) ON DELETE no action ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE `notification_target` ADD CONSTRAINT `notification_target_organization_id_organization_id_fk` FOREIGN KEY (`organization_id`) REFERENCES `organization`(`id`) ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE `notification_target` ADD CONSTRAINT `notification_target_created_by_id_user_id_fk` FOREIGN KEY (`created_by_id`) REFERENCES `user`(`id`) ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE `alert_escalation` ADD CONSTRAINT `alert_escalation_alert_id_alert_id_fk` FOREIGN KEY (`alert_id`) REFERENCES `alert`(`id`) ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE `alert_escalation` ADD CONSTRAINT `alert_escalation_policy_id_notification_policy_id_fk` FOREIGN KEY (`policy_id`) REFERENCES `notification_policy`(`id`) ON DELETE no action ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE `alert_escalation` ADD CONSTRAINT `alert_escalation_acknowledged_by_user_id_fk` FOREIGN KEY (`acknowledged_by`) REFERENCES `user`(`id`) ON DELETE no action ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE `notification_policy` ADD CONSTRAINT `notification_policy_organization_id_organization_id_fk` FOREIGN KEY (`organization_id`) REFERENCES `organization`(`id`) ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE `policy_escalation_step` ADD CONSTRAINT `policy_escalation_step_policy_id_notification_policy_id_fk` FOREIGN KEY (`policy_id`) REFERENCES `notification_policy`(`id`) ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE `policy_escalation_step` ADD CONSTRAINT `policy_escalation_step_target_team_id_team_id_fk` FOREIGN KEY (`target_team_id`) REFERENCES `team`(`id`) ON DELETE no action ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE `policy_escalation_step` ADD CONSTRAINT `policy_escalation_step_target_schedule_id_schedule_id_fk` FOREIGN KEY (`target_schedule_id`) REFERENCES `schedule`(`id`) ON DELETE no action ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE `policy_escalation_step` ADD CONSTRAINT `policy_escalation_step_target_user_id_user_id_fk` FOREIGN KEY (`target_user_id`) REFERENCES `user`(`id`) ON DELETE no action ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE `suppression_window` ADD CONSTRAINT `suppression_window_organization_id_organization_id_fk` FOREIGN KEY (`organization_id`) REFERENCES `organization`(`id`) ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE `suppression_window` ADD CONSTRAINT `suppression_window_created_by_user_id_fk` FOREIGN KEY (`created_by`) REFERENCES `user`(`id`) ON DELETE no action ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE `user_notification_preference` ADD CONSTRAINT `user_notification_preference_user_id_user_id_fk` FOREIGN KEY (`user_id`) REFERENCES `user`(`id`) ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE `user_notification_preference` ADD CONSTRAINT `user_notification_preference_organization_id_organization_id_fk` FOREIGN KEY (`organization_id`) REFERENCES `organization`(`id`) ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE `whatsapp_verification_codes` ADD CONSTRAINT `whatsapp_verification_codes_user_id_user_id_fk` FOREIGN KEY (`user_id`) REFERENCES `user`(`id`) ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE `whatsapp_verification_codes` ADD CONSTRAINT `whatsapp_verification_codes_organization_id_organization_id_fk` FOREIGN KEY (`organization_id`) REFERENCES `organization`(`id`) ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE `schedule_layer_team` ADD CONSTRAINT `schedule_layer_team_layer_id_schedule_layer_id_fk` FOREIGN KEY (`layer_id`) REFERENCES `schedule_layer`(`id`) ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE `schedule_layer_team` ADD CONSTRAINT `schedule_layer_team_team_id_team_id_fk` FOREIGN KEY (`team_id`) REFERENCES `team`(`id`) ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE `schedule_layer` ADD CONSTRAINT `schedule_layer_schedule_id_schedule_id_fk` FOREIGN KEY (`schedule_id`) REFERENCES `schedule`(`id`) ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
@@ -309,6 +425,7 @@ ALTER TABLE `team_member` ADD CONSTRAINT `team_member_team_id_team_id_fk` FOREIG
 ALTER TABLE `team_member` ADD CONSTRAINT `team_member_user_id_user_id_fk` FOREIGN KEY (`user_id`) REFERENCES `user`(`id`) ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE `team_member` ADD CONSTRAINT `team_member_added_by_user_id_fk` FOREIGN KEY (`added_by`) REFERENCES `user`(`id`) ON DELETE no action ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE `team` ADD CONSTRAINT `team_organization_id_organization_id_fk` FOREIGN KEY (`organization_id`) REFERENCES `organization`(`id`) ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE `acknowledgment_token` ADD CONSTRAINT `acknowledgment_token_alert_id_alert_id_fk` FOREIGN KEY (`alert_id`) REFERENCES `alert`(`id`) ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 CREATE INDEX `alert_audit_alert_idx` ON `alert_audit_log` (`alert_id`);--> statement-breakpoint
 CREATE INDEX `alert_audit_created_idx` ON `alert_audit_log` (`created_at`);--> statement-breakpoint
 CREATE INDEX `alert_org_idx` ON `alert` (`organization_id`);--> statement-breakpoint
@@ -329,10 +446,22 @@ CREATE INDEX `integration_type_idx` ON `integration` (`integration_type`);--> st
 CREATE INDEX `integration_enabled_idx` ON `integration` (`is_enabled`);--> statement-breakpoint
 CREATE INDEX `delivery_org_idx` ON `alert_delivery` (`organization_id`);--> statement-breakpoint
 CREATE INDEX `delivery_alert_idx` ON `alert_delivery` (`alert_id`);--> statement-breakpoint
+CREATE INDEX `notification_delivery_alert_user_idx` ON `notification_delivery` (`alert_id`,`user_id`);--> statement-breakpoint
+CREATE INDEX `notification_delivery_provider_msg_idx` ON `notification_delivery` (`provider_message_id`);--> statement-breakpoint
+CREATE INDEX `notification_delivery_status_idx` ON `notification_delivery` (`delivery_status`);--> statement-breakpoint
 CREATE INDEX `target_org_idx` ON `notification_target` (`organization_id`);--> statement-breakpoint
 CREATE INDEX `target_type_idx` ON `notification_target` (`type`);--> statement-breakpoint
+CREATE INDEX `escalation_alert_idx` ON `alert_escalation` (`alert_id`);--> statement-breakpoint
+CREATE INDEX `escalation_status_idx` ON `alert_escalation` (`escalation_status`);--> statement-breakpoint
+CREATE INDEX `escalation_policy_idx` ON `alert_escalation` (`policy_id`);--> statement-breakpoint
+CREATE INDEX `policy_org_position_idx` ON `notification_policy` (`organization_id`,`position`);--> statement-breakpoint
+CREATE INDEX `policy_active_idx` ON `notification_policy` (`is_active`);--> statement-breakpoint
+CREATE INDEX `policy_default_idx` ON `notification_policy` (`organization_id`,`is_default`);--> statement-breakpoint
+CREATE INDEX `step_policy_idx` ON `policy_escalation_step` (`policy_id`,`step_number`);--> statement-breakpoint
+CREATE INDEX `suppression_org_time_idx` ON `suppression_window` (`organization_id`,`start_time`,`end_time`);--> statement-breakpoint
 CREATE INDEX `user_pref_user_idx` ON `user_notification_preference` (`user_id`);--> statement-breakpoint
 CREATE INDEX `user_pref_org_idx` ON `user_notification_preference` (`organization_id`);--> statement-breakpoint
+CREATE INDEX `whatsapp_verification_expires_at_idx` ON `whatsapp_verification_codes` (`expires_at`);--> statement-breakpoint
 CREATE INDEX `schedule_layer_team_layer_idx` ON `schedule_layer_team` (`layer_id`);--> statement-breakpoint
 CREATE INDEX `schedule_layer_team_team_idx` ON `schedule_layer_team` (`team_id`);--> statement-breakpoint
 CREATE INDEX `schedule_layer_schedule_idx` ON `schedule_layer` (`schedule_id`);--> statement-breakpoint
@@ -346,4 +475,6 @@ CREATE INDEX `audit_created_idx` ON `team_audit_log` (`created_at`);--> statemen
 CREATE INDEX `team_member_team_idx` ON `team_member` (`team_id`);--> statement-breakpoint
 CREATE INDEX `team_member_user_idx` ON `team_member` (`user_id`);--> statement-breakpoint
 CREATE INDEX `team_org_idx` ON `team` (`organization_id`);--> statement-breakpoint
-CREATE INDEX `team_archived_idx` ON `team` (`is_archived`);
+CREATE INDEX `team_archived_idx` ON `team` (`is_archived`);--> statement-breakpoint
+CREATE INDEX `ack_token_alert_idx` ON `acknowledgment_token` (`alert_id`);--> statement-breakpoint
+CREATE INDEX `ack_token_expires_idx` ON `acknowledgment_token` (`expires_at`);

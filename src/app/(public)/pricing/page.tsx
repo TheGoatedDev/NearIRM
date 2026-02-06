@@ -1,10 +1,8 @@
 import { Check, ChevronDown } from "lucide-react";
 import type { Metadata } from "next";
-import Link from "next/link";
-import { PricingToggle } from "@/components/marketing/pricing-toggle";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { PRICING } from "@/lib/pricing";
+import { PricingCTA } from "./_components/pricing-cta";
 
 export const metadata: Metadata = {
 	title: "Pricing",
@@ -80,7 +78,17 @@ export default function PricingPage() {
 			{/* Pricing Card */}
 			<Card className="mx-auto mb-24 max-w-lg p-8 md:p-12">
 				<CardContent className="space-y-8 p-0">
-					<PricingToggle />
+					<div className="space-y-2 text-center">
+						<div className="flex items-baseline justify-center gap-2">
+							<span className="font-bold text-5xl tracking-tight">
+								${PRICING.monthly}
+							</span>
+							<span className="text-muted-foreground text-xl">/month</span>
+						</div>
+						<p className="text-muted-foreground text-sm">
+							or ${PRICING.annual}/year (save {PRICING.savings}%)
+						</p>
+					</div>
 
 					{/* Feature List */}
 					<ul className="space-y-3">
@@ -97,9 +105,7 @@ export default function PricingPage() {
 					</p>
 
 					{/* CTA Button */}
-					<Button asChild className="w-full" size="lg">
-						<Link href="/signup">Start free trial</Link>
-					</Button>
+					<PricingCTA className="w-full" />
 				</CardContent>
 			</Card>
 
@@ -151,9 +157,7 @@ export default function PricingPage() {
 			{/* Bottom CTA */}
 			<section className="text-center">
 				<h2 className="mb-4 font-bold text-2xl">Ready to simplify on-call?</h2>
-				<Button asChild size="lg">
-					<Link href="/signup">Start free trial</Link>
-				</Button>
+				<PricingCTA />
 			</section>
 		</div>
 	);

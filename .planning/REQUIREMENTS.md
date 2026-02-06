@@ -84,6 +84,14 @@ Requirements for this milestone. Each maps to roadmap phases.
 - [ ] **CONTACT-02**: Form submissions delivered via email
 - [ ] **CONTACT-03**: Form validation with error messages
 
+### Polar Payment Integration
+
+- [x] **POLAR-01**: Polar.sh SDK installed and configured with BetterAuth integration
+- [x] **POLAR-02**: Subscription checkout flow works end-to-end (user can subscribe)
+- [x] **POLAR-03**: Billing portal accessible from settings page (replaces Stripe portal)
+- [x] **POLAR-04**: Webhook handlers process Polar events (subscription created, cancelled, updated)
+- [x] **POLAR-05**: Existing Stripe code and references fully removed from codebase
+
 ## Future Requirements
 
 Deferred to v1.3 or later. Tracked but not in current roadmap.
@@ -141,41 +149,46 @@ Which phases cover which requirements. Updated during roadmap creation.
 | SEO-04 | Phase 12 | Complete |
 | SEO-05 | Phase 12 | Complete |
 | SEO-06 | Phase 12 | Complete |
-| HOME-01 | Phase 13 | Pending |
-| HOME-02 | Phase 13 | Pending |
-| HOME-03 | Phase 13 | Pending |
-| HOME-04 | Phase 13 | Pending |
-| HOME-05 | Phase 13 | Pending |
-| FEAT-01 | Phase 13 | Pending |
-| FEAT-02 | Phase 13 | Pending |
-| FEAT-03 | Phase 13 | Pending |
-| FEAT-04 | Phase 13 | Pending |
-| PRICE-01 | Phase 13 | Pending |
-| PRICE-02 | Phase 13 | Pending |
-| PRICE-03 | Phase 13 | Pending |
-| PRICE-04 | Phase 13 | Pending |
-| PRICE-05 | Phase 13 | Pending |
-| COMPARE-01 | Phase 13 | Pending |
-| COMPARE-02 | Phase 13 | Pending |
-| COMPARE-03 | Phase 13 | Pending |
-| CONTACT-01 | Phase 13 | Pending |
-| CONTACT-02 | Phase 13 | Pending |
-| CONTACT-03 | Phase 13 | Pending |
-| DOCS-01 | Phase 14 | Pending |
-| DOCS-02 | Phase 14 | Pending |
-| DOCS-03 | Phase 14 | Pending |
-| DOCS-04 | Phase 14 | Pending |
-| DOCS-05 | Phase 14 | Pending |
-| DOCS-06 | Phase 14 | Pending |
-| BLOG-01 | Phase 15 | Pending |
-| BLOG-02 | Phase 15 | Pending |
-| BLOG-03 | Phase 15 | Pending |
-| BLOG-04 | Phase 15 | Pending |
-| BLOG-05 | Phase 15 | Pending |
+| HOME-01 | Phase 13 | Complete |
+| HOME-02 | Phase 13 | Complete |
+| HOME-03 | Phase 13 | Complete |
+| HOME-04 | Phase 13 | Complete |
+| HOME-05 | Phase 13 | Complete |
+| FEAT-01 | Phase 13 | Complete |
+| FEAT-02 | Phase 13 | Complete |
+| FEAT-03 | Phase 13 | Complete |
+| FEAT-04 | Phase 13 | Complete |
+| PRICE-01 | Phase 13 | Complete |
+| PRICE-02 | Phase 13 | Complete |
+| PRICE-03 | Phase 13 | Complete |
+| PRICE-04 | Phase 13 | Complete |
+| PRICE-05 | Phase 13 | Complete |
+| COMPARE-01 | Phase 13 | Complete |
+| COMPARE-02 | Phase 13 | Complete |
+| COMPARE-03 | Phase 13 | Complete |
+| CONTACT-01 | Phase 13 | Complete |
+| CONTACT-02 | Phase 13 | Complete |
+| CONTACT-03 | Phase 13 | Complete |
+| DOCS-01 | Phase 14 | Complete |
+| DOCS-02 | Phase 14 | Complete |
+| DOCS-03 | Phase 14 | Complete |
+| DOCS-04 | Phase 14 | Complete |
+| DOCS-05 | Phase 14 | Complete |
+| DOCS-06 | Phase 14 | Complete |
+| BLOG-01 | Phase 15 | Complete |
+| BLOG-02 | Phase 15 | Complete |
+| BLOG-03 | Phase 15 | Complete |
+| BLOG-04 | Phase 15 | Complete |
+| BLOG-05 | Phase 15 | Complete |
+| POLAR-01 | Phase 16 | Complete |
+| POLAR-02 | Phase 16 | Complete |
+| POLAR-03 | Phase 16 | Complete |
+| POLAR-04 | Phase 16 | Complete |
+| POLAR-05 | Phase 16 | Complete |
 
 **Coverage:**
-- v1.2 requirements: 46 total
-- Mapped to phases: 46 (100%)
+- v1.2 requirements: 51 total
+- Mapped to phases: 51 (100%)
 - Unmapped: 0
 
 **Phase breakdown:**
@@ -185,7 +198,8 @@ Which phases cover which requirements. Updated during roadmap creation.
 - Phase 13 (Marketing Pages): 20 requirements (HOME 1-5, FEAT 1-4, PRICE 1-5, COMPARE 1-3, CONTACT 1-3)
 - Phase 14 (Documentation): 6 requirements (DOCS 1-6)
 - Phase 15 (Blog): 5 requirements (BLOG 1-5)
+- Phase 16 (Polar Payment): 5 requirements (POLAR 1-5)
 
 ---
 *Requirements defined: 2026-01-31*
-*Last updated: 2026-02-01 after Phase 12 completion*
+*Last updated: 2026-02-05 after Phase 16 completion*

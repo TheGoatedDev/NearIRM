@@ -1,15 +1,13 @@
-import { stripe } from "@better-auth/stripe";
+import { polar, checkout, portal, webhooks } from "@polar-sh/better-auth";
+import { Polar } from "@polar-sh/sdk";
 import { createId } from "@paralleldrive/cuid2";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { APIError } from "better-auth/api";
 import { magicLink, organization } from "better-auth/plugins";
 import { and, eq, inArray } from "drizzle-orm";
-import Stripe from "stripe";
 import { MagicLinkEmail } from "@/emails/magic-link-email";
 import { PasswordResetEmail } from "@/emails/password-reset-email";
-import { TrialExpiredEmail } from "@/emails/trial-expired-email";
-import { TrialStartedEmail } from "@/emails/trial-started-email";
 import { VerifyEmailEmail } from "@/emails/verify-email-email";
 import { env } from "@/env";
 import { db } from "@/server/db";
@@ -19,9 +17,9 @@ import { schema } from "../db";
 import { member, subscription } from "../db/schema/better-auth";
 
 // Use placeholder during build when env vars are not available (SKIP_ENV_VALIDATION=1)
-// The actual key will be required at runtime
-const stripeClient = new Stripe(env.STRIPE_SECRET_KEY ?? "sk_placeholder_for_build", {
-	apiVersion: "2025-12-15.clover",
+const polarClient = new Polar({
+	accessToken: env.POLAR_ACCESS_TOKEN ?? "pat_placeholder_for_build",
+	server: process.env.NODE_ENV === "production" ? "production" : "sandbox",
 });
 
 export const auth = betterAuth({
@@ -124,99 +122,36 @@ export const auth = betterAuth({
 			expiresIn: 60 * 10, // 10 minutes
 			disableSignUp: false,
 		}),
-		stripe({
-			stripeClient,
-			stripeWebhookSecret: env.STRIPE_WEBHOOK_SECRET,
+		polar({
+			client: polarClient,
 			createCustomerOnSignUp: true,
-			subscription: {
-				enabled: true,
-				customerType: "organization",
-				plans: [
-					{
-						name: "basic",
-						priceId: "price_basic_monthly", // TODO: Replace with actual Stripe price ID from Dashboard
-						freeTrial: {
-							days: 30,
-							onTrialStart: async (subscription) => {
-								// Send welcome email with trial info
-								const trialEndsAt = new Date(
-									Date.now() + 30 * 24 * 60 * 60 * 1000,
-								);
-								const billingUrl = `${env.BETTER_AUTH_URL}/billing`;
-
-								await sendEmailTemplate({
-									to: subscription.referenceId, // TODO: Get org owner email
-									subject:
-										"Welcome to IRM Alerts - Your 30-Day Trial Has Started!",
-									template: TrialStartedEmail({
-										planName: "Basic",
-										trialEndsAt,
-										billingUrl,
-									}),
-								});
-							},
-							onTrialEnd: async ({ subscription }) => {
-								console.log("Trial ended for org:", subscription.referenceId);
-							},
-							onTrialExpired: async (subscription) => {
-								// Send trial expired email
-								const billingUrl = `${env.BETTER_AUTH_URL}/billing`;
-
-								await sendEmailTemplate({
-									to: subscription.referenceId, // TODO: Get org owner email
-									subject: "Your IRM Alerts Trial Has Expired",
-									template: TrialExpiredEmail({
-										planName: "Basic",
-										billingUrl,
-									}),
-								});
-							},
-						},
+			use: [
+				checkout({
+					products: [
+						{ productId: env.POLAR_PRODUCT_ID_BASIC, slug: "basic" },
+						{ productId: env.POLAR_PRODUCT_ID_PRO, slug: "pro" },
+					],
+					successUrl:
+						"{BETTER_AUTH_URL}/dashboard/welcome-pro?checkout_id={CHECKOUT_ID}",
+					authenticatedUsersOnly: true,
+				}),
+				portal(),
+				webhooks({
+					secret: env.POLAR_WEBHOOK_SECRET,
+					onSubscriptionCreated: async (payload) => {
+						console.log("Polar subscription created:", payload.data.id);
 					},
-					{
-						name: "pro",
-						priceId: "price_pro_monthly", // TODO: Replace with actual Stripe price ID from Dashboard
-						freeTrial: {
-							days: 30,
-							onTrialStart: async (subscription) => {
-								const trialEndsAt = new Date(
-									Date.now() + 30 * 24 * 60 * 60 * 1000,
-								);
-								const billingUrl = `${env.BETTER_AUTH_URL}/billing`;
-
-								await sendEmailTemplate({
-									to: subscription.referenceId, // TODO: Get org owner email
-									subject:
-										"Welcome to IRM Alerts Pro - Your 30-Day Trial Has Started!",
-									template: TrialStartedEmail({
-										planName: "Pro",
-										trialEndsAt,
-										billingUrl,
-									}),
-								});
-							},
-							onTrialEnd: async ({ subscription }) => {
-								console.log("Trial ended for org:", subscription.referenceId);
-							},
-							onTrialExpired: async (subscription) => {
-								const billingUrl = `${env.BETTER_AUTH_URL}/billing`;
-
-								await sendEmailTemplate({
-									to: subscription.referenceId, // TODO: Get org owner email
-									subject: "Your IRM Alerts Pro Trial Has Expired",
-									template: TrialExpiredEmail({
-										planName: "Pro",
-										billingUrl,
-									}),
-								});
-							},
-						},
+					onSubscriptionUpdated: async (payload) => {
+						console.log("Polar subscription updated:", payload.data.id);
 					},
-				],
-			},
-			organization: {
-				enabled: true,
-			},
+					onSubscriptionCanceled: async (payload) => {
+						console.log("Polar subscription canceled:", payload.data.id);
+					},
+					onOrderPaid: async (payload) => {
+						console.log("Polar order paid:", payload.data.id);
+					},
+				}),
+			],
 		}),
 	],
 });

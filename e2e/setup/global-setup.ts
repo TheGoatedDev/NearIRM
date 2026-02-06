@@ -97,9 +97,8 @@ function getTestEnv(databaseUrl: string): NodeJS.ProcessEnv {
 		WEB_PUSH_SUBJECT: "mailto:test@e2e-test.local",
 		NEXT_PUBLIC_WEB_PUSH_PUBLIC_KEY:
 			"BEl62iUYgUivxIkv69yViEuiBIa-Ib9-SkvMeAtA3LFgDzkrxZJjSgSnfckjBJuBkr3qBUYIHBQFLXYp5Nksh8U",
-		STRIPE_SECRET_KEY: "sk_test_placeholder",
-		STRIPE_WEBHOOK_SECRET: "whsec_placeholder",
-		NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: "pk_test_placeholder",
+		POLAR_ACCESS_TOKEN: "pat_test_placeholder",
+		POLAR_WEBHOOK_SECRET: "whsec_test_placeholder",
 	};
 }
 

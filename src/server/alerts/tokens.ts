@@ -34,9 +34,11 @@ export interface GeneratedToken {
  * @returns HMAC-SHA256 hash as hex string (64 characters)
  */
 export function hashToken(token: string): string {
-	const secret = env.BETTER_AUTH_SECRET ?? "dev-secret-insecure";
+	const secret = env.BETTER_AUTH_SECRET;
 	if (!secret) {
-		throw new Error("BETTER_AUTH_SECRET is required for token hashing");
+		throw new Error(
+			"BETTER_AUTH_SECRET is required for token hashing. Set it in your environment variables.",
+		);
 	}
 	return createHmac("sha256", secret).update(token).digest("hex");
 }
