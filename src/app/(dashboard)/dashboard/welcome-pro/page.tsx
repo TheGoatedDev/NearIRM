@@ -93,7 +93,7 @@ export default function WelcomeProPage() {
 							size="lg"
 							variant="outline"
 						>
-							<Link href="/dashboard/settings/organization">
+							<Link href="/dashboard/settings">
 								View Billing Details
 							</Link>
 						</Button>
