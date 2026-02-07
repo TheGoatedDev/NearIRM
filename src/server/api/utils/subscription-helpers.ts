@@ -1,3 +1,5 @@
+import { createId } from "@paralleldrive/cuid2";
+import type { Subscription as PolarSubscription } from "@polar-sh/sdk/models/components/subscription";
 import { eq } from "drizzle-orm";
 import { env } from "@/env";
 import { BILLING_CONFIG } from "@/lib/billing-config";
@@ -52,8 +54,7 @@ export async function getSubscriptionStatus(organizationId: string) {
 	const canceledWithAccess =
 		isCanceled && sub.periodEnd && sub.periodEnd > new Date();
 
-	const hasAccess =
-		sub.status === "active" || isTrialing || canceledWithAccess;
+	const hasAccess = sub.status === "active" || isTrialing || canceledWithAccess;
 
 	return {
 		hasAccess,
@@ -66,6 +67,57 @@ export async function getSubscriptionStatus(organizationId: string) {
 		cancelAtPeriodEnd: sub.cancelAtPeriodEnd ?? false,
 		planName: BILLING_CONFIG.planName,
 	};
+}
+
+function mapRecurringIntervalToPlan(
+	interval: PolarSubscription["recurringInterval"],
+): string {
+	switch (interval) {
+		case "month":
+			return "monthly";
+		case "year":
+			return "yearly";
+		default:
+			return interval;
+	}
+}
+
+export async function syncPolarSubscriptionToDb(
+	polarSub: PolarSubscription,
+	orgId: string,
+): Promise<void> {
+	const plan = mapRecurringIntervalToPlan(polarSub.recurringInterval);
+
+	const existing = await db.query.subscription.findFirst({
+		where: eq(subscription.referenceId, orgId),
+	});
+
+	const values = {
+		plan,
+		status: polarSub.status,
+		periodStart: polarSub.currentPeriodStart,
+		periodEnd: polarSub.currentPeriodEnd,
+		cancelAtPeriodEnd: polarSub.cancelAtPeriodEnd,
+		canceledAt: polarSub.canceledAt,
+		endedAt: polarSub.endedAt,
+		seats: polarSub.seats ?? null,
+		// Only overwrite trial dates if Polar provides them (preserve local trial history)
+		...(polarSub.trialStart ? { trialStart: polarSub.trialStart } : {}),
+		...(polarSub.trialEnd ? { trialEnd: polarSub.trialEnd } : {}),
+	};
+
+	if (existing) {
+		await db
+			.update(subscription)
+			.set(values)
+			.where(eq(subscription.referenceId, orgId));
+	} else {
+		await db.insert(subscription).values({
+			id: createId(),
+			referenceId: orgId,
+			...values,
+		});
+	}
 }
 
 export function calculateTrialProgress(
