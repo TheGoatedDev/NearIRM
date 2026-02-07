@@ -10,11 +10,11 @@ See: .planning/PROJECT.md (updated 2026-01-31)
 ## Current Position
 
 Phase: 17 of 17 (Organisation Billing & Plan Management — In Progress)
-Plan: 3 of 4 in current phase
+Plan: 2 of 4 in current phase
 Status: In Progress
-Last activity: 2026-02-07 — Completed 17-03-PLAN.md
+Last activity: 2026-02-07 — Completed 17-02-PLAN.md
 
-Progress: [█████████████████████████████░] 97% (17-01, 17-03 complete, 2 plans remaining)
+Progress: [█████████████████████████████░] 96% (17-01, 17-02 complete, 2 plans remaining)
 
 ## Previous Milestone Performance (v1.0 + v1.1)
 
@@ -122,6 +122,12 @@ Recent decisions affecting current work:
 - Canceled subscriptions with periodEnd in future still grant access
 - Checkout and cancelSubscription endpoints are validation-only (client-side handles actual operations)
 
+**Phase 17-02 Implementation Decisions:**
+- Global banner shows on all dashboard pages (between header and main content)
+- Non-owner CTA is static text "Ask your admin" with no link (per locked decision)
+- PlanSelectionCard shows "Manage Billing" for active subscriptions
+- Replaced authClient.customer.subscriptions.list with tRPC queries for cleaner data flow
+
 **Phase 17-03 Implementation Decisions:**
 - Dialogs redirect to Polar portal instead of handling state changes locally (Polar manages proration server-side)
 - Plan change dialog explains proration before redirecting (informed consent pattern)
@@ -171,6 +177,6 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-02-07
-Stopped at: Completed 17-03-PLAN.md (Plan Change and Cancellation Flows)
+Stopped at: Completed 17-02-PLAN.md (Trial Countdown UI)
 Resume file: None
-Next: Execute 17-04-PLAN.md (Billing Settings Page)
+Next: Execute 17-03-PLAN.md (Plan Change and Cancellation Flows)
