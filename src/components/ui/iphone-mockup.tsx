@@ -36,39 +36,39 @@ function IPhoneMockup({ className, children, ...props }: IPhoneMockupProps) {
 				{/* Side buttons */}
 				{/* Left side - Silent switch */}
 				<rect
-					x="0"
+					x="-2"
 					y="160"
-					width="2"
+					width="5"
 					height="30"
-					rx="1"
-					className="fill-[#E5E5E5] dark:fill-[#404040]"
+					rx="2"
+					className="fill-[#CCCCCC] dark:fill-[#555555]"
 				/>
 				{/* Left side - Volume up */}
 				<rect
-					x="0"
+					x="-2"
 					y="210"
-					width="2"
+					width="5"
 					height="60"
-					rx="1"
-					className="fill-[#E5E5E5] dark:fill-[#404040]"
+					rx="2"
+					className="fill-[#CCCCCC] dark:fill-[#555555]"
 				/>
 				{/* Left side - Volume down */}
 				<rect
-					x="0"
+					x="-2"
 					y="280"
-					width="2"
+					width="5"
 					height="60"
-					rx="1"
-					className="fill-[#E5E5E5] dark:fill-[#404040]"
+					rx="2"
+					className="fill-[#CCCCCC] dark:fill-[#555555]"
 				/>
 				{/* Right side - Power button */}
 				<rect
-					x="431"
+					x="430"
 					y="210"
-					width="2"
+					width="5"
 					height="80"
-					rx="1"
-					className="fill-[#E5E5E5] dark:fill-[#404040]"
+					rx="2"
+					className="fill-[#CCCCCC] dark:fill-[#555555]"
 				/>
 
 				{/* Dynamic Island */}
