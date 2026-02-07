@@ -7,6 +7,7 @@
 
 import { type Job, Worker } from "bullmq";
 import { eq } from "drizzle-orm";
+import { isChannelDisabled } from "@/lib/notifications";
 import { db } from "@/server/db";
 import { alerts } from "@/server/db/schema/alerts";
 import { alertEscalations } from "@/server/db/schema/policies";
@@ -27,6 +28,14 @@ async function processNotificationJob(
 ): Promise<void> {
 	const { alertId, userId, tier, channel, destination, escalationId } =
 		job.data;
+
+	// Skip globally disabled channels
+	if (isChannelDisabled(channel)) {
+		console.log(
+			`Channel ${channel} is disabled by administrator, skipping notification for alert ${alertId}`,
+		);
+		return;
+	}
 
 	// Race condition defense: Check alert state
 	const alert = await db.query.alerts.findFirst({

@@ -1,4 +1,5 @@
 import { and, eq } from "drizzle-orm";
+import { isChannelDisabled } from "@/lib/notifications";
 import { isWhatsAppConfigured } from "@/lib/whatsapp";
 import { db } from "@/server/db";
 import { userNotificationPreferences } from "@/server/db/schema/preferences";
@@ -48,6 +49,16 @@ export async function resolveNotificationChannel(
 	};
 
 	const configuredChannel = channelMap[severity];
+
+	// Check if channel is globally disabled
+	if (isChannelDisabled(configuredChannel)) {
+		return {
+			channel: "push",
+			destination: userId,
+			usedFallback: true,
+			fallbackReason: "Channel disabled by administrator",
+		};
+	}
 
 	// Check if WhatsApp channel can be used
 	if (
