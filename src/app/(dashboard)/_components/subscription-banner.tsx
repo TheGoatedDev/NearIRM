@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useRef } from "react";
 import { AlertTriangle, Clock } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -25,6 +26,32 @@ export function SubscriptionBanner() {
 			(member) =>
 				member.userId === session?.user?.id && member.role === "owner",
 		) ?? false;
+
+	// Auto-sync subscription from Polar on dashboard load (owner only, once per org)
+	const utils = api.useUtils();
+	const lastSyncedOrgRef = useRef<string | null>(null);
+	const syncMutation = api.billing.syncSubscription.useMutation({
+		onSuccess: () => {
+			void utils.billing.getStatus.invalidate();
+		},
+		onError: (error) => {
+			console.error("Auto-sync subscription failed:", error.message);
+		},
+	});
+
+	useEffect(() => {
+		if (
+			org?.id &&
+			isOwner &&
+			!isLoading &&
+			billingStatus &&
+			lastSyncedOrgRef.current !== org.id
+		) {
+			lastSyncedOrgRef.current = org.id;
+			syncMutation.mutate({ organizationId: org.id });
+		}
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [org?.id, isOwner, isLoading, billingStatus]);
 
 	// Don't render if loading or no org
 	if (isLoading || !org?.id || !billingStatus) {

@@ -7,6 +7,7 @@ import {
 	Building2,
 	CreditCard,
 	FileText,
+	RefreshCw,
 	Users,
 	Zap,
 } from "lucide-react";
@@ -36,6 +37,18 @@ export default function OrganizationPage() {
 	} = authClient.useActiveOrganization();
 	const { data: session } = authClient.useSession();
 	const [portalLoading, setPortalLoading] = useState(false);
+	const utils = api.useUtils();
+
+	const syncMutation = api.billing.syncSubscription.useMutation({
+		onSuccess: () => {
+			toast.success("Subscription synced successfully");
+			void utils.billing.getOwnerStatus.invalidate();
+			void utils.billing.getStatus.invalidate();
+		},
+		onError: (error) => {
+			toast.error(error.message ?? "Failed to sync subscription");
+		},
+	});
 
 	// Determine if current user is the org owner
 	const isOwner =
@@ -322,6 +335,28 @@ export default function OrganizationPage() {
 									variant="outline"
 								>
 									View
+								</Button>
+							</div>
+							{/* Sync Subscription */}
+							<div className="flex items-start justify-between rounded-lg border border-border bg-muted/50 p-4">
+								<div className="flex items-start gap-3">
+									<RefreshCw className="mt-0.5 size-5 text-muted-foreground" />
+									<div>
+										<p className="font-medium text-sm">Sync Subscription</p>
+										<p className="text-muted-foreground text-sm">
+											Pull latest status from Polar
+										</p>
+									</div>
+								</div>
+								<Button
+									disabled={syncMutation.isPending}
+									onClick={() =>
+										syncMutation.mutate({ organizationId: org?.id ?? "" })
+									}
+									size="sm"
+									variant="outline"
+								>
+									{syncMutation.isPending ? "Syncing..." : "Sync"}
 								</Button>
 							</div>
 						</div>
