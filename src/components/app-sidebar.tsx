@@ -2,7 +2,6 @@
 
 import {
 	AlertTriangle,
-	Bell,
 	Calendar,
 	ChevronUp,
 	LayoutDashboard,
@@ -12,6 +11,7 @@ import {
 	User2,
 	Users,
 } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -89,14 +89,19 @@ export function AppSidebar({ user, onSignOut }: AppSidebarProps) {
 				<SidebarMenu>
 					<SidebarMenuItem>
 						<SidebarMenuButton asChild size="lg" tooltip="IRM Alerts">
-							<Link href="/dashboard">
-								<div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
-									<Bell className="size-4" />
+							<Link href="/dashboard" className="pl-2 gap-3">
+								<div className="flex aspect-square size-6 items-center justify-center">
+									<Image
+										src="/nearlunar.svg"
+										alt="NearLunar"
+										width={24}
+										height={24}
+									/>
 								</div>
 								<div className="flex flex-col gap-0.5 leading-none">
-									<span className="font-semibold">IRM Alerts</span>
+									<span className="font-semibold">NearIRM</span>
 									<span className="text-muted-foreground text-xs">
-										Incident Response
+										Incident Management
 									</span>
 								</div>
 							</Link>
@@ -169,9 +174,11 @@ export function AppSidebar({ user, onSignOut }: AppSidebarProps) {
 								side="top"
 								sideOffset={4}
 							>
-								<DropdownMenuItem>
-									<Settings className="mr-2 size-4" />
-									Settings
+								<DropdownMenuItem asChild>
+									<Link href="/dashboard/profile">
+										<User2 className="mr-2 size-4" />
+										Profile
+									</Link>
 								</DropdownMenuItem>
 								<DropdownMenuSeparator />
 								<DropdownMenuItem onClick={onSignOut}>

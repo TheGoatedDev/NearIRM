@@ -1,6 +1,6 @@
 "use client";
 
-import { Bell, Building2, Users, Webhook } from "lucide-react";
+import { Building2, Users, Webhook } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -15,25 +15,20 @@ interface NavItem {
 
 const navItems: NavItem[] = [
 	{
-		title: "Preferences",
-		href: "/dashboard/settings/preferences",
-		icon: Bell,
+		title: "Organization",
+		href: "/dashboard/settings",
+		icon: Building2,
+	},
+	{
+		title: "Members",
+		href: "/dashboard/settings/members",
+		icon: Users,
+		indent: true,
 	},
 	{
 		title: "Integrations",
 		href: "/dashboard/settings/integrations",
 		icon: Webhook,
-	},
-	{
-		title: "Organization",
-		href: "/dashboard/settings/organization",
-		icon: Building2,
-	},
-	{
-		title: "Members",
-		href: "/dashboard/settings/organization/members",
-		icon: Users,
-		indent: true,
 	},
 ];
 
@@ -44,7 +39,9 @@ export function SettingsSidebar() {
 		<nav className="flex w-48 shrink-0 flex-col gap-1 border-r pr-6">
 			{navItems.map((item) => {
 				const isActive =
-					pathname === item.href || pathname.startsWith(`${item.href}/`);
+					item.href === "/dashboard/settings"
+						? pathname === "/dashboard/settings"
+						: pathname === item.href || pathname.startsWith(`${item.href}/`);
 
 				return (
 					<Link

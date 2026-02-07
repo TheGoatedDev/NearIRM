@@ -80,7 +80,7 @@ export function SubscriptionBanner() {
 			icon: Clock,
 			text: `Trial: ${billingStatus.daysLeftInTrial} day${billingStatus.daysLeftInTrial !== 1 ? "s" : ""} left`,
 			ctaText: isOwner ? "Subscribe Now" : undefined,
-			ctaHref: isOwner ? "/dashboard/settings/organization" : undefined,
+			ctaHref: isOwner ? "/dashboard/settings" : undefined,
 			variant: "warning",
 		};
 	} else if (billingStatus.requiresUpgrade) {
@@ -89,7 +89,7 @@ export function SubscriptionBanner() {
 			icon: AlertTriangle,
 			text: "Your organisation is in read-only mode",
 			ctaText: isOwner ? "Subscribe" : undefined,
-			ctaHref: isOwner ? "/dashboard/settings/organization" : undefined,
+			ctaHref: isOwner ? "/dashboard/settings" : undefined,
 			variant: "destructive",
 		};
 	} else if (
@@ -108,7 +108,7 @@ export function SubscriptionBanner() {
 			icon: AlertTriangle,
 			text: `Subscription ending on ${formattedDate}`,
 			ctaText: isOwner ? "Resubscribe" : undefined,
-			ctaHref: isOwner ? "/dashboard/settings/organization" : undefined,
+			ctaHref: isOwner ? "/dashboard/settings" : undefined,
 			variant: "warning",
 		};
 	}
