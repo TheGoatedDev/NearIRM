@@ -64,24 +64,33 @@ Alerts reach the right person, reliably, every time. The notification routing an
 - ✓ Dashboard with on-call widget — Phase 7
 - ✓ Sidebar navigation with real routes — Phase 6
 
+**v1.2 Marketing Site & Public Presence — Complete:**
+- ✓ Marketing layout with header, footer, responsive design — Phase 11
+- ✓ SEO foundation (meta tags, sitemap, robots, structured data, OG images) — Phase 12
+- ✓ Landing page with animated hero, features, pricing, comparison, contact pages — Phase 13
+- ✓ Fumadocs documentation site with getting started, feature docs, API reference — Phase 14
+- ✓ MDX blog with categories, RSS, author attribution — Phase 15
+- ✓ Polar.sh payment integration replacing Stripe — Phase 16
+- ✓ Organisation billing with plan selection and management — Phase 17
+
 ### Active
 
-<!-- Current scope. Building toward these for v1.2. -->
+<!-- Current scope. Building toward these for v1.3. -->
 
-## Current Milestone: v1.2 Marketing Site & Public Presence
+## Current Milestone: v1.3 End-to-End Test Suite
 
-**Goal:** Create a full marketing website to attract and convert users, with SEO optimization, documentation, and a clear value proposition as the simpler PagerDuty alternative.
+**Goal:** Comprehensive Playwright E2E test suite covering every page and user flow, with Testcontainers for self-contained test infrastructure and GitHub Actions CI.
 
 **Target features:**
-- Landing page with animated mockup hero showing alert flow
-- Features page showcasing NearIRM capabilities
-- Pricing page (14-day trial → paid subscription)
-- Full knowledge base documentation (dedicated docs framework)
-- Static MDX blog with SEO optimization
-- "Why NearIRM" page positioning against competitors
-- Contact page with form
-- Technical SEO (structured data, sitemap, meta tags, Open Graph)
-- Content SEO (high-value keywords, competitor keyword targeting)
+- Playwright test framework with full project configuration
+- Testcontainers for MySQL and Redis (ephemeral, reproducible test environments)
+- Mocked external services (Polar, WAHA, SMTP)
+- Marketing site tests (all pages load, navigation works, forms submit)
+- Documentation and blog tests (pages render, search works, navigation)
+- Authentication flow tests (signup, login, magic links, password reset)
+- Dashboard CRUD tests (teams, policies, schedules, alerts, integrations, settings)
+- Billing flow tests (trial, checkout, plan change, cancellation)
+- GitHub Actions CI pipeline running on PRs and main
 
 ### Out of Scope
 
@@ -112,15 +121,14 @@ Alerts reach the right person, reliably, every time. The notification routing an
 **Prior work:**
 - v1.0 backend complete: full alerting loop (ingest → route → notify → escalate → acknowledge)
 - v1.1 frontend complete: all management UIs (teams, policies, schedules, alerts, settings)
+- v1.2 marketing complete: marketing site, docs, blog, Polar billing, org plan management
 - Dashboard with on-call widget, alert filtering, timeline views
-- Stripe billing integration with trial support
 
-**Key gaps to address (v1.2):**
-- No public-facing marketing presence (root page is auth redirect)
-- No documentation for users or API
-- No SEO infrastructure
-- Trial expiry doesn't enforce read-only mode
-- Product positioning not communicated to visitors
+**Key gaps to address (v1.3):**
+- No automated test suite (zero E2E tests)
+- No CI pipeline for test validation
+- Manual testing only — risk of regressions as features grow
+- No test infrastructure for database/service dependencies
 
 ## Constraints
 
@@ -143,5 +151,8 @@ Alerts reach the right person, reliably, every time. The notification routing an
 | Keep existing dashboard layout | User likes current sidebar structure | — Pending |
 | shadcn/ui component library | Already established, consistent with existing UI | — Pending |
 
+| Playwright for E2E testing | Cross-browser, excellent Next.js support, best DX | — Pending |
+| Testcontainers for test infra | Self-contained, reproducible, no shared test databases | — Pending |
+
 ---
-*Last updated: 2026-01-31 after v1.2 milestone start*
+*Last updated: 2026-02-07 after v1.3 milestone start*
