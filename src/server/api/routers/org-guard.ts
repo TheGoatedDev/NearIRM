@@ -48,6 +48,33 @@ export const orgGuard = publicProcedure
 		});
 	});
 
+// New: owner-only guard for billing management
+export const orgOwnerGuard = orgGuard.use(async ({ input, next, ctx }) => {
+	const dbInstance = await import("@/server/db").then((m) => m.db);
+
+	// Query membership for role check
+	const membership = await dbInstance.query.member.findFirst({
+		where: and(
+			eq(member.organizationId, input.organizationId),
+			eq(member.userId, ctx.user.id),
+		),
+	});
+
+	if (!membership || membership.role !== "owner") {
+		throw new TRPCError({
+			code: "FORBIDDEN",
+			message: "Only organization owners can manage billing",
+		});
+	}
+
+	return next({
+		ctx: {
+			...ctx,
+			isOwner: true,
+		},
+	});
+});
+
 // New: subscription-enforced guard for write operations
 export const orgGuardWithSubscription = orgGuard.use(
 	async ({ input, next, ctx }) => {
