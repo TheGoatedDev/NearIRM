@@ -29,6 +29,7 @@ interface PreferenceTierCardProps {
 	onChannelChange: (channel: string) => void;
 	onSetupWhatsApp: () => void;
 	disabled?: boolean;
+	enabledChannels?: string[];
 }
 
 const tierDisplayData: Record<
@@ -68,8 +69,13 @@ export function PreferenceTierCard({
 	onChannelChange,
 	onSetupWhatsApp,
 	disabled,
+	enabledChannels,
 }: PreferenceTierCardProps) {
 	const tierData = tierDisplayData[tier];
+
+	const filteredChannelOptions = enabledChannels
+		? channelOptions.filter((opt) => enabledChannels.includes(opt.value))
+		: channelOptions;
 
 	const isWhatsAppChannel =
 		currentChannel === "whatsapp_message" || currentChannel === "whatsapp_call";
@@ -98,7 +104,7 @@ export function PreferenceTierCard({
 							<SelectValue placeholder="Select channel" />
 						</SelectTrigger>
 						<SelectContent>
-							{channelOptions.map((option) => (
+							{filteredChannelOptions.map((option) => (
 								<SelectItem
 									disabled={option.requiresWhatsApp && !whatsappVerified}
 									key={option.value}

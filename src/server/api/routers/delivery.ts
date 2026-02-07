@@ -2,6 +2,7 @@ import { createId } from "@paralleldrive/cuid2";
 import { and, desc, eq } from "drizzle-orm";
 import { z } from "zod";
 import { AlertDeliveryEmail } from "@/emails/alert-delivery-email";
+import { isChannelDisabled } from "@/lib/notifications";
 import {
 	orgGuard,
 	orgGuardWithSubscription,
@@ -98,7 +99,11 @@ export const deliveryRouter = createTRPCRouter({
 				organizationId: alert.organizationId,
 			};
 
-			for (const target of targets) {
+			const enabledTargets = targets.filter(
+				(t) => !isChannelDisabled(t.type),
+			);
+
+			for (const target of enabledTargets) {
 				try {
 					const parsed = targetConfigSchema.parse({
 						type: target.type,

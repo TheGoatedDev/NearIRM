@@ -1,6 +1,8 @@
 import { createId } from "@paralleldrive/cuid2";
+import { TRPCError } from "@trpc/server";
 import { and, eq } from "drizzle-orm";
 import { z } from "zod";
+import { isChannelDisabled } from "@/lib/notifications";
 import {
 	orgGuard,
 	orgGuardWithSubscription,
@@ -56,6 +58,13 @@ export const targetRouter = createTRPCRouter({
 	create: orgGuardWithSubscription
 		.input(createTargetSchema)
 		.mutation(async ({ ctx, input }) => {
+			if (isChannelDisabled(input.type)) {
+				throw new TRPCError({
+					code: "BAD_REQUEST",
+					message: `The ${input.type} channel is currently disabled by the administrator.`,
+				});
+			}
+
 			await ctx.db.insert(notificationTargets).values({
 				id: createId(),
 				organizationId: input.organizationId,

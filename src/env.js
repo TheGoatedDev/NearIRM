@@ -61,6 +61,10 @@ export const env = createEnv({
 		// Cloudflare Turnstile (optional - contact form spam protection)
 		TURNSTILE_SECRET_KEY: z.string().optional(),
 
+		// Disable specific notification channels globally (comma-separated)
+		// e.g. "whatsapp_message,whatsapp_call"
+		DISABLED_NOTIFICATION_CHANNELS: z.string().optional(),
+
 		// Environment
 		NODE_ENV: z
 			.enum(["development", "test", "production"])
@@ -112,6 +116,7 @@ export const env = createEnv({
 		WAHA_API_KEY: process.env.WAHA_API_KEY,
 		BYPASS_SUBSCRIPTION_CHECK: process.env.BYPASS_SUBSCRIPTION_CHECK,
 		TURNSTILE_SECRET_KEY: process.env.TURNSTILE_SECRET_KEY,
+		DISABLED_NOTIFICATION_CHANNELS: process.env.DISABLED_NOTIFICATION_CHANNELS,
 		NEXT_PUBLIC_WEB_PUSH_PUBLIC_KEY:
 			process.env.NEXT_PUBLIC_WEB_PUSH_PUBLIC_KEY,
 		NEXT_PUBLIC_TURNSTILE_SITE_KEY: process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY,
