@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 		template: "%s | NearIRM",
 	},
 	description: "Simple, reliable alert routing for incident response teams",
-	icons: [{ rel: "icon", url: "/favicon.ico" }],
+	icons: [{ rel: "icon", url: "/icon.svg", type: "image/svg+xml" }],
 	openGraph: {
 		type: "website",
 		locale: "en_US",
