@@ -6,6 +6,7 @@ import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { APIError } from "better-auth/api";
 import { magicLink, organization } from "better-auth/plugins";
 import { and, eq, inArray } from "drizzle-orm";
+import { InvitationEmail } from "@/emails/invitation-email";
 import { MagicLinkEmail } from "@/emails/magic-link-email";
 import { PasswordResetEmail } from "@/emails/password-reset-email";
 import { VerifyEmailEmail } from "@/emails/verify-email-email";
@@ -103,6 +104,19 @@ export const auth = betterAuth({
 				}
 
 				return true;
+			},
+			sendInvitationEmail: async (data) => {
+				const acceptUrl = `${env.BETTER_AUTH_URL}/dashboard/accept-invitation?id=${data.id}`;
+				await sendEmailTemplate({
+					to: data.email,
+					subject: `You've been invited to join ${data.organization.name}`,
+					template: InvitationEmail({
+						organizationName: data.organization.name,
+						inviterName: data.inviter.user.name,
+						role: data.role ?? "member",
+						acceptUrl,
+					}),
+				});
 			},
 			organizationHooks: {
 				afterCreateOrganization: async ({ organization }) => {
