@@ -7,14 +7,16 @@ type VerifyEmailEmailProps = {
 };
 
 const buttonStyle = {
-	backgroundColor: "#2563eb",
-	borderRadius: "6px",
+	backgroundColor: "#7C3AED",
+	borderRadius: "0px",
 	color: "#ffffff",
 	display: "inline-block",
-	fontSize: "14px",
+	fontSize: "13px",
+	fontFamily: "'JetBrains Mono', 'Fira Code', 'SF Mono', Menlo, monospace",
 	fontWeight: "600",
-	padding: "12px 18px",
+	padding: "12px 24px",
 	textDecoration: "none",
+	letterSpacing: "0.02em",
 };
 
 export const VerifyEmailEmail = ({
@@ -27,17 +29,37 @@ export const VerifyEmailEmail = ({
 			preview={`Verify your email for ${appName}`}
 			title="Verify your email address"
 		>
-			<Text style={{ margin: "0 0 16px", color: "#374151", fontSize: "14px" }}>
+			<Text
+				style={{
+					margin: "0 0 24px",
+					color: "#a3a3a3",
+					fontSize: "14px",
+					fontFamily:
+						"'JetBrains Mono', 'Fira Code', 'SF Mono', Menlo, monospace",
+					lineHeight: "1.7",
+				}}
+			>
 				Welcome to {appName}! Please verify your email address to complete your
 				account setup.
 			</Text>
 			<Button href={url} style={buttonStyle}>
 				Verify Email
 			</Button>
-			<Text style={{ margin: "16px 0 0", color: "#6b7280", fontSize: "12px" }}>
+			<Text
+				style={{
+					margin: "20px 0 0",
+					color: "#525252",
+					fontSize: "11px",
+					fontFamily:
+						"'JetBrains Mono', 'Fira Code', 'SF Mono', Menlo, monospace",
+					lineHeight: "1.6",
+				}}
+			>
 				Or copy and paste this link into your browser:
 				<br />
-				<Link href={url}>{url}</Link>
+				<Link href={url} style={{ color: "#7C3AED" }}>
+					{url}
+				</Link>
 			</Text>
 		</BaseEmail>
 	);

@@ -9,14 +9,16 @@ type TrialReminderEmailProps = {
 };
 
 const buttonStyle = {
-	backgroundColor: "#2563eb",
-	borderRadius: "6px",
+	backgroundColor: "#7C3AED",
+	borderRadius: "0px",
 	color: "#ffffff",
 	display: "inline-block",
-	fontSize: "14px",
+	fontSize: "13px",
+	fontFamily: "'JetBrains Mono', 'Fira Code', 'SF Mono', Menlo, monospace",
 	fontWeight: "600",
-	padding: "12px 18px",
+	padding: "12px 24px",
 	textDecoration: "none",
+	letterSpacing: "0.02em",
 };
 
 export const TrialReminderEmail = ({
@@ -30,12 +32,21 @@ export const TrialReminderEmail = ({
 			preview={`${appName} trial ends soon`}
 			title="Your trial ends in 3 days"
 		>
-			<Text style={{ margin: "0 0 16px", color: "#374151", fontSize: "14px" }}>
-				Your trial is almost over. Add a payment method or choose a plan to keep
+			<Text
+				style={{
+					margin: "0 0 24px",
+					color: "#a3a3a3",
+					fontSize: "14px",
+					fontFamily:
+						"'JetBrains Mono', 'Fira Code', 'SF Mono', Menlo, monospace",
+					lineHeight: "1.7",
+				}}
+			>
+				Your trial is almost over. Add a payment method or choose a plan to keep{" "}
 				{appName} running without interruption.
 			</Text>
 			<Button href={billingUrl} style={buttonStyle}>
-				Choose a plan
+				Choose a Plan
 			</Button>
 		</BaseEmail>
 	);

@@ -10,14 +10,16 @@ type TrialStartedEmailProps = {
 };
 
 const buttonStyle = {
-	backgroundColor: "#2563eb",
-	borderRadius: "6px",
+	backgroundColor: "#7C3AED",
+	borderRadius: "0px",
 	color: "#ffffff",
 	display: "inline-block",
-	fontSize: "14px",
+	fontSize: "13px",
+	fontFamily: "'JetBrains Mono', 'Fira Code', 'SF Mono', Menlo, monospace",
 	fontWeight: "600",
-	padding: "12px 18px",
+	padding: "12px 24px",
 	textDecoration: "none",
+	letterSpacing: "0.02em",
 };
 
 export const TrialStartedEmail = ({
@@ -32,15 +34,33 @@ export const TrialStartedEmail = ({
 			preview={`Your ${appName} ${planName} trial has started`}
 			title="Your 30-day trial is live"
 		>
-			<Text style={{ margin: "0 0 16px", color: "#374151", fontSize: "14px" }}>
+			<Text
+				style={{
+					margin: "0 0 16px",
+					color: "#a3a3a3",
+					fontSize: "14px",
+					fontFamily:
+						"'JetBrains Mono', 'Fira Code', 'SF Mono', Menlo, monospace",
+					lineHeight: "1.7",
+				}}
+			>
 				Welcome to {appName}! Your {planName} trial is now active with full
 				access to all features.
 			</Text>
-			<Text style={{ margin: "0 0 16px", color: "#374151", fontSize: "14px" }}>
+			<Text
+				style={{
+					margin: "0 0 24px",
+					color: "#a3a3a3",
+					fontSize: "14px",
+					fontFamily:
+						"'JetBrains Mono', 'Fira Code', 'SF Mono', Menlo, monospace",
+					lineHeight: "1.7",
+				}}
+			>
 				You can manage your subscription or add a payment method at any time.
 			</Text>
 			<Button href={billingUrl} style={buttonStyle}>
-				Manage billing
+				Manage Billing
 			</Button>
 		</BaseEmail>
 	);
