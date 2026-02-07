@@ -10,6 +10,7 @@ import { MagicLinkEmail } from "@/emails/magic-link-email";
 import { PasswordResetEmail } from "@/emails/password-reset-email";
 import { VerifyEmailEmail } from "@/emails/verify-email-email";
 import { env } from "@/env";
+import { BILLING_CONFIG } from "@/lib/billing-config";
 import { db } from "@/server/db";
 import { sendEmailTemplate } from "@/server/notifications/senders";
 import { hashPassword, verifyPassword } from "@/server/utils/password";
@@ -104,10 +105,29 @@ export const auth = betterAuth({
 			},
 			organizationHooks: {
 				afterCreateOrganization: async ({ organization }) => {
-					// Organization created - user needs to initiate trial via UI
-					console.log(
-						`Org created: ${organization.id} - user should start trial`,
-					);
+					// Create trial subscription automatically
+					try {
+						const now = new Date();
+						const trialEnd = new Date();
+						trialEnd.setDate(trialEnd.getDate() + BILLING_CONFIG.trialDays);
+
+						await db.insert(subscription).values({
+							id: createId(),
+							plan: "trial",
+							referenceId: organization.id,
+							status: "trialing",
+							trialStart: now,
+							trialEnd: trialEnd,
+							periodStart: now,
+							periodEnd: trialEnd,
+							cancelAtPeriodEnd: false,
+						});
+
+						console.log("Trial started for org:", organization.id);
+					} catch (error) {
+						console.error("Failed to create trial subscription:", error);
+						// Don't throw - let org creation succeed
+					}
 				},
 			},
 		}),

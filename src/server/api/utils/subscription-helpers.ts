@@ -1,5 +1,6 @@
 import { eq } from "drizzle-orm";
 import { env } from "@/env";
+import { BILLING_CONFIG } from "@/lib/billing-config";
 import { db } from "@/server/db";
 import { subscription } from "@/server/db/schema/better-auth";
 
@@ -13,6 +14,10 @@ export async function getSubscriptionStatus(organizationId: string) {
 			isTrialing: false,
 			daysLeftInTrial: null,
 			requiresUpgrade: false,
+			isCanceled: false,
+			canceledAt: null,
+			cancelAtPeriodEnd: false,
+			planName: BILLING_CONFIG.planName,
 		};
 	}
 
@@ -27,6 +32,10 @@ export async function getSubscriptionStatus(organizationId: string) {
 			isTrialing: false,
 			daysLeftInTrial: null,
 			requiresUpgrade: true,
+			isCanceled: false,
+			canceledAt: null,
+			cancelAtPeriodEnd: false,
+			planName: BILLING_CONFIG.planName,
 		};
 	}
 
@@ -38,7 +47,13 @@ export async function getSubscriptionStatus(organizationId: string) {
 			? Math.ceil((sub.trialEnd.getTime() - Date.now()) / (1000 * 60 * 60 * 24))
 			: null;
 
-	const hasAccess = sub.status === "active" || isTrialing;
+	// Canceled subscriptions with remaining period still grant access
+	const isCanceled = sub.status === "canceled";
+	const canceledWithAccess =
+		isCanceled && sub.periodEnd && sub.periodEnd > new Date();
+
+	const hasAccess =
+		sub.status === "active" || isTrialing || canceledWithAccess;
 
 	return {
 		hasAccess,
@@ -46,6 +61,10 @@ export async function getSubscriptionStatus(organizationId: string) {
 		isTrialing,
 		daysLeftInTrial,
 		requiresUpgrade: !hasAccess,
+		isCanceled,
+		canceledAt: sub.canceledAt,
+		cancelAtPeriodEnd: sub.cancelAtPeriodEnd ?? false,
+		planName: BILLING_CONFIG.planName,
 	};
 }
 
