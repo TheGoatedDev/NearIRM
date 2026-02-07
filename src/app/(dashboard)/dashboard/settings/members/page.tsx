@@ -14,8 +14,8 @@ import {
 } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { authClient } from "@/server/better-auth/client";
-import { InviteMemberDialog } from "../../_components/invite-member-dialog";
-import { MemberList } from "../../_components/member-list";
+import { InviteMemberDialog } from "../_components/invite-member-dialog";
+import { MemberList } from "../_components/member-list";
 
 interface Member {
 	id: string;
