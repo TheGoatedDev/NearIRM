@@ -27,6 +27,12 @@ export default function PreferencesPage() {
 		{ enabled: Boolean(organizationId) },
 	);
 
+	const { data: availableChannels } =
+		api.preferences.getAvailableChannels.useQuery(
+			{ organizationId },
+			{ enabled: Boolean(organizationId) },
+		);
+
 	const updateMutation = api.preferences.update.useMutation({
 		onSuccess: () => {
 			toast.success("Preferences updated");
@@ -124,6 +130,7 @@ export default function PreferencesPage() {
 					<PreferenceTierCard
 						currentChannel={preferences?.standardChannel ?? null}
 						disabled={updateMutation.isPending}
+						enabledChannels={availableChannels?.escalationChannels}
 						onChannelChange={(channel) =>
 							handleChannelChange("standard", channel)
 						}
@@ -134,6 +141,7 @@ export default function PreferencesPage() {
 					<PreferenceTierCard
 						currentChannel={preferences?.importantChannel ?? null}
 						disabled={updateMutation.isPending}
+						enabledChannels={availableChannels?.escalationChannels}
 						onChannelChange={(channel) =>
 							handleChannelChange("important", channel)
 						}
@@ -144,6 +152,7 @@ export default function PreferencesPage() {
 					<PreferenceTierCard
 						currentChannel={preferences?.criticalChannel ?? null}
 						disabled={updateMutation.isPending}
+						enabledChannels={availableChannels?.escalationChannels}
 						onChannelChange={(channel) =>
 							handleChannelChange("critical", channel)
 						}
