@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { authClient } from "@/server/better-auth/client";
 import { MobileNav } from "./mobile-nav";
 
 const navLinks = [
@@ -12,6 +13,8 @@ const navLinks = [
 ] as const;
 
 export function MarketingHeader() {
+	const { data: session } = authClient.useSession();
+
 	return (
 		<header className="fixed top-0 right-0 left-0 z-50 border-border border-b bg-background/80 backdrop-blur-lg">
 			<div className="container flex h-16 items-center justify-between px-4 sm:px-6 lg:px-8">
@@ -38,12 +41,20 @@ export function MarketingHeader() {
 
 				{/* Desktop CTA Buttons */}
 				<div className="hidden items-center gap-3 md:flex">
-					<Button asChild variant="ghost">
-						<Link href="/login">Login</Link>
-					</Button>
-					<Button asChild>
-						<Link href="/signup">Sign Up</Link>
-					</Button>
+					{session ? (
+						<Button asChild>
+							<Link href="/dashboard">Dashboard</Link>
+						</Button>
+					) : (
+						<>
+							<Button asChild variant="ghost">
+								<Link href="/login">Login</Link>
+							</Button>
+							<Button asChild>
+								<Link href="/signup">Sign Up</Link>
+							</Button>
+						</>
+					)}
 				</div>
 
 				{/* Mobile Navigation */}
