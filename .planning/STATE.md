@@ -157,6 +157,7 @@ None yet.
 | 013 | Integrate homepage animation into iPhone mockup | 2026-02-04 | 60cc616 | [013-integrate-homepage-animation-into-iphone](./quick/013-integrate-homepage-animation-into-iphone/) |
 | 014 | Scale down hero animation content for iPhone mockup | 2026-02-04 | 7964a6b | [014-scale-down-hero-animation-content-for-ip](./quick/014-scale-down-hero-animation-content-for-ip/) |
 | 015 | Move settings pages to /dashboard/settings route | 2026-02-05 | 27f6189 | [015-move-settings-page-to-dashboard-route-gr](./quick/015-move-settings-page-to-dashboard-route-gr/) |
+| 016 | Fix organization member invitations with email and accept UI | 2026-02-07 | 283ecd3 | [016-inviting-members-to-a-organisation-via-t](./quick/016-inviting-members-to-a-organisation-via-t/) |
 
 ### Blockers/Concerns
 
@@ -187,6 +188,6 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-02-07
-Stopped at: Phase 17 complete, v1.2 milestone complete
+Stopped at: Quick task 016 complete - fixed organization invitation flow
 Resume file: None
 Next: /gsd:complete-milestone
