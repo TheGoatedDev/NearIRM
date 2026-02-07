@@ -4,7 +4,6 @@ import { Menu } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { authClient } from "@/server/better-auth/client";
 import {
 	Sheet,
 	SheetClose,
@@ -22,8 +21,11 @@ const navLinks = [
 	{ href: "/blog", label: "Blog" },
 ] as const;
 
-export function MobileNav() {
-	const { data: session } = authClient.useSession();
+interface MobileNavProps {
+	isAuthenticated: boolean;
+}
+
+export function MobileNav({ isAuthenticated }: MobileNavProps) {
 	const [open, setOpen] = useState(false);
 
 	return (
@@ -55,7 +57,7 @@ export function MobileNav() {
 
 				{/* CTA Buttons */}
 				<SheetFooter className="mt-auto flex-col gap-2">
-					{session ? (
+					{isAuthenticated ? (
 						<SheetClose asChild>
 							<Button asChild className="w-full">
 								<Link href="/dashboard">Dashboard</Link>
