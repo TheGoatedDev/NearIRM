@@ -17,6 +17,7 @@ import {
 	SidebarTrigger,
 } from "@/components/ui/sidebar";
 import { PageHeaderProvider, usePageHeader } from "./page-header-context";
+import { SubscriptionBanner } from "./subscription-banner";
 
 interface AuthenticatedLayoutClientProps {
 	children: React.ReactNode;
@@ -73,7 +74,7 @@ export function AuthenticatedLayoutClient({
 						<Separator className="mr-2 h-4" orientation="vertical" />
 						<HeaderContent />
 					</header>
-
+					<SubscriptionBanner />
 					<main className="flex min-h-0 flex-1 flex-col gap-6 p-6">
 						{children}
 					</main>
