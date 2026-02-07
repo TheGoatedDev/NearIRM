@@ -9,14 +9,16 @@ type InvitationEmailProps = {
 };
 
 const buttonStyle = {
-	backgroundColor: "#2563eb",
-	borderRadius: "6px",
+	backgroundColor: "#7C3AED",
+	borderRadius: "0px",
 	color: "#ffffff",
 	display: "inline-block",
-	fontSize: "14px",
+	fontSize: "13px",
+	fontFamily: "'JetBrains Mono', 'Fira Code', 'SF Mono', Menlo, monospace",
 	fontWeight: "600",
-	padding: "12px 18px",
+	padding: "12px 24px",
 	textDecoration: "none",
+	letterSpacing: "0.02em",
 };
 
 export const InvitationEmail = ({
@@ -31,16 +33,36 @@ export const InvitationEmail = ({
 			preview={`You've been invited to join ${organizationName}`}
 			title={`You've been invited to join ${organizationName}`}
 		>
-			<Text style={{ margin: "0 0 16px", color: "#374151", fontSize: "14px" }}>
+			<Text
+				style={{
+					margin: "0 0 24px",
+					color: "#a3a3a3",
+					fontSize: "14px",
+					fontFamily:
+						"'JetBrains Mono', 'Fira Code', 'SF Mono', Menlo, monospace",
+					lineHeight: "1.7",
+				}}
+			>
 				{inviterName} has invited you to join {organizationName} as a {role}.
 			</Text>
 			<Button href={acceptUrl} style={buttonStyle}>
 				Accept Invitation
 			</Button>
-			<Text style={{ margin: "16px 0 0", color: "#6b7280", fontSize: "12px" }}>
+			<Text
+				style={{
+					margin: "20px 0 0",
+					color: "#525252",
+					fontSize: "11px",
+					fontFamily:
+						"'JetBrains Mono', 'Fira Code', 'SF Mono', Menlo, monospace",
+					lineHeight: "1.6",
+				}}
+			>
 				Or copy and paste this link into your browser:
 				<br />
-				<Link href={acceptUrl}>{acceptUrl}</Link>
+				<Link href={acceptUrl} style={{ color: "#7C3AED" }}>
+					{acceptUrl}
+				</Link>
 			</Text>
 		</BaseEmail>
 	);
