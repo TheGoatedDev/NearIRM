@@ -10,11 +10,11 @@ See: .planning/PROJECT.md (updated 2026-01-31)
 ## Current Position
 
 Phase: 17 of 17 (Organisation Billing & Plan Management — In Progress)
-Plan: 1 of 4 in current phase
+Plan: 3 of 4 in current phase
 Status: In Progress
-Last activity: 2026-02-07 — Completed 17-01-PLAN.md
+Last activity: 2026-02-07 — Completed 17-03-PLAN.md
 
-Progress: [█████████████████████████████░] 95% (17-01 complete, 3 plans remaining)
+Progress: [█████████████████████████████░] 97% (17-01, 17-03 complete, 2 plans remaining)
 
 ## Previous Milestone Performance (v1.0 + v1.1)
 
@@ -122,6 +122,12 @@ Recent decisions affecting current work:
 - Canceled subscriptions with periodEnd in future still grant access
 - Checkout and cancelSubscription endpoints are validation-only (client-side handles actual operations)
 
+**Phase 17-03 Implementation Decisions:**
+- Dialogs redirect to Polar portal instead of handling state changes locally (Polar manages proration server-side)
+- Plan change dialog explains proration before redirecting (informed consent pattern)
+- Cancel dialog uses destructive variant with clear read-only mode warning
+- Active subscriptions show "Switch to X" button instead of toggle (makes change explicit)
+
 ### Roadmap Evolution
 
 - Phase 17 added: Organisation Billing & Plan Management — billing per org with plan selection/switching
@@ -165,6 +171,6 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-02-07
-Stopped at: Completed 17-01-PLAN.md (Backend Billing Foundation)
+Stopped at: Completed 17-03-PLAN.md (Plan Change and Cancellation Flows)
 Resume file: None
-Next: Execute 17-02-PLAN.md (Trial Countdown UI)
+Next: Execute 17-04-PLAN.md (Billing Settings Page)
