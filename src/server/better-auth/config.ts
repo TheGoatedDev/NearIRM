@@ -1,6 +1,6 @@
-import { polar, checkout, portal, webhooks } from "@polar-sh/better-auth";
-import { Polar } from "@polar-sh/sdk";
 import { createId } from "@paralleldrive/cuid2";
+import { checkout, polar, portal, webhooks } from "@polar-sh/better-auth";
+import { Polar } from "@polar-sh/sdk";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { APIError } from "better-auth/api";
@@ -11,6 +11,7 @@ import { PasswordResetEmail } from "@/emails/password-reset-email";
 import { VerifyEmailEmail } from "@/emails/verify-email-email";
 import { env } from "@/env";
 import { BILLING_CONFIG } from "@/lib/billing-config";
+import { syncPolarSubscriptionToDb } from "@/server/api/utils/subscription-helpers";
 import { db } from "@/server/db";
 import { sendEmailTemplate } from "@/server/notifications/senders";
 import { hashPassword, verifyPassword } from "@/server/utils/password";
@@ -18,7 +19,7 @@ import { schema } from "../db";
 import { member, subscription } from "../db/schema/better-auth";
 
 // Use placeholder during build when env vars are not available (SKIP_ENV_VALIDATION=1)
-const polarClient = new Polar({
+export const polarClient = new Polar({
 	accessToken: env.POLAR_ACCESS_TOKEN ?? "pat_placeholder_for_build",
 	server: process.env.NODE_ENV === "production" ? "production" : "sandbox",
 });
@@ -159,13 +160,106 @@ export const auth = betterAuth({
 				webhooks({
 					secret: env.POLAR_WEBHOOK_SECRET,
 					onSubscriptionCreated: async (payload) => {
-						console.log("Polar subscription created:", payload.data.id);
+						const referenceId = payload.data.metadata?.referenceId as
+							| string
+							| undefined;
+						if (!referenceId) {
+							console.warn(
+								"Polar subscription created without referenceId:",
+								payload.data.id,
+							);
+							return;
+						}
+						await syncPolarSubscriptionToDb(payload.data, referenceId);
+						console.log(
+							"Polar subscription created and synced:",
+							payload.data.id,
+						);
 					},
 					onSubscriptionUpdated: async (payload) => {
-						console.log("Polar subscription updated:", payload.data.id);
+						const referenceId = payload.data.metadata?.referenceId as
+							| string
+							| undefined;
+						if (!referenceId) {
+							console.warn(
+								"Polar subscription updated without referenceId:",
+								payload.data.id,
+							);
+							return;
+						}
+						await syncPolarSubscriptionToDb(payload.data, referenceId);
+						console.log(
+							"Polar subscription updated and synced:",
+							payload.data.id,
+						);
+					},
+					onSubscriptionActive: async (payload) => {
+						const referenceId = payload.data.metadata?.referenceId as
+							| string
+							| undefined;
+						if (!referenceId) {
+							console.warn(
+								"Polar subscription active without referenceId:",
+								payload.data.id,
+							);
+							return;
+						}
+						await syncPolarSubscriptionToDb(payload.data, referenceId);
+						console.log(
+							"Polar subscription active and synced:",
+							payload.data.id,
+						);
 					},
 					onSubscriptionCanceled: async (payload) => {
-						console.log("Polar subscription canceled:", payload.data.id);
+						const referenceId = payload.data.metadata?.referenceId as
+							| string
+							| undefined;
+						if (!referenceId) {
+							console.warn(
+								"Polar subscription canceled without referenceId:",
+								payload.data.id,
+							);
+							return;
+						}
+						await syncPolarSubscriptionToDb(payload.data, referenceId);
+						console.log(
+							"Polar subscription canceled and synced:",
+							payload.data.id,
+						);
+					},
+					onSubscriptionRevoked: async (payload) => {
+						const referenceId = payload.data.metadata?.referenceId as
+							| string
+							| undefined;
+						if (!referenceId) {
+							console.warn(
+								"Polar subscription revoked without referenceId:",
+								payload.data.id,
+							);
+							return;
+						}
+						await syncPolarSubscriptionToDb(payload.data, referenceId);
+						console.log(
+							"Polar subscription revoked and synced:",
+							payload.data.id,
+						);
+					},
+					onSubscriptionUncanceled: async (payload) => {
+						const referenceId = payload.data.metadata?.referenceId as
+							| string
+							| undefined;
+						if (!referenceId) {
+							console.warn(
+								"Polar subscription uncanceled without referenceId:",
+								payload.data.id,
+							);
+							return;
+						}
+						await syncPolarSubscriptionToDb(payload.data, referenceId);
+						console.log(
+							"Polar subscription uncanceled and synced:",
+							payload.data.id,
+						);
 					},
 					onOrderPaid: async (payload) => {
 						console.log("Polar order paid:", payload.data.id);

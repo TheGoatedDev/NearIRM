@@ -1,7 +1,12 @@
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
+import { env } from "@/env";
 import { BILLING_CONFIG } from "@/lib/billing-config";
-import { getSubscriptionStatus } from "@/server/api/utils/subscription-helpers";
+import {
+	getSubscriptionStatus,
+	syncPolarSubscriptionToDb,
+} from "@/server/api/utils/subscription-helpers";
+import { polarClient } from "@/server/better-auth";
 import { createTRPCRouter } from "../trpc";
 import { orgGuard, orgOwnerGuard } from "./org-guard";
 
@@ -48,10 +53,7 @@ export const billingRouter = createTRPCRouter({
 		)
 		.mutation(async ({ input, ctx }) => {
 			// Validate interval
-			if (
-				input.interval !== "monthly" &&
-				input.interval !== "yearly"
-			) {
+			if (input.interval !== "monthly" && input.interval !== "yearly") {
 				throw new TRPCError({
 					code: "BAD_REQUEST",
 					message: "Invalid billing interval",
@@ -75,6 +77,61 @@ export const billingRouter = createTRPCRouter({
 			success: true,
 			message: "Use Polar portal to cancel subscription",
 			portalHint: "open-portal",
+		};
+	}),
+
+	// Only org owner can trigger a manual sync from Polar
+	syncSubscription: orgOwnerGuard.mutation(async ({ ctx }) => {
+		const orgId = ctx.organizationId;
+
+		// Try to find subscription by metadata referenceId
+		let polarSub = null;
+		try {
+			const result = await polarClient.subscriptions.list({
+				metadata: { referenceId: orgId },
+				active: true,
+				limit: 1,
+			});
+			if (result.result.items.length > 0) {
+				polarSub = result.result.items[0];
+			}
+		} catch (error) {
+			console.warn("Failed to query Polar by metadata:", error);
+		}
+
+		// Fallback: search by product IDs and check metadata manually
+		if (!polarSub) {
+			try {
+				const result = await polarClient.subscriptions.list({
+					productId: [
+						env.POLAR_PRODUCT_ID_MONTHLY,
+						env.POLAR_PRODUCT_ID_YEARLY,
+					],
+					active: true,
+					limit: 100,
+				});
+				polarSub = result.result.items.find(
+					(sub) => sub.metadata?.referenceId === orgId,
+				);
+			} catch (error) {
+				console.warn("Failed to query Polar by product IDs:", error);
+			}
+		}
+
+		if (!polarSub) {
+			throw new TRPCError({
+				code: "NOT_FOUND",
+				message: "No active Polar subscription found for this organization",
+			});
+		}
+
+		await syncPolarSubscriptionToDb(polarSub, orgId);
+
+		return {
+			success: true,
+			status: polarSub.status,
+			plan: polarSub.recurringInterval === "month" ? "monthly" : "yearly",
+			message: "Subscription synced from Polar",
 		};
 	}),
 });
