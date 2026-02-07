@@ -38,7 +38,8 @@ interface MemberListProps {
 	onMemberRemoved: () => void;
 }
 
-function getInitials(name: string): string {
+function getInitials(name: string | undefined): string {
+	if (!name) return "?";
 	return name
 		.split(" ")
 		.map((part) => part[0])
@@ -107,20 +108,20 @@ export function MemberList({
 						>
 							<div className="flex items-center gap-3">
 								<Avatar>
-									{member.user.image && (
+									{member.user?.image && (
 										<AvatarImage
-											alt={member.user.name}
-											src={member.user.image}
+											alt={member.user?.name}
+											src={member.user?.image}
 										/>
 									)}
 									<AvatarFallback>
-										{getInitials(member.user.name)}
+										{getInitials(member.user?.name)}
 									</AvatarFallback>
 								</Avatar>
 								<div>
-									<p className="font-medium">{member.user.name}</p>
+									<p className="font-medium">{member.user?.name}</p>
 									<p className="text-muted-foreground text-sm">
-										{member.user.email}
+										{member.user?.email}
 									</p>
 								</div>
 							</div>
@@ -160,7 +161,7 @@ export function MemberList({
 					<AlertDialogHeader>
 						<AlertDialogTitle>Remove Member</AlertDialogTitle>
 						<AlertDialogDescription>
-							Remove {memberToDelete?.user.name} from this organization? They
+							Remove {memberToDelete?.user?.name} from this organization? They
 							will lose access immediately.
 						</AlertDialogDescription>
 					</AlertDialogHeader>

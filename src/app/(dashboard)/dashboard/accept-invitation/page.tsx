@@ -92,7 +92,15 @@ function AcceptInvitationContent() {
 					toast.error(result.error.message ?? "Failed to accept invitation");
 				}
 			} else {
-				toast.success(`Joined ${invitation?.organization.name}!`);
+				// Set the newly joined org as active before navigating
+				if (invitation?.organizationId) {
+					await authClient.organization.setActive({
+						organizationId: invitation.organizationId,
+					});
+				}
+				toast.success(
+					`Joined ${invitation?.organization?.name ?? "the organization"}!`,
+				);
 				router.push("/dashboard");
 			}
 		} catch {
@@ -169,7 +177,7 @@ function AcceptInvitationContent() {
 				<CardHeader>
 					<CardTitle>Organization Invitation</CardTitle>
 					<CardDescription>
-						You've been invited to join {invitation.organization.name}
+						You've been invited to join {invitation.organization?.name}
 					</CardDescription>
 				</CardHeader>
 				<CardContent className="space-y-4">
@@ -180,7 +188,7 @@ function AcceptInvitationContent() {
 									Organization
 								</span>
 								<span className="font-medium">
-									{invitation.organization.name}
+									{invitation.organization?.name}
 								</span>
 							</div>
 							<div className="flex items-center justify-between">
