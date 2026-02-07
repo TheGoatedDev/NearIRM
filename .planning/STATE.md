@@ -5,16 +5,16 @@
 See: .planning/PROJECT.md (updated 2026-01-31)
 
 **Core value:** Alerts reach the right person, reliably, every time.
-**Current focus:** v1.2 milestone complete — ready for audit
+**Current focus:** v1.2 milestone complete — all phases shipped
 
 ## Current Position
 
-Phase: 16 of 16 (Polar Payment Integration)
-Plan: 4 of 4 in current phase
-Status: Phase Complete
-Last activity: 2026-02-05 — Completed 16-04-PLAN.md (Complete Polar Integration Gaps)
+Phase: 17 of 17 (Organisation Billing & Plan Management — Complete)
+Plan: 3 of 3 in current phase
+Status: Phase complete — Milestone complete
+Last activity: 2026-02-07 — Phase 17 complete, all plans executed and verified
 
-Progress: [██████████████████████████████] 100% (v1.0+v1.1+v1.2 complete)
+Progress: [██████████████████████████████] 100% (all 17 phases complete)
 
 ## Previous Milestone Performance (v1.0 + v1.1)
 
@@ -50,6 +50,7 @@ Progress: [███████████████████████
 | 14-documentation | 5/5 | 20min | 4min |
 | 15-blog | 4/4 | 44min | 11min |
 | 16-polar-payment-integration | 4/4 | 12.5min | 3.1min |
+| 17-organisation-billing | 3/3 | 11.2min | 3.7min |
 
 ## Accumulated Context
 
@@ -116,6 +117,28 @@ Recent decisions affecting current work:
 - Query local tRPC routes for usage stats (app-specific data, not Polar billing data)
 - Replace Stripe test keys with Polar placeholders in e2e setup (maintain env validation structure)
 
+**Phase 17-01 Implementation Decisions:**
+- 14-day trial auto-starts on org creation (no manual initiation required)
+- Owner guard checks membership.role=owner (forbids non-owners)
+- Canceled subscriptions with periodEnd in future still grant access
+- Checkout and cancelSubscription endpoints are validation-only (client-side handles actual operations)
+
+**Phase 17-02 Implementation Decisions:**
+- Global banner shows on all dashboard pages (between header and main content)
+- Non-owner CTA is static text "Ask your admin" with no link (per locked decision)
+- PlanSelectionCard shows "Manage Billing" for active subscriptions
+- Replaced authClient.customer.subscriptions.list with tRPC queries for cleaner data flow
+
+**Phase 17-03 Implementation Decisions:**
+- Dialogs redirect to Polar portal instead of handling state changes locally (Polar manages proration server-side)
+- Plan change dialog explains proration before redirecting (informed consent pattern)
+- Cancel dialog uses destructive variant with clear read-only mode warning
+- Active subscriptions show "Switch to X" button instead of toggle (makes change explicit)
+
+### Roadmap Evolution
+
+- Phase 17 added: Organisation Billing & Plan Management — billing per org with plan selection/switching
+
 ### Pending Todos
 
 None yet.
@@ -150,11 +173,20 @@ None yet.
 - Verify webhook endpoint /api/auth/polar/webhooks receives events
 - Test full checkout flow: signup → trial → subscription → portal
 
-**No blockers for future phases. v1.2 milestone complete.**
+**Phase 17 Complete — Organisation Billing & Plan Management:**
+- ✅ 14-day trial auto-starts on org creation
+- ✅ Owner-only billing guards protect management endpoints
+- ✅ Global subscription banner on all dashboard pages
+- ✅ Role-aware org settings (owner vs non-owner views)
+- ✅ Plan selection with monthly/yearly toggle and Polar checkout
+- ✅ Plan change and cancellation confirmation dialogs
+- ✅ Verification: 23/23 must-haves passed
+
+**v1.2 Milestone Complete — All 17 phases shipped.**
 
 ## Session Continuity
 
-Last session: 2026-02-05
-Stopped at: Phase 16 execution complete, verification passed (6/6)
+Last session: 2026-02-07
+Stopped at: Phase 17 complete, v1.2 milestone complete
 Resume file: None
-Next: Run /gsd:audit-milestone to verify v1.2 completion
+Next: /gsd:complete-milestone
