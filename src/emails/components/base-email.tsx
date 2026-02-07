@@ -102,6 +102,19 @@ export const BaseEmail = ({
 			<Preview>{preview}</Preview>
 			<Body style={bodyStyle}>
 				<Container style={containerStyle}>
+					<Text
+						style={{
+							color: "#fafafa",
+							fontSize: "15px",
+							fontFamily:
+								"'JetBrains Mono', 'Fira Code', 'SF Mono', Menlo, monospace",
+							fontWeight: "700",
+							margin: "0 0 16px",
+							letterSpacing: "-0.02em",
+						}}
+					>
+						NearIRM
+					</Text>
 					<Hr style={brandBarStyle} />
 					<Section style={{ padding: "28px 0 0" }}>
 						<Heading style={headingStyle}>{title}</Heading>
