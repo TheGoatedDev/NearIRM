@@ -1,8 +1,6 @@
-"use client";
-
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { authClient } from "@/server/better-auth/client";
+import { getSession } from "@/server/better-auth/server";
 import { MobileNav } from "./mobile-nav";
 
 const navLinks = [
@@ -12,8 +10,8 @@ const navLinks = [
 	{ href: "/blog", label: "Blog" },
 ] as const;
 
-export function MarketingHeader() {
-	const { data: session } = authClient.useSession();
+export async function MarketingHeader() {
+	const session = await getSession();
 
 	return (
 		<header className="fixed top-0 right-0 left-0 z-50 border-border border-b bg-background/80 backdrop-blur-lg">
@@ -58,7 +56,7 @@ export function MarketingHeader() {
 				</div>
 
 				{/* Mobile Navigation */}
-				<MobileNav />
+				<MobileNav isAuthenticated={!!session} />
 			</div>
 		</header>
 	);
