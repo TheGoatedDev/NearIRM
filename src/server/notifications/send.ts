@@ -7,6 +7,7 @@
 
 import { eq } from "drizzle-orm";
 import { env } from "@/env";
+import { isChannelDisabled } from "@/lib/notifications";
 import { generateAckToken } from "@/server/alerts/tokens";
 import { db } from "@/server/db";
 import { alerts } from "@/server/db/schema/alerts";
@@ -74,6 +75,27 @@ export async function sendNotification(
 		escalationId,
 		attemptNumber = 1,
 	} = params;
+
+	// Block globally disabled channels
+	if (isChannelDisabled(channel)) {
+		const [delivery] = await db.insert(notificationDeliveries).values({
+			alertId,
+			escalationId,
+			userId,
+			channel,
+			destination,
+			tier,
+			status: "failed",
+			error: "Channel disabled by administrator",
+			attemptNumber,
+		});
+
+		return {
+			success: false,
+			deliveryId: delivery.insertId.toString(),
+			error: "Channel disabled by administrator",
+		};
+	}
 
 	// Load alert details
 	const alert = await db.query.alerts.findFirst({

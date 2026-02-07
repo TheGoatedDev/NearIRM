@@ -2,6 +2,11 @@ import { createId } from "@paralleldrive/cuid2";
 import { TRPCError } from "@trpc/server";
 import { and, eq } from "drizzle-orm";
 import { z } from "zod";
+import {
+	isChannelDisabled,
+	getEnabledEscalationChannels,
+	getEnabledTargetChannels,
+} from "@/lib/notifications";
 import { resolveNotificationChannel } from "@/lib/preferences";
 import { isWhatsAppConfigured, sendVerificationMessage } from "@/lib/whatsapp";
 import {
@@ -39,6 +44,14 @@ export const preferencesRouter = createTRPCRouter({
 			});
 
 		return preferences ?? null;
+	}),
+
+	// Query: Get available (non-disabled) channels
+	getAvailableChannels: orgGuard.query(async () => {
+		return {
+			escalationChannels: getEnabledEscalationChannels(),
+			targetChannels: getEnabledTargetChannels(),
+		};
 	}),
 
 	// Query: Resolve which channel to use for notification
@@ -84,12 +97,22 @@ export const preferencesRouter = createTRPCRouter({
 				},
 			);
 
-			// Validate WhatsApp channel requirements
+			// Validate no disabled channels are requested
 			const channels = [
 				input.standardChannel,
 				input.importantChannel,
 				input.criticalChannel,
 			];
+			for (const ch of channels) {
+				if (ch && isChannelDisabled(ch)) {
+					throw new TRPCError({
+						code: "BAD_REQUEST",
+						message: `The ${ch} channel is currently disabled by the administrator.`,
+					});
+				}
+			}
+
+			// Validate WhatsApp channel requirements
 			const hasWhatsAppChannel = channels.some(
 				(ch) => ch === "whatsapp_message" || ch === "whatsapp_call",
 			);
