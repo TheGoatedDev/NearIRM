@@ -10,7 +10,7 @@ import {
 	Users,
 	Zap,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -25,20 +25,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { authClient } from "@/server/better-auth/client";
 import { api } from "@/trpc/react";
 import { InlineEditInput } from "../_components/inline-edit-input";
+import { PlanSelectionCard } from "../_components/plan-selection-card";
 import { SubscriptionStatusBanner } from "../_components/subscription-status-banner";
-
-type SubscriptionStatus =
-	| "trialing"
-	| "active"
-	| "canceled"
-	| "past_due"
-	| null;
-
-interface SubscriptionInfo {
-	status: SubscriptionStatus;
-	trialEnd?: string | null;
-	periodEnd?: string | null;
-}
 
 export default function OrganizationPage() {
 	const {
@@ -47,11 +35,31 @@ export default function OrganizationPage() {
 		refetch: refetchOrg,
 	} = authClient.useActiveOrganization();
 	const { data: session } = authClient.useSession();
-	const [billingLoading, setBillingLoading] = useState(false);
-	const [subscription, setSubscription] = useState<SubscriptionInfo | null>(
-		null,
-	);
-	const [subscriptionLoading, setSubscriptionLoading] = useState(false);
+	const [portalLoading, setPortalLoading] = useState(false);
+
+	// Determine if current user is the org owner
+	const isOwner =
+		org?.members?.some(
+			(member) =>
+				member.userId === session?.user?.id && member.role === "owner",
+		) ?? false;
+
+	// Fetch billing status based on role
+	const { data: ownerBillingStatus, isLoading: ownerBillingLoading } =
+		api.billing.getOwnerStatus.useQuery(
+			{ organizationId: org?.id ?? "" },
+			{ enabled: !!org?.id && isOwner },
+		);
+
+	const { data: memberBillingStatus, isLoading: memberBillingLoading } =
+		api.billing.getStatus.useQuery(
+			{ organizationId: org?.id ?? "" },
+			{ enabled: !!org?.id && !isOwner },
+		);
+
+	// Use the appropriate billing status based on role
+	const billingStatus = isOwner ? ownerBillingStatus : memberBillingStatus;
+	const billingStatusLoading = isOwner ? ownerBillingLoading : memberBillingLoading;
 
 	// Fetch usage stats
 	const { data: orgMembers } = api.teams.listOrgMembers.useQuery(
@@ -67,55 +75,13 @@ export default function OrganizationPage() {
 		{ enabled: !!org?.id },
 	);
 
-	// Fetch subscription data when org changes
-	useEffect(() => {
-		if (!org?.id) {
-			setSubscription(null);
-			return;
-		}
-
-		const fetchSubscription = async () => {
-			setSubscriptionLoading(true);
-			try {
-				const result = await authClient.customer.subscriptions.list({
-					query: {
-						referenceId: org.id,
-					},
-				});
-
-				if (result.data?.items && result.data.items.length > 0) {
-					const sub = result.data.items[0];
-					if (sub) {
-						setSubscription({
-							status: (sub.status ?? null) as SubscriptionStatus,
-							trialEnd: sub.trial_end ? String(sub.trial_end) : null,
-							periodEnd: sub.current_period_end
-								? String(sub.current_period_end)
-								: null,
-						});
-					} else {
-						setSubscription({ status: null });
-					}
-				} else {
-					setSubscription({ status: null });
-				}
-			} catch {
-				setSubscription({ status: null });
-			} finally {
-				setSubscriptionLoading(false);
-			}
-		};
-
-		fetchSubscription();
-	}, [org?.id]);
-
 	const handleBillingPortal = async () => {
 		if (!org?.id) {
 			toast.error("No organization selected");
 			return;
 		}
 
-		setBillingLoading(true);
+		setPortalLoading(true);
 
 		try {
 			const result = await authClient.customer.portal({
@@ -124,23 +90,22 @@ export default function OrganizationPage() {
 
 			if (result.error) {
 				toast.error(result.error.message ?? "Failed to open billing portal");
-				setBillingLoading(false);
+				setPortalLoading(false);
 				return;
 			}
 
 			if (result.data?.url) {
 				window.open(result.data.url, "_blank");
-				setBillingLoading(false);
+				setPortalLoading(false);
 			}
 		} catch (err) {
 			const message = err instanceof Error ? err.message : "An error occurred";
 			toast.error(message);
-			setBillingLoading(false);
+			setPortalLoading(false);
 		}
 	};
 
 	const handleNameSaved = () => {
-		// Refetch organization data after name update
 		refetchOrg();
 	};
 
@@ -187,15 +152,47 @@ export default function OrganizationPage() {
 				</p>
 			</div>
 
-			{/* Subscription Status Banner */}
-			{!subscriptionLoading && subscription && (
+			{/* Subscription Status Banner (for owners with full details) */}
+			{isOwner && !billingStatusLoading && ownerBillingStatus && (
 				<SubscriptionStatusBanner
-					currentPeriodEnd={subscription.periodEnd}
-					status={subscription.status}
-					trialEndsAt={subscription.trialEnd}
+					currentPeriodEnd={ownerBillingStatus.subscription?.periodEnd ?? null}
+					status={(ownerBillingStatus.subscription?.status as "trialing" | "active" | "canceled" | "past_due") ?? null}
+					trialEndsAt={
+						ownerBillingStatus?.subscription?.trialEnd ?? null
+					}
 				/>
 			)}
-			{subscriptionLoading && <Skeleton className="h-16" />}
+			{isOwner && billingStatusLoading && <Skeleton className="h-16" />}
+
+			{/* Simple status card for non-owners */}
+			{!isOwner && !billingStatusLoading && memberBillingStatus && (
+				<Card>
+					<CardContent className="py-4">
+						<div className="flex items-center justify-between">
+							<div>
+								<p className="font-medium">
+									{memberBillingStatus.planName ?? "No Plan"}
+								</p>
+								<p className="text-muted-foreground text-sm">
+									{memberBillingStatus.isTrialing
+										? `Trial: ${memberBillingStatus.daysLeftInTrial} day${memberBillingStatus.daysLeftInTrial !== 1 ? "s" : ""} left`
+										: memberBillingStatus.status === "active"
+											? "Active"
+											: memberBillingStatus.requiresUpgrade
+												? "Expired"
+												: "Inactive"}
+								</p>
+							</div>
+							{(memberBillingStatus.isTrialing || memberBillingStatus.requiresUpgrade) && (
+								<p className="text-muted-foreground text-sm">
+									Ask your organisation admin to subscribe
+								</p>
+							)}
+						</div>
+					</CardContent>
+				</Card>
+			)}
+			{!isOwner && billingStatusLoading && <Skeleton className="h-16" />}
 
 			{/* Organization Details Card */}
 			<Card>
@@ -257,69 +254,86 @@ export default function OrganizationPage() {
 				</CardContent>
 			</Card>
 
-			{/* Billing Card */}
-			<Card>
-				<CardHeader>
-					<CardTitle className="flex items-center gap-2">
-						<CreditCard className="size-5" />
-						Billing
-					</CardTitle>
-					<CardDescription>
-						Manage your subscription, update payment methods, and view invoices.
-					</CardDescription>
-				</CardHeader>
-				<CardContent className="space-y-6">
-					<div className="space-y-4">
-						{/* Payment Method */}
-						<div className="flex items-start justify-between rounded-lg border border-border bg-muted/50 p-4">
-							<div className="flex items-start gap-3">
-								<CreditCard className="mt-0.5 size-5 text-muted-foreground" />
-								<div>
-									<p className="font-medium text-sm">Payment Method</p>
-									<p className="text-muted-foreground text-sm">
-										Managed via billing portal
-									</p>
+			{/* Plan Selection Card (owner only) */}
+			{isOwner && !billingStatusLoading && ownerBillingStatus && (
+				<PlanSelectionCard
+					currentInterval={
+						ownerBillingStatus.subscription?.plan === "yearly" ||
+						ownerBillingStatus.subscription?.plan === "year"
+							? "yearly"
+							: "monthly"
+					}
+					currentStatus={ownerBillingStatus.subscription?.status as "trialing" | "active" | "canceled" | "past_due" | "expired" | null}
+					organizationId={org?.id ?? ""}
+				/>
+			)}
+
+			{/* Billing Card (owner only) */}
+			{isOwner && (
+				<Card>
+					<CardHeader>
+						<CardTitle className="flex items-center gap-2">
+							<CreditCard className="size-5" />
+							Billing
+						</CardTitle>
+						<CardDescription>
+							Manage your subscription, update payment methods, and view
+							invoices.
+						</CardDescription>
+					</CardHeader>
+					<CardContent className="space-y-6">
+						<div className="space-y-4">
+							{/* Payment Method */}
+							<div className="flex items-start justify-between rounded-lg border border-border bg-muted/50 p-4">
+								<div className="flex items-start gap-3">
+									<CreditCard className="mt-0.5 size-5 text-muted-foreground" />
+									<div>
+										<p className="font-medium text-sm">Payment Method</p>
+										<p className="text-muted-foreground text-sm">
+											Managed via billing portal
+										</p>
+									</div>
 								</div>
+								<Button
+									disabled={portalLoading}
+									onClick={handleBillingPortal}
+									size="sm"
+									variant="outline"
+								>
+									Update
+								</Button>
 							</div>
-							<Button
-								disabled={billingLoading}
-								onClick={handleBillingPortal}
-								size="sm"
-								variant="outline"
-							>
-								Update
-							</Button>
+
+							{/* Invoice History */}
+							<div className="flex items-start justify-between rounded-lg border border-border bg-muted/50 p-4">
+								<div className="flex items-start gap-3">
+									<FileText className="mt-0.5 size-5 text-muted-foreground" />
+									<div>
+										<p className="font-medium text-sm">Invoice History</p>
+										<p className="text-muted-foreground text-sm">
+											View past invoices and receipts
+										</p>
+									</div>
+								</div>
+								<Button
+									disabled={portalLoading}
+									onClick={handleBillingPortal}
+									size="sm"
+									variant="outline"
+								>
+									View
+								</Button>
+							</div>
 						</div>
 
-						{/* Invoice History */}
-						<div className="flex items-start justify-between rounded-lg border border-border bg-muted/50 p-4">
-							<div className="flex items-start gap-3">
-								<FileText className="mt-0.5 size-5 text-muted-foreground" />
-								<div>
-									<p className="font-medium text-sm">Invoice History</p>
-									<p className="text-muted-foreground text-sm">
-										View past invoices and receipts
-									</p>
-								</div>
-							</div>
-							<Button
-								disabled={billingLoading}
-								onClick={handleBillingPortal}
-								size="sm"
-								variant="outline"
-							>
-								View
+						<div className="pt-2">
+							<Button disabled={portalLoading} onClick={handleBillingPortal}>
+								{portalLoading ? "Opening..." : "Manage Billing"}
 							</Button>
 						</div>
-					</div>
-
-					<div className="pt-2">
-						<Button disabled={billingLoading} onClick={handleBillingPortal}>
-							{billingLoading ? "Opening..." : "Manage Billing"}
-						</Button>
-					</div>
-				</CardContent>
-			</Card>
+					</CardContent>
+				</Card>
+			)}
 
 			{/* Usage Stats Card */}
 			<Card>
