@@ -249,7 +249,7 @@ Plans:
 - [x] **Phase 14: Documentation** - Fumadocs framework with getting started and feature docs
 - [x] **Phase 15: Blog** - MDX blog with categories, RSS, and author attribution
 - [x] **Phase 16: Polar Payment Integration** - Replace Stripe with Polar.sh for BetterAuth compatibility
-- [ ] **Phase 17: Organisation Billing & Plan Management** - Billing per organisation with plan selection and switching
+- [x] **Phase 17: Organisation Billing & Plan Management** - Billing per organisation with plan selection and switching
 
 ## Phase Details
 
@@ -394,9 +394,9 @@ Plans:
 **Plans**: 3 plans
 
 Plans:
-- [ ] 17-01-PLAN.md — Backend foundation: trial auto-start, owner guard, billing router
-- [ ] 17-02-PLAN.md — Global subscription banner, plan selection UI, role-aware org settings
-- [ ] 17-03-PLAN.md — Plan change and cancellation confirmation dialogs
+- [x] 17-01-PLAN.md — Backend foundation: trial auto-start, owner guard, billing router
+- [x] 17-02-PLAN.md — Global subscription banner, plan selection UI, role-aware org settings
+- [x] 17-03-PLAN.md — Plan change and cancellation confirmation dialogs
 
 ## Progress
 
@@ -423,3 +423,4 @@ Plans:
 | 14. Documentation | v1.2 | 5/5 | Complete | 2026-02-01 |
 | 15. Blog | v1.2 | 4/4 | Complete | 2026-02-02 |
 | 16. Polar Payment Integration | v1.2 | 4/4 | Complete | 2026-02-05 |
+| 17. Organisation Billing & Plan Management | v1.2 | 3/3 | Complete | 2026-02-07 |

@@ -5,16 +5,16 @@
 See: .planning/PROJECT.md (updated 2026-01-31)
 
 **Core value:** Alerts reach the right person, reliably, every time.
-**Current focus:** v1.2 milestone complete — ready for audit
+**Current focus:** v1.2 milestone complete — all phases shipped
 
 ## Current Position
 
-Phase: 17 of 17 (Organisation Billing & Plan Management — In Progress)
-Plan: 2 of 4 in current phase
-Status: In Progress
-Last activity: 2026-02-07 — Completed 17-02-PLAN.md
+Phase: 17 of 17 (Organisation Billing & Plan Management — Complete)
+Plan: 3 of 3 in current phase
+Status: Phase complete — Milestone complete
+Last activity: 2026-02-07 — Phase 17 complete, all plans executed and verified
 
-Progress: [█████████████████████████████░] 96% (17-01, 17-02 complete, 2 plans remaining)
+Progress: [██████████████████████████████] 100% (all 17 phases complete)
 
 ## Previous Milestone Performance (v1.0 + v1.1)
 
@@ -50,6 +50,7 @@ Progress: [███████████████████████
 | 14-documentation | 5/5 | 20min | 4min |
 | 15-blog | 4/4 | 44min | 11min |
 | 16-polar-payment-integration | 4/4 | 12.5min | 3.1min |
+| 17-organisation-billing | 3/3 | 11.2min | 3.7min |
 
 ## Accumulated Context
 
@@ -172,11 +173,20 @@ None yet.
 - Verify webhook endpoint /api/auth/polar/webhooks receives events
 - Test full checkout flow: signup → trial → subscription → portal
 
-**No blockers for future phases. v1.2 milestone complete.**
+**Phase 17 Complete — Organisation Billing & Plan Management:**
+- ✅ 14-day trial auto-starts on org creation
+- ✅ Owner-only billing guards protect management endpoints
+- ✅ Global subscription banner on all dashboard pages
+- ✅ Role-aware org settings (owner vs non-owner views)
+- ✅ Plan selection with monthly/yearly toggle and Polar checkout
+- ✅ Plan change and cancellation confirmation dialogs
+- ✅ Verification: 23/23 must-haves passed
+
+**v1.2 Milestone Complete — All 17 phases shipped.**
 
 ## Session Continuity
 
 Last session: 2026-02-07
-Stopped at: Completed 17-02-PLAN.md (Trial Countdown UI)
+Stopped at: Phase 17 complete, v1.2 milestone complete
 Resume file: None
-Next: Execute 17-03-PLAN.md (Plan Change and Cancellation Flows)
+Next: /gsd:complete-milestone
