@@ -9,12 +9,12 @@ See: .planning/PROJECT.md (updated 2026-01-31)
 
 ## Current Position
 
-Phase: 16 of 16 (Polar Payment Integration)
-Plan: 4 of 4 in current phase
-Status: Phase Complete
-Last activity: 2026-02-05 — Completed 16-04-PLAN.md (Complete Polar Integration Gaps)
+Phase: 17 of 17 (Organisation Billing & Plan Management — In Progress)
+Plan: 1 of 4 in current phase
+Status: In Progress
+Last activity: 2026-02-07 — Completed 17-01-PLAN.md
 
-Progress: [██████████████████████████████] 100% (v1.0+v1.1+v1.2 complete)
+Progress: [█████████████████████████████░] 95% (17-01 complete, 3 plans remaining)
 
 ## Previous Milestone Performance (v1.0 + v1.1)
 
@@ -116,6 +116,16 @@ Recent decisions affecting current work:
 - Query local tRPC routes for usage stats (app-specific data, not Polar billing data)
 - Replace Stripe test keys with Polar placeholders in e2e setup (maintain env validation structure)
 
+**Phase 17-01 Implementation Decisions:**
+- 14-day trial auto-starts on org creation (no manual initiation required)
+- Owner guard checks membership.role=owner (forbids non-owners)
+- Canceled subscriptions with periodEnd in future still grant access
+- Checkout and cancelSubscription endpoints are validation-only (client-side handles actual operations)
+
+### Roadmap Evolution
+
+- Phase 17 added: Organisation Billing & Plan Management — billing per org with plan selection/switching
+
 ### Pending Todos
 
 None yet.
@@ -154,7 +164,7 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-02-05
-Stopped at: Phase 16 execution complete, verification passed (6/6)
+Last session: 2026-02-07
+Stopped at: Completed 17-01-PLAN.md (Backend Billing Foundation)
 Resume file: None
-Next: Run /gsd:audit-milestone to verify v1.2 completion
+Next: Execute 17-02-PLAN.md (Trial Countdown UI)
