@@ -14,7 +14,7 @@ import {
 	user,
 	verification,
 } from "../../src/server/db/schema/better-auth";
-import { teamMembers } from "../../src/server/db/schema/teams";
+import { teamAuditLog, teamMembers } from "../../src/server/db/schema/teams";
 import { getTestDb } from "./db-helpers";
 
 /**
@@ -236,6 +236,16 @@ export async function createTestUser(
 		.where(eq(user.email, email));
 	if (existingUsers.length > 0) {
 		for (const existing of existingUsers) {
+			// Delete team_audit_log records that reference this user
+			await db
+				.delete(teamAuditLog)
+				.where(
+					or(
+						eq(teamAuditLog.actorId, existing.id),
+						eq(teamAuditLog.targetUserId, existing.id),
+					),
+				);
+
 			// Delete team_member records that reference this user (userId or addedBy)
 			await db
 				.delete(teamMembers)
@@ -326,6 +336,32 @@ export async function cleanupTestUser(email: string): Promise<void> {
 	const userId = users[0].id;
 
 	// Delete in order respecting foreign key constraints
+	// Delete team_audit_log records that reference this user
+	await db
+		.delete(teamAuditLog)
+		.where(
+			or(
+				eq(teamAuditLog.actorId, userId),
+				eq(teamAuditLog.targetUserId, userId),
+			),
+		);
+
+	// Delete team members referencing this user
+	await db
+		.delete(teamMembers)
+		.where(
+			or(
+				eq(teamMembers.userId, userId),
+				eq(teamMembers.addedBy, userId),
+			),
+		);
+
+	// Delete organization member records
+	await db.delete(member).where(eq(member.userId, userId));
+
+	// Delete sessions
+	await db.delete(session).where(eq(session.userId, userId));
+
 	// Accounts have FK to user
 	await db.delete(account).where(eq(account.userId, userId));
 
