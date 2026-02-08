@@ -1,12 +1,14 @@
 /**
  * Unauthenticated test fixture.
  *
- * Extends the base Playwright test with an empty storage state,
+ * Extends the base test fixture with an empty storage state,
  * ensuring no authentication cookies are present. Use this for
  * testing login, signup, and other public auth flows.
+ *
+ * Inherits auto-cleanup from base fixture.
  */
 
-import { test as base, expect } from "@playwright/test";
+import { test as base, expect } from "./base";
 
 /**
  * Test fixture with no authentication state.
