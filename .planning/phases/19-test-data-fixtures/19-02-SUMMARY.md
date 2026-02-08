@@ -16,7 +16,7 @@ key-files:
     - e2e/fixtures/org-context.ts
 decisions: []
 metrics:
-  duration: 88s
+  duration: 243s
   completed: 2026-02-08
 ---
 
