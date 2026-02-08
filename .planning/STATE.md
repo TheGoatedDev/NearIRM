@@ -10,9 +10,9 @@ See: .planning/PROJECT.md (updated 2026-02-08)
 ## Current Position
 
 Phase: 22 of 24 (Dashboard CRUD Tests)
-Plan: 05 of 05
+Plan: 04 of 05
 Status: In progress
-Last activity: 2026-02-08 — Plan 22-05 complete (integrations, notifications, org settings E2E tests)
+Last activity: 2026-02-08 — Plan 22-04 complete (schedule CRUD and shift override E2E tests)
 
 Progress: [#####################░░░] 88% (21/24 phases complete)
 
@@ -86,6 +86,7 @@ Recent decisions affecting current work:
 - **22-01:** Add member tests verify dialog UI and handle empty state gracefully (org-context creates only one user)
 - **22-02:** Extended fixture pattern for alert seeding maintains consistency with existing test architecture
 - **22-03:** Radix UI Select components tested via getByRole("combobox") + getByRole("option") - not native HTML selects
+- **22-04:** FK-aware cleanup pattern in auth-helpers deletes team_member and member records before user deletion to prevent constraint violations
 - **22-05:** Next.js 16 standalone output mode disabled due to incomplete builds (missing prerender-manifest.json, pages-manifest.json)
 - **22-05:** Playwright strict mode compliance requires .first() on all locators when UI has repeated elements (sidebars + page content)
 
