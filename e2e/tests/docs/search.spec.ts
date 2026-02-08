@@ -7,7 +7,7 @@
  * Fumadocs provides built-in search via /api/search route, triggered
  * by the sidebar search input or Ctrl+K keyboard shortcut.
  */
-import { test, expect } from "../../fixtures/base";
+import { expect, test } from "../../fixtures/base";
 
 test.describe("Documentation Search", () => {
 	test("search trigger is visible in sidebar", async ({ page }) => {
@@ -53,8 +53,8 @@ test.describe("Documentation Search", () => {
 
 		// Wait for search results — Fumadocs fetches from /api/search
 		// Results include section headings and matching items with "alert" text
-		await expect(
-			dialog.getByText(/alert/i).first(),
-		).toBeVisible({ timeout: 5000 });
+		await expect(dialog.getByText(/alert/i).first()).toBeVisible({
+			timeout: 5000,
+		});
 	});
 });

@@ -1,4 +1,4 @@
-import { faker } from '@faker-js/faker';
+import { faker } from "@faker-js/faker";
 
 export interface UserData {
 	email: string;
@@ -18,7 +18,10 @@ function hashString(str: string): number {
 	return Math.abs(hash);
 }
 
-export function generateUserData(workerIndex: number, suffix?: string): UserData {
+export function generateUserData(
+	workerIndex: number,
+	suffix?: string,
+): UserData {
 	// Calculate deterministic seed
 	const suffixHash = suffix ? hashString(suffix) : 0;
 	const seed = workerIndex * 1000 + suffixHash;
@@ -31,13 +34,13 @@ export function generateUserData(workerIndex: number, suffix?: string): UserData
 	const name = `${firstName} ${lastName}`;
 
 	// Build email with worker index and optional suffix
-	const emailPrefix = `worker${workerIndex}${suffix ? `-${suffix}` : ''}`;
+	const emailPrefix = `worker${workerIndex}${suffix ? `-${suffix}` : ""}`;
 	const email = `${emailPrefix}@e2e-test.local`;
 
 	return {
 		email,
 		name,
-		password: 'TestPassword123!',
+		password: "TestPassword123!",
 		firstName,
 		lastName,
 	};

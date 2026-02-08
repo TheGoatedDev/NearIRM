@@ -262,6 +262,10 @@ export async function createTestUser(
 			// Delete auth records
 			await db.delete(account).where(eq(account.userId, existing.id));
 			await db.delete(session).where(eq(session.userId, existing.id));
+
+			// Delete verification tokens
+			await db.delete(verification).where(eq(verification.value, email));
+			await db.delete(verification).where(eq(verification.value, existing.id));
 		}
 		// Finally delete user
 		await db.delete(user).where(eq(user.email, email));

@@ -1,4 +1,4 @@
-import { test, expect } from "../../fixtures/base";
+import { expect, test } from "../../fixtures/base";
 
 test.describe("Why NearIRM Page", () => {
 	test("displays hero heading", async ({ page }) => {
@@ -8,7 +8,7 @@ test.describe("Why NearIRM Page", () => {
 		await expect(
 			page.getByRole("heading", {
 				name: /on-call doesn.*have to be painful/i,
-			})
+			}),
 		).toBeVisible();
 	});
 
@@ -30,10 +30,10 @@ test.describe("Why NearIRM Page", () => {
 
 		// Assert column headers exist
 		await expect(
-			page.getByRole("columnheader", { name: "NearIRM" })
+			page.getByRole("columnheader", { name: "NearIRM" }),
 		).toBeVisible();
 		await expect(
-			page.getByRole("columnheader", { name: "Traditional Tools" })
+			page.getByRole("columnheader", { name: "Traditional Tools" }),
 		).toBeVisible();
 	});
 
@@ -51,7 +51,7 @@ test.describe("Why NearIRM Page", () => {
 
 		// Assert "Get started free" link is visible
 		await expect(
-			page.getByRole("link", { name: /get started free/i })
+			page.getByRole("link", { name: /get started free/i }),
 		).toBeVisible();
 	});
 });

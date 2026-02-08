@@ -176,16 +176,16 @@ test.describe("Reset Password Flow", () => {
 		// Click sign in button
 		await page.click('button:has-text("Sign in")');
 
-		// Should be on auth page
-		await expect(page).toHaveURL("/auth");
+		// Should be on login page
+		await expect(page).toHaveURL("/login");
 
 		// Sign in with new password
 		await page.fill(authSelectors.emailInput, credentials.email);
 		await page.fill(authSelectors.passwordInput, newPassword);
 		await page.click(authSelectors.submitButton);
 
-		// Should redirect to home
-		await page.waitForURL("/", { timeout: 10000 });
+		// Should redirect to dashboard
+		await page.waitForURL("**/dashboard**", { timeout: 10000 });
 
 		// Clean up
 		await cleanupTestUser(credentials.email);

@@ -7,8 +7,8 @@
  * dashboard access with test alert data.
  */
 
-import { test as orgTest, expect } from "../../../fixtures/org-context";
 import { seedAlertTestData } from "../../../factories/alert-factory";
+import { expect, test as orgTest } from "../../../fixtures/org-context";
 import { invalidateByReload } from "../../../utils/cache-helpers";
 
 const test = orgTest.extend<{
@@ -22,7 +22,10 @@ const test = orgTest.extend<{
 });
 
 test.describe("Alert List", () => {
-	test("displays alert list with seeded alerts", async ({ page, alertData }) => {
+	test("displays alert list with seeded alerts", async ({
+		page,
+		alertData,
+	}) => {
 		// Navigate to alerts page
 		await page.goto("/dashboard/alerts");
 

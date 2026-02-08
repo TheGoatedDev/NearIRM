@@ -31,9 +31,7 @@ export default function WelcomeProPage() {
 				</CardHeader>
 				<CardContent className="space-y-6">
 					<div className="space-y-4">
-						<h3 className="font-semibold text-lg">
-							You now have access to:
-						</h3>
+						<h3 className="font-semibold text-lg">You now have access to:</h3>
 						<ul className="space-y-3">
 							<li className="flex items-start gap-3">
 								<CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-green-500" />
@@ -87,15 +85,8 @@ export default function WelcomeProPage() {
 						<Button asChild className="flex-1" size="lg">
 							<Link href="/dashboard">Go to Dashboard</Link>
 						</Button>
-						<Button
-							asChild
-							className="flex-1"
-							size="lg"
-							variant="outline"
-						>
-							<Link href="/dashboard/settings">
-								View Billing Details
-							</Link>
+						<Button asChild className="flex-1" size="lg" variant="outline">
+							<Link href="/dashboard/settings">View Billing Details</Link>
 						</Button>
 					</div>
 				</CardContent>

@@ -1,4 +1,4 @@
-import { test, expect } from "../../fixtures/base";
+import { expect, test } from "../../fixtures/base";
 
 test.describe("Pricing Page", () => {
 	test("displays pricing hero", async ({ page }) => {
@@ -6,7 +6,7 @@ test.describe("Pricing Page", () => {
 
 		// Assert hero heading is visible
 		await expect(
-			page.getByRole("heading", { name: /simple, transparent pricing/i })
+			page.getByRole("heading", { name: /simple, transparent pricing/i }),
 		).toBeVisible();
 	});
 
@@ -35,7 +35,7 @@ test.describe("Pricing Page", () => {
 
 		// Assert FAQ heading is visible
 		await expect(
-			page.getByRole("heading", { name: /frequently asked questions/i })
+			page.getByRole("heading", { name: /frequently asked questions/i }),
 		).toBeVisible();
 
 		// Assert FAQ items are visible
@@ -48,12 +48,12 @@ test.describe("Pricing Page", () => {
 
 		// Assert cost comparison heading is visible
 		await expect(
-			page.getByRole("heading", { name: /how much you could save/i })
+			page.getByRole("heading", { name: /how much you could save/i }),
 		).toBeVisible();
 
 		// Assert comparison labels are visible
 		await expect(
-			page.getByText("NearIRM", { exact: false }).first()
+			page.getByText("NearIRM", { exact: false }).first(),
 		).toBeVisible();
 		await expect(page.getByText("Per-user pricing")).toBeVisible();
 	});

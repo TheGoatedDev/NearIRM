@@ -53,6 +53,10 @@ export default defineConfig({
 		timeout: 120_000,
 		stdout: "pipe",
 		stderr: "pipe",
+		env: {
+			// Point Polar SDK to mock server during tests
+			POLAR_SERVER_URL: "http://localhost:3001",
+		},
 	},
 
 	/* Configure projects for major browsers */

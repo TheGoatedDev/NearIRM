@@ -7,9 +7,9 @@
 
 import fs from "node:fs";
 import path from "node:path";
-import { closeTestDb } from "../utils/db-helpers";
 import { stopPolarMock } from "../mocks/polar-server";
 import { stopWahaMock } from "../mocks/waha-server";
+import { closeTestDb } from "../utils/db-helpers";
 
 export default async function globalTeardown() {
 	console.log("\nCleaning up E2E test environment...\n");

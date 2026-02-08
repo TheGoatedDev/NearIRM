@@ -11,14 +11,8 @@
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
-import {
-	createPolarMockServer,
-	startPolarMock,
-} from "../mocks/polar-server";
-import {
-	createWahaMockServer,
-	startWahaMock,
-} from "../mocks/waha-server";
+import { createPolarMockServer, startPolarMock } from "../mocks/polar-server";
+import { createWahaMockServer, startWahaMock } from "../mocks/waha-server";
 
 /**
  * Load DATABASE_URL from environment or config files.

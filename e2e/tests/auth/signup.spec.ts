@@ -17,11 +17,8 @@ import {
 } from "../../utils/test-data";
 
 test.describe("Signup Flow", () => {
-	test("displays signup form when clicking Sign up", async ({ page }) => {
-		await page.goto("/auth");
-
-		// Start on signin mode, click to switch to signup
-		await page.click(authSelectors.signUpLink);
+	test("displays signup form on signup page", async ({ page }) => {
+		await page.goto("/signup");
 
 		// Verify signup form elements are visible
 		await expect(page.locator(authSelectors.nameInput)).toBeVisible();
@@ -37,8 +34,7 @@ test.describe("Signup Flow", () => {
 	});
 
 	test("shows error when passwords do not match", async ({ page }) => {
-		await page.goto("/auth");
-		await page.click(authSelectors.signUpLink);
+		await page.goto("/signup");
 
 		// Fill form with mismatched passwords
 		const credentials = generateAuthTestCredentials();
@@ -60,8 +56,7 @@ test.describe("Signup Flow", () => {
 	});
 
 	test("shows error when password is too short", async ({ page }) => {
-		await page.goto("/auth");
-		await page.click(authSelectors.signUpLink);
+		await page.goto("/signup");
 
 		// Fill form with short password
 		const credentials = generateAuthTestCredentials();
@@ -87,8 +82,7 @@ test.describe("Signup Flow", () => {
 		// Clean up any existing user with this email
 		await cleanupTestUser(credentials.email);
 
-		await page.goto("/auth");
-		await page.click(authSelectors.signUpLink);
+		await page.goto("/signup");
 
 		// Fill form with valid data
 		await page.fill(authSelectors.nameInput, credentials.name);
@@ -120,8 +114,7 @@ test.describe("Signup Flow", () => {
 			true,
 		);
 
-		await page.goto("/auth");
-		await page.click(authSelectors.signUpLink);
+		await page.goto("/signup");
 
 		// Try to sign up with the same email
 		await page.fill(authSelectors.nameInput, credentials.name);

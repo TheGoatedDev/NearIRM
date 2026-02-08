@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
 import { format } from "date-fns";
+import { useState } from "react";
+import { toast } from "sonner";
 import {
 	AlertDialog,
 	AlertDialogAction,
@@ -13,7 +14,6 @@ import {
 	AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { authClient } from "@/server/better-auth/client";
-import { toast } from "sonner";
 
 interface CancelSubscriptionDialogProps {
 	open: boolean;
@@ -58,7 +58,7 @@ export function CancelSubscriptionDialog({
 		: "the end of your current billing period";
 
 	return (
-		<AlertDialog open={open} onOpenChange={onOpenChange}>
+		<AlertDialog onOpenChange={onOpenChange} open={open}>
 			<AlertDialogContent>
 				<AlertDialogHeader>
 					<AlertDialogTitle>Cancel Subscription</AlertDialogTitle>
@@ -68,12 +68,13 @@ export function CancelSubscriptionDialog({
 								Are you sure you want to cancel your NearIRM Pro subscription?
 							</p>
 							<p>
-								You&apos;ll retain full access until {formattedPeriodEnd}. After that, your
-								organisation will enter read-only mode.
+								You&apos;ll retain full access until {formattedPeriodEnd}. After
+								that, your organisation will enter read-only mode.
 							</p>
 							<p className="text-muted-foreground">
-								In read-only mode, you can still view all your data but won&apos;t be able to
-								create or modify alerts, policies, schedules, or other resources.
+								In read-only mode, you can still view all your data but
+								won&apos;t be able to create or modify alerts, policies,
+								schedules, or other resources.
 							</p>
 							<p className="text-muted-foreground">
 								You can resubscribe at any time to restore full access.
@@ -82,11 +83,13 @@ export function CancelSubscriptionDialog({
 					</AlertDialogDescription>
 				</AlertDialogHeader>
 				<AlertDialogFooter>
-					<AlertDialogCancel disabled={loading}>Keep Subscription</AlertDialogCancel>
+					<AlertDialogCancel disabled={loading}>
+						Keep Subscription
+					</AlertDialogCancel>
 					<AlertDialogAction
-						onClick={handleCancel}
-						disabled={loading}
 						className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+						disabled={loading}
+						onClick={handleCancel}
 					>
 						{loading ? "Opening portal..." : "Cancel Subscription"}
 					</AlertDialogAction>

@@ -7,8 +7,8 @@
  * dashboard access with test alert data.
  */
 
-import { test as orgTest, expect } from "../../../fixtures/org-context";
 import { seedAlertTestData } from "../../../factories/alert-factory";
+import { expect, test as orgTest } from "../../../fixtures/org-context";
 import { invalidateByReload } from "../../../utils/cache-helpers";
 
 const test = orgTest.extend<{
@@ -120,10 +120,14 @@ test.describe("Alert Detail", () => {
 
 		// Check if resolve dialog appears (it does based on resolve-dialog.tsx import)
 		// The dialog should have a confirm button
-		const dialogResolveButton = page.getByRole("button", { name: /resolve/i }).last();
+		const dialogResolveButton = page
+			.getByRole("button", { name: /resolve/i })
+			.last();
 
 		// If dialog is visible, click the confirm button
-		if (await dialogResolveButton.isVisible({ timeout: 1000 }).catch(() => false)) {
+		if (
+			await dialogResolveButton.isVisible({ timeout: 1000 }).catch(() => false)
+		) {
 			await dialogResolveButton.click();
 		}
 

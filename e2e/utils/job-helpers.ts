@@ -125,8 +125,7 @@ export async function waitForAlertStatus(
 		{
 			...options,
 			label:
-				options?.label ??
-				`alert ${alertId} to reach state '${expectedState}'`,
+				options?.label ?? `alert ${alertId} to reach state '${expectedState}'`,
 		},
 	);
 }

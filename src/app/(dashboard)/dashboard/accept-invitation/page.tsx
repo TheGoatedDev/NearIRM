@@ -193,9 +193,7 @@ function AcceptInvitationContent() {
 							</div>
 							<div className="flex items-center justify-between">
 								<span className="text-muted-foreground text-sm">Role</span>
-								<Badge variant="secondary">
-									{invitation.role ?? "member"}
-								</Badge>
+								<Badge variant="secondary">{invitation.role ?? "member"}</Badge>
 							</div>
 						</div>
 					</div>

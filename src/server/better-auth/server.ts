@@ -7,7 +7,10 @@ export const getSession = cache(async () => {
 	const cookies = reqHeaders.get("cookie");
 
 	console.log("[getSession] Cookie header present:", !!cookies);
-	console.log("[getSession] Has session token:", cookies?.includes("better-auth.session_token"));
+	console.log(
+		"[getSession] Has session token:",
+		cookies?.includes("better-auth.session_token"),
+	);
 
 	const session = await auth.api.getSession({ headers: reqHeaders });
 

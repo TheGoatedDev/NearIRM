@@ -19,65 +19,58 @@
  * - Tokens (1): acknowledgmentTokens
  */
 
-import { like, inArray, eq } from "drizzle-orm";
-import { getTestDb } from "./db-helpers";
+import { eq, inArray, like } from "drizzle-orm";
+// Alert schema
+import { alertAuditLog, alerts } from "../../src/server/db/schema/alerts";
 
 // BetterAuth schema
 import {
-	user,
-	session,
 	account,
-	verification,
-	organization,
-	member,
 	invitation,
+	member,
+	organization,
+	session,
 	subscription,
+	user,
+	verification,
 } from "../../src/server/db/schema/better-auth";
-
-// Alert schema
-import { alerts, alertAuditLog } from "../../src/server/db/schema/alerts";
-
-// Team schema
+// Integration schema
+import { integrations } from "../../src/server/db/schema/integrations";
+// Notification schema
 import {
-	teams,
-	teamMembers,
-	teamAuditLog,
-} from "../../src/server/db/schema/teams";
+	alertDeliveries,
+	notificationDeliveries,
+	notificationTargets,
+} from "../../src/server/db/schema/notifications";
 
 // Policy schema
 import {
+	alertEscalations,
 	notificationPolicies,
 	policyEscalationSteps,
-	alertEscalations,
 	suppressionWindows,
 } from "../../src/server/db/schema/policies";
-
-// Schedule schema
-import {
-	schedules,
-	scheduleLayers,
-	scheduleLayerTeams,
-	scheduleOverrides,
-} from "../../src/server/db/schema/schedules";
-
-// Integration schema
-import { integrations } from "../../src/server/db/schema/integrations";
-
-// Notification schema
-import {
-	notificationTargets,
-	alertDeliveries,
-	notificationDeliveries,
-} from "../../src/server/db/schema/notifications";
-
 // Preference schema
 import {
 	userNotificationPreferences,
 	whatsappVerificationCodes,
 } from "../../src/server/db/schema/preferences";
-
+// Schedule schema
+import {
+	scheduleLayers,
+	scheduleLayerTeams,
+	scheduleOverrides,
+	schedules,
+} from "../../src/server/db/schema/schedules";
+// Team schema
+import {
+	teamAuditLog,
+	teamMembers,
+	teams,
+} from "../../src/server/db/schema/teams";
 // Token schema
 import { acknowledgmentTokens } from "../../src/server/db/schema/tokens";
+import { getTestDb } from "./db-helpers";
 
 /**
  * Clean up ALL test data created by E2E tests.
@@ -311,7 +304,9 @@ export async function cleanupTestData(
 
 		// Delete verification tokens for test users
 		// Multiple patterns: email-based, userId-based
-		await db.delete(verification).where(like(verification.value, testEmailPattern));
+		await db
+			.delete(verification)
+			.where(like(verification.value, testEmailPattern));
 		for (const uid of userIds) {
 			await db.delete(verification).where(eq(verification.value, uid));
 		}
@@ -326,9 +321,7 @@ export async function cleanupTestData(
 
 		if (orgIds.length > 0) {
 			// Delete organizations
-			await db
-				.delete(organization)
-				.where(inArray(organization.id, orgIds));
+			await db.delete(organization).where(inArray(organization.id, orgIds));
 		}
 
 		// Delete users (final step)

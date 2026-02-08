@@ -1,7 +1,7 @@
-import { test as base, expect } from "./base";
 import fs from "node:fs";
 import path from "node:path";
 import { createTestUser } from "../utils/auth-helpers";
+import { test as base, expect } from "./base";
 
 export const test = base.extend<{}, { workerStorageState: string }>({
 	storageState: ({ workerStorageState }, use) => use(workerStorageState),
@@ -32,7 +32,12 @@ export const test = base.extend<{}, { workerStorageState: string }>({
 			};
 
 			// Create user in database (verified = true to skip email verification)
-			await createTestUser(userData.email, userData.password, userData.name, true);
+			await createTestUser(
+				userData.email,
+				userData.password,
+				userData.name,
+				true,
+			);
 
 			// Create new page with no inherited auth state
 			// Must pass baseURL explicitly since browser.newPage() doesn't inherit project config

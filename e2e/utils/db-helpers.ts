@@ -11,14 +11,14 @@ import fs from "node:fs";
 import path from "node:path";
 import { drizzle } from "drizzle-orm/mysql2";
 import { createPool, type Pool } from "mysql2/promise";
-import * as betterAuthSchema from "../../src/server/db/schema/better-auth";
 import * as alertsSchema from "../../src/server/db/schema/alerts";
-import * as teamsSchema from "../../src/server/db/schema/teams";
-import * as policiesSchema from "../../src/server/db/schema/policies";
-import * as schedulesSchema from "../../src/server/db/schema/schedules";
+import * as betterAuthSchema from "../../src/server/db/schema/better-auth";
 import * as integrationsSchema from "../../src/server/db/schema/integrations";
 import * as notificationsSchema from "../../src/server/db/schema/notifications";
+import * as policiesSchema from "../../src/server/db/schema/policies";
 import * as preferencesSchema from "../../src/server/db/schema/preferences";
+import * as schedulesSchema from "../../src/server/db/schema/schedules";
+import * as teamsSchema from "../../src/server/db/schema/teams";
 import * as tokensSchema from "../../src/server/db/schema/tokens";
 
 // Shared connection pool for test database

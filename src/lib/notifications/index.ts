@@ -1,5 +1,5 @@
 export {
-	isChannelDisabled,
 	getEnabledEscalationChannels,
 	getEnabledTargetChannels,
+	isChannelDisabled,
 } from "./channels";

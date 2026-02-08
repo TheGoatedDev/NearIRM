@@ -1,8 +1,8 @@
 "use client";
 
+import { AlertTriangle, Clock } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef } from "react";
-import { AlertTriangle, Clock } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -64,15 +64,13 @@ export function SubscriptionBanner() {
 	}
 
 	// Determine banner content based on subscription status
-	let bannerConfig:
-		| {
-				icon: typeof Clock | typeof AlertTriangle;
-				text: string;
-				ctaText?: string;
-				ctaHref?: string;
-				variant: "warning" | "destructive";
-		  }
-		| null = null;
+	let bannerConfig: {
+		icon: typeof Clock | typeof AlertTriangle;
+		text: string;
+		ctaText?: string;
+		ctaHref?: string;
+		variant: "warning" | "destructive";
+	} | null = null;
 
 	if (billingStatus.isTrialing && billingStatus.daysLeftInTrial !== null) {
 		// Trialing
@@ -92,10 +90,7 @@ export function SubscriptionBanner() {
 			ctaHref: isOwner ? "/dashboard/settings" : undefined,
 			variant: "destructive",
 		};
-	} else if (
-		billingStatus.status === "canceled" &&
-		billingStatus.periodEnd
-	) {
+	} else if (billingStatus.status === "canceled" && billingStatus.periodEnd) {
 		// Canceled with remaining access
 		const periodEndDate = new Date(billingStatus.periodEnd);
 		const formattedDate = periodEndDate.toLocaleDateString("en-US", {
