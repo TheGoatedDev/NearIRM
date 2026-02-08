@@ -10,9 +10,9 @@ See: .planning/PROJECT.md (updated 2026-02-08)
 ## Current Position
 
 Phase: 22 of 24 (Dashboard CRUD Tests)
-Plan: Not started
-Status: Ready to plan
-Last activity: 2026-02-08 — Phase 21 complete (all 3 plans, verification passed 5/5)
+Plan: 02 of 05
+Status: In progress
+Last activity: 2026-02-08 — Plan 22-02 complete (tests created, build blocker prevents execution)
 
 Progress: [#####################░░░] 88% (21/24 phases complete)
 
@@ -81,6 +81,7 @@ Recent decisions affecting current work:
 - **21-02:** Role-based locators (getByRole) prevent strict mode violations from text matches appearing in multiple elements
 - **21-02:** Unauthenticated fixture for navigation tests ensures consistent session state for auth button assertions
 - **21-02:** Contact form validation uses native HTML checkValidity() - no server-side submission testing needed
+- [Phase 22-02]: Extended fixture pattern for alert seeding maintains consistency with existing test architecture
 
 ### Pending Todos
 
@@ -88,6 +89,7 @@ None yet.
 
 ### Blockers/Concerns
 
+- **22-02 BLOCKER: Next.js production build fails with ENOENT errors** — Prevents Playwright test execution. Build fails during "Collecting page data" with missing `.next/server/pages-manifest.json`. Appears to be file system race condition or build cache corruption. Tests created and committed but cannot be executed until build succeeds.
 - drizzle-seed maturity unknown with MySQL and complex schemas (fall back to manual factories if needed)
 - ~~21-03 BLOCKER: Fumadocs search / Blog post errors~~ RESOLVED: Fixed in 954d65a — all 16 docs/blog tests passing
 - ~~BetterAuth cleanup completeness needs auditing against actual schema (15+ tables per user)~~ RESOLVED: 18-02 implemented comprehensive cleanup covering all 28 tables
@@ -97,6 +99,6 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-02-08
-Stopped at: Phase 21 complete — all plans executed, verified (5/5 must-haves), ROADMAP updated
+Stopped at: Completed 22-02-PLAN.md — Alert tests created (factory + list + detail), routing bug fixed. Build blocker prevents test execution.
 Resume file: N/A
-Next: Plan phase 22 (Dashboard CRUD Tests)
+Next: Resolve Next.js build issue, execute 22-02 tests, then continue with 22-03
