@@ -444,7 +444,7 @@ Plans:
 **Plans**: 2 plans
 
 Plans:
-- [ ] 19-01-PLAN.md — Install faker.js, create test data factories and cache invalidation helpers
+- [x] 19-01-PLAN.md — Install faker.js, create test data factories and cache invalidation helpers
 - [ ] 19-02-PLAN.md — Create authenticated and org-context Playwright fixtures
 
 ### Phase 20: External Service Mocking
@@ -535,7 +535,7 @@ Plans:
 | 16. Polar Payment Integration | v1.2 | 4/4 | Complete | 2026-02-05 |
 | 17. Organisation Billing & Plan Management | v1.2 | 3/3 | Complete | 2026-02-07 |
 | 18. Test Infrastructure Foundation | v1.3 | 4/4 | Complete | 2026-02-08 |
-| 19. Test Data & Fixtures | v1.3 | 0/TBD | Not started | - |
+| 19. Test Data & Fixtures | v1.3 | 1/2 | In progress | - |
 | 20. External Service Mocking | v1.3 | 0/TBD | Not started | - |
 | 21. Auth & Marketing Tests | v1.3 | 0/TBD | Not started | - |
 | 22. Dashboard CRUD Tests | v1.3 | 0/TBD | Not started | - |
