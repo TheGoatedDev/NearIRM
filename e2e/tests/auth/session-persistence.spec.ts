@@ -54,11 +54,12 @@ test.describe("Session Persistence", () => {
 		// Navigate to dashboard
 		await page.goto("/dashboard");
 
-		// Should see the authenticated layout navigation
-		// The dashboard layout renders AuthenticatedLayoutClient which includes navigation
-		await expect(page.getByRole("navigation")).toBeVisible();
+		// Should see the dashboard heading (proves authenticated layout rendered)
+		await expect(
+			page.getByRole("heading", { name: "Dashboard", level: 1 }),
+		).toBeVisible();
 
 		// Should not see login page elements
-		await expect(page.getByText("Sign in")).not.toBeVisible();
+		await expect(page.getByLabel("Email")).not.toBeVisible();
 	});
 });

@@ -21,8 +21,8 @@ test.describe("Protected Route Redirects", () => {
 		// Should redirect to login page
 		await expect(page).toHaveURL(/\/login/);
 
-		// Verify login page content is visible
-		await expect(page.getByText("Sign in")).toBeVisible();
+		// Verify login form is visible (email input confirms login page loaded)
+		await expect(page.getByLabel("Email")).toBeVisible();
 	});
 
 	test("unauthenticated user redirects from /dashboard/settings to /login", async ({
@@ -34,8 +34,8 @@ test.describe("Protected Route Redirects", () => {
 		// Should redirect to login page
 		await expect(page).toHaveURL(/\/login/);
 
-		// Verify login page content is visible
-		await expect(page.getByText("Sign in")).toBeVisible();
+		// Verify login form is visible
+		await expect(page.getByLabel("Email")).toBeVisible();
 	});
 
 	test("unauthenticated user redirects from /dashboard/teams to /login", async ({
@@ -47,8 +47,8 @@ test.describe("Protected Route Redirects", () => {
 		// Should redirect to login page
 		await expect(page).toHaveURL(/\/login/);
 
-		// Verify login page content is visible
-		await expect(page.getByText("Sign in")).toBeVisible();
+		// Verify login form is visible
+		await expect(page.getByLabel("Email")).toBeVisible();
 	});
 
 	test("unauthenticated user can access public marketing pages", async ({

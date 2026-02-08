@@ -42,10 +42,7 @@ test.describe("Blog Post Page", () => {
 		await page.goto("/blog/welcome-to-nearirm");
 
 		// Category pills are links with href="/blog?category={slug}"
-		// They should contain text matching category names
-		const categoryPills = page
-			.getByRole("link")
-			.filter({ has: page.locator('[href*="category="]') });
+		const categoryPills = page.locator('a[href*="category="]');
 
 		await expect(categoryPills.first()).toBeVisible();
 	});

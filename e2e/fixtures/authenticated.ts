@@ -2,7 +2,6 @@ import { test as base, expect } from "./base";
 import fs from "node:fs";
 import path from "node:path";
 import { createTestUser } from "../utils/auth-helpers";
-import { generateUserData } from "../factories";
 
 export const test = base.extend<{}, { workerStorageState: string }>({
 	storageState: ({ workerStorageState }, use) => use(workerStorageState),
@@ -24,17 +23,26 @@ export const test = base.extend<{}, { workerStorageState: string }>({
 				return;
 			}
 
-			// Generate deterministic user data for this worker
-			const userData = generateUserData(id);
+			// Use @e2e-auth.local domain to avoid being deleted by the
+			// auto-cleanup which targets %@e2e-test.local users
+			const userData = {
+				email: `worker${id}@e2e-auth.local`,
+				password: "TestPassword123!",
+				name: `Test Worker ${id}`,
+			};
 
 			// Create user in database (verified = true to skip email verification)
 			await createTestUser(userData.email, userData.password, userData.name, true);
 
 			// Create new page with no inherited auth state
-			const page = await browser.newPage({ storageState: undefined });
+			// Must pass baseURL explicitly since browser.newPage() doesn't inherit project config
+			const page = await browser.newPage({
+				storageState: undefined,
+				baseURL: "http://localhost:3000",
+			});
 
 			// Navigate to login page
-			await page.goto("/auth");
+			await page.goto("/login");
 
 			// Fill login form
 			await page.fill("#email", userData.email);
