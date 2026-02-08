@@ -10,11 +10,11 @@ See: .planning/PROJECT.md (updated 2026-02-08)
 ## Current Position
 
 Phase: 21 of 24 (Auth & Marketing Tests)
-Plan: Not started
-Status: Ready for planning
-Last activity: 2026-02-08 — Completed Phase 20 (External Service Mocking)
+Plan: 1 of 3
+Status: In progress
+Last activity: 2026-02-08 — Completed 21-01-PLAN.md (Protected Routes & Session Persistence)
 
-Progress: [####################] 83% (20/24 phases complete)
+Progress: [####################░░░░] 83% (20/24 phases complete)
 
 ## Previous Milestone Performance
 
@@ -93,6 +93,6 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-02-08
-Stopped at: Phase 20 complete. Mock servers and test utilities ready.
-Resume file: .planning/phases/20-external-service-mocking/20-VERIFICATION.md
-Next: Plan Phase 21 (Auth & Marketing Tests) — research then plan
+Stopped at: Completed 21-01-PLAN.md (Protected Routes & Session Persistence)
+Resume file: .planning/phases/21-auth-marketing-tests/21-01-SUMMARY.md
+Next: Continue Phase 21 — Execute 21-02-PLAN.md
