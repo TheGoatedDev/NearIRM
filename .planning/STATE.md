@@ -12,7 +12,7 @@ See: .planning/PROJECT.md (updated 2026-02-08)
 Phase: 22 of 24 (Dashboard CRUD Tests)
 Plan: 04 of 05
 Status: In progress
-Last activity: 2026-02-08 — Plan 22-04 complete (schedule CRUD and shift override E2E tests)
+Last activity: 2026-02-08 - Completed quick task 17: Fix 57 failing E2E tests across auth, dashboard, and CRUD test suites
 
 Progress: [#####################░░░] 88% (21/24 phases complete)
 
@@ -103,6 +103,12 @@ None yet.
 - ~~BetterAuth cleanup completeness needs auditing against actual schema (15+ tables per user)~~ RESOLVED: 18-02 implemented comprehensive cleanup covering all 28 tables
 - ~~Polar webhook signature format needs investigation for mock server fidelity~~ RESOLVED: 20-02 implemented Svix-compatible HMAC signatures matching production verification
 - ~~Production build time impact on local dev cycle (may need build caching)~~ RESOLVED: 18-04 added Next.js build cache to CI workflow
+
+### Quick Tasks Completed
+
+| # | Description | Date | Commit | Directory |
+|---|-------------|------|--------|-----------|
+| 17 | Fix 57 failing E2E tests across auth, dashboard, and CRUD test suites | 2026-02-08 | 482ae58 | [17-fix-57-failing-e2e-tests-across-auth-das](./quick/17-fix-57-failing-e2e-tests-across-auth-das/) |
 
 ## Session Continuity
 
