@@ -457,7 +457,11 @@ Plans:
   3. A test can call `waitForJobCompletion()` and reliably detect when a BullMQ job has finished processing by polling the database for expected state changes
   4. A test can use `page.route()` to intercept browser-side API calls and return controlled responses without starting additional servers
   5. A test can replay a Polar webhook event (subscription created, cancelled) and verify the application processes it correctly
-**Plans**: TBD
+**Plans**: 2 plans
+
+Plans:
+- [ ] 20-01-PLAN.md -- Polar and WAHA HTTP mock servers with global setup/teardown lifecycle
+- [ ] 20-02-PLAN.md -- Job polling utilities, webhook replay, and page.route() helper patterns
 
 ### Phase 21: Auth & Marketing Tests
 **Goal**: All authentication flows and every marketing page have E2E test coverage confirming they load correctly and function as expected
