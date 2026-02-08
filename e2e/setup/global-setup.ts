@@ -11,6 +11,14 @@
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
+import {
+	createPolarMockServer,
+	startPolarMock,
+} from "../mocks/polar-server";
+import {
+	createWahaMockServer,
+	startWahaMock,
+} from "../mocks/waha-server";
 
 /**
  * Load DATABASE_URL from environment or config files.
@@ -79,6 +87,8 @@ function getTestEnv(databaseUrl: string): NodeJS.ProcessEnv {
 		REDIS_PORT: "6379",
 		BYPASS_SUBSCRIPTION_CHECK: "true",
 		NEXT_PUBLIC_APP_URL: "http://localhost:3000",
+		WAHA_API_URL: "http://localhost:3002",
+		WAHA_API_KEY: "test-waha-api-key",
 	};
 }
 
@@ -104,6 +114,16 @@ export default async function globalSetup() {
 			stdio: "inherit",
 		});
 		console.log("✅ Database migrations complete");
+
+		// Start mock servers for external services
+		console.log("🔧 Starting mock servers...");
+		const polarMock = createPolarMockServer(3001);
+		const wahaMock = createWahaMockServer(3002);
+		await Promise.all([startPolarMock(polarMock), startWahaMock(wahaMock)]);
+
+		// Store mock instances on globalThis for teardown access
+		(globalThis as any).__POLAR_MOCK__ = polarMock;
+		(globalThis as any).__WAHA_MOCK__ = wahaMock;
 
 		console.log(
 			"\n✨ E2E environment ready! Playwright will now start the web server.\n",

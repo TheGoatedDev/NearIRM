@@ -65,6 +65,8 @@ jobs:
       REDIS_PORT: "6379"
       BYPASS_SUBSCRIPTION_CHECK: "true"
       NEXT_PUBLIC_APP_URL: http://localhost:3000
+      WAHA_API_URL: http://localhost:3002
+      WAHA_API_KEY: test-waha-api-key
 
     steps:
       - name: Checkout code
