@@ -5,14 +5,14 @@
 See: .planning/PROJECT.md (updated 2026-02-08)
 
 **Core value:** Alerts reach the right person, reliably, every time.
-**Current focus:** v1.3 End-to-End Test Suite — Phase 20 (External Service Mocking)
+**Current focus:** v1.3 End-to-End Test Suite — Phase 21 (Auth & Marketing Tests)
 
 ## Current Position
 
-Phase: 20 of 24 (External Service Mocking)
-Plan: 02/02 complete
-Status: Phase complete
-Last activity: 2026-02-08 — Completed 20-02-PLAN.md (test utility modules)
+Phase: 21 of 24 (Auth & Marketing Tests)
+Plan: Not started
+Status: Ready for planning
+Last activity: 2026-02-08 — Completed Phase 20 (External Service Mocking)
 
 Progress: [####################] 83% (20/24 phases complete)
 
@@ -93,6 +93,6 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-02-08
-Stopped at: Phase 20 complete. All test utility modules in place.
-Resume file: .planning/phases/20-external-service-mocking/20-02-SUMMARY.md
-Next: Plan Phase 21 or continue with next phase execution
+Stopped at: Phase 20 complete. Mock servers and test utilities ready.
+Resume file: .planning/phases/20-external-service-mocking/20-VERIFICATION.md
+Next: Plan Phase 21 (Auth & Marketing Tests) — research then plan
