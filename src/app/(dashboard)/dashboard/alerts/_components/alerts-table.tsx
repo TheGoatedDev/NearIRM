@@ -101,7 +101,7 @@ export function AlertsTable({
 								className="cursor-pointer hover:bg-muted/50"
 								data-state={row.getIsSelected() && "selected"}
 								key={row.id}
-								onClick={() => router.push(`/alerts/${row.original.id}`)}
+								onClick={() => router.push(`/dashboard/alerts/${row.original.id}`)}
 							>
 								{row.getVisibleCells().map((cell) => (
 									<TableCell key={cell.id}>
