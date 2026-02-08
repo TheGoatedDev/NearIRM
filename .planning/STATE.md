@@ -10,9 +10,9 @@ See: .planning/PROJECT.md (updated 2026-02-08)
 ## Current Position
 
 Phase: 21 of 24 (Auth & Marketing Tests)
-Plan: 2 of 3
-Status: In progress
-Last activity: 2026-02-08 — Completed 21-02-PLAN.md (Marketing Pages E2E Tests)
+Plan: 3 of 3 (BLOCKED - see Blockers section)
+Status: Blocked on architectural issues
+Last activity: 2026-02-08 — Partial completion of 21-03-PLAN.md (Docs & Blog Tests) - BLOCKED
 
 Progress: [####################░░░░] 83% (20/24 phases complete)
 
@@ -88,6 +88,8 @@ None yet.
 
 ### Blockers/Concerns
 
+- **21-03 BLOCKER:** Fumadocs search configuration incomplete - search API exists but dialog doesn't open (architectural investigation needed)
+- **21-03 BLOCKER:** Blog post pages throw runtime errors (RSC digest 203900739) - blocks MKT-09 blog post tests entirely
 - drizzle-seed maturity unknown with MySQL and complex schemas (fall back to manual factories if needed)
 - ~~BetterAuth cleanup completeness needs auditing against actual schema (15+ tables per user)~~ RESOLVED: 18-02 implemented comprehensive cleanup covering all 28 tables
 - ~~Polar webhook signature format needs investigation for mock server fidelity~~ RESOLVED: 20-02 implemented Svix-compatible HMAC signatures matching production verification
@@ -96,6 +98,9 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-02-08
-Stopped at: Completed 21-02-PLAN.md (Marketing Pages E2E Tests)
-Resume file: .planning/phases/21-auth-marketing-tests/21-02-SUMMARY.md
-Next: Continue Phase 21 — Execute 21-03-PLAN.md (Authentication Flow E2E Tests)
+Stopped at: 21-03 BLOCKED - Documentation navigation tests passing (4/4), search and blog blocked
+Resume file: .planning/phases/21-auth-marketing-tests/21-03-SUMMARY.md
+Next: Fix blockers before continuing:
+  1. Debug and fix blog post runtime error (MKT-09)
+  2. Configure Fumadocs search provider (MKT-07 search)
+  3. Resume 21-03 with fixes in place
