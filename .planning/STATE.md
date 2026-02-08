@@ -10,9 +10,9 @@ See: .planning/PROJECT.md (updated 2026-02-08)
 ## Current Position
 
 Phase: 22 of 24 (Dashboard CRUD Tests)
-Plan: 02 of 05
+Plan: 03 of 05
 Status: In progress
-Last activity: 2026-02-08 — Plan 22-02 complete (tests created, build blocker prevents execution)
+Last activity: 2026-02-08 — Plan 22-03 complete (policy CRUD & suppression windows E2E tests)
 
 Progress: [#####################░░░] 88% (21/24 phases complete)
 
@@ -81,7 +81,8 @@ Recent decisions affecting current work:
 - **21-02:** Role-based locators (getByRole) prevent strict mode violations from text matches appearing in multiple elements
 - **21-02:** Unauthenticated fixture for navigation tests ensures consistent session state for auth button assertions
 - **21-02:** Contact form validation uses native HTML checkValidity() - no server-side submission testing needed
-- [Phase 22-02]: Extended fixture pattern for alert seeding maintains consistency with existing test architecture
+- **22-02:** Extended fixture pattern for alert seeding maintains consistency with existing test architecture
+- **22-03:** Radix UI Select components tested via getByRole("combobox") + getByRole("option") - not native HTML selects
 
 ### Pending Todos
 
@@ -99,6 +100,6 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-02-08
-Stopped at: Completed 22-02-PLAN.md — Alert tests created (factory + list + detail), routing bug fixed. Build blocker prevents test execution.
+Stopped at: Completed 22-03-PLAN.md — Policy CRUD and suppression windows E2E tests created (5 + 3 test cases). Radix UI Select component testing patterns established.
 Resume file: N/A
-Next: Resolve Next.js build issue, execute 22-02 tests, then continue with 22-03
+Next: Continue with 22-04 (teams CRUD tests) and 22-05 (schedules CRUD tests)
