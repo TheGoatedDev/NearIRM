@@ -6,13 +6,15 @@
  * for testing auth flows without actual email infrastructure.
  */
 
-import { and, desc, eq, gt } from "drizzle-orm";
+import { and, desc, eq, gt, or } from "drizzle-orm";
 import {
 	account,
+	member,
 	session,
 	user,
 	verification,
 } from "../../src/server/db/schema/better-auth";
+import { teamMembers } from "../../src/server/db/schema/teams";
 import { getTestDb } from "./db-helpers";
 
 /**
@@ -234,9 +236,24 @@ export async function createTestUser(
 		.where(eq(user.email, email));
 	if (existingUsers.length > 0) {
 		for (const existing of existingUsers) {
+			// Delete team_member records that reference this user (userId or addedBy)
+			await db
+				.delete(teamMembers)
+				.where(
+					or(
+						eq(teamMembers.userId, existing.id),
+						eq(teamMembers.addedBy, existing.id),
+					),
+				);
+
+			// Delete organization member records
+			await db.delete(member).where(eq(member.userId, existing.id));
+
+			// Delete auth records
 			await db.delete(account).where(eq(account.userId, existing.id));
 			await db.delete(session).where(eq(session.userId, existing.id));
 		}
+		// Finally delete user
 		await db.delete(user).where(eq(user.email, email));
 	}
 
