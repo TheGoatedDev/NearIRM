@@ -441,7 +441,11 @@ Plans:
   2. A test using the `orgContext` fixture starts with a user who belongs to an organization with at least one team, ready for dashboard operations
   3. Two tests running in parallel on different workers create data with distinct prefixes and never collide (verified by running suite with `--workers=4`)
   4. After database seeding in a fixture, navigating to a dashboard page shows the seeded data without stale tRPC cache responses
-**Plans**: TBD
+**Plans**: 2 plans
+
+Plans:
+- [ ] 19-01-PLAN.md — Install faker.js, create test data factories and cache invalidation helpers
+- [ ] 19-02-PLAN.md — Create authenticated and org-context Playwright fixtures
 
 ### Phase 20: External Service Mocking
 **Goal**: External services (Polar, WAHA) are mocked via HTTP servers so tests never hit real APIs, and BullMQ job results are verifiable through database polling
