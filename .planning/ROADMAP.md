@@ -407,7 +407,7 @@ Plans:
 - [x] **Phase 18: Test Infrastructure Foundation** - Production build testing, DB cleanup, hydration helpers, CI pipeline
 - [x] **Phase 19: Test Data & Fixtures** - Authenticated user and org-scoped Playwright fixtures
 - [x] **Phase 20: External Service Mocking** - HTTP mock servers for Polar/WAHA, BullMQ job verification
-- [x] **Phase 21: Auth & Marketing Tests** - All auth flows and marketing page smoke tests
+- [x] **Phase 21: Auth & Marketing Tests** - All auth flows and marketing page smoke tests (shipped 2026-02-08)
 - [ ] **Phase 22: Dashboard CRUD Tests** - Every dashboard CRUD operation with page object models
 - [ ] **Phase 23: Billing Flow Tests** - Complete billing lifecycle with mocked Polar
 - [ ] **Phase 24: Integration & Advanced Tests** - Webhook ingestion, cross-tenant security, escalation timing
@@ -546,7 +546,7 @@ Plans:
 | 18. Test Infrastructure Foundation | v1.3 | 4/4 | Complete | 2026-02-08 |
 | 19. Test Data & Fixtures | v1.3 | 2/2 | Complete | 2026-02-08 |
 | 20. External Service Mocking | v1.3 | 2/2 | Complete | 2026-02-08 |
-| 21. Auth & Marketing Tests | v1.3 | 0/TBD | Not started | - |
+| 21. Auth & Marketing Tests | v1.3 | 3/3 | Complete | 2026-02-08 |
 | 22. Dashboard CRUD Tests | v1.3 | 0/TBD | Not started | - |
 | 23. Billing Flow Tests | v1.3 | 0/TBD | Not started | - |
 | 24. Integration & Advanced Tests | v1.3 | 0/TBD | Not started | - |
