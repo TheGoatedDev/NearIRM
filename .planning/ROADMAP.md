@@ -490,7 +490,12 @@ Plans:
   3. User can create an on-call schedule with weekly rotation, view the calendar showing team assignments, and create shift overrides that appear on the calendar
   4. Alert list displays with status filtering, and alert detail page shows timeline with working acknowledge and resolve actions
   5. User can create and manage webhook integrations, update notification preferences per tier, and view organization settings with member list
-**Plans**: TBD
+**Plans**: 5 plans
+  - [ ] 22-01-PLAN.md -- Teams CRUD and member management tests (CRUD-01, CRUD-02)
+  - [ ] 22-02-PLAN.md -- Alert list and detail tests with factory (CRUD-10, CRUD-11)
+  - [ ] 22-03-PLAN.md -- Policy CRUD and suppression window tests (CRUD-03, CRUD-04, CRUD-05, CRUD-06)
+  - [ ] 22-04-PLAN.md -- Schedule CRUD, calendar, and shift override tests (CRUD-07, CRUD-08, CRUD-09)
+  - [ ] 22-05-PLAN.md -- Integrations, notification preferences, and org settings tests (CRUD-12, CRUD-13, CRUD-14)
 
 ### Phase 23: Billing Flow Tests
 **Goal**: The complete billing lifecycle is tested end-to-end with mocked Polar, from trial start through checkout, plan changes, and cancellation
