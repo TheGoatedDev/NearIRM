@@ -406,7 +406,7 @@ Plans:
 
 - [x] **Phase 18: Test Infrastructure Foundation** - Production build testing, DB cleanup, hydration helpers, CI pipeline
 - [x] **Phase 19: Test Data & Fixtures** - Authenticated user and org-scoped Playwright fixtures
-- [ ] **Phase 20: External Service Mocking** - HTTP mock servers for Polar/WAHA, BullMQ job verification
+- [x] **Phase 20: External Service Mocking** - HTTP mock servers for Polar/WAHA, BullMQ job verification
 - [ ] **Phase 21: Auth & Marketing Tests** - All auth flows and marketing page smoke tests
 - [ ] **Phase 22: Dashboard CRUD Tests** - Every dashboard CRUD operation with page object models
 - [ ] **Phase 23: Billing Flow Tests** - Complete billing lifecycle with mocked Polar
@@ -460,8 +460,8 @@ Plans:
 **Plans**: 2 plans
 
 Plans:
-- [ ] 20-01-PLAN.md -- Polar and WAHA HTTP mock servers with global setup/teardown lifecycle
-- [ ] 20-02-PLAN.md -- Job polling utilities, webhook replay, and page.route() helper patterns
+- [x] 20-01-PLAN.md -- Polar and WAHA HTTP mock servers with global setup/teardown lifecycle
+- [x] 20-02-PLAN.md -- Job polling utilities, webhook replay, and page.route() helper patterns
 
 ### Phase 21: Auth & Marketing Tests
 **Goal**: All authentication flows and every marketing page have E2E test coverage confirming they load correctly and function as expected
@@ -540,7 +540,7 @@ Plans:
 | 17. Organisation Billing & Plan Management | v1.2 | 3/3 | Complete | 2026-02-07 |
 | 18. Test Infrastructure Foundation | v1.3 | 4/4 | Complete | 2026-02-08 |
 | 19. Test Data & Fixtures | v1.3 | 2/2 | Complete | 2026-02-08 |
-| 20. External Service Mocking | v1.3 | 0/TBD | Not started | - |
+| 20. External Service Mocking | v1.3 | 2/2 | Complete | 2026-02-08 |
 | 21. Auth & Marketing Tests | v1.3 | 0/TBD | Not started | - |
 | 22. Dashboard CRUD Tests | v1.3 | 0/TBD | Not started | - |
 | 23. Billing Flow Tests | v1.3 | 0/TBD | Not started | - |
