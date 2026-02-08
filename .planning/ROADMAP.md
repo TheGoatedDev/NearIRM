@@ -404,7 +404,7 @@ Plans:
 
 **Milestone Goal:** Comprehensive E2E test suite covering every user flow -- authentication, marketing pages, dashboard CRUD, billing, and webhook ingestion -- running against production builds in CI with reliable fixtures, external service mocking, and cross-tenant security validation.
 
-- [ ] **Phase 18: Test Infrastructure Foundation** - Production build testing, DB cleanup, hydration helpers, CI pipeline
+- [x] **Phase 18: Test Infrastructure Foundation** - Production build testing, DB cleanup, hydration helpers, CI pipeline
 - [ ] **Phase 19: Test Data & Fixtures** - Authenticated user and org-scoped Playwright fixtures
 - [ ] **Phase 20: External Service Mocking** - HTTP mock servers for Polar/WAHA, BullMQ job verification
 - [ ] **Phase 21: Auth & Marketing Tests** - All auth flows and marketing page smoke tests
@@ -427,10 +427,10 @@ Plans:
 **Plans**: 4 plans
 
 Plans:
-- [ ] 18-01-PLAN.md — Playwright upgrade, webServer production builds, process cleanup
-- [ ] 18-02-PLAN.md — FK-aware database cleanup utility and base fixture
-- [ ] 18-03-PLAN.md — Hydration-aware test helpers and HydrationMarker component
-- [ ] 18-04-PLAN.md — GitHub Actions CI with Redis service container, env config
+- [x] 18-01-PLAN.md — Playwright upgrade, webServer production builds, process cleanup
+- [x] 18-02-PLAN.md — FK-aware database cleanup utility and base fixture
+- [x] 18-03-PLAN.md — Hydration-aware test helpers and HydrationMarker component
+- [x] 18-04-PLAN.md — GitHub Actions CI with Redis service container, env config
 
 ### Phase 19: Test Data & Fixtures
 **Goal**: Reusable Playwright fixtures provide authenticated user and org-scoped contexts so tests can focus on behavior, not setup boilerplate
@@ -530,7 +530,7 @@ Plans:
 | 15. Blog | v1.2 | 4/4 | Complete | 2026-02-02 |
 | 16. Polar Payment Integration | v1.2 | 4/4 | Complete | 2026-02-05 |
 | 17. Organisation Billing & Plan Management | v1.2 | 3/3 | Complete | 2026-02-07 |
-| 18. Test Infrastructure Foundation | v1.3 | 0/TBD | Not started | - |
+| 18. Test Infrastructure Foundation | v1.3 | 4/4 | Complete | 2026-02-08 |
 | 19. Test Data & Fixtures | v1.3 | 0/TBD | Not started | - |
 | 20. External Service Mocking | v1.3 | 0/TBD | Not started | - |
 | 21. Auth & Marketing Tests | v1.3 | 0/TBD | Not started | - |
