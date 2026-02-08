@@ -99,9 +99,7 @@ export const deliveryRouter = createTRPCRouter({
 				organizationId: alert.organizationId,
 			};
 
-			const enabledTargets = targets.filter(
-				(t) => !isChannelDisabled(t.type),
-			);
+			const enabledTargets = targets.filter((t) => !isChannelDisabled(t.type));
 
 			for (const target of enabledTargets) {
 				try {

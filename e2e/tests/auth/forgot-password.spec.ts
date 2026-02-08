@@ -20,9 +20,7 @@ test.describe("Forgot Password Flow", () => {
 		await page.goto("/auth/forgot-password");
 
 		// Verify form elements
-		await expect(page.locator("[class*='font-semibold'], h2")).toContainText(
-			"Forgot password",
-		);
+		await expect(page.getByText("Forgot password").first()).toBeVisible();
 		await expect(page.locator(authSelectors.emailInput)).toBeVisible();
 		await expect(page.locator(authSelectors.submitButton)).toBeVisible();
 		await expect(page.locator(authSelectors.submitButton)).toContainText(
@@ -51,9 +49,7 @@ test.describe("Forgot Password Flow", () => {
 		await page.click(authSelectors.submitButton);
 
 		// Should show success message
-		await expect(page.locator("[class*='font-semibold'], h2")).toContainText(
-			"Check your email",
-		);
+		await expect(page.getByText("Check your email").first()).toBeVisible();
 		await expect(page.locator("body")).toContainText(credentials.email);
 
 		// Clean up
@@ -74,9 +70,7 @@ test.describe("Forgot Password Flow", () => {
 
 		// Should still show success message (for security)
 		// This prevents email enumeration attacks
-		await expect(page.locator("[class*='font-semibold'], h2")).toContainText(
-			"Check your email",
-		);
+		await expect(page.getByText("Check your email").first()).toBeVisible();
 	});
 
 	test("can send another reset link", async ({ page }) => {
@@ -98,17 +92,13 @@ test.describe("Forgot Password Flow", () => {
 		await page.click(authSelectors.submitButton);
 
 		// Wait for success screen
-		await expect(page.locator("[class*='font-semibold'], h2")).toContainText(
-			"Check your email",
-		);
+		await expect(page.getByText("Check your email").first()).toBeVisible();
 
 		// Click "Send another link"
 		await page.click(authSelectors.sendAnotherLink);
 
 		// Should return to the form
-		await expect(page.locator("[class*='font-semibold'], h2")).toContainText(
-			"Forgot password",
-		);
+		await expect(page.getByText("Forgot password").first()).toBeVisible();
 		await expect(page.locator(authSelectors.emailInput)).toBeVisible();
 
 		// Email field should be empty after reset

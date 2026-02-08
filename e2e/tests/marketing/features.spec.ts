@@ -1,4 +1,4 @@
-import { test, expect } from "../../fixtures/base";
+import { expect, test } from "../../fixtures/base";
 
 test.describe("Features Page", () => {
 	test("displays hero heading", async ({ page }) => {
@@ -8,7 +8,7 @@ test.describe("Features Page", () => {
 		await expect(
 			page.getByRole("heading", {
 				name: /everything you need for reliable on-call/i,
-			})
+			}),
 		).toBeVisible();
 	});
 
@@ -17,22 +17,22 @@ test.describe("Features Page", () => {
 
 		// Assert 6 feature titles are visible
 		await expect(
-			page.getByRole("heading", { name: "Instant Notifications" })
+			page.getByRole("heading", { name: "Instant Notifications" }),
 		).toBeVisible();
 		await expect(
-			page.getByRole("heading", { name: "Team Routing" })
+			page.getByRole("heading", { name: "Team Routing" }),
 		).toBeVisible();
 		await expect(
-			page.getByRole("heading", { name: "Smart Schedules" })
+			page.getByRole("heading", { name: "Smart Schedules" }),
 		).toBeVisible();
 		await expect(
-			page.getByRole("heading", { name: "Escalation Policies" })
+			page.getByRole("heading", { name: "Escalation Policies" }),
 		).toBeVisible();
 		await expect(
-			page.getByRole("heading", { name: "Flexible Integrations" })
+			page.getByRole("heading", { name: "Flexible Integrations" }),
 		).toBeVisible();
 		await expect(
-			page.getByRole("heading", { name: "Incident History" })
+			page.getByRole("heading", { name: "Incident History" }),
 		).toBeVisible();
 	});
 
@@ -44,10 +44,10 @@ test.describe("Features Page", () => {
 
 		// Assert column headers exist
 		await expect(
-			page.getByRole("columnheader", { name: "NearIRM" })
+			page.getByRole("columnheader", { name: "NearIRM" }),
 		).toBeVisible();
 		await expect(
-			page.getByRole("columnheader", { name: "Traditional Tools" })
+			page.getByRole("columnheader", { name: "Traditional Tools" }),
 		).toBeVisible();
 
 		// Assert at least one row data is visible
@@ -58,14 +58,12 @@ test.describe("Features Page", () => {
 		await page.goto("/features");
 
 		// Assert integration names are visible (within the integrations section)
+		await expect(page.getByRole("heading", { name: "Grafana" })).toBeVisible();
 		await expect(
-			page.getByRole("heading", { name: "Grafana" })
+			page.getByRole("heading", { name: "Prometheus" }),
 		).toBeVisible();
 		await expect(
-			page.getByRole("heading", { name: "Prometheus" })
-		).toBeVisible();
-		await expect(
-			page.getByRole("heading", { name: "Custom Webhooks" })
+			page.getByRole("heading", { name: "Custom Webhooks" }),
 		).toBeVisible();
 
 		// Assert "available" badges visible

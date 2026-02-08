@@ -42,6 +42,7 @@ export const env = createEnv({
 		POLAR_WEBHOOK_SECRET: z.string(),
 		POLAR_PRODUCT_ID_MONTHLY: z.string(),
 		POLAR_PRODUCT_ID_YEARLY: z.string(),
+		POLAR_SERVER_URL: z.string().url().optional(), // Override for E2E tests to use mock server
 
 		// Redis (for BullMQ job queue)
 		REDIS_HOST: z.string().default("localhost"),
@@ -109,6 +110,7 @@ export const env = createEnv({
 		POLAR_WEBHOOK_SECRET: process.env.POLAR_WEBHOOK_SECRET,
 		POLAR_PRODUCT_ID_MONTHLY: process.env.POLAR_PRODUCT_ID_MONTHLY,
 		POLAR_PRODUCT_ID_YEARLY: process.env.POLAR_PRODUCT_ID_YEARLY,
+		POLAR_SERVER_URL: process.env.POLAR_SERVER_URL,
 		REDIS_HOST: process.env.REDIS_HOST,
 		REDIS_PORT: process.env.REDIS_PORT,
 		REDIS_PASSWORD: process.env.REDIS_PASSWORD,

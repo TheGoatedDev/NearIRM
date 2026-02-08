@@ -1,4 +1,4 @@
-import { test, expect } from "../../fixtures/base";
+import { expect, test } from "../../fixtures/base";
 
 test.describe("Home Page", () => {
 	test("displays hero heading and value proposition", async ({ page }) => {
@@ -6,12 +6,12 @@ test.describe("Home Page", () => {
 
 		// Assert hero heading is visible
 		await expect(
-			page.getByRole("heading", { name: /on-call shouldn.*complicated/i })
+			page.getByRole("heading", { name: /on-call shouldn.*complicated/i }),
 		).toBeVisible();
 
 		// Assert value proposition text is visible
 		await expect(
-			page.getByText("Simple, reliable alert routing")
+			page.getByText("Simple, reliable alert routing"),
 		).toBeVisible();
 	});
 
@@ -20,12 +20,12 @@ test.describe("Home Page", () => {
 
 		// Assert "Get started free" link is visible
 		await expect(
-			page.getByRole("link", { name: /get started free/i }).first()
+			page.getByRole("link", { name: /get started free/i }).first(),
 		).toBeVisible();
 
 		// Assert "See how it works" link is visible
 		await expect(
-			page.getByRole("link", { name: /see how it works/i })
+			page.getByRole("link", { name: /see how it works/i }),
 		).toBeVisible();
 	});
 

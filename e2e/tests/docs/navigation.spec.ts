@@ -8,16 +8,14 @@
  * - Page tree sidebar with navigation links
  * - MDX content from content/docs/
  */
-import { test, expect } from "../../fixtures/base";
+import { expect, test } from "../../fixtures/base";
 
 test.describe("Documentation Navigation", () => {
 	test("renders docs landing page with content", async ({ page }) => {
 		await page.goto("/docs");
 
 		// Page should load without error and display the docs index heading
-		await expect(
-			page.getByRole("heading", { level: 1 }),
-		).toBeVisible();
+		await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
 	});
 
 	test("renders sidebar with navigation links", async ({ page }) => {
@@ -30,9 +28,11 @@ test.describe("Documentation Navigation", () => {
 
 		// Look for sidebar navigation links (within the sidebar to avoid duplicates in page content)
 		// The content has: getting-started, features, api, migration
-		const gettingStartedLink = sidebar.getByRole("link", {
-			name: /getting started/i,
-		}).first();
+		const gettingStartedLink = sidebar
+			.getByRole("link", {
+				name: /getting started/i,
+			})
+			.first();
 		await expect(gettingStartedLink).toBeVisible();
 	});
 
@@ -47,18 +47,14 @@ test.describe("Documentation Navigation", () => {
 		await expect(page).toHaveURL(/\/docs\/.+/);
 
 		// Target page should render a heading
-		await expect(
-			page.getByRole("heading", { level: 1 }),
-		).toBeVisible();
+		await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
 	});
 
 	test("docs page renders prose content", async ({ page }) => {
 		await page.goto("/docs/getting-started/quick-start");
 
 		// Page should have a heading
-		await expect(
-			page.getByRole("heading", { level: 1 }),
-		).toBeVisible();
+		await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
 
 		// Prose content should be present and not empty
 		const prose = page.locator(".prose").first();

@@ -14,8 +14,8 @@ import { cleanupTestUser, createTestUser } from "../../utils/auth-helpers";
 import { generateAuthTestCredentials } from "../../utils/test-data";
 
 test.describe("Signin Flow", () => {
-	test("displays signin form on auth page", async ({ page }) => {
-		await page.goto("/auth");
+	test("displays signin form on login page", async ({ page }) => {
+		await page.goto("/login");
 
 		// Verify signin form elements are visible (default mode)
 		await expect(page.locator(authSelectors.emailInput)).toBeVisible();
@@ -44,7 +44,7 @@ test.describe("Signin Flow", () => {
 			true,
 		);
 
-		await page.goto("/auth");
+		await page.goto("/login");
 
 		// Fill signin form
 		await page.fill(authSelectors.emailInput, credentials.email);
@@ -53,9 +53,9 @@ test.describe("Signin Flow", () => {
 		// Submit form
 		await page.click(authSelectors.submitButton);
 
-		// Should redirect to home/dashboard
-		await page.waitForURL("/", { timeout: 10000 });
-		await expect(page).toHaveURL("/");
+		// Should redirect to dashboard
+		await page.waitForURL("**/dashboard**", { timeout: 10000 });
+		await expect(page).toHaveURL(/\/dashboard/);
 
 		// Clean up
 		await cleanupTestUser(credentials.email);
@@ -73,7 +73,7 @@ test.describe("Signin Flow", () => {
 			true,
 		);
 
-		await page.goto("/auth");
+		await page.goto("/login");
 
 		// Fill form with wrong password
 		await page.fill(authSelectors.emailInput, credentials.email);
@@ -101,7 +101,7 @@ test.describe("Signin Flow", () => {
 			false,
 		);
 
-		await page.goto("/auth");
+		await page.goto("/login");
 
 		// Fill signin form
 		await page.fill(authSelectors.emailInput, credentials.email);
@@ -145,7 +145,7 @@ test.describe("Signin Flow", () => {
 	test("forgot password link is visible and navigates correctly", async ({
 		page,
 	}) => {
-		await page.goto("/auth");
+		await page.goto("/login");
 
 		// Verify forgot password link is visible
 		await expect(page.locator(authSelectors.forgotPasswordLink)).toBeVisible();

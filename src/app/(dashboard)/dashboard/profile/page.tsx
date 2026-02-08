@@ -31,8 +31,7 @@ export default function ProfilePage() {
 		});
 	}, [setHeader]);
 
-	const { data: session, isPending: sessionPending } =
-		authClient.useSession();
+	const { data: session, isPending: sessionPending } = authClient.useSession();
 	const { data: activeOrganization } = authClient.useActiveOrganization();
 	const [whatsAppDialogOpen, setWhatsAppDialogOpen] = useState(false);
 
@@ -119,9 +118,7 @@ export default function ProfilePage() {
 				<Card>
 					<CardHeader>
 						<CardTitle>Account</CardTitle>
-						<CardDescription>
-							Your personal information.
-						</CardDescription>
+						<CardDescription>Your personal information.</CardDescription>
 					</CardHeader>
 					<CardContent>
 						<div className="flex items-center gap-4">

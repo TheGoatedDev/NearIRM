@@ -22,7 +22,9 @@ import { member, subscription } from "../db/schema/better-auth";
 // Use placeholder during build when env vars are not available (SKIP_ENV_VALIDATION=1)
 export const polarClient = new Polar({
 	accessToken: env.POLAR_ACCESS_TOKEN ?? "pat_placeholder_for_build",
-	server: process.env.NODE_ENV === "production" ? "production" : "sandbox",
+	...(env.POLAR_SERVER_URL
+		? { serverURL: env.POLAR_SERVER_URL }
+		: { server: process.env.NODE_ENV === "production" ? "production" : "sandbox" }),
 });
 
 export const auth = betterAuth({

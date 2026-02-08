@@ -2,6 +2,7 @@
  * Polar API mock server for E2E tests.
  *
  * Provides HTTP endpoints for Polar billing operations:
+ * - POST /api/v1/customers (customer creation)
  * - POST /api/v1/checkout/custom (checkout session creation)
  * - POST /api/v1/customers/portal/sessions (portal URL generation)
  * - GET /api/v1/subscriptions* (subscription list)
@@ -76,6 +77,36 @@ export function createPolarMockServer(port = 3001): PolarMockServer {
 			if (url === "/health" && method === "GET") {
 				res.writeHead(200);
 				res.end(JSON.stringify({ status: "ok" }));
+				return;
+			}
+
+			// GET /api/v1/customers/?email=... - List/search customers
+			if (url.startsWith("/api/v1/customers/") && method === "GET") {
+				// Return empty list (no existing customers)
+				res.writeHead(200);
+				res.end(
+					JSON.stringify({
+						items: [],
+						pagination: {
+							total_count: 0,
+						},
+					}),
+				);
+				return;
+			}
+
+			// POST /api/v1/customers - Create customer
+			if (url === "/api/v1/customers" && method === "POST") {
+				res.writeHead(200);
+				res.end(
+					JSON.stringify({
+						id: `cus_mock_${Date.now()}`,
+						email: parsedBody?.email || "test@example.com",
+						name: parsedBody?.name || "Test User",
+						created_at: new Date().toISOString(),
+						modified_at: new Date().toISOString(),
+					}),
+				);
 				return;
 			}
 

@@ -61,7 +61,9 @@ export async function replayPolarWebhook(
 	webhookSecret?: string,
 ): Promise<Response> {
 	const secret =
-		webhookSecret ?? process.env.POLAR_WEBHOOK_SECRET ?? "whsec_test_placeholder";
+		webhookSecret ??
+		process.env.POLAR_WEBHOOK_SECRET ??
+		"whsec_test_placeholder";
 
 	const msgId = `msg_${Date.now()}`;
 	const timestamp = Math.floor(Date.now() / 1000).toString();

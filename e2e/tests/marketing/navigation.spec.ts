@@ -1,4 +1,4 @@
-import { test, expect } from "../../fixtures/unauthenticated";
+import { expect, test } from "../../fixtures/unauthenticated";
 
 test.describe("Marketing Navigation", () => {
 	test("header displays navigation links", async ({ page }) => {
@@ -28,7 +28,7 @@ test.describe("Marketing Navigation", () => {
 		await expect(
 			page.getByRole("heading", {
 				name: /everything you need for reliable on-call/i,
-			})
+			}),
 		).toBeVisible();
 	});
 
@@ -46,7 +46,7 @@ test.describe("Marketing Navigation", () => {
 
 		// Assert pricing page loaded
 		await expect(
-			page.getByRole("heading", { name: /simple, transparent pricing/i })
+			page.getByRole("heading", { name: /simple, transparent pricing/i }),
 		).toBeVisible();
 	});
 
@@ -54,14 +54,17 @@ test.describe("Marketing Navigation", () => {
 		await page.goto("/features");
 
 		// Click logo link
-		await page.getByRole("link", { name: "NearIRM", exact: true }).first().click();
+		await page
+			.getByRole("link", { name: "NearIRM", exact: true })
+			.first()
+			.click();
 
 		// Assert URL is home page
 		await expect(page).toHaveURL("/");
 
 		// Assert home page loaded
 		await expect(
-			page.getByRole("heading", { name: /on-call shouldn.*complicated/i })
+			page.getByRole("heading", { name: /on-call shouldn.*complicated/i }),
 		).toBeVisible();
 	});
 

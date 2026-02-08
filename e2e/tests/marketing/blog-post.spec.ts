@@ -6,7 +6,7 @@
  *
  * Tests both direct navigation and navigation from the blog index.
  */
-import { test, expect } from "../../fixtures/base";
+import { expect, test } from "../../fixtures/base";
 
 test.describe("Blog Post Page", () => {
 	test("renders blog post with title and content", async ({ page }) => {

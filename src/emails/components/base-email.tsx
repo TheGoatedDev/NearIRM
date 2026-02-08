@@ -1,6 +1,7 @@
 import {
 	Body,
 	Container,
+	Font,
 	Head,
 	Heading,
 	Hr,
@@ -8,7 +9,6 @@ import {
 	Preview,
 	Section,
 	Text,
-	Font,
 } from "@react-email/components";
 import type { ReactNode } from "react";
 

@@ -2,10 +2,9 @@ import "@/styles/globals.css";
 
 import type { Metadata } from "next";
 import { JetBrains_Mono } from "next/font/google";
-
+import { HydrationMarker } from "@/components/hydration-marker";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { HydrationMarker } from "@/components/hydration-marker";
 import { env } from "@/env";
 import { TRPCReactProvider } from "@/trpc/react";
 import { SerwistProvider } from "./serwist";

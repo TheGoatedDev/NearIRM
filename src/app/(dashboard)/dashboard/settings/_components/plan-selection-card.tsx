@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
 import { format } from "date-fns";
+import { useState } from "react";
 import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
@@ -22,7 +22,13 @@ import { PlanChangeDialog } from "./plan-change-dialog";
 
 interface PlanSelectionCardProps {
 	organizationId: string;
-	currentStatus: "trialing" | "active" | "canceled" | "past_due" | "expired" | null;
+	currentStatus:
+		| "trialing"
+		| "active"
+		| "canceled"
+		| "past_due"
+		| "expired"
+		| null;
 	currentInterval?: "monthly" | "yearly" | null;
 	periodEnd?: string | Date | null;
 	onSubscriptionChanged?: () => void;
@@ -41,7 +47,9 @@ export function PlanSelectionCard({
 	const [loading, setLoading] = useState(false);
 	const [showChangeDialog, setShowChangeDialog] = useState(false);
 	const [showCancelDialog, setShowCancelDialog] = useState(false);
-	const [pendingInterval, setPendingInterval] = useState<"monthly" | "yearly">("monthly");
+	const [pendingInterval, setPendingInterval] = useState<"monthly" | "yearly">(
+		"monthly",
+	);
 
 	const isActive = currentStatus === "active";
 	const isCanceled = currentStatus === "canceled";
@@ -114,9 +122,7 @@ export function PlanSelectionCard({
 						<CardTitle>{BILLING_CONFIG.planName}</CardTitle>
 						<CardDescription>Full access to all features</CardDescription>
 					</div>
-					{isActive && (
-						<Badge variant="default">Current Plan</Badge>
-					)}
+					{isActive && <Badge variant="default">Current Plan</Badge>}
 				</div>
 			</CardHeader>
 			<CardContent className="space-y-6">
@@ -124,7 +130,7 @@ export function PlanSelectionCard({
 				<div className="text-center">
 					<div className="transition-all duration-300">
 						<span className="font-bold text-4xl">${displayPrice}</span>
-						<span className="text-xl text-muted-foreground">
+						<span className="text-muted-foreground text-xl">
 							/{billingPeriod}
 						</span>
 					</div>
@@ -141,9 +147,13 @@ export function PlanSelectionCard({
 						<div className="space-y-3">
 							{/* Change Interval Button */}
 							<Button
-								variant="outline"
 								className="w-full"
-								onClick={() => handlePlanChange(currentInterval === "monthly" ? "yearly" : "monthly")}
+								onClick={() =>
+									handlePlanChange(
+										currentInterval === "monthly" ? "yearly" : "monthly",
+									)
+								}
+								variant="outline"
 							>
 								{currentInterval === "monthly"
 									? `Switch to Yearly (save ${PRICING.savings}%)`
@@ -177,19 +187,34 @@ export function PlanSelectionCard({
 					<>
 						<div className="rounded-md border border-amber-200 bg-amber-50 p-3 dark:border-amber-900 dark:bg-amber-950">
 							<p className="text-amber-900 text-sm dark:text-amber-100">
-								Subscription ending on {format(new Date(periodEnd), "MMMM d, yyyy")}
+								Subscription ending on{" "}
+								{format(new Date(periodEnd), "MMMM d, yyyy")}
 							</p>
 						</div>
 						<div className="flex items-center justify-center gap-4">
-							<span className={interval === "monthly" ? "font-semibold" : "text-muted-foreground"}>
+							<span
+								className={
+									interval === "monthly"
+										? "font-semibold"
+										: "text-muted-foreground"
+								}
+							>
 								Monthly
 							</span>
 							<Switch
 								aria-label="Toggle billing period"
 								checked={interval === "yearly"}
-								onCheckedChange={(checked) => setInterval(checked ? "yearly" : "monthly")}
+								onCheckedChange={(checked) =>
+									setInterval(checked ? "yearly" : "monthly")
+								}
 							/>
-							<span className={interval === "yearly" ? "font-semibold" : "text-muted-foreground"}>
+							<span
+								className={
+									interval === "yearly"
+										? "font-semibold"
+										: "text-muted-foreground"
+								}
+							>
 								Yearly
 							</span>
 							{interval === "yearly" && (
@@ -213,15 +238,29 @@ export function PlanSelectionCard({
 					<>
 						{/* Interval Toggle */}
 						<div className="flex items-center justify-center gap-4">
-							<span className={interval === "monthly" ? "font-semibold" : "text-muted-foreground"}>
+							<span
+								className={
+									interval === "monthly"
+										? "font-semibold"
+										: "text-muted-foreground"
+								}
+							>
 								Monthly
 							</span>
 							<Switch
 								aria-label="Toggle billing period"
 								checked={interval === "yearly"}
-								onCheckedChange={(checked) => setInterval(checked ? "yearly" : "monthly")}
+								onCheckedChange={(checked) =>
+									setInterval(checked ? "yearly" : "monthly")
+								}
 							/>
-							<span className={interval === "yearly" ? "font-semibold" : "text-muted-foreground"}>
+							<span
+								className={
+									interval === "yearly"
+										? "font-semibold"
+										: "text-muted-foreground"
+								}
+							>
 								Yearly
 							</span>
 							{interval === "yearly" && (
@@ -255,22 +294,22 @@ export function PlanSelectionCard({
 			{/* Plan Change Dialog */}
 			{currentInterval && (
 				<PlanChangeDialog
-					open={showChangeDialog}
-					onOpenChange={setShowChangeDialog}
 					currentInterval={currentInterval}
 					newInterval={pendingInterval}
-					organizationId={organizationId}
+					onOpenChange={setShowChangeDialog}
 					onSuccess={handleDialogSuccess}
+					open={showChangeDialog}
+					organizationId={organizationId}
 				/>
 			)}
 
 			{/* Cancel Subscription Dialog */}
 			<CancelSubscriptionDialog
-				open={showCancelDialog}
 				onOpenChange={setShowCancelDialog}
+				onSuccess={handleDialogSuccess}
+				open={showCancelDialog}
 				organizationId={organizationId}
 				periodEnd={periodEnd ?? null}
-				onSuccess={handleDialogSuccess}
 			/>
 		</Card>
 	);

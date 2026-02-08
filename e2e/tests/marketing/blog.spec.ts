@@ -7,7 +7,7 @@
  * BlogGrid component uses React useState for filtering, so Playwright's
  * auto-waiting assertions handle re-render timing automatically.
  */
-import { test, expect } from "../../fixtures/base";
+import { expect, test } from "../../fixtures/base";
 
 test.describe("Blog Index", () => {
 	test("displays blog heading and description", async ({ page }) => {

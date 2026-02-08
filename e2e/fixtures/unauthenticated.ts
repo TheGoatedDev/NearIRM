@@ -27,7 +27,7 @@ export { expect };
 
 /**
  * Selectors for common auth form elements.
- * These match the auth-form.tsx component structure.
+ * These match the login-form.tsx and signup-form.tsx component structure.
  */
 export const authSelectors = {
 	// Form fields
@@ -38,8 +38,8 @@ export const authSelectors = {
 
 	// Buttons
 	submitButton: 'button[type="submit"]',
-	signUpLink: 'button:has-text("Sign up")',
-	signInLink: 'button:has-text("Sign in")',
+	signUpLink: 'a[href="/signup"]',
+	signInLink: 'a[href="/login"]',
 	magicLinkButton: 'button:has-text("Use magic link instead")',
 	passwordButton: 'button:has-text("Use password instead")',
 	forgotPasswordLink: 'a[href="/auth/forgot-password"]',

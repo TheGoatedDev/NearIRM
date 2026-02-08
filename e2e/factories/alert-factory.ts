@@ -1,5 +1,5 @@
 import { createId } from "@paralleldrive/cuid2";
-import { alerts, alertAuditLog } from "../../src/server/db/schema/alerts";
+import { alertAuditLog, alerts } from "../../src/server/db/schema/alerts";
 import { integrations } from "../../src/server/db/schema/integrations";
 import { getTestDb } from "../utils/db-helpers";
 
@@ -30,7 +30,10 @@ export function generateAlertData(
 		alertname: overrides?.alertname ?? `Test Alert ${createId().slice(0, 6)}`,
 		severity: overrides?.severity ?? "high",
 		state: overrides?.state ?? "firing",
-		labels: overrides?.labels ?? { service: "test-service", environment: "test" },
+		labels: overrides?.labels ?? {
+			service: "test-service",
+			environment: "test",
+		},
 		source: overrides?.source ?? "generic",
 		firstSeenAt: overrides?.firstSeenAt ?? new Date(),
 		lastSeenAt: overrides?.lastSeenAt ?? new Date(),

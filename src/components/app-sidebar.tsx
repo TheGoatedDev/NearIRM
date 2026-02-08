@@ -89,13 +89,13 @@ export function AppSidebar({ user, onSignOut }: AppSidebarProps) {
 				<SidebarMenu>
 					<SidebarMenuItem>
 						<SidebarMenuButton asChild size="lg" tooltip="IRM Alerts">
-							<Link href="/dashboard" className="pl-2 gap-3">
+							<Link className="gap-3 pl-2" href="/dashboard">
 								<div className="flex aspect-square size-6 items-center justify-center">
 									<Image
-										src="/nearlunar.svg"
 										alt="NearLunar"
-										width={24}
 										height={24}
+										src="/nearlunar.svg"
+										width={24}
 									/>
 								</div>
 								<div className="flex flex-col gap-0.5 leading-none">

@@ -72,7 +72,9 @@ export default function SettingsPage() {
 
 	// Use the appropriate billing status based on role
 	const billingStatus = isOwner ? ownerBillingStatus : memberBillingStatus;
-	const billingStatusLoading = isOwner ? ownerBillingLoading : memberBillingLoading;
+	const billingStatusLoading = isOwner
+		? ownerBillingLoading
+		: memberBillingLoading;
 
 	// Fetch usage stats
 	const { data: orgMembers } = api.teams.listOrgMembers.useQuery(
@@ -169,10 +171,14 @@ export default function SettingsPage() {
 			{isOwner && !billingStatusLoading && ownerBillingStatus && (
 				<SubscriptionStatusBanner
 					currentPeriodEnd={ownerBillingStatus.subscription?.periodEnd ?? null}
-					status={(ownerBillingStatus.subscription?.status as "trialing" | "active" | "canceled" | "past_due") ?? null}
-					trialEndsAt={
-						ownerBillingStatus?.subscription?.trialEnd ?? null
+					status={
+						(ownerBillingStatus.subscription?.status as
+							| "trialing"
+							| "active"
+							| "canceled"
+							| "past_due") ?? null
 					}
+					trialEndsAt={ownerBillingStatus?.subscription?.trialEnd ?? null}
 				/>
 			)}
 			{isOwner && billingStatusLoading && <Skeleton className="h-16" />}
@@ -196,7 +202,8 @@ export default function SettingsPage() {
 												: "Inactive"}
 								</p>
 							</div>
-							{(memberBillingStatus.isTrialing || memberBillingStatus.requiresUpgrade) && (
+							{(memberBillingStatus.isTrialing ||
+								memberBillingStatus.requiresUpgrade) && (
 								<p className="text-muted-foreground text-sm">
 									Ask your organisation admin to subscribe
 								</p>
@@ -276,7 +283,15 @@ export default function SettingsPage() {
 							? "yearly"
 							: "monthly"
 					}
-					currentStatus={ownerBillingStatus.subscription?.status as "trialing" | "active" | "canceled" | "past_due" | "expired" | null}
+					currentStatus={
+						ownerBillingStatus.subscription?.status as
+							| "trialing"
+							| "active"
+							| "canceled"
+							| "past_due"
+							| "expired"
+							| null
+					}
 					organizationId={org?.id ?? ""}
 				/>
 			)}
@@ -387,9 +402,7 @@ export default function SettingsPage() {
 						<div className="flex items-start gap-3 rounded-lg border border-border p-4">
 							<Users className="mt-0.5 size-5 text-muted-foreground" />
 							<div>
-								<p className="font-bold text-2xl">
-									{orgMembers?.length ?? 0}
-								</p>
+								<p className="font-bold text-2xl">{orgMembers?.length ?? 0}</p>
 								<p className="text-muted-foreground text-sm">Team Members</p>
 							</div>
 						</div>

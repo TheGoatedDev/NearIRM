@@ -19,7 +19,7 @@ import { generateAuthTestCredentials } from "../../utils/test-data";
 
 test.describe("Magic Link Flow", () => {
 	test("can switch to magic link mode", async ({ page }) => {
-		await page.goto("/auth");
+		await page.goto("/login");
 
 		// Click to switch to magic link mode
 		await page.click(authSelectors.magicLinkButton);
@@ -50,7 +50,7 @@ test.describe("Magic Link Flow", () => {
 			true,
 		);
 
-		await page.goto("/auth");
+		await page.goto("/login");
 		await page.click(authSelectors.magicLinkButton);
 
 		// Fill email
@@ -101,16 +101,16 @@ test.describe("Magic Link Flow", () => {
 		);
 		await page.goto(magicUrl);
 
-		// Should authenticate and redirect to home
-		await page.waitForURL("/", { timeout: 10000 });
-		await expect(page).toHaveURL("/");
+		// Should authenticate and redirect to dashboard
+		await page.waitForURL("**/dashboard**", { timeout: 10000 });
+		await expect(page).toHaveURL(/\/dashboard/);
 
 		// Clean up
 		await cleanupTestUser(credentials.email);
 	});
 
 	test("can switch back to password mode", async ({ page }) => {
-		await page.goto("/auth");
+		await page.goto("/login");
 
 		// Switch to magic link mode
 		await page.click(authSelectors.magicLinkButton);

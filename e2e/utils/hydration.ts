@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test';
+import type { Page } from "@playwright/test";
 
 /**
  * Wait for React hydration to complete on the current page.
@@ -7,11 +7,11 @@ import type { Page } from '@playwright/test';
  * that sets `window.__HYDRATED__ = true` inside a useEffect. This function
  * waits for that flag to appear.
  */
-export async function waitForHydration(page: Page, timeout = 10_000): Promise<void> {
-	await page.waitForFunction(
-		() => window.__HYDRATED__ === true,
-		{ timeout },
-	);
+export async function waitForHydration(
+	page: Page,
+	timeout = 10_000,
+): Promise<void> {
+	await page.waitForFunction(() => window.__HYDRATED__ === true, { timeout });
 }
 
 /**
@@ -21,7 +21,10 @@ export async function waitForHydration(page: Page, timeout = 10_000): Promise<vo
 export async function gotoAndWaitForHydration(
 	page: Page,
 	url: string,
-	options?: { timeout?: number; waitUntil?: 'load' | 'domcontentloaded' | 'networkidle' | 'commit' },
+	options?: {
+		timeout?: number;
+		waitUntil?: "load" | "domcontentloaded" | "networkidle" | "commit";
+	},
 ): Promise<void> {
 	await page.goto(url, options);
 	await waitForHydration(page);

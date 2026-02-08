@@ -1,4 +1,4 @@
-import { test, expect } from "../../fixtures/base";
+import { expect, test } from "../../fixtures/base";
 
 test.describe("Contact Page", () => {
 	test("displays contact heading and description", async ({ page }) => {
@@ -6,12 +6,12 @@ test.describe("Contact Page", () => {
 
 		// Assert hero heading is visible
 		await expect(
-			page.getByRole("heading", { name: /get in touch/i })
+			page.getByRole("heading", { name: /get in touch/i }),
 		).toBeVisible();
 
 		// Assert description text is visible
 		await expect(
-			page.getByText(/have a question.*send us a message/i)
+			page.getByText(/have a question.*send us a message/i),
 		).toBeVisible();
 	});
 
@@ -25,7 +25,7 @@ test.describe("Contact Page", () => {
 
 		// Assert submit button is visible
 		await expect(
-			page.getByRole("button", { name: /send message/i })
+			page.getByRole("button", { name: /send message/i }),
 		).toBeVisible();
 	});
 
@@ -39,7 +39,7 @@ test.describe("Contact Page", () => {
 		// The form uses HTML required attributes, so native validation applies
 		const form = page.locator("form");
 		const isValid = await form.evaluate((f: HTMLFormElement) =>
-			f.checkValidity()
+			f.checkValidity(),
 		);
 
 		expect(isValid).toBe(false);
@@ -50,7 +50,7 @@ test.describe("Contact Page", () => {
 
 		// Assert mailto link is visible
 		await expect(
-			page.getByRole("link", { name: /irm@nearlunar\.com/i })
+			page.getByRole("link", { name: /irm@nearlunar\.com/i }),
 		).toBeVisible();
 	});
 });

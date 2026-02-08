@@ -3,9 +3,9 @@ import { TRPCError } from "@trpc/server";
 import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 import {
-	isChannelDisabled,
 	getEnabledEscalationChannels,
 	getEnabledTargetChannels,
+	isChannelDisabled,
 } from "@/lib/notifications";
 import { resolveNotificationChannel } from "@/lib/preferences";
 import { isWhatsAppConfigured, sendVerificationMessage } from "@/lib/whatsapp";
