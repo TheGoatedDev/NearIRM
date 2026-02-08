@@ -12,10 +12,10 @@ See: .planning/PROJECT.md (updated 2026-02-08)
 Phase: 18 of 24 (Test Infrastructure Foundation)
 Plan: 03 of 04
 Status: In progress
-Last activity: 2026-02-08 — Completed 18-03-PLAN.md (Hydration-Aware Testing Strategy)
+Last activity: 2026-02-08 — Completed 18-02-PLAN.md (FK-Aware Database Cleanup)
 
 Progress: [################░░░░] 71% (17/24 phases complete — v1.0-v1.2 shipped)
-Phase 18 progress: [██░░] 50% (2/4 plans complete)
+Phase 18 progress: [███░] 75% (3/4 plans complete)
 
 ## Previous Milestone Performance
 
@@ -56,6 +56,10 @@ Recent decisions affecting current work:
 - v1.3: No MSW — Playwright native interception is simpler for E2E
 - **18-01:** Playwright webServer replaces manual spawn() - more robust, prevents zombie processes
 - **18-01:** reuseExistingServer=!CI allows local dev to skip rebuilds while CI stays reproducible
+- **18-02:** Cleanup deletes by test email pattern (like '%@e2e-test.local') for simple identification
+- **18-02:** Auto-fixture with { auto: true } guarantees cleanup runs after every test automatically
+- **18-02:** Five-tier FK-aware deletion order (leaves first, roots last) prevents constraint violations
+- **18-02:** Cleanup errors logged but don't fail tests (best-effort, next test gets fresh attempt)
 - **18-03:** HydrationMarker placed outside provider tree in root layout - no context dependencies needed
 - **18-03:** 10-second default timeout for waitForHydration() - sufficient for production builds while catching failures
 - **18-03:** Global Window.__HYDRATED__ type declared in hydration-marker.tsx for co-location with implementation
@@ -67,13 +71,13 @@ None yet.
 ### Blockers/Concerns
 
 - drizzle-seed maturity unknown with MySQL and complex schemas (fall back to manual factories if needed)
-- BetterAuth cleanup completeness needs auditing against actual schema (15+ tables per user)
+- ~~BetterAuth cleanup completeness needs auditing against actual schema (15+ tables per user)~~ RESOLVED: 18-02 implemented comprehensive cleanup covering all 28 tables
 - Polar webhook signature format needs investigation for mock server fidelity
 - Production build time impact on local dev cycle (may need build caching)
 
 ## Session Continuity
 
 Last session: 2026-02-08
-Stopped at: Completed Phase 18 Plan 03 (Hydration-Aware Testing Strategy)
-Resume file: .planning/phases/18-test-infrastructure-foundation/18-03-SUMMARY.md
-Next: Continue Phase 18 with remaining plans (2/4 complete)
+Stopped at: Completed Phase 18 Plan 02 (FK-Aware Database Cleanup)
+Resume file: .planning/phases/18-test-infrastructure-foundation/18-02-SUMMARY.md
+Next: Continue Phase 18 with remaining plan 04 (3/4 complete)
