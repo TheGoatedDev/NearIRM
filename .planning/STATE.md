@@ -10,11 +10,11 @@ See: .planning/PROJECT.md (updated 2026-02-08)
 ## Current Position
 
 Phase: 20 of 24 (External Service Mocking)
-Plan: 01/02 complete
-Status: In progress
-Last activity: 2026-02-08 — Completed 20-01-PLAN.md (mock server infrastructure)
+Plan: 02/02 complete
+Status: Phase complete
+Last activity: 2026-02-08 — Completed 20-02-PLAN.md (test utility modules)
 
-Progress: [###################░] 79% (19/24 phases complete, 20-01 just finished)
+Progress: [####################] 83% (20/24 phases complete)
 
 ## Previous Milestone Performance
 
@@ -74,6 +74,10 @@ Recent decisions affecting current work:
 - **20-01:** Node.js http.createServer() for mock servers (zero dependencies, simpler than Express)
 - **20-01:** globalThis state sharing enables setup/teardown communication (same process, separate from workers)
 - **20-01:** Mock server ports 3001 (Polar) and 3002 (WAHA) avoid conflicts with Next.js on 3000
+- **20-02:** Svix signature format (webhook-id, webhook-timestamp, webhook-signature headers) matches Polar's webhook provider
+- **20-02:** Date.now() timing for database polling provides accuracy over attempt counting
+- **20-02:** Alert schema uses 'state' column (not 'status') with values: firing, acknowledged, resolved
+- **20-02:** Route helpers return tRPC batched format [{ result: { data } }] for realistic mocking
 
 ### Pending Todos
 
@@ -83,12 +87,12 @@ None yet.
 
 - drizzle-seed maturity unknown with MySQL and complex schemas (fall back to manual factories if needed)
 - ~~BetterAuth cleanup completeness needs auditing against actual schema (15+ tables per user)~~ RESOLVED: 18-02 implemented comprehensive cleanup covering all 28 tables
-- Polar webhook signature format needs investigation for mock server fidelity
+- ~~Polar webhook signature format needs investigation for mock server fidelity~~ RESOLVED: 20-02 implemented Svix-compatible HMAC signatures matching production verification
 - ~~Production build time impact on local dev cycle (may need build caching)~~ RESOLVED: 18-04 added Next.js build cache to CI workflow
 
 ## Session Continuity
 
 Last session: 2026-02-08
-Stopped at: Phase 20 plan 01 complete. Mock servers running in test lifecycle.
-Resume file: .planning/phases/20-external-service-mocking/20-01-SUMMARY.md
-Next: Execute 20-02-PLAN.md (request verification utilities)
+Stopped at: Phase 20 complete. All test utility modules in place.
+Resume file: .planning/phases/20-external-service-mocking/20-02-SUMMARY.md
+Next: Plan Phase 21 or continue with next phase execution
