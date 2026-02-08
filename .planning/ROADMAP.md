@@ -430,7 +430,7 @@ Plans:
 - [ ] 18-01-PLAN.md — Playwright upgrade, webServer production builds, process cleanup
 - [ ] 18-02-PLAN.md — FK-aware database cleanup utility and base fixture
 - [ ] 18-03-PLAN.md — Hydration-aware test helpers and HydrationMarker component
-- [ ] 18-04-PLAN.md — GitHub Actions CI with Redis, Testcontainers install
+- [ ] 18-04-PLAN.md — GitHub Actions CI with Redis service container, env config
 
 ### Phase 19: Test Data & Fixtures
 **Goal**: Reusable Playwright fixtures provide authenticated user and org-scoped contexts so tests can focus on behavior, not setup boilerplate
