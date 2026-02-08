@@ -27,6 +27,16 @@ jobs:
           --health-timeout=5s
           --health-retries=5
 
+      redis:
+        image: redis:7
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
       mailhog:
         image: mailhog/mailhog:latest
         ports:
@@ -43,13 +53,18 @@ jobs:
       SMTP_PASS: test
       SMTP_FROM: test@e2e-test.local
       SMTP_SECURE: "false"
-      WEB_PUSH_PUBLIC_KEY: ${{ secrets.WEB_PUSH_PUBLIC_KEY }}
-      WEB_PUSH_PRIVATE_KEY: ${{ secrets.WEB_PUSH_PRIVATE_KEY }}
+      WEB_PUSH_PUBLIC_KEY: BEl62iUYgUivxIkv69yViEuiBIa-Ib9-SkvMeAtA3LFgDzkrxZJjSgSnfckjBJuBkr3qBUYIHBQFLXYp5Nksh8U
+      WEB_PUSH_PRIVATE_KEY: UUxI4O8-FbRouAf7-1Qq3sbBFJ1fALv4U6CzTU5TXwY
       WEB_PUSH_SUBJECT: mailto:test@e2e-test.local
-      NEXT_PUBLIC_WEB_PUSH_PUBLIC_KEY: ${{ secrets.WEB_PUSH_PUBLIC_KEY }}
-      STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
-      STRIPE_WEBHOOK_SECRET: whsec_placeholder
-      NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: ${{ secrets.STRIPE_PUBLISHABLE_KEY }}
+      NEXT_PUBLIC_WEB_PUSH_PUBLIC_KEY: BEl62iUYgUivxIkv69yViEuiBIa-Ib9-SkvMeAtA3LFgDzkrxZJjSgSnfckjBJuBkr3qBUYIHBQFLXYp5Nksh8U
+      POLAR_ACCESS_TOKEN: pat_test_placeholder
+      POLAR_WEBHOOK_SECRET: whsec_test_placeholder
+      POLAR_PRODUCT_ID_MONTHLY: prod_test_monthly_placeholder
+      POLAR_PRODUCT_ID_YEARLY: prod_test_yearly_placeholder
+      REDIS_HOST: localhost
+      REDIS_PORT: "6379"
+      BYPASS_SUBSCRIPTION_CHECK: "true"
+      NEXT_PUBLIC_APP_URL: http://localhost:3000
 
     steps:
       - name: Checkout code
@@ -70,7 +85,15 @@ jobs:
       - name: Install Playwright Browsers
         run: pnpm exec playwright install --with-deps chromium
 
-      # Global setup handles: Dev Server → Migrations → Auth
+      - name: Cache Next.js build
+        uses: actions/cache@v4
+        with:
+          path: .next/cache
+          key: nextjs-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-${{ hashFiles('src/**') }}
+          restore-keys: |
+            nextjs-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-
+            nextjs-${{ runner.os }}-
+
       - name: Run Playwright tests
         run: pnpm test:e2e
 
