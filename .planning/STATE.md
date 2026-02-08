@@ -10,9 +10,9 @@ See: .planning/PROJECT.md (updated 2026-02-08)
 ## Current Position
 
 Phase: 21 of 24 (Auth & Marketing Tests)
-Plan: 1 of 3
+Plan: 2 of 3
 Status: In progress
-Last activity: 2026-02-08 — Completed 21-01-PLAN.md (Protected Routes & Session Persistence)
+Last activity: 2026-02-08 — Completed 21-02-PLAN.md (Marketing Pages E2E Tests)
 
 Progress: [####################░░░░] 83% (20/24 phases complete)
 
@@ -78,6 +78,9 @@ Recent decisions affecting current work:
 - **20-02:** Date.now() timing for database polling provides accuracy over attempt counting
 - **20-02:** Alert schema uses 'state' column (not 'status') with values: firing, acknowledged, resolved
 - **20-02:** Route helpers return tRPC batched format [{ result: { data } }] for realistic mocking
+- **21-02:** Role-based locators (getByRole) prevent strict mode violations from text matches appearing in multiple elements
+- **21-02:** Unauthenticated fixture for navigation tests ensures consistent session state for auth button assertions
+- **21-02:** Contact form validation uses native HTML checkValidity() - no server-side submission testing needed
 
 ### Pending Todos
 
@@ -93,6 +96,6 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-02-08
-Stopped at: Completed 21-01-PLAN.md (Protected Routes & Session Persistence)
-Resume file: .planning/phases/21-auth-marketing-tests/21-01-SUMMARY.md
-Next: Continue Phase 21 — Execute 21-02-PLAN.md
+Stopped at: Completed 21-02-PLAN.md (Marketing Pages E2E Tests)
+Resume file: .planning/phases/21-auth-marketing-tests/21-02-SUMMARY.md
+Next: Continue Phase 21 — Execute 21-03-PLAN.md (Authentication Flow E2E Tests)
