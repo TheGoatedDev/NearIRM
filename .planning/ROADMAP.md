@@ -2,13 +2,14 @@
 
 ## Overview
 
-This roadmap delivers a complete incident response management system from infrastructure foundation through alert ingestion, policy-based routing, schedule management, and lifecycle tracking. The journey progresses from setting up the queueing infrastructure and team structure, through reliable webhook ingestion and policy-based routing, to complete escalation and acknowledgment flows that close the alerting loop. v1.1 extends this foundation with complete frontend UI integration, exposing all backend functionality through user-facing pages for configuration, monitoring, and incident response. v1.2 creates the public face of NearIRM with a marketing website, documentation, and blog that position the product as the simpler PagerDuty alternative.
+This roadmap delivers a complete incident response management system from infrastructure foundation through alert ingestion, policy-based routing, schedule management, and lifecycle tracking. The journey progresses from setting up the queueing infrastructure and team structure, through reliable webhook ingestion and policy-based routing, to complete escalation and acknowledgment flows that close the alerting loop. v1.1 extends this foundation with complete frontend UI integration, exposing all backend functionality through user-facing pages for configuration, monitoring, and incident response. v1.2 creates the public face of NearIRM with a marketing website, documentation, and blog that position the product as the simpler PagerDuty alternative. v1.3 adds a comprehensive end-to-end test suite covering every user flow, from authentication through billing, with production-build testing, CI pipeline, and cross-tenant security validation.
 
 ## Milestones
 
 - v1.0 MVP Backend - Phases 1-5 (shipped 2026-01-29)
 - v1.1 Frontend UI - Phases 6-9 (shipped 2026-01-31)
-- v1.2 Marketing Site & Public Presence - Phases 10-17 (in progress)
+- v1.2 Marketing Site & Public Presence - Phases 10-17 (shipped 2026-02-07)
+- v1.3 End-to-End Test Suite - Phases 18-24 (in progress)
 
 ## Phases
 
@@ -238,7 +239,8 @@ Plans:
 
 </details>
 
-### v1.2 Marketing Site & Public Presence (In Progress)
+<details>
+<summary>v1.2 Marketing Site & Public Presence (Phases 10-17) - SHIPPED 2026-02-07</summary>
 
 **Milestone Goal:** Create a full marketing website to attract and convert users, with SEO optimization, documentation, and a clear value proposition as the simpler PagerDuty alternative.
 
@@ -250,8 +252,6 @@ Plans:
 - [x] **Phase 15: Blog** - MDX blog with categories, RSS, and author attribution
 - [x] **Phase 16: Polar Payment Integration** - Replace Stripe with Polar.sh for BetterAuth compatibility
 - [x] **Phase 17: Organisation Billing & Plan Management** - Billing per organisation with plan selection and switching
-
-## Phase Details
 
 ### Phase 10: Route Structure Foundation
 **Goal**: Marketing pages live at root (`/`), dashboard moves to `/dashboard`, parallel route groups enable distinct layouts
@@ -398,12 +398,112 @@ Plans:
 - [x] 17-02-PLAN.md — Global subscription banner, plan selection UI, role-aware org settings
 - [x] 17-03-PLAN.md — Plan change and cancellation confirmation dialogs
 
+</details>
+
+### v1.3 End-to-End Test Suite (In Progress)
+
+**Milestone Goal:** Comprehensive E2E test suite covering every user flow -- authentication, marketing pages, dashboard CRUD, billing, and webhook ingestion -- running against production builds in CI with reliable fixtures, external service mocking, and cross-tenant security validation.
+
+- [ ] **Phase 18: Test Infrastructure Foundation** - Production build testing, DB cleanup, hydration helpers, CI pipeline
+- [ ] **Phase 19: Test Data & Fixtures** - Authenticated user and org-scoped Playwright fixtures
+- [ ] **Phase 20: External Service Mocking** - HTTP mock servers for Polar/WAHA, BullMQ job verification
+- [ ] **Phase 21: Auth & Marketing Tests** - All auth flows and marketing page smoke tests
+- [ ] **Phase 22: Dashboard CRUD Tests** - Every dashboard CRUD operation with page object models
+- [ ] **Phase 23: Billing Flow Tests** - Complete billing lifecycle with mocked Polar
+- [ ] **Phase 24: Integration & Advanced Tests** - Webhook ingestion, cross-tenant security, escalation timing
+
+## Phase Details
+
+### Phase 18: Test Infrastructure Foundation
+**Goal**: E2E tests run against production builds with reliable database cleanup, hydration-aware helpers, and a green CI pipeline
+**Depends on**: Phase 17 (all application features complete)
+**Requirements**: INFRA-01, INFRA-02, INFRA-03, INFRA-04, INFRA-05, INFRA-06, INFRA-07
+**Success Criteria** (what must be TRUE):
+  1. Running `pnpm test:e2e` executes tests against a production build (`next build` + `next start`), not the dev server
+  2. After a test completes, all test-created data is removed from the database including BetterAuth sessions, accounts, org memberships, and all domain tables (verified by row count query)
+  3. Tests that click buttons on Server Components do not suffer "click had no effect" failures due to hydration timing (hydration-aware wait strategy in place)
+  4. GitHub Actions CI workflow runs the full E2E suite with MySQL and Redis service containers and reports pass/fail status on PRs
+  5. Global teardown terminates all child processes (Next.js server, mock servers) within 10 seconds with no zombie processes remaining
+**Plans**: TBD
+
+### Phase 19: Test Data & Fixtures
+**Goal**: Reusable Playwright fixtures provide authenticated user and org-scoped contexts so tests can focus on behavior, not setup boilerplate
+**Depends on**: Phase 18 (infrastructure must be reliable before building fixtures on top)
+**Requirements**: FIX-01, FIX-02, FIX-03, FIX-04, FIX-05
+**Success Criteria** (what must be TRUE):
+  1. A test using the `authenticated` fixture starts with a logged-in user session without any manual login steps in the test body
+  2. A test using the `orgContext` fixture starts with a user who belongs to an organization with at least one team, ready for dashboard operations
+  3. Two tests running in parallel on different workers create data with distinct prefixes and never collide (verified by running suite with `--workers=4`)
+  4. After database seeding in a fixture, navigating to a dashboard page shows the seeded data without stale tRPC cache responses
+**Plans**: TBD
+
+### Phase 20: External Service Mocking
+**Goal**: External services (Polar, WAHA) are mocked via HTTP servers so tests never hit real APIs, and BullMQ job results are verifiable through database polling
+**Depends on**: Phase 18 (CI must be running before adding mock server lifecycle)
+**Requirements**: MOCK-01, MOCK-02, MOCK-03, MOCK-04, MOCK-05
+**Success Criteria** (what must be TRUE):
+  1. A test that triggers a Polar checkout receives a mock response from localhost:3001 instead of the real Polar API (verified by mock server request log)
+  2. A test that triggers a WhatsApp notification receives a mock response from localhost:3002 instead of the real WAHA API
+  3. A test can call `waitForJobCompletion()` and reliably detect when a BullMQ job has finished processing by polling the database for expected state changes
+  4. A test can use `page.route()` to intercept browser-side API calls and return controlled responses without starting additional servers
+  5. A test can replay a Polar webhook event (subscription created, cancelled) and verify the application processes it correctly
+**Plans**: TBD
+
+### Phase 21: Auth & Marketing Tests
+**Goal**: All authentication flows and every marketing page have E2E test coverage confirming they load correctly and function as expected
+**Depends on**: Phase 19 (fixtures needed for authenticated flows), Phase 20 (mock servers for email-dependent auth flows)
+**Requirements**: AUTH-01, AUTH-02, AUTH-03, AUTH-04, AUTH-05, AUTH-06, AUTH-07, MKT-01, MKT-02, MKT-03, MKT-04, MKT-05, MKT-06, MKT-07, MKT-08, MKT-09
+**Success Criteria** (what must be TRUE):
+  1. A new user can sign up with email and password, land on the dashboard, and their session persists across page navigations
+  2. An existing user can sign in, and an unauthenticated visitor is redirected to login when accessing a protected route
+  3. Magic link login, password reset, and email verification flows complete end-to-end (email extracted from test infrastructure, link clicked, session established)
+  4. Every marketing page (home, features, pricing, why-nearirm, contact) loads without errors and displays its primary content
+  5. Documentation pages render with sidebar navigation and search returns results, blog index lists posts with category filtering, and individual blog posts render correctly
+**Plans**: TBD
+
+### Phase 22: Dashboard CRUD Tests
+**Goal**: Every dashboard CRUD operation has E2E test coverage confirming create, read, update, and delete work through the UI
+**Depends on**: Phase 19 (org-scoped fixtures required for all dashboard tests)
+**Requirements**: CRUD-01, CRUD-02, CRUD-03, CRUD-04, CRUD-05, CRUD-06, CRUD-07, CRUD-08, CRUD-09, CRUD-10, CRUD-11, CRUD-12, CRUD-13, CRUD-14
+**Success Criteria** (what must be TRUE):
+  1. User can create, view, edit, and delete a team, and add/remove team members -- all changes reflected in the UI immediately
+  2. User can create a notification policy with matching rules, add escalation steps with timeouts, reorder policies by priority, and create suppression windows
+  3. User can create an on-call schedule with weekly rotation, view the calendar showing team assignments, and create shift overrides that appear on the calendar
+  4. Alert list displays with status filtering, and alert detail page shows timeline with working acknowledge and resolve actions
+  5. User can create and manage webhook integrations, update notification preferences per tier, and view organization settings with member list
+**Plans**: TBD
+
+### Phase 23: Billing Flow Tests
+**Goal**: The complete billing lifecycle is tested end-to-end with mocked Polar, from trial start through checkout, plan changes, and cancellation
+**Depends on**: Phase 20 (Polar mock server required), Phase 19 (org fixtures for billing context)
+**Requirements**: BILL-01, BILL-02, BILL-03, BILL-04, BILL-05, BILL-06, BILL-07
+**Success Criteria** (what must be TRUE):
+  1. A newly created organization starts with a 14-day trial automatically, and the subscription banner reflects trial status on dashboard pages
+  2. An organization owner can initiate checkout via mocked Polar and see the subscription status update after webhook confirmation
+  3. Plan selection UI displays monthly and yearly options with correct pricing, and an owner can change plans (upgrade/downgrade) through the mocked flow
+  4. An organization owner can cancel their subscription with confirmation dialog, and the cancellation is reflected in the UI
+  5. A non-owner member sees read-only billing information with no management actions available
+**Plans**: TBD
+
+### Phase 24: Integration & Advanced Tests
+**Goal**: Webhook ingestion, cross-tenant data isolation, and escalation timing are validated end-to-end
+**Depends on**: Phase 20 (mock servers for webhook simulation), Phase 22 (CRUD tests establish base patterns and page objects)
+**Requirements**: ADV-01, ADV-02, ADV-03, ADV-04, ADV-05
+**Success Criteria** (what must be TRUE):
+  1. A Grafana Alert Manager webhook payload sent to the integration endpoint results in an alert appearing in the alert list UI
+  2. A generic webhook payload sent to the integration endpoint results in an alert appearing in the alert list UI
+  3. An organization's data (teams, policies, alerts, schedules) is not visible to a user authenticated in a different organization
+  4. Escalation steps fire in sequence after configured timeouts (simulated via clock advancement or accelerated timers)
+  5. Acknowledging an alert stops the escalation chain -- no further escalation steps execute after acknowledgment
+**Plans**: TBD
+
 ## Progress
 
 **Execution Order:**
 - v1.0 Backend: Phases 1 → 2 → 3 → 4 → 5 (Complete)
 - v1.1 Frontend UI: Phases 6 → 7 → 8 → 9 (Complete)
-- v1.2 Marketing Site: Phases 10 → 11 → 12 → 13 → 14 → 15 → 16 → 17
+- v1.2 Marketing Site: Phases 10 → 11 → 12 → 13 → 14 → 15 → 16 → 17 (Complete)
+- v1.3 E2E Test Suite: Phases 18 → 19 → 20 → 21 → 22 → 23 → 24
 
 | Phase | Milestone | Plans Complete | Status | Completed |
 |-------|-----------|----------------|--------|-----------|
@@ -424,3 +524,10 @@ Plans:
 | 15. Blog | v1.2 | 4/4 | Complete | 2026-02-02 |
 | 16. Polar Payment Integration | v1.2 | 4/4 | Complete | 2026-02-05 |
 | 17. Organisation Billing & Plan Management | v1.2 | 3/3 | Complete | 2026-02-07 |
+| 18. Test Infrastructure Foundation | v1.3 | 0/TBD | Not started | - |
+| 19. Test Data & Fixtures | v1.3 | 0/TBD | Not started | - |
+| 20. External Service Mocking | v1.3 | 0/TBD | Not started | - |
+| 21. Auth & Marketing Tests | v1.3 | 0/TBD | Not started | - |
+| 22. Dashboard CRUD Tests | v1.3 | 0/TBD | Not started | - |
+| 23. Billing Flow Tests | v1.3 | 0/TBD | Not started | - |
+| 24. Integration & Advanced Tests | v1.3 | 0/TBD | Not started | - |
