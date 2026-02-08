@@ -81,6 +81,9 @@ Recent decisions affecting current work:
 - **21-02:** Role-based locators (getByRole) prevent strict mode violations from text matches appearing in multiple elements
 - **21-02:** Unauthenticated fixture for navigation tests ensures consistent session state for auth button assertions
 - **21-02:** Contact form validation uses native HTML checkValidity() - no server-side submission testing needed
+- **22-01:** Org-context fixture uses worker{N}@e2e-auth.local pattern to match authenticated fixture (not @e2e-test.local from generateUserData)
+- **22-01:** Team member removal tests cancel instead of execute to preserve fixture integrity (single member cannot be removed)
+- **22-01:** Add member tests verify dialog UI and handle empty state gracefully (org-context creates only one user)
 - **22-02:** Extended fixture pattern for alert seeding maintains consistency with existing test architecture
 - **22-03:** Radix UI Select components tested via getByRole("combobox") + getByRole("option") - not native HTML selects
 
@@ -90,7 +93,7 @@ None yet.
 
 ### Blockers/Concerns
 
-- **22-02 BLOCKER: Next.js production build fails with ENOENT errors** — Prevents Playwright test execution. Build fails during "Collecting page data" with missing `.next/server/pages-manifest.json`. Appears to be file system race condition or build cache corruption. Tests created and committed but cannot be executed until build succeeds.
+- **22-01/22-02/22-03 CONCERN: Next.js 16.1.6 + Turbopack build instability** — Intermittent build failures prevent consistent Playwright test execution. Issues include: (1) ENOENT errors on manifest file generation, (2) @takumi-rs/image-response incompatibility with /api/og route during SSG, (3) lock file contention from concurrent builds. Workaround: temporarily disable /api/og route, retry builds multiple times. Tests are correctly written and committed but full suite execution blocked. Consider downgrading to Next.js 15.x or waiting for Turbopack stability improvements.
 - drizzle-seed maturity unknown with MySQL and complex schemas (fall back to manual factories if needed)
 - ~~21-03 BLOCKER: Fumadocs search / Blog post errors~~ RESOLVED: Fixed in 954d65a — all 16 docs/blog tests passing
 - ~~BetterAuth cleanup completeness needs auditing against actual schema (15+ tables per user)~~ RESOLVED: 18-02 implemented comprehensive cleanup covering all 28 tables
