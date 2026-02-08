@@ -56,6 +56,8 @@ export default defineConfig({
 		env: {
 			// Point Polar SDK to mock server during tests
 			POLAR_SERVER_URL: "http://localhost:3001",
+			// Disable Better Auth rate limiting for parallel E2E workers
+			E2E_TEST: "true",
 		},
 	},
 

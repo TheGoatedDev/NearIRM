@@ -9,6 +9,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { stopPolarMock } from "../mocks/polar-server";
 import { stopWahaMock } from "../mocks/waha-server";
+import { cleanupTestData } from "../utils/cleanup";
 import { closeTestDb } from "../utils/db-helpers";
 
 export default async function globalTeardown() {
@@ -26,6 +27,15 @@ export default async function globalTeardown() {
 		}
 	} catch (error) {
 		console.error("Error stopping mock servers:", error);
+	}
+
+	// Clean up all test data from this run
+	try {
+		await cleanupTestData("%@e2e-test.local");
+		await cleanupTestData("%@e2e-auth.local");
+		console.log("Test data cleaned up");
+	} catch (error) {
+		console.error("Error cleaning up test data:", error);
 	}
 
 	// Close database connection pool

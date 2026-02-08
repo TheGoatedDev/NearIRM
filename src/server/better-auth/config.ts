@@ -44,6 +44,10 @@ export const auth = betterAuth({
 		useSecureCookies: process.env.NODE_ENV === "production",
 	},
 
+	rateLimit: {
+		enabled: process.env.E2E_TEST !== "true",
+	},
+
 	emailAndPassword: {
 		enabled: true,
 		minPasswordLength: 8,

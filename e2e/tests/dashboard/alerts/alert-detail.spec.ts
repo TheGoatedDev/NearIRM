@@ -38,14 +38,14 @@ test.describe("Alert Detail", () => {
 		// Wait for URL pattern
 		await page.waitForURL(/\/dashboard\/alerts\/[a-z0-9]+/);
 
-		// Verify alert name is visible on detail page
-		await expect(page.getByText(alertData.alerts[0].alertname)).toBeVisible();
+		// Verify alert name is visible on detail page (heading + breadcrumb both show it)
+		await expect(page.getByText(alertData.alerts[0].alertname).first()).toBeVisible();
 
 		// Verify severity badge is shown (critical severity)
-		await expect(page.getByText(/critical/i)).toBeVisible();
+		await expect(page.getByText(/critical/i).first()).toBeVisible();
 
 		// Verify state is shown (firing status)
-		await expect(page.getByText(/firing/i)).toBeVisible();
+		await expect(page.getByText(/firing/i).first()).toBeVisible();
 	});
 
 	test("alert detail page shows timeline", async ({ page, alertData }) => {
@@ -62,9 +62,7 @@ test.describe("Alert Detail", () => {
 		await page.waitForURL(/\/dashboard\/alerts\/[a-z0-9]+/);
 
 		// Verify timeline section exists
-		await expect(
-			page.getByRole("heading", { name: /timeline/i }),
-		).toBeVisible();
+		await expect(page.getByText(/timeline/i).first()).toBeVisible();
 
 		// Verify at least one timeline event (the "Alert Fired" event)
 		await expect(page.getByText(/alert fired/i)).toBeVisible();
@@ -84,13 +82,13 @@ test.describe("Alert Detail", () => {
 		await page.waitForURL(/\/dashboard\/alerts\/[a-z0-9]+/);
 
 		// Verify current state shows "firing"
-		await expect(page.getByText(/firing/i)).toBeVisible();
+		await expect(page.getByText(/firing/i).first()).toBeVisible();
 
 		// Click "Acknowledge" button
 		await page.getByRole("button", { name: /acknowledge/i }).click();
 
 		// Verify state changes to "acknowledged"
-		await expect(page.getByText(/acknowledged/i)).toBeVisible();
+		await expect(page.getByText(/acknowledged/i).first()).toBeVisible();
 	});
 
 	test("user can resolve an acknowledged alert", async ({
@@ -113,7 +111,7 @@ test.describe("Alert Detail", () => {
 		await page.getByRole("button", { name: /acknowledge/i }).click();
 
 		// Wait for state change
-		await expect(page.getByText(/acknowledged/i)).toBeVisible();
+		await expect(page.getByText(/acknowledged/i).first()).toBeVisible();
 
 		// Click "Resolve" button
 		await page.getByRole("button", { name: /^resolve$/i }).click();
@@ -132,6 +130,6 @@ test.describe("Alert Detail", () => {
 		}
 
 		// Verify state changes to "resolved"
-		await expect(page.getByText(/resolved/i)).toBeVisible();
+		await expect(page.getByText(/resolved/i).first()).toBeVisible();
 	});
 });

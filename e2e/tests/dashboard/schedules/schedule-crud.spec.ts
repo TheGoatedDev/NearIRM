@@ -11,7 +11,7 @@ test.describe("Schedule CRUD", () => {
 
 		// Verify "Create Schedule" button is visible
 		await expect(
-			page.getByRole("button", { name: /create schedule/i }),
+			page.getByRole("button", { name: /create schedule/i }).first(),
 		).toBeVisible();
 	});
 
@@ -30,7 +30,7 @@ test.describe("Schedule CRUD", () => {
 
 		// Verify CTA button in empty state
 		await expect(
-			page.getByRole("button", { name: /create schedule/i }),
+			page.getByRole("button", { name: /create schedule/i }).first(),
 		).toBeVisible();
 	});
 
@@ -39,7 +39,7 @@ test.describe("Schedule CRUD", () => {
 		await page.waitForLoadState("networkidle");
 
 		// Click "Create Schedule" button
-		await page.getByRole("button", { name: /create schedule/i }).click();
+		await page.getByRole("button", { name: /create schedule/i }).first().click();
 
 		// Verify dialog opens
 		await expect(page.getByRole("dialog")).toBeVisible();
@@ -64,7 +64,7 @@ test.describe("Schedule CRUD", () => {
 		await page.waitForLoadState("networkidle");
 
 		// Click "Create Schedule" button
-		await page.getByRole("button", { name: /create schedule/i }).click();
+		await page.getByRole("button", { name: /create schedule/i }).first().click();
 
 		// Wait for dialog
 		await expect(page.getByRole("dialog")).toBeVisible();
@@ -102,7 +102,7 @@ test.describe("Schedule CRUD", () => {
 		// Verify schedule appears in list (page should reload/invalidate)
 		await page.waitForTimeout(1000); // Brief wait for mutation to complete
 		await invalidateByReload(page);
-		await expect(page.getByText("Engineering On-Call")).toBeVisible();
+		await expect(page.getByText("Engineering On-Call").first()).toBeVisible();
 	});
 
 	test("schedule detail page shows calendar", async ({ page, orgContext }) => {
@@ -110,7 +110,7 @@ test.describe("Schedule CRUD", () => {
 		await page.goto("/dashboard/schedules");
 		await page.waitForLoadState("networkidle");
 
-		await page.getByRole("button", { name: /create schedule/i }).click();
+		await page.getByRole("button", { name: /create schedule/i }).first().click();
 		await expect(page.getByRole("dialog")).toBeVisible();
 
 		await page.getByLabel(/^name/i).fill("Test Schedule for Calendar");
@@ -127,7 +127,7 @@ test.describe("Schedule CRUD", () => {
 		await invalidateByReload(page);
 
 		// Click on the schedule to navigate to detail page
-		await page.getByText("Test Schedule for Calendar").click();
+		await page.getByText("Test Schedule for Calendar").first().click();
 
 		// Wait for detail page URL
 		await page.waitForURL(/\/dashboard\/schedules\/[a-z0-9-]+/, {
@@ -176,6 +176,6 @@ test.describe("Schedule CRUD", () => {
 		).toBeVisible(); // Next month button
 
 		// Verify at least one calendar cell is present with the team name
-		await expect(page.getByText(orgContext.teamName)).toBeVisible();
+		await expect(page.getByText(orgContext.teamName).first()).toBeVisible();
 	});
 });

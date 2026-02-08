@@ -1,7 +1,7 @@
 import { expect, test } from "../../../fixtures/org-context";
 
 test.describe("Integrations CRUD", () => {
-	test("displays integrations page", async ({ page }) => {
+	test("displays integrations page", async ({ page, orgContext }) => {
 		await page.goto("/dashboard/settings/integrations");
 
 		// Verify heading
@@ -15,7 +15,7 @@ test.describe("Integrations CRUD", () => {
 		).toBeVisible();
 	});
 
-	test("displays empty state when no integrations", async ({ page }) => {
+	test("displays empty state when no integrations", async ({ page, orgContext }) => {
 		await page.goto("/dashboard/settings/integrations");
 
 		// Verify empty state message
@@ -32,7 +32,7 @@ test.describe("Integrations CRUD", () => {
 		).toBeVisible();
 	});
 
-	test("user can open create integration dialog", async ({ page }) => {
+	test("user can open create integration dialog", async ({ page, orgContext }) => {
 		await page.goto("/dashboard/settings/integrations");
 
 		// Click Add Integration button
@@ -55,7 +55,7 @@ test.describe("Integrations CRUD", () => {
 		await expect(page.getByRole("button", { name: /^create$/i }).first()).toBeVisible();
 	});
 
-	test("user can create a webhook integration", async ({ page }) => {
+	test("user can create a webhook integration", async ({ page, orgContext }) => {
 		await page.goto("/dashboard/settings/integrations");
 
 		// Open create integration dialog
@@ -93,7 +93,7 @@ test.describe("Integrations CRUD", () => {
 		});
 	});
 
-	test("user can delete an integration", async ({ page }) => {
+	test("user can delete an integration", async ({ page, orgContext }) => {
 		// First, create an integration
 		await page.goto("/dashboard/settings/integrations");
 		await page.getByRole("button", { name: /add integration/i }).first().click();
@@ -110,13 +110,12 @@ test.describe("Integrations CRUD", () => {
 
 		// Find the integration card and open the dropdown menu
 		const integrationCard = page
-			.locator("div")
+			.locator("[data-slot='card']")
 			.filter({ hasText: "Integration to Delete" })
 			.first();
-		const dropdownTrigger = integrationCard
-			.getByRole("button")
-			.filter({ has: page.locator("svg") })
-			.first();
+		const dropdownTrigger = integrationCard.locator(
+			'button[aria-haspopup="menu"]',
+		);
 		await dropdownTrigger.click();
 
 		// Verify dropdown menu appears with Delete and Regenerate options

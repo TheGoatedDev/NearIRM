@@ -9,7 +9,6 @@ import {
 } from "../../src/server/db/schema/better-auth";
 import { teamMembers, teams } from "../../src/server/db/schema/teams";
 import { generateOrgData, generateUserData } from "../factories";
-import { invalidateByReload } from "../utils/cache-helpers";
 import { getTestDb } from "../utils/db-helpers";
 import { test as authenticatedTest, expect } from "./authenticated";
 
@@ -90,8 +89,10 @@ export const test = authenticatedTest.extend<{ orgContext: OrgContext }>({
 			.set({ activeOrganizationId: orgId })
 			.where(eq(session.userId, userId));
 
-		// Invalidate tRPC cache to ensure fresh data
-		await invalidateByReload(page);
+		// No cache invalidation needed — the page hasn't navigated yet
+		// (it's at about:blank with auth storage state). The first
+		// page.goto() in the test will load fresh data with the
+		// correct activeOrganizationId already set on the session.
 
 		// Provide org context to test
 		await use({

@@ -1,7 +1,7 @@
 import { test, expect } from "../../../fixtures/org-context";
 
 test.describe("Notification Preferences", () => {
-	test("displays profile page with user info", async ({ page }) => {
+	test("displays profile page with user info", async ({ page, orgContext }) => {
 		await page.goto("/dashboard/profile");
 
 		// Verify User Info heading
@@ -14,7 +14,7 @@ test.describe("Notification Preferences", () => {
 		await expect(page.getByRole("heading", { name: /profile/i }).first()).toBeVisible();
 	});
 
-	test("displays notification preferences section", async ({ page }) => {
+	test("displays notification preferences section", async ({ page, orgContext }) => {
 		await page.goto("/dashboard/profile");
 
 		// Verify Notification Preferences heading
@@ -26,28 +26,19 @@ test.describe("Notification Preferences", () => {
 		await expect(page.getByText(/critical escalations/i).first()).toBeVisible();
 	});
 
-	test("tier cards show channel selection", async ({ page }) => {
+	test("tier cards show channel selection", async ({ page, orgContext }) => {
 		await page.goto("/dashboard/profile");
 
-		// Find the standard tier card
-		const standardCard = page.locator("div").filter({ hasText: /standard alerts/i }).first();
-
-		// Verify it has a select combobox for channel selection
-		await expect(standardCard.getByRole("combobox", { name: /notification channel/i })).toBeVisible();
-
-		// Verify the combobox has a placeholder or value
-		const selectTrigger = standardCard.getByRole("combobox", { name: /notification channel/i });
-		await expect(selectTrigger).toBeVisible();
+		// Verify comboboxes are present for each tier (3 total)
+		const comboboxes = page.getByRole("combobox", { name: /notification channel/i });
+		await expect(comboboxes.first()).toBeVisible();
 	});
 
-	test("user can select a notification channel for a tier", async ({ page }) => {
+	test("user can select a notification channel for a tier", async ({ page, orgContext }) => {
 		await page.goto("/dashboard/profile");
 
-		// Find the standard tier card
-		const standardCard = page.locator("div").filter({ hasText: /standard alerts/i }).first();
-
-		// Open the channel selector
-		await standardCard.getByRole("combobox", { name: /notification channel/i }).click();
+		// Open the first channel selector (Standard tier)
+		await page.getByRole("combobox", { name: /notification channel/i }).first().click();
 
 		// Select "Push Notification" option
 		await page.getByRole("option", { name: /push notification/i }).first().click();

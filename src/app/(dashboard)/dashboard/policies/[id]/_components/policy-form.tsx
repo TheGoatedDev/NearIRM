@@ -140,7 +140,7 @@ export function PolicyForm({ mode, organizationId, policy }: PolicyFormProps) {
 		onSuccess: () => {
 			toast.success("Policy created successfully");
 			void utils.policies.list.invalidate();
-			router.push("/policies");
+			router.push("/dashboard/policies");
 		},
 		onError: (err) => {
 			toast.error(err.message || "Failed to create policy");
@@ -163,7 +163,7 @@ export function PolicyForm({ mode, organizationId, policy }: PolicyFormProps) {
 			toast.success("Policy updated successfully");
 			void utils.policies.list.invalidate();
 			void utils.policies.get.invalidate();
-			router.push("/policies");
+			router.push("/dashboard/policies");
 		},
 		onError: (err) => {
 			toast.error(err.message || "Failed to update escalation steps");
@@ -400,7 +400,7 @@ export function PolicyForm({ mode, organizationId, policy }: PolicyFormProps) {
 			<div className="flex justify-end gap-4">
 				<Button
 					disabled={isPending}
-					onClick={() => router.push("/policies")}
+					onClick={() => router.push("/dashboard/policies")}
 					type="button"
 					variant="outline"
 				>

@@ -50,7 +50,7 @@ export function AlertFilters({
 					onValueChange={(value) => onSeverityChange(value as AlertSeverity)}
 					value={severityFilter}
 				>
-					<SelectTrigger className="w-32">
+					<SelectTrigger aria-label="Severity" className="w-32">
 						<SelectValue placeholder="Severity" />
 					</SelectTrigger>
 					<SelectContent>

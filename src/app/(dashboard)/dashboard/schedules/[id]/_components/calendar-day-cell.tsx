@@ -27,6 +27,7 @@ export function CalendarDayCell({
 				!isCurrentMonth && "bg-muted/20 text-muted-foreground",
 				isToday && "ring-2 ring-primary ring-inset",
 			)}
+			data-testid="calendar-day"
 			onClick={onClick}
 			type="button"
 		>

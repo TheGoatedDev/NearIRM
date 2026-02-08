@@ -11,7 +11,6 @@
  * - Cleanup errors are logged but don't fail tests
  */
 import { test as base, expect } from "@playwright/test";
-import { cleanupTestData } from "../utils/cleanup";
 
 /**
  * Test ID type for tracking test-created data.
@@ -27,9 +26,15 @@ interface TestContext {
 /**
  * Base fixture providing:
  * - testId: unique identifier for test data isolation
- * - Automatic cleanup after each test via auto-fixture
+ *
+ * Note: Cleanup is handled in global-setup (before all tests) and
+ * global-teardown (after all tests) to avoid race conditions between
+ * parallel workers. Per-test cleanup was removed because it would
+ * delete ALL @e2e-test.local users across workers, causing FK
+ * violations when one worker's cleanup deleted another worker's
+ * in-flight user data.
  */
-export const test = base.extend<TestContext & { _autoCleanup: void }>({
+export const test = base.extend<TestContext>({
 	/**
 	 * Generate a unique test ID for data isolation.
 	 * Format: e2e-{timestamp}-{random}
@@ -38,27 +43,6 @@ export const test = base.extend<TestContext & { _autoCleanup: void }>({
 		const id = `e2e-${Date.now()}-${Math.random().toString(36).substring(2, 8)}`;
 		await use(id);
 	},
-
-	/**
-	 * Auto-fixture: runs for every test automatically.
-	 * Cleans up all test data matching the @e2e-test.local email pattern.
-	 */
-	_autoCleanup: [
-		async ({}, use) => {
-			// Setup: nothing needed before test
-			await use();
-
-			// Teardown: clean up all test data
-			try {
-				await cleanupTestData("%@e2e-test.local");
-			} catch (error) {
-				console.error("Auto-cleanup failed:", error);
-				// Don't throw -- cleanup failures shouldn't fail the test
-				// The next test will still get a fresh cleanup attempt
-			}
-		},
-		{ auto: true },
-	],
 });
 
 export { expect };

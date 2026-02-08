@@ -2,10 +2,10 @@
  * Polar API mock server for E2E tests.
  *
  * Provides HTTP endpoints for Polar billing operations:
- * - POST /api/v1/customers (customer creation)
- * - POST /api/v1/checkout/custom (checkout session creation)
- * - POST /api/v1/customers/portal/sessions (portal URL generation)
- * - GET /api/v1/subscriptions* (subscription list)
+ * - POST /v1/customers (customer creation)
+ * - POST /v1/checkout/custom (checkout session creation)
+ * - POST /v1/customers/portal/sessions (portal URL generation)
+ * - GET /v1/subscriptions* (subscription list)
  * - GET /health (health check)
  *
  * All requests are logged for test verification.
@@ -69,9 +69,10 @@ export function createPolarMockServer(port = 3001): PolarMockServer {
 			// Set response headers
 			res.setHeader("Content-Type", "application/json");
 
-			// Route handling
-			const url = req.url || "";
+			// Route handling — strip query string for path matching
+			const rawUrl = req.url || "";
 			const method = req.method || "GET";
+			const url = rawUrl.split("?")[0];
 
 			// Health check
 			if (url === "/health" && method === "GET") {
@@ -80,8 +81,8 @@ export function createPolarMockServer(port = 3001): PolarMockServer {
 				return;
 			}
 
-			// GET /api/v1/customers/?email=... - List/search customers
-			if (url.startsWith("/api/v1/customers/") && method === "GET") {
+			// GET /v1/customers - List/search customers
+			if ((url === "/v1/customers" || url === "/v1/customers/") && method === "GET") {
 				// Return empty list (no existing customers)
 				res.writeHead(200);
 				res.end(
@@ -89,29 +90,63 @@ export function createPolarMockServer(port = 3001): PolarMockServer {
 						items: [],
 						pagination: {
 							total_count: 0,
+							max_page: 1,
 						},
 					}),
 				);
 				return;
 			}
 
-			// POST /api/v1/customers - Create customer
-			if (url === "/api/v1/customers" && method === "POST") {
-				res.writeHead(200);
+			// POST /v1/customers/ - Create customer
+			if ((url === "/v1/customers" || url === "/v1/customers/") && method === "POST") {
+				const customerId = `cus_mock_${Date.now()}`;
+				res.writeHead(201);
 				res.end(
 					JSON.stringify({
-						id: `cus_mock_${Date.now()}`,
-						email: parsedBody?.email || "test@example.com",
-						name: parsedBody?.name || "Test User",
+						id: customerId,
 						created_at: new Date().toISOString(),
 						modified_at: new Date().toISOString(),
+						metadata: {},
+						external_id: null,
+						email: parsedBody?.email || "test@example.com",
+						email_verified: false,
+						name: parsedBody?.name || "Test User",
+						billing_address: null,
+						tax_id: null,
+						organization_id: "org_mock_000",
+						deleted_at: null,
+						avatar_url: `https://avatar.vercel.sh/${customerId}`,
 					}),
 				);
 				return;
 			}
 
-			// POST /api/v1/checkout/custom - Create checkout session
-			if (url === "/api/v1/checkout/custom" && method === "POST") {
+			// PATCH /v1/customers/:id - Update customer
+			if (url.match(/^\/v1\/customers\/[^/]+\/?$/) && method === "PATCH") {
+				const customerId = url.split("/")[3];
+				res.writeHead(200);
+				res.end(
+					JSON.stringify({
+						id: customerId,
+						created_at: new Date().toISOString(),
+						modified_at: new Date().toISOString(),
+						metadata: {},
+						external_id: parsedBody?.external_id ?? null,
+						email: parsedBody?.email || "test@example.com",
+						email_verified: false,
+						name: parsedBody?.name || "Test User",
+						billing_address: null,
+						tax_id: null,
+						organization_id: "org_mock_000",
+						deleted_at: null,
+						avatar_url: `https://avatar.vercel.sh/${customerId}`,
+					}),
+				);
+				return;
+			}
+
+			// POST /v1/checkout/custom - Create checkout session
+			if ((url === "/v1/checkout/custom" || url === "/v1/checkout/custom/") && method === "POST") {
 				res.writeHead(200);
 				res.end(
 					JSON.stringify({
@@ -126,8 +161,8 @@ export function createPolarMockServer(port = 3001): PolarMockServer {
 				return;
 			}
 
-			// POST /api/v1/customers/portal/sessions - Create portal session
-			if (url === "/api/v1/customers/portal/sessions" && method === "POST") {
+			// POST /v1/customers/portal/sessions - Create portal session
+			if ((url === "/v1/customers/portal/sessions" || url === "/v1/customers/portal/sessions/") && method === "POST") {
 				res.writeHead(200);
 				res.end(
 					JSON.stringify({
@@ -138,8 +173,8 @@ export function createPolarMockServer(port = 3001): PolarMockServer {
 				return;
 			}
 
-			// GET /api/v1/subscriptions* - List subscriptions
-			if (url.startsWith("/api/v1/subscriptions") && method === "GET") {
+			// GET /v1/subscriptions - List subscriptions
+			if ((url === "/v1/subscriptions" || url === "/v1/subscriptions/") && method === "GET") {
 				res.writeHead(200);
 				res.end(
 					JSON.stringify({
@@ -163,6 +198,7 @@ export function createPolarMockServer(port = 3001): PolarMockServer {
 						],
 						pagination: {
 							total_count: 1,
+							max_page: 1,
 						},
 					}),
 				);
@@ -170,11 +206,12 @@ export function createPolarMockServer(port = 3001): PolarMockServer {
 			}
 
 			// Default: 404
+			console.warn(`⚠️  Polar mock: unhandled ${method} ${rawUrl}`);
 			res.writeHead(404);
 			res.end(
 				JSON.stringify({
 					error: "Not found",
-					path: url,
+					path: rawUrl,
 					method,
 				}),
 			);

@@ -14,7 +14,7 @@ test.describe("Organization Settings", () => {
 		await expect(page.getByText(/organization details/i).first()).toBeVisible();
 	});
 
-	test("settings sidebar navigation works", async ({ page }) => {
+	test("settings sidebar navigation works", async ({ page, orgContext }) => {
 		await page.goto("/dashboard/settings");
 
 		// Verify sidebar navigation items are present
@@ -29,7 +29,7 @@ test.describe("Organization Settings", () => {
 		await expect(page).toHaveURL("/dashboard/settings/members");
 	});
 
-	test("members page shows current members", async ({ page }) => {
+	test("members page shows current members", async ({ page, orgContext }) => {
 		await page.goto("/dashboard/settings/members");
 
 		// Verify Members heading
@@ -47,7 +47,7 @@ test.describe("Organization Settings", () => {
 		await expect(memberList).toBeVisible();
 	});
 
-	test("user can open invite member dialog", async ({ page }) => {
+	test("user can open invite member dialog", async ({ page, orgContext }) => {
 		await page.goto("/dashboard/settings/members");
 
 		// Click Invite Member button

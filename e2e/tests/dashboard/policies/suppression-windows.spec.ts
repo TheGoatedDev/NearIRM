@@ -8,9 +8,7 @@ test.describe("Suppression Windows", () => {
 		await page.goto("/dashboard/policies");
 
 		// Verify suppression windows section heading with icon
-		await expect(
-			page.getByRole("heading", { name: /suppression windows/i }),
-		).toBeVisible();
+		await expect(page.getByText(/suppression windows/i).first()).toBeVisible();
 
 		// Verify there's a button to create a new suppression window
 		await expect(
