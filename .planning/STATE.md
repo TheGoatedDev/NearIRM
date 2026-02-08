@@ -10,12 +10,12 @@ See: .planning/PROJECT.md (updated 2026-02-08)
 ## Current Position
 
 Phase: 18 of 24 (Test Infrastructure Foundation)
-Plan: 03 of 04
-Status: In progress
-Last activity: 2026-02-08 — Completed 18-02-PLAN.md (FK-Aware Database Cleanup)
+Plan: 04 of 04
+Status: Phase complete
+Last activity: 2026-02-08 — Completed 18-04-PLAN.md (CI Environment Update)
 
 Progress: [################░░░░] 71% (17/24 phases complete — v1.0-v1.2 shipped)
-Phase 18 progress: [███░] 75% (3/4 plans complete)
+Phase 18 progress: [████] 100% (4/4 plans complete)
 
 ## Previous Milestone Performance
 
@@ -63,6 +63,9 @@ Recent decisions affecting current work:
 - **18-03:** HydrationMarker placed outside provider tree in root layout - no context dependencies needed
 - **18-03:** 10-second default timeout for waitForHydration() - sufficient for production builds while catching failures
 - **18-03:** Global Window.__HYDRATED__ type declared in hydration-marker.tsx for co-location with implementation
+- **18-04:** Hardcoded test VAPID keys in CI for reproducibility (no GitHub secrets configuration needed)
+- **18-04:** Redis 7 service container added for BullMQ testing in CI
+- **18-04:** Stripe env vars removed from CI (Polar replaced Stripe in v1.2)
 
 ### Pending Todos
 
@@ -73,11 +76,11 @@ None yet.
 - drizzle-seed maturity unknown with MySQL and complex schemas (fall back to manual factories if needed)
 - ~~BetterAuth cleanup completeness needs auditing against actual schema (15+ tables per user)~~ RESOLVED: 18-02 implemented comprehensive cleanup covering all 28 tables
 - Polar webhook signature format needs investigation for mock server fidelity
-- Production build time impact on local dev cycle (may need build caching)
+- ~~Production build time impact on local dev cycle (may need build caching)~~ RESOLVED: 18-04 added Next.js build cache to CI workflow
 
 ## Session Continuity
 
 Last session: 2026-02-08
-Stopped at: Completed Phase 18 Plan 02 (FK-Aware Database Cleanup)
-Resume file: .planning/phases/18-test-infrastructure-foundation/18-02-SUMMARY.md
-Next: Continue Phase 18 with remaining plan 04 (3/4 complete)
+Stopped at: Completed Phase 18 Plan 04 (CI Environment Update)
+Resume file: .planning/phases/18-test-infrastructure-foundation/18-04-SUMMARY.md
+Next: Phase 18 complete - ready for Phase 19
