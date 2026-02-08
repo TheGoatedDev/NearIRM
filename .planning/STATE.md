@@ -89,6 +89,7 @@ Recent decisions affecting current work:
 - **22-04:** FK-aware cleanup pattern in auth-helpers deletes team_member and member records before user deletion to prevent constraint violations
 - **22-05:** Next.js 16 standalone output mode disabled due to incomplete builds (missing prerender-manifest.json, pages-manifest.json)
 - **22-05:** Playwright strict mode compliance requires .first() on all locators when UI has repeated elements (sidebars + page content)
+- [Phase quick-17]: POLAR_SERVER_URL env var enables test environment to override Polar SDK base URL for mock server integration
 
 ### Pending Todos
 
