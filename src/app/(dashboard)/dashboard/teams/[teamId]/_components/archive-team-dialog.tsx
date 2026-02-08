@@ -37,7 +37,7 @@ export function ArchiveTeamDialog({
 			toast.success("Team archived successfully");
 			void utils.teams.list.invalidate({ organizationId });
 			// Redirect to teams list
-			router.push("/teams");
+			router.push("/dashboard/teams");
 		},
 		onError: (error) => {
 			toast.error(error.message || "Failed to archive team");

@@ -5,7 +5,7 @@ test.describe("Team Members", () => {
 		await page.goto("/dashboard/teams");
 
 		// Click the seeded team to navigate to detail page
-		await page.getByText(orgContext.teamName).click();
+		await page.getByText(orgContext.teamName).first().click();
 
 		// Wait for detail page URL
 		await page.waitForURL(/\/dashboard\/teams\/[a-z0-9]+/);
@@ -22,7 +22,7 @@ test.describe("Team Members", () => {
 		await page.goto("/dashboard/teams");
 
 		// Navigate to team detail page
-		await page.getByText(orgContext.teamName).click();
+		await page.getByText(orgContext.teamName).first().click();
 		await page.waitForURL(/\/dashboard\/teams\/[a-z0-9]+/);
 
 		// Click Add Member button
@@ -37,7 +37,7 @@ test.describe("Team Members", () => {
 		).toBeVisible();
 
 		// Verify Search members label and input
-		await expect(page.getByLabel(/search members/i)).toBeVisible();
+		await expect(page.getByPlaceholder(/search by name or email/i)).toBeVisible();
 
 		// Verify "Select member" label
 		await expect(page.getByText(/select member/i).first()).toBeVisible();
@@ -73,13 +73,11 @@ test.describe("Team Members", () => {
 		await page.goto("/dashboard/teams");
 
 		// Navigate to team detail
-		await page.getByText(orgContext.teamName).click();
+		await page.getByText(orgContext.teamName).first().click();
 		await page.waitForURL(/\/dashboard\/teams\/[a-z0-9]+/);
 
-		// Verify Danger Zone heading
-		await expect(
-			page.getByRole("heading", { name: /danger zone/i }),
-		).toBeVisible();
+		// Verify Danger Zone section (rendered as CardTitle, not heading element)
+		await expect(page.getByText(/danger zone/i).first()).toBeVisible();
 
 		// Verify Archive Team button exists
 		await expect(
@@ -99,7 +97,7 @@ test.describe("Team Members", () => {
 		await page.goto("/dashboard/teams");
 
 		// Navigate to team detail
-		await page.getByText(orgContext.teamName).click();
+		await page.getByText(orgContext.teamName).first().click();
 		await page.waitForURL(/\/dashboard\/teams\/[a-z0-9]+/);
 
 		// NOTE: The org-context fixture creates a team with only the authenticated user as a member.

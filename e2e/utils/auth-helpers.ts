@@ -7,6 +7,7 @@
  */
 
 import { and, desc, eq, gt, or } from "drizzle-orm";
+import { alertAuditLog } from "../../src/server/db/schema/alerts";
 import {
 	account,
 	member,
@@ -14,6 +15,9 @@ import {
 	user,
 	verification,
 } from "../../src/server/db/schema/better-auth";
+import { notificationDeliveries } from "../../src/server/db/schema/notifications";
+import { suppressionWindows } from "../../src/server/db/schema/policies";
+import { scheduleOverrides } from "../../src/server/db/schema/schedules";
 import { teamAuditLog, teamMembers } from "../../src/server/db/schema/teams";
 import { getTestDb } from "./db-helpers";
 
@@ -202,7 +206,7 @@ export function buildVerificationUrl(
 
 		case "magic-link":
 			// Better Auth uses /api/auth/magic-link/verify endpoint
-			return `${baseUrl}/api/auth/magic-link/verify?token=${encodeURIComponent(token)}&callbackURL=${encodeURIComponent("/")}`;
+			return `${baseUrl}/api/auth/magic-link/verify?token=${encodeURIComponent(token)}&callbackURL=${encodeURIComponent("/dashboard")}`;
 
 		default:
 			throw new Error(`Unknown token type: ${type}`);
@@ -236,7 +240,13 @@ export async function createTestUser(
 		.where(eq(user.email, email));
 	if (existingUsers.length > 0) {
 		for (const existing of existingUsers) {
-			// Delete team_audit_log records that reference this user
+			// Delete non-cascade FK references (leaves first)
+			await db
+				.delete(notificationDeliveries)
+				.where(eq(notificationDeliveries.userId, existing.id));
+			await db
+				.delete(alertAuditLog)
+				.where(eq(alertAuditLog.actorId, existing.id));
 			await db
 				.delete(teamAuditLog)
 				.where(
@@ -245,6 +255,12 @@ export async function createTestUser(
 						eq(teamAuditLog.targetUserId, existing.id),
 					),
 				);
+			await db
+				.delete(scheduleOverrides)
+				.where(eq(scheduleOverrides.requestedBy, existing.id));
+			await db
+				.delete(suppressionWindows)
+				.where(eq(suppressionWindows.createdBy, existing.id));
 
 			// Delete team_member records that reference this user (userId or addedBy)
 			await db
@@ -340,7 +356,13 @@ export async function cleanupTestUser(email: string): Promise<void> {
 	const userId = users[0].id;
 
 	// Delete in order respecting foreign key constraints
-	// Delete team_audit_log records that reference this user
+	// Non-cascade FK references (leaves first)
+	await db
+		.delete(notificationDeliveries)
+		.where(eq(notificationDeliveries.userId, userId));
+	await db
+		.delete(alertAuditLog)
+		.where(eq(alertAuditLog.actorId, userId));
 	await db
 		.delete(teamAuditLog)
 		.where(
@@ -349,6 +371,12 @@ export async function cleanupTestUser(email: string): Promise<void> {
 				eq(teamAuditLog.targetUserId, userId),
 			),
 		);
+	await db
+		.delete(scheduleOverrides)
+		.where(eq(scheduleOverrides.requestedBy, userId));
+	await db
+		.delete(suppressionWindows)
+		.where(eq(suppressionWindows.createdBy, userId));
 
 	// Delete team members referencing this user
 	await db

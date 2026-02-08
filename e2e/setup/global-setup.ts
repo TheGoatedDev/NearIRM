@@ -13,6 +13,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { createPolarMockServer, startPolarMock } from "../mocks/polar-server";
 import { createWahaMockServer, startWahaMock } from "../mocks/waha-server";
+import { cleanupTestData } from "../utils/cleanup";
 
 /**
  * Load DATABASE_URL from environment or config files.
@@ -83,6 +84,7 @@ function getTestEnv(databaseUrl: string): NodeJS.ProcessEnv {
 		NEXT_PUBLIC_APP_URL: "http://localhost:3000",
 		WAHA_API_URL: "http://localhost:3002",
 		WAHA_API_KEY: "test-waha-api-key",
+		POLAR_SERVER_URL: "http://localhost:3001",
 	};
 }
 
@@ -108,6 +110,36 @@ export default async function globalSetup() {
 			stdio: "inherit",
 		});
 		console.log("✅ Database migrations complete");
+
+		// Clean up stale auth state files from previous runs
+		// These files cache worker sessions that may be expired or for deleted users
+		const authDirs = [
+			path.join(process.cwd(), "e2e/test-results/.auth"),
+			path.join(process.cwd(), "e2e/.auth"),
+		];
+		for (const dir of authDirs) {
+			if (fs.existsSync(dir)) {
+				const files = fs.readdirSync(dir);
+				for (const file of files) {
+					if (file.startsWith("worker-") && file.endsWith(".json")) {
+						fs.unlinkSync(path.join(dir, file));
+					}
+				}
+			}
+		}
+		console.log("✅ Cleaned stale auth state files");
+
+		// Clean up stale test data from previous runs
+		// This prevents FK violations from leftover data
+		try {
+			// Clean up test-created data (signup, magic-link, etc.)
+			await cleanupTestData("%@e2e-test.local");
+			// Clean up worker auth users and their org/team data
+			await cleanupTestData("%@e2e-auth.local");
+			console.log("✅ Cleaned stale test data from database");
+		} catch (error) {
+			console.warn("⚠️  Stale test data cleanup failed (may be first run):", error);
+		}
 
 		// Start mock servers for external services
 		console.log("🔧 Starting mock servers...");
