@@ -6,7 +6,14 @@ import { source } from "./source";
 
 export default function Layout({ children }: { children: ReactNode }) {
 	return (
-		<RootProvider>
+		<RootProvider
+			search={{
+				links: [
+					["Home", "/"],
+					["Documentation", "/docs"],
+				],
+			}}
+		>
 			<DocsLayout
 				links={[
 					{ text: "Home", url: "/", external: false },
