@@ -424,7 +424,13 @@ Plans:
   3. Tests that click buttons on Server Components do not suffer "click had no effect" failures due to hydration timing (hydration-aware wait strategy in place)
   4. GitHub Actions CI workflow runs the full E2E suite with MySQL and Redis service containers and reports pass/fail status on PRs
   5. Global teardown terminates all child processes (Next.js server, mock servers) within 10 seconds with no zombie processes remaining
-**Plans**: TBD
+**Plans**: 4 plans
+
+Plans:
+- [ ] 18-01-PLAN.md — Playwright upgrade, webServer production builds, process cleanup
+- [ ] 18-02-PLAN.md — FK-aware database cleanup utility and base fixture
+- [ ] 18-03-PLAN.md — Hydration-aware test helpers and HydrationMarker component
+- [ ] 18-04-PLAN.md — GitHub Actions CI with Redis, Testcontainers install
 
 ### Phase 19: Test Data & Fixtures
 **Goal**: Reusable Playwright fixtures provide authenticated user and org-scoped contexts so tests can focus on behavior, not setup boilerplate
