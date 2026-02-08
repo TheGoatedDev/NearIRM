@@ -9,6 +9,7 @@
 import { and, desc, eq, gt } from "drizzle-orm";
 import {
 	account,
+	session,
 	user,
 	verification,
 } from "../../src/server/db/schema/better-auth";
@@ -225,6 +226,19 @@ export async function createTestUser(
 
 	// Generate user ID
 	const userId = `test-${Date.now()}-${Math.random().toString(36).substring(2, 8)}`;
+
+	// Clean up any stale user with same email from a previous test run
+	const existingUsers = await db
+		.select({ id: user.id })
+		.from(user)
+		.where(eq(user.email, email));
+	if (existingUsers.length > 0) {
+		for (const existing of existingUsers) {
+			await db.delete(account).where(eq(account.userId, existing.id));
+			await db.delete(session).where(eq(session.userId, existing.id));
+		}
+		await db.delete(user).where(eq(user.email, email));
+	}
 
 	// Create user record
 	await db.insert(user).values({
