@@ -407,7 +407,7 @@ Plans:
 - [x] **Phase 18: Test Infrastructure Foundation** - Production build testing, DB cleanup, hydration helpers, CI pipeline
 - [x] **Phase 19: Test Data & Fixtures** - Authenticated user and org-scoped Playwright fixtures
 - [x] **Phase 20: External Service Mocking** - HTTP mock servers for Polar/WAHA, BullMQ job verification
-- [ ] **Phase 21: Auth & Marketing Tests** - All auth flows and marketing page smoke tests
+- [x] **Phase 21: Auth & Marketing Tests** - All auth flows and marketing page smoke tests
 - [ ] **Phase 22: Dashboard CRUD Tests** - Every dashboard CRUD operation with page object models
 - [ ] **Phase 23: Billing Flow Tests** - Complete billing lifecycle with mocked Polar
 - [ ] **Phase 24: Integration & Advanced Tests** - Webhook ingestion, cross-tenant security, escalation timing
@@ -476,9 +476,9 @@ Plans:
 **Plans**: 3 plans
 
 Plans:
-- [ ] 21-01-PLAN.md -- Protected route redirect and session persistence tests (AUTH-06, AUTH-07)
-- [ ] 21-02-PLAN.md -- Marketing page content tests: home, features, pricing, why-nearirm, contact, navigation (MKT-01 through MKT-06)
-- [ ] 21-03-PLAN.md -- Documentation navigation/search and blog index/post tests (MKT-07, MKT-08, MKT-09)
+- [x] 21-01-PLAN.md -- Protected route redirect and session persistence tests (AUTH-06, AUTH-07)
+- [x] 21-02-PLAN.md -- Marketing page content tests: home, features, pricing, why-nearirm, contact, navigation (MKT-01 through MKT-06)
+- [x] 21-03-PLAN.md -- Documentation navigation/search and blog index/post tests (MKT-07, MKT-08, MKT-09)
 
 ### Phase 22: Dashboard CRUD Tests
 **Goal**: Every dashboard CRUD operation has E2E test coverage confirming create, read, update, and delete work through the UI
