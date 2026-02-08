@@ -1,48 +1,30 @@
 /**
  * Global teardown for E2E tests.
  *
- * Stops the dev server and cleans up resources.
+ * Closes database connections and cleans up stale files.
+ * The Next.js server is managed by Playwright's webServer config and stopped automatically.
  */
 
 import fs from "node:fs";
 import path from "node:path";
+import { closeTestDb } from "../utils/db-helpers";
 
 export default async function globalTeardown() {
-	console.log("\n🧹 Cleaning up E2E test environment...\n");
+	console.log("\nCleaning up E2E test environment...\n");
 
+	// Close database connection pool
 	try {
-		// Read server info
-		const infoPath = path.join(process.cwd(), "e2e/.server-info.json");
-
-		if (fs.existsSync(infoPath)) {
-			const serverInfo = JSON.parse(fs.readFileSync(infoPath, "utf-8"));
-
-			// Stop the dev server process
-			if (serverInfo.serverPid) {
-				console.log(`🌐 Stopping dev server (PID: ${serverInfo.serverPid})...`);
-				try {
-					// Kill the process group (negative PID kills the group)
-					process.kill(-serverInfo.serverPid, "SIGTERM");
-					console.log("✅ Dev server stopped");
-				} catch {
-					// Process might already be stopped
-					try {
-						// Try killing just the process
-						process.kill(serverInfo.serverPid, "SIGTERM");
-						console.log("✅ Dev server stopped");
-					} catch {
-						console.log("⚠️ Dev server already stopped");
-					}
-				}
-			}
-
-			// Clean up the info file
-			fs.unlinkSync(infoPath);
-		}
-
-		console.log("\n✨ Cleanup complete!\n");
+		await closeTestDb();
+		console.log("Database connections closed");
 	} catch (error) {
-		console.error("⚠️ Error during cleanup:", error);
-		// Don't throw - cleanup errors shouldn't fail the test run
+		console.error("Error closing database:", error);
 	}
+
+	// Clean up any leftover .server-info.json from old runs
+	const infoPath = path.join(process.cwd(), "e2e/.server-info.json");
+	if (fs.existsSync(infoPath)) {
+		fs.unlinkSync(infoPath);
+	}
+
+	console.log("Cleanup complete!\n");
 }
