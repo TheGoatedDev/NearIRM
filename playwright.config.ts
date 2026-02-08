@@ -45,6 +45,16 @@ export default defineConfig({
 	globalSetup: path.resolve(__dirname, "./e2e/setup/global-setup.ts"),
 	globalTeardown: path.resolve(__dirname, "./e2e/setup/global-teardown.ts"),
 
+	/* Web server for tests - builds and starts production server */
+	webServer: {
+		command: "pnpm build && pnpm start",
+		url: "http://localhost:3000",
+		reuseExistingServer: !process.env.CI,
+		timeout: 120_000,
+		stdout: "pipe",
+		stderr: "pipe",
+	},
+
 	/* Configure projects for major browsers */
 	projects: [
 		{
@@ -76,6 +86,4 @@ export default defineConfig({
 
 	/* Test output directories */
 	outputDir: "e2e/test-results",
-
-	/* Dev server is started in globalSetup with the correct database URL */
 });
