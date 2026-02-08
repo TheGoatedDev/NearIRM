@@ -1,14 +1,14 @@
 /**
  * Global setup for E2E tests.
  *
- * Reads DATABASE_URL from environment, runs migrations,
- * and starts the Next.js dev server.
+ * Reads DATABASE_URL from environment, sets all required env vars for the test process,
+ * and runs migrations. The Next.js server is managed by Playwright's webServer config.
  *
  * For local dev: Use existing MySQL with DATABASE_URL in .env or .env.test
  * For CI: GitHub Actions service container provides MySQL
  */
 
-import { execFileSync, spawn } from "node:child_process";
+import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -48,34 +48,8 @@ function loadDatabaseUrl(): string {
 }
 
 /**
- * Wait for the dev server to be ready by polling the URL.
- */
-async function waitForServer(
-	url: string,
-	timeout = 120000,
-	interval = 1000,
-): Promise<void> {
-	const startTime = Date.now();
-
-	while (Date.now() - startTime < timeout) {
-		try {
-			const response = await fetch(url, { method: "HEAD" });
-			if (response.ok || response.status === 404) {
-				// Server is responding (404 is fine - means server is up)
-				return;
-			}
-		} catch {
-			// Server not ready yet
-		}
-		await new Promise((resolve) => setTimeout(resolve, interval));
-	}
-
-	throw new Error(`Server at ${url} did not become ready within ${timeout}ms`);
-}
-
-/**
  * Get the test environment variables needed for the app to run.
- * These are used for both db:push and the dev server.
+ * These are applied to process.env and inherited by Playwright's webServer command.
  */
 function getTestEnv(databaseUrl: string): NodeJS.ProcessEnv {
 	return {
@@ -99,6 +73,12 @@ function getTestEnv(databaseUrl: string): NodeJS.ProcessEnv {
 			"BEl62iUYgUivxIkv69yViEuiBIa-Ib9-SkvMeAtA3LFgDzkrxZJjSgSnfckjBJuBkr3qBUYIHBQFLXYp5Nksh8U",
 		POLAR_ACCESS_TOKEN: "pat_test_placeholder",
 		POLAR_WEBHOOK_SECRET: "whsec_test_placeholder",
+		POLAR_PRODUCT_ID_MONTHLY: "prod_test_monthly_placeholder",
+		POLAR_PRODUCT_ID_YEARLY: "prod_test_yearly_placeholder",
+		REDIS_HOST: "localhost",
+		REDIS_PORT: "6379",
+		BYPASS_SUBSCRIPTION_CHECK: "true",
+		NEXT_PUBLIC_APP_URL: "http://localhost:3000",
 	};
 }
 
@@ -110,14 +90,14 @@ export default async function globalSetup() {
 		const databaseUrl = loadDatabaseUrl();
 		console.log("✅ Found DATABASE_URL");
 
-		// Set environment variable for the test process
-		process.env.DATABASE_URL = databaseUrl;
-
-		// Get the full test environment (needed for db:push and dev server)
+		// Get the full test environment and apply it to process.env
+		// This ensures Playwright's webServer command inherits all required env vars
 		const testEnv = getTestEnv(databaseUrl);
+		Object.assign(process.env, testEnv);
+		console.log("✅ Applied test environment variables");
 
 		// Run migrations on the test database using pnpm
-		// Note: db:push loads Next.js env validation, so we need all env vars
+		// Note: db:push loads Next.js env validation, so we need all env vars set
 		console.log("📊 Running database migrations...");
 		execFileSync("pnpm", ["db:push"], {
 			env: testEnv,
@@ -125,38 +105,9 @@ export default async function globalSetup() {
 		});
 		console.log("✅ Database migrations complete");
 
-		// Start the dev server with the test database URL
-		console.log("🌐 Starting Next.js dev server...");
-		const serverProcess = spawn("pnpm", ["dev"], {
-			env: testEnv,
-			stdio: ["ignore", "pipe", "pipe"],
-			detached: true,
-		});
-
-		// Log server output for debugging
-		serverProcess.stdout?.on("data", (data) => {
-			const line = data.toString().trim();
-			if (line) console.log(`[Server] ${line}`);
-		});
-		serverProcess.stderr?.on("data", (data) => {
-			const line = data.toString().trim();
-			if (line) console.log(`[Server] ${line}`);
-		});
-
-		// Store server info for teardown
-		const serverInfo = {
-			serverPid: serverProcess.pid,
-		};
-
-		const infoPath = path.join(process.cwd(), "e2e/.server-info.json");
-		fs.writeFileSync(infoPath, JSON.stringify(serverInfo, null, 2));
-
-		// Wait for the server to be ready
-		console.log("⏳ Waiting for server to be ready...");
-		await waitForServer("http://localhost:3000", 120000);
-		console.log("✅ Dev server is ready");
-
-		console.log("\n✨ E2E environment ready!\n");
+		console.log(
+			"\n✨ E2E environment ready! Playwright will now start the web server.\n",
+		);
 	} catch (error) {
 		console.error("❌ Failed to start E2E environment:", error);
 		throw error;
