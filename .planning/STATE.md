@@ -10,11 +10,12 @@ See: .planning/PROJECT.md (updated 2026-02-08)
 ## Current Position
 
 Phase: 18 of 24 (Test Infrastructure Foundation)
-Plan: 1 of TBD
+Plan: 03 of 04
 Status: In progress
-Last activity: 2026-02-08 — Completed 18-01-PLAN.md (Playwright WebServer Migration)
+Last activity: 2026-02-08 — Completed 18-03-PLAN.md (Hydration-Aware Testing Strategy)
 
 Progress: [################░░░░] 71% (17/24 phases complete — v1.0-v1.2 shipped)
+Phase 18 progress: [██░░] 50% (2/4 plans complete)
 
 ## Previous Milestone Performance
 
@@ -55,6 +56,9 @@ Recent decisions affecting current work:
 - v1.3: No MSW — Playwright native interception is simpler for E2E
 - **18-01:** Playwright webServer replaces manual spawn() - more robust, prevents zombie processes
 - **18-01:** reuseExistingServer=!CI allows local dev to skip rebuilds while CI stays reproducible
+- **18-03:** HydrationMarker placed outside provider tree in root layout - no context dependencies needed
+- **18-03:** 10-second default timeout for waitForHydration() - sufficient for production builds while catching failures
+- **18-03:** Global Window.__HYDRATED__ type declared in hydration-marker.tsx for co-location with implementation
 
 ### Pending Todos
 
@@ -70,6 +74,6 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-02-08
-Stopped at: Completed Phase 18 Plan 01 (Playwright WebServer Migration)
-Resume file: .planning/phases/18-test-infrastructure-foundation/18-01-SUMMARY.md
-Next: Continue Phase 18 with next plan
+Stopped at: Completed Phase 18 Plan 03 (Hydration-Aware Testing Strategy)
+Resume file: .planning/phases/18-test-infrastructure-foundation/18-03-SUMMARY.md
+Next: Continue Phase 18 with remaining plans (2/4 complete)
