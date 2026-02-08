@@ -1,12 +1,17 @@
-import { test as authenticatedTest, expect } from "./authenticated";
-import { generateOrgData, generateUserData } from "../factories";
-import { getTestDb } from "../utils/db-helpers";
-import { user, organization, member, session } from "../../src/server/db/schema/better-auth";
-import { teams, teamMembers } from "../../src/server/db/schema/teams";
-import { eq } from "drizzle-orm";
-import { invalidateByReload } from "../utils/cache-helpers";
-import { createId } from "@paralleldrive/cuid2";
 import crypto from "node:crypto";
+import { createId } from "@paralleldrive/cuid2";
+import { eq } from "drizzle-orm";
+import {
+	member,
+	organization,
+	session,
+	user,
+} from "../../src/server/db/schema/better-auth";
+import { teamMembers, teams } from "../../src/server/db/schema/teams";
+import { generateOrgData, generateUserData } from "../factories";
+import { invalidateByReload } from "../utils/cache-helpers";
+import { getTestDb } from "../utils/db-helpers";
+import { test as authenticatedTest, expect } from "./authenticated";
 
 export interface OrgContext {
 	userId: string;
@@ -26,14 +31,19 @@ export const test = authenticatedTest.extend<{ orgContext: OrgContext }>({
 		const db = await getTestDb();
 
 		// Find the authenticated user for this worker
+		// The authenticated fixture creates users with pattern: worker{N}@e2e-auth.local
 		const workerIndex = test.info().parallelIndex;
-		const userData = generateUserData(workerIndex);
+		const workerEmail = `worker${workerIndex}@e2e-auth.local`;
 
 		const [testUser] = await db
 			.select({ id: user.id })
 			.from(user)
-			.where(eq(user.email, userData.email))
+			.where(eq(user.email, workerEmail))
 			.limit(1);
+
+		if (!testUser) {
+			throw new Error(`Test user not found for email: ${workerEmail}`);
+		}
 
 		const userId = testUser.id;
 
