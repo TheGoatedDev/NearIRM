@@ -10,9 +10,9 @@ See: .planning/PROJECT.md (updated 2026-02-08)
 ## Current Position
 
 Phase: 18 of 24 (Test Infrastructure Foundation)
-Plan: — (not yet planned)
-Status: Ready to plan
-Last activity: 2026-02-08 — Roadmap created for v1.3 (Phases 18-24)
+Plan: 1 of TBD
+Status: In progress
+Last activity: 2026-02-08 — Completed 18-01-PLAN.md (Playwright WebServer Migration)
 
 Progress: [################░░░░] 71% (17/24 phases complete — v1.0-v1.2 shipped)
 
@@ -53,6 +53,8 @@ Recent decisions affecting current work:
 - v1.3: page.route() for browser-side mocking, HTTP mock servers for server-side external APIs
 - v1.3: drizzle-seed + faker.js for test data generation (drizzle-seed primary, faker fallback)
 - v1.3: No MSW — Playwright native interception is simpler for E2E
+- **18-01:** Playwright webServer replaces manual spawn() - more robust, prevents zombie processes
+- **18-01:** reuseExistingServer=!CI allows local dev to skip rebuilds while CI stays reproducible
 
 ### Pending Todos
 
@@ -68,6 +70,6 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-02-08
-Stopped at: v1.3 roadmap created (Phases 18-24), ready to plan Phase 18
-Resume file: None
-Next: `/gsd:plan-phase 18`
+Stopped at: Completed Phase 18 Plan 01 (Playwright WebServer Migration)
+Resume file: .planning/phases/18-test-infrastructure-foundation/18-01-SUMMARY.md
+Next: Continue Phase 18 with next plan
