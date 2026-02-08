@@ -8,9 +8,25 @@
 import fs from "node:fs";
 import path from "node:path";
 import { closeTestDb } from "../utils/db-helpers";
+import { stopPolarMock } from "../mocks/polar-server";
+import { stopWahaMock } from "../mocks/waha-server";
 
 export default async function globalTeardown() {
 	console.log("\nCleaning up E2E test environment...\n");
+
+	// Stop mock servers
+	try {
+		const polarMock = (globalThis as any).__POLAR_MOCK__;
+		const wahaMock = (globalThis as any).__WAHA_MOCK__;
+		if (polarMock) {
+			await stopPolarMock(polarMock);
+		}
+		if (wahaMock) {
+			await stopWahaMock(wahaMock);
+		}
+	} catch (error) {
+		console.error("Error stopping mock servers:", error);
+	}
 
 	// Close database connection pool
 	try {
