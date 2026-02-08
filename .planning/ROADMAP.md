@@ -473,7 +473,12 @@ Plans:
   3. Magic link login, password reset, and email verification flows complete end-to-end (email extracted from test infrastructure, link clicked, session established)
   4. Every marketing page (home, features, pricing, why-nearirm, contact) loads without errors and displays its primary content
   5. Documentation pages render with sidebar navigation and search returns results, blog index lists posts with category filtering, and individual blog posts render correctly
-**Plans**: TBD
+**Plans**: 3 plans
+
+Plans:
+- [ ] 21-01-PLAN.md -- Protected route redirect and session persistence tests (AUTH-06, AUTH-07)
+- [ ] 21-02-PLAN.md -- Marketing page content tests: home, features, pricing, why-nearirm, contact, navigation (MKT-01 through MKT-06)
+- [ ] 21-03-PLAN.md -- Documentation navigation/search and blog index/post tests (MKT-07, MKT-08, MKT-09)
 
 ### Phase 22: Dashboard CRUD Tests
 **Goal**: Every dashboard CRUD operation has E2E test coverage confirming create, read, update, and delete work through the UI
