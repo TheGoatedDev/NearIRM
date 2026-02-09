@@ -108,7 +108,7 @@ test.describe("Checkout Flow", () => {
 		});
 
 		// Set up checkout mock with delay
-		await page.route("**/api/auth/polar/checkout*", async (route) => {
+		await page.route("**/api/auth/checkout*", async (route) => {
 			await new Promise((resolve) => setTimeout(resolve, 2000));
 			await route.fulfill({
 				status: 200,
@@ -173,7 +173,7 @@ test.describe("Checkout Flow", () => {
 
 		// Remove mocked routes to allow real tRPC queries
 		await clearTrpcMocks(page);
-		await page.unroute("**/api/auth/polar/checkout*");
+		await page.unroute("**/api/auth/checkout*");
 
 		// Reload page to fetch real subscription status
 		await page.reload();

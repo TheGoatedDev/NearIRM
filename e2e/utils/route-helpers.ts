@@ -247,7 +247,7 @@ export async function mockSubscriptionCheckout(
 	page: Page,
 	checkoutUrl: string,
 ): Promise<void> {
-	await page.route("**/api/auth/polar/checkout*", async (route: Route) => {
+	await page.route("**/api/auth/checkout*", async (route: Route) => {
 		await route.fulfill({
 			status: 200,
 			contentType: "application/json",
@@ -265,7 +265,7 @@ export async function mockCustomerPortal(
 	portalUrl: string,
 ): Promise<void> {
 	await page.route(
-		"**/api/auth/polar/customer/portal*",
+		"**/api/auth/customer/portal*",
 		async (route: Route) => {
 			await route.fulfill({
 				status: 200,
