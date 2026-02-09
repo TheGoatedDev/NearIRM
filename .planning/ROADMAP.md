@@ -507,11 +507,13 @@ Plans:
   3. Plan selection UI displays monthly and yearly options with correct pricing, and an owner can change plans (upgrade/downgrade) through the mocked flow
   4. An organization owner can cancel their subscription with confirmation dialog, and the cancellation is reflected in the UI
   5. A non-owner member sees read-only billing information with no management actions available
-**Plans**: 4 plans
+**Plans**: 6 plans (4 original + 2 gap closure)
   - [x] 23-01-PLAN.md -- Trial flow and subscription banner tests (BILL-01, BILL-07)
   - [x] 23-02-PLAN.md -- Plan selection UI and checkout flow tests (BILL-02, BILL-03)
   - [x] 23-03-PLAN.md -- Plan change, cancellation, and role-based access tests (BILL-04, BILL-05, BILL-06)
   - [x] 23-04-PLAN.md -- Gap closure: webhook confirmation for checkout and plan change flows (BILL-02, BILL-04)
+  - [ ] 23-05-PLAN.md -- [GAP CLOSURE] Fix tRPC mixed-batch JSONL streaming and BetterAuth mock URL patterns
+  - [ ] 23-06-PLAN.md -- [GAP CLOSURE] Fix periodEnd prop and verify all 24 billing tests pass
 
 ### Phase 24: Integration & Advanced Tests
 **Goal**: Webhook ingestion, cross-tenant data isolation, and escalation timing are validated end-to-end
@@ -557,5 +559,5 @@ Plans:
 | 20. External Service Mocking | v1.3 | 2/2 | Complete | 2026-02-08 |
 | 21. Auth & Marketing Tests | v1.3 | 3/3 | Complete | 2026-02-08 |
 | 22. Dashboard CRUD Tests | v1.3 | 5/5 | Complete | 2026-02-09 |
-| 23. Billing Flow Tests | v1.3 | 4/4 | Complete | 2026-02-09 |
+| 23. Billing Flow Tests | v1.3 | 4/6 | Gap Closure | 2026-02-09 |
 | 24. Integration & Advanced Tests | v1.3 | 0/TBD | Not started | - |
