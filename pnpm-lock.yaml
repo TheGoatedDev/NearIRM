@@ -161,7 +161,7 @@ importers:
         version: 1.58.2
       '@serwist/turbopack':
         specifier: ^9.5.0
-        version: 9.5.5(esbuild-wasm@0.27.3)(esbuild@0.25.12)(next@16.1.6(@playwright/test@1.58.2)(react-dom@19.2.4(react@19.2.4))(react@19.2.4))(react@19.2.4)(typescript@5.9.3)
+        version: 9.5.5(esbuild-wasm@0.27.3)(esbuild@0.27.3)(next@16.1.6(@playwright/test@1.58.2)(react-dom@19.2.4(react@19.2.4))(react@19.2.4))(react@19.2.4)(typescript@5.9.3)
       '@tailwindcss/postcss':
         specifier: ^4.1.18
         version: 4.1.18
@@ -189,6 +189,9 @@ importers:
       drizzle-kit:
         specifier: ^0.31.8
         version: 0.31.8
+      esbuild:
+        specifier: ^0.27.3
+        version: 0.27.3
       postcss:
         specifier: ^8.5.6
         version: 8.5.6
@@ -6353,7 +6356,7 @@ snapshots:
     transitivePeerDependencies:
       - webpack
 
-  '@serwist/turbopack@9.5.5(esbuild-wasm@0.27.3)(esbuild@0.25.12)(next@16.1.6(@playwright/test@1.58.2)(react-dom@19.2.4(react@19.2.4))(react@19.2.4))(react@19.2.4)(typescript@5.9.3)':
+  '@serwist/turbopack@9.5.5(esbuild-wasm@0.27.3)(esbuild@0.27.3)(next@16.1.6(@playwright/test@1.58.2)(react-dom@19.2.4(react@19.2.4))(react@19.2.4))(react@19.2.4)(typescript@5.9.3)':
     dependencies:
       '@serwist/build': 9.5.5(browserslist@4.28.1)(typescript@5.9.3)
       '@serwist/utils': 9.5.5(browserslist@4.28.1)
@@ -6367,7 +6370,7 @@ snapshots:
       serwist: 9.5.5(browserslist@4.28.1)(typescript@5.9.3)
       zod: 4.3.6
     optionalDependencies:
-      esbuild: 0.25.12
+      esbuild: 0.27.3
       esbuild-wasm: 0.27.3
       typescript: 5.9.3
     transitivePeerDependencies:
