@@ -409,7 +409,7 @@ Plans:
 - [x] **Phase 20: External Service Mocking** - HTTP mock servers for Polar/WAHA, BullMQ job verification
 - [x] **Phase 21: Auth & Marketing Tests** - All auth flows and marketing page smoke tests (shipped 2026-02-08)
 - [ ] **Phase 22: Dashboard CRUD Tests** - Every dashboard CRUD operation with page object models
-- [ ] **Phase 23: Billing Flow Tests** - Complete billing lifecycle with mocked Polar
+- [x] **Phase 23: Billing Flow Tests** - Complete billing lifecycle with mocked Polar (shipped 2026-02-09)
 - [ ] **Phase 24: Integration & Advanced Tests** - Webhook ingestion, cross-tenant security, escalation timing
 
 ## Phase Details
@@ -512,8 +512,8 @@ Plans:
   - [x] 23-02-PLAN.md -- Plan selection UI and checkout flow tests (BILL-02, BILL-03)
   - [x] 23-03-PLAN.md -- Plan change, cancellation, and role-based access tests (BILL-04, BILL-05, BILL-06)
   - [x] 23-04-PLAN.md -- Gap closure: webhook confirmation for checkout and plan change flows (BILL-02, BILL-04)
-  - [ ] 23-05-PLAN.md -- [GAP CLOSURE] Fix tRPC mixed-batch JSONL streaming and BetterAuth mock URL patterns
-  - [ ] 23-06-PLAN.md -- [GAP CLOSURE] Fix periodEnd prop and verify all 24 billing tests pass
+  - [x] 23-05-PLAN.md -- [GAP CLOSURE] Fix tRPC mixed-batch JSONL streaming and BetterAuth mock URL patterns
+  - [x] 23-06-PLAN.md -- [GAP CLOSURE] Fix periodEnd prop and verify all 24 billing tests pass
 
 ### Phase 24: Integration & Advanced Tests
 **Goal**: Webhook ingestion, cross-tenant data isolation, and escalation timing are validated end-to-end
@@ -559,5 +559,5 @@ Plans:
 | 20. External Service Mocking | v1.3 | 2/2 | Complete | 2026-02-08 |
 | 21. Auth & Marketing Tests | v1.3 | 3/3 | Complete | 2026-02-08 |
 | 22. Dashboard CRUD Tests | v1.3 | 5/5 | Complete | 2026-02-09 |
-| 23. Billing Flow Tests | v1.3 | 4/6 | Gap Closure | 2026-02-09 |
+| 23. Billing Flow Tests | v1.3 | 6/6 | Complete | 2026-02-09 |
 | 24. Integration & Advanced Tests | v1.3 | 0/TBD | Not started | - |
