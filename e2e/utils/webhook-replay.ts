@@ -165,6 +165,7 @@ export function createSubscriptionUpdatedEvent(
 	customerId: string,
 	referenceId: string,
 	status: string,
+	recurringInterval: "month" | "year" = "month",
 ): PolarWebhookEvent {
 	const now = new Date();
 	const periodEnd = new Date();
@@ -175,7 +176,7 @@ export function createSubscriptionUpdatedEvent(
 		data: {
 			id: subscriptionId,
 			status,
-			recurringInterval: "month",
+			recurringInterval: recurringInterval,
 			currentPeriodStart: now,
 			currentPeriodEnd: periodEnd,
 			cancelAtPeriodEnd: false,
