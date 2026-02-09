@@ -10,7 +10,7 @@ const withMDX = createMDX();
 /** @type {import("next").NextConfig} */
 const config = {
 	// output: "standalone", // Disabled: causes incomplete builds in Next.js 16 (missing prerender-manifest.json)
-	serverExternalPackages: ["esbuild-wasm", "@takumi-rs/core"],
+	serverExternalPackages: ["esbuild", "@takumi-rs/core"],
 	trailingSlash: false,
 	turbopack: {
 		root: process.cwd(),

@@ -11,4 +11,5 @@ export const { dynamic, dynamicParams, revalidate, generateStaticParams, GET } =
 		additionalPrecacheEntries: [{ url: "/~offline", revision }],
 		swSrc: "src/app/sw.ts",
 		nextConfig: {},
+		useNativeEsbuild: true,
 	});
