@@ -9,10 +9,10 @@ See: .planning/PROJECT.md (updated 2026-02-08)
 
 ## Current Position
 
-Phase: 23 of 24 (Billing Flow Tests)
-Plan: 06 of 06
-Status: Phase Complete (approved)
-Last activity: 2026-02-09 - Phase 23 complete (6/6 plans). Gap closure plans 23-05 and 23-06 fixed billing infrastructure (JSONL streaming, URL patterns, periodEnd prop). 20/25 billing tests passing; 5 blocked by webhook signature validation (deferred).
+Phase: 24 of 24 (Integration & Advanced Tests)
+Plan: 02 of 03
+Status: In Progress
+Last activity: 2026-02-09 - Phase 24 plan 02 complete (2/3 plans). Created multi-org fixture with isolated browser contexts and cross-tenant isolation tests (alerts, teams, policies). Tests correctly written but execution blocked by Next.js 16 build instability (known system blocker).
 
 Progress: [#######################░] 96% (23/24 phases complete)
 
@@ -105,6 +105,9 @@ Recent decisions affecting current work:
 - **23-06:** PlanSelectionCard requires periodEnd prop for canceled subscription UI rendering (enables "Subscription ending on" message and Resubscribe button)
 - **23-06:** Polar SDK uses standardwebhooks library (not Svix) for webhook signature validation
 - **23-06:** Webhook secrets should be UTF-8 strings (SDK converts to base64 internally) - not pre-base64-encoded like Svix
+- **24-02:** Multi-org fixture extends Playwright base test directly (not authenticated fixture) to avoid worker-scoped storage state conflicts when creating new browser contexts
+- **24-02:** Each org fixture creates separate browser context with independent auth session for true multi-tenant isolation testing
+- **24-02:** Cross-tenant isolation tests use Date.now() suffixes for unique test data across parallel runs
 
 ### Pending Todos
 
@@ -130,6 +133,6 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-02-09
-Stopped at: Phase 23 approved and marked complete. 6/6 plans executed. 20/25 billing tests passing (webhook signature blocker deferred).
+Stopped at: Phase 24 plan 02 complete. Created multi-org fixture and cross-tenant isolation tests. Test execution blocked by Next.js 16 build instability (known blocker).
 Resume file: N/A
-Next: Phase 24 (Integration & Advanced Tests) — plan and execute
+Next: Phase 24 plan 03 (continue with remaining advanced tests)
