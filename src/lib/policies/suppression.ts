@@ -30,7 +30,7 @@ export async function isAlertSuppressed(
 		),
 	});
 
-	return activeWindow !== null;
+	return activeWindow != null;
 }
 
 /**
