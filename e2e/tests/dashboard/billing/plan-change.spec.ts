@@ -1,5 +1,9 @@
 import type { Page } from "@playwright/test";
 import { test, expect } from "../../../fixtures/org-context";
+import {
+	replayPolarWebhook,
+	createSubscriptionUpdatedEvent,
+} from "../../../utils/webhook-replay";
 
 /**
  * Helper function to set up active billing mocks for all tests.
@@ -242,5 +246,71 @@ test.describe("Plan Change & Cancellation", () => {
 
 		// Close popup
 		await popup.close();
+	});
+
+	test("plan change from monthly to yearly completes with webhook confirmation", async ({
+		page,
+		orgContext,
+	}) => {
+		// Phase 1: Active monthly state (mocked)
+		await setupActiveBillingMocks(page);
+		await page.goto("/dashboard/settings");
+
+		// Click the "Switch to Yearly" button
+		await page.getByRole("button", { name: /switch to yearly/i }).click();
+
+		// Wait for "Change Billing Interval" dialog
+		await page.getByText("Change Billing Interval").waitFor();
+
+		// Set up popup listener before clicking
+		const popupPromise = page.waitForEvent("popup");
+
+		// Click Confirm Change button
+		await page.getByRole("button", { name: /confirm change/i }).click();
+
+		// Wait for popup and verify URL
+		const popup = await popupPromise;
+		expect(popup.url()).toContain("portal/mock-session");
+
+		// Close popup
+		await popup.close();
+
+		// Phase 2: Webhook confirmation and plan change verification
+		// Replay subscription.updated webhook with yearly interval
+		const subscriptionId = `sub_${Date.now()}`;
+		const customerId = `cust_${Date.now()}`;
+		const webhookResponse = await replayPolarWebhook(
+			createSubscriptionUpdatedEvent(
+				subscriptionId,
+				customerId,
+				orgContext.orgId,
+				"active",
+				"year",
+			),
+		);
+
+		// Assert webhook was accepted
+		expect(webhookResponse.status).toBe(200);
+
+		// Remove mocked routes to allow real tRPC queries
+		await page.unroute("**/api/trpc/billing.getOwnerStatus*");
+		await page.unroute("**/api/trpc/billing.getStatus*");
+		await page.unroute("**/api/trpc/billing.syncSubscription*");
+		await page.unroute("**/api/auth/polar/customer/portal*");
+
+		// Reload page to fetch real subscription status
+		await page.reload();
+
+		// Wait for page to settle
+		await page.waitForLoadState("networkidle");
+
+		// Assert yearly plan is now active
+		// Look for "Yearly" or yearly pricing indicators
+		await expect(page.getByText(/yearly/i)).toBeVisible();
+
+		// Assert "Switch to Monthly" button is now visible (instead of "Switch to Yearly")
+		await expect(
+			page.getByRole("button", { name: /switch to monthly/i }),
+		).toBeVisible();
 	});
 });
