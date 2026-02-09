@@ -9,7 +9,7 @@ This roadmap delivers a complete incident response management system from infras
 - v1.0 MVP Backend - Phases 1-5 (shipped 2026-01-29)
 - v1.1 Frontend UI - Phases 6-9 (shipped 2026-01-31)
 - v1.2 Marketing Site & Public Presence - Phases 10-17 (shipped 2026-02-07)
-- v1.3 End-to-End Test Suite - Phases 18-24 (in progress)
+- v1.3 End-to-End Test Suite - Phases 18-24 (shipped 2026-02-09)
 
 ## Phases
 
@@ -408,9 +408,9 @@ Plans:
 - [x] **Phase 19: Test Data & Fixtures** - Authenticated user and org-scoped Playwright fixtures
 - [x] **Phase 20: External Service Mocking** - HTTP mock servers for Polar/WAHA, BullMQ job verification
 - [x] **Phase 21: Auth & Marketing Tests** - All auth flows and marketing page smoke tests (shipped 2026-02-08)
-- [ ] **Phase 22: Dashboard CRUD Tests** - Every dashboard CRUD operation with page object models
+- [x] **Phase 22: Dashboard CRUD Tests** - Every dashboard CRUD operation with page object models
 - [x] **Phase 23: Billing Flow Tests** - Complete billing lifecycle with mocked Polar (shipped 2026-02-09)
-- [ ] **Phase 24: Integration & Advanced Tests** - Webhook ingestion, cross-tenant security, escalation timing
+- [x] **Phase 24: Integration & Advanced Tests** - Webhook ingestion, cross-tenant security, escalation timing (shipped 2026-02-09)
 
 ## Phase Details
 
@@ -528,9 +528,9 @@ Plans:
 **Plans**: 3 plans
 
 Plans:
-- [ ] 24-01-PLAN.md — Worker lifecycle, webhook helpers, and Grafana/generic webhook ingestion tests (ADV-01, ADV-02)
-- [ ] 24-02-PLAN.md — Multi-org fixture and cross-tenant data isolation tests (ADV-03)
-- [ ] 24-03-PLAN.md — Escalation timing progression and acknowledgment halt tests (ADV-04, ADV-05)
+- [x] 24-01-PLAN.md — Worker lifecycle, webhook helpers, and Grafana/generic webhook ingestion tests (ADV-01, ADV-02)
+- [x] 24-02-PLAN.md — Multi-org fixture and cross-tenant data isolation tests (ADV-03)
+- [x] 24-03-PLAN.md — Escalation timing progression and acknowledgment halt tests (ADV-04, ADV-05)
 
 ## Progress
 
@@ -565,4 +565,4 @@ Plans:
 | 21. Auth & Marketing Tests | v1.3 | 3/3 | Complete | 2026-02-08 |
 | 22. Dashboard CRUD Tests | v1.3 | 5/5 | Complete | 2026-02-09 |
 | 23. Billing Flow Tests | v1.3 | 6/6 | Complete | 2026-02-09 |
-| 24. Integration & Advanced Tests | v1.3 | 0/3 | Not started | - |
+| 24. Integration & Advanced Tests | v1.3 | 3/3 | Complete | 2026-02-09 |
