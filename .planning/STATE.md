@@ -92,6 +92,9 @@ Recent decisions affecting current work:
 - [Phase quick-17]: POLAR_SERVER_URL env var enables test environment to override Polar SDK base URL for mock server integration
 - **23-02:** Billing tRPC queries (getOwnerStatus, getStatus, syncSubscription) mocked via page.route() for plan selection UI state control
 - **23-02:** BetterAuth checkout endpoint mocked to return mock Polar URLs, verified via page.waitForURL() for redirect testing
+- [Phase 23-01]: Mock billing.syncSubscription mutation to prevent real Polar API calls during banner tests
+- [Phase 23-01]: Use for...of loop over dashboard pages instead of dynamic test.describe() for better reliability
+- [Phase 23-01]: page.route() mocking patterns for billing tRPC queries (getStatus, getOwnerStatus, syncSubscription)
 
 ### Pending Todos
 
