@@ -10,9 +10,9 @@ See: .planning/PROJECT.md (updated 2026-02-08)
 ## Current Position
 
 Phase: 24 of 24 (Integration & Advanced Tests)
-Plan: 02 of 03
+Plan: 01 of 03
 Status: In Progress
-Last activity: 2026-02-09 - Phase 24 plan 02 complete (2/3 plans). Created multi-org fixture with isolated browser contexts and cross-tenant isolation tests (alerts, teams, policies). Tests correctly written but execution blocked by Next.js 16 build instability (known system blocker).
+Last activity: 2026-02-09 - Phase 24 plan 01 complete (1/3 plans). Added BullMQ worker lifecycle to E2E infrastructure with Grafana and generic webhook integration tests. All 4 tests passing (webhook → worker → DB → UI flow verified).
 
 Progress: [#######################░] 96% (23/24 phases complete)
 
@@ -40,6 +40,12 @@ Progress: [#######################░] 96% (23/24 phases complete)
 | 15-blog | 4/4 | 44min | 11min |
 | 16-polar-payment-integration | 4/4 | 12.5min | 3.1min |
 | 17-organisation-billing | 3/3 | 11.2min | 3.7min |
+
+**v1.3 Velocity (in progress):**
+
+| Phase | Plans | Total | Avg/Plan |
+|-------|-------|-------|----------|
+| 24-integration-advanced-tests | 1/3 | 8min | 8min |
 
 ## Accumulated Context
 
@@ -108,6 +114,8 @@ Recent decisions affecting current work:
 - **24-02:** Multi-org fixture extends Playwright base test directly (not authenticated fixture) to avoid worker-scoped storage state conflicts when creating new browser contexts
 - **24-02:** Each org fixture creates separate browser context with independent auth session for true multi-tenant isolation testing
 - **24-02:** Cross-tenant isolation tests use Date.now() suffixes for unique test data across parallel runs
+- [Phase 24-01]: child_process.spawn for worker lifecycle in globalSetup/Teardown enables proper SIGTERM/SIGKILL cleanup
+- [Phase 24-01]: playwright.config webServer env must include test secrets (Next.js loads from config, not globalSetup process.env)
 
 ### Pending Todos
 
@@ -133,6 +141,6 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-02-09
-Stopped at: Phase 24 plan 02 complete. Created multi-org fixture and cross-tenant isolation tests. Test execution blocked by Next.js 16 build instability (known blocker).
+Stopped at: Completed 24-01-PLAN.md (BullMQ worker lifecycle and webhook integration tests). 4/4 tests passing.
 Resume file: N/A
-Next: Phase 24 plan 03 (continue with remaining advanced tests)
+Next: Phase 24 plan 02 (multi-org fixture and cross-tenant isolation tests)
