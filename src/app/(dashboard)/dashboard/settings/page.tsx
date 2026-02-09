@@ -293,6 +293,7 @@ export default function SettingsPage() {
 							| null
 					}
 					organizationId={org?.id ?? ""}
+					periodEnd={ownerBillingStatus.subscription?.periodEnd}
 				/>
 			)}
 
