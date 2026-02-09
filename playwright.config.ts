@@ -58,6 +58,9 @@ export default defineConfig({
 			POLAR_SERVER_URL: "http://localhost:3001",
 			// Disable Better Auth rate limiting for parallel E2E workers
 			E2E_TEST: "true",
+			// Use test secrets for API key authentication
+			BETTER_AUTH_SECRET: "e2e-test-secret-at-least-32-chars-long",
+			API_KEY_SECRET: "e2e-test-secret-at-least-32-chars-long",
 		},
 	},
 

@@ -60,6 +60,7 @@ function getTestEnv(databaseUrl: string): NodeJS.ProcessEnv {
 		DATABASE_URL: databaseUrl,
 		NODE_ENV: "test",
 		BETTER_AUTH_SECRET: "e2e-test-secret-at-least-32-chars-long",
+		API_KEY_SECRET: "e2e-test-secret-at-least-32-chars-long",
 		BETTER_AUTH_URL: "http://localhost:3000",
 		SMTP_HOST: "localhost",
 		SMTP_PORT: "1025",
