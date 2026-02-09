@@ -151,6 +151,33 @@ export default async function globalSetup() {
 		(globalThis as any).__POLAR_MOCK__ = polarMock;
 		(globalThis as any).__WAHA_MOCK__ = wahaMock;
 
+		// Start BullMQ workers for alert processing
+		console.log("🔧 Starting BullMQ workers...");
+		const { spawn } = await import("node:child_process");
+		const workerProcess = spawn(
+			"npx",
+			["tsx", "scripts/start-worker.ts"],
+			{
+				env: testEnv,
+				stdio: "pipe",
+			},
+		);
+
+		// Pipe worker output to console with prefix for debugging
+		workerProcess.stdout?.on("data", (data) => {
+			console.log(`[WORKER] ${data.toString().trim()}`);
+		});
+		workerProcess.stderr?.on("data", (data) => {
+			console.error(`[WORKER] ${data.toString().trim()}`);
+		});
+
+		// Store worker process on globalThis for teardown access
+		(globalThis as any).__WORKER_PROCESS__ = workerProcess;
+
+		// Brief delay to let workers connect to Redis before tests begin
+		await new Promise((resolve) => setTimeout(resolve, 2000));
+		console.log(`✅ Workers started (PID: ${workerProcess.pid})`);
+
 		console.log(
 			"\n✨ E2E environment ready! Playwright will now start the web server.\n",
 		);

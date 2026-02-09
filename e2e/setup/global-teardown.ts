@@ -15,6 +15,35 @@ import { closeTestDb } from "../utils/db-helpers";
 export default async function globalTeardown() {
 	console.log("\nCleaning up E2E test environment...\n");
 
+	// Stop BullMQ workers
+	try {
+		const workerProcess = (globalThis as any).__WORKER_PROCESS__;
+		if (workerProcess) {
+			console.log("Stopping BullMQ workers...");
+			workerProcess.kill("SIGTERM");
+
+			// Wait for graceful shutdown with 3-second timeout
+			const shutdownTimeout = new Promise<void>((resolve) => {
+				setTimeout(() => {
+					if (!workerProcess.killed) {
+						console.warn("Workers did not stop gracefully, forcing SIGKILL");
+						workerProcess.kill("SIGKILL");
+					}
+					resolve();
+				}, 3000);
+			});
+
+			const processExit = new Promise<void>((resolve) => {
+				workerProcess.on("exit", () => resolve());
+			});
+
+			await Promise.race([processExit, shutdownTimeout]);
+			console.log("✅ Workers stopped");
+		}
+	} catch (error) {
+		console.error("Error stopping workers:", error);
+	}
+
 	// Stop mock servers
 	try {
 		const polarMock = (globalThis as any).__POLAR_MOCK__;
