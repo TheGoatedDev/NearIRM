@@ -167,8 +167,49 @@ export async function setupTrpcMocks(
 				}
 			}
 
-			// Reconstruct the response: modified head + remaining chunk lines
-			const modifiedLines = [JSON.stringify(parsed), ...lines.slice(1)];
+			// Filter chunk lines to prevent real server data from overwriting mocked procedures
+			const filteredChunks: string[] = [];
+			for (const chunkLine of lines.slice(1)) {
+				try {
+					const chunk = JSON.parse(chunkLine) as { json: Record<string, unknown>; meta?: { values?: Record<string, unknown> } };
+					// Get the indices in this chunk
+					const chunkIndices = Object.keys(chunk.json);
+					// Check which indices correspond to mocked procedures
+					const mockedIndices = chunkIndices.filter((idx) => {
+						const procIndex = Number(idx);
+						return !isNaN(procIndex) && procIndex < procedures.length && mockedProcs.has(procedures[procIndex]);
+					});
+
+					if (mockedIndices.length === chunkIndices.length) {
+						// All indices in this chunk are mocked - skip entire line
+						continue;
+					}
+
+					if (mockedIndices.length > 0) {
+						// Mixed chunk - remove mocked indices
+						for (const idx of mockedIndices) {
+							delete chunk.json[idx];
+							// Also clean meta
+							if (chunk.meta?.values) {
+								for (const path of Object.keys(chunk.meta.values)) {
+									if (path === idx || path.startsWith(`${idx}.`)) {
+										delete chunk.meta.values[path];
+									}
+								}
+							}
+						}
+					}
+
+					// Keep chunk with remaining indices
+					filteredChunks.push(JSON.stringify(chunk));
+				} catch {
+					// Can't parse chunk line - keep it as-is (safe fallback)
+					filteredChunks.push(chunkLine);
+				}
+			}
+
+			// Reconstruct the response: modified head + filtered chunk lines
+			const modifiedLines = [JSON.stringify(parsed), ...filteredChunks];
 
 			await route.fulfill({
 				status: realResponse.status(),
