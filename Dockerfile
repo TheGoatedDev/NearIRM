@@ -2,7 +2,7 @@
 # Optimized for production deployment via Coolify
 
 # Stage 1: Base image with pnpm
-FROM node:22-alpine AS base
+FROM node:24-alpine AS base
 RUN corepack enable && corepack prepare pnpm@10.24.0 --activate
 ENV PNPM_HOME=/usr/local/bin
 
