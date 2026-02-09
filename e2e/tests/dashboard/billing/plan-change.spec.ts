@@ -255,7 +255,7 @@ test.describe("Plan Change & Cancellation", () => {
 
 		// Remove mocked routes to allow real tRPC queries
 		await clearTrpcMocks(page);
-		await page.unroute("**/api/auth/polar/customer/portal*");
+		await page.unroute("**/api/auth/customer/portal*");
 
 		// Reload page to fetch real subscription status
 		await page.reload();
