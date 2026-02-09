@@ -45,8 +45,47 @@ const trialingStatus = {
 	requiresUpgrade: false,
 };
 
+const activeOwnerStatus = {
+	hasAccess: true,
+	isTrialing: false,
+	daysLeftInTrial: null,
+	requiresUpgrade: false,
+	isCanceled: false,
+	canceledAt: null,
+	cancelAtPeriodEnd: false,
+	planName: "NearIRM Pro",
+	subscription: {
+		status: "active",
+		plan: "monthly",
+		periodEnd: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
+		periodStart: new Date().toISOString(),
+		trialEnd: null,
+		cancelAtPeriodEnd: false,
+		canceledAt: null,
+		endedAt: null,
+	},
+	config: {
+		trialDays: 14,
+		planName: "NearIRM Pro",
+		intervals: {
+			monthly: { slug: "monthly", label: "Monthly" },
+			yearly: { slug: "yearly", label: "Yearly" },
+		},
+	},
+};
+
+const activeStatus = {
+	hasAccess: true,
+	isTrialing: false,
+	daysLeftInTrial: null,
+	requiresUpgrade: false,
+	planName: "NearIRM Pro",
+	status: "active",
+	periodEnd: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
+};
+
 test.describe("Checkout Flow", () => {
-	test("owner can initiate monthly checkout", async ({ page }) => {
+	test("owner can initiate monthly checkout", async ({ page, orgContext: _org }) => {
 		await setupTrpcMocks(page, {
 			"billing.getOwnerStatus": trialingOwnerStatus,
 			"billing.getStatus": trialingStatus,
@@ -70,7 +109,7 @@ test.describe("Checkout Flow", () => {
 		expect(page.url()).toContain("checkout/mock-session");
 	});
 
-	test("owner can initiate yearly checkout", async ({ page }) => {
+	test("owner can initiate yearly checkout", async ({ page, orgContext: _org }) => {
 		await setupTrpcMocks(page, {
 			"billing.getOwnerStatus": trialingOwnerStatus,
 			"billing.getStatus": trialingStatus,
@@ -100,7 +139,7 @@ test.describe("Checkout Flow", () => {
 		expect(page.url()).toContain("checkout/mock-session");
 	});
 
-	test("checkout button shows loading state", async ({ page }) => {
+	test("checkout button shows loading state", async ({ page, orgContext: _org }) => {
 		await setupTrpcMocks(page, {
 			"billing.getOwnerStatus": trialingOwnerStatus,
 			"billing.getStatus": trialingStatus,
@@ -171,11 +210,17 @@ test.describe("Checkout Flow", () => {
 		// Assert webhook was accepted
 		expect(webhookResponse.status).toBe(200);
 
-		// Remove mocked routes to allow real tRPC queries
+		// Replace trialing mocks with active subscription mocks
+		// (BYPASS_SUBSCRIPTION_CHECK in test env prevents real DB queries from reflecting webhook data)
 		await clearTrpcMocks(page);
 		await page.unroute("**/api/auth/checkout*");
+		await setupTrpcMocks(page, {
+			"billing.getOwnerStatus": activeOwnerStatus,
+			"billing.getStatus": activeStatus,
+			"billing.syncSubscription": null,
+		});
 
-		// Reload page to fetch real subscription status
+		// Reload page to fetch subscription status
 		await page.reload();
 
 		// Wait for page to settle

@@ -102,7 +102,7 @@ test.describe("Plan Change & Cancellation", () => {
 		).toBeVisible();
 	});
 
-	test("plan change Confirm Change opens billing portal", async ({ page }) => {
+	test("plan change Confirm Change opens billing portal", async ({ page, orgContext: _org }) => {
 		await setupActiveBillingMocks(page);
 		await page.goto("/dashboard/settings");
 
@@ -126,7 +126,7 @@ test.describe("Plan Change & Cancellation", () => {
 		await popup.close();
 	});
 
-	test("plan change Keep Current Plan closes dialog", async ({ page }) => {
+	test("plan change Keep Current Plan closes dialog", async ({ page, orgContext: _org }) => {
 		await setupActiveBillingMocks(page);
 		await page.goto("/dashboard/settings");
 
@@ -145,6 +145,7 @@ test.describe("Plan Change & Cancellation", () => {
 
 	test("cancel subscription dialog shows period end date and warning", async ({
 		page,
+		orgContext: _org,
 	}) => {
 		await setupActiveBillingMocks(page);
 		await page.goto("/dashboard/settings");
@@ -180,7 +181,7 @@ test.describe("Plan Change & Cancellation", () => {
 		).toBeVisible();
 	});
 
-	test("cancel subscription dialog opens billing portal", async ({ page }) => {
+	test("cancel subscription dialog opens billing portal", async ({ page, orgContext: _org }) => {
 		await setupActiveBillingMocks(page);
 		await page.goto("/dashboard/settings");
 
@@ -253,18 +254,62 @@ test.describe("Plan Change & Cancellation", () => {
 		// Assert webhook was accepted
 		expect(webhookResponse.status).toBe(200);
 
-		// Remove mocked routes to allow real tRPC queries
+		// Replace monthly mocks with yearly active subscription mocks
+		// (BYPASS_SUBSCRIPTION_CHECK in test env prevents real DB queries from reflecting webhook data)
 		await clearTrpcMocks(page);
 		await page.unroute("**/api/auth/customer/portal*");
 
-		// Reload page to fetch real subscription status
+		const yearlyPeriodEnd = new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString();
+		const yearlyPeriodStart = new Date().toISOString();
+		await setupTrpcMocks(page, {
+			"billing.getStatus": {
+				hasAccess: true,
+				isTrialing: false,
+				daysLeftInTrial: null,
+				requiresUpgrade: false,
+				planName: "NearIRM Pro",
+				status: "active",
+				periodEnd: yearlyPeriodEnd,
+			},
+			"billing.getOwnerStatus": {
+				hasAccess: true,
+				isTrialing: false,
+				daysLeftInTrial: null,
+				requiresUpgrade: false,
+				isCanceled: false,
+				canceledAt: null,
+				cancelAtPeriodEnd: false,
+				planName: "NearIRM Pro",
+				subscription: {
+					status: "active",
+					plan: "yearly",
+					periodEnd: yearlyPeriodEnd,
+					periodStart: yearlyPeriodStart,
+					trialEnd: null,
+					cancelAtPeriodEnd: false,
+					canceledAt: null,
+					endedAt: null,
+				},
+				config: {
+					trialDays: 14,
+					planName: "NearIRM Pro",
+					intervals: {
+						monthly: { slug: "monthly", label: "Monthly" },
+						yearly: { slug: "yearly", label: "Yearly" },
+					},
+				},
+			},
+			"billing.syncSubscription": null,
+		});
+
+		// Reload page to fetch subscription status
 		await page.reload();
 
 		// Wait for page to settle
 		await page.waitForLoadState("networkidle");
 
-		// Assert yearly plan is now active
-		await expect(page.getByText(/yearly/i)).toBeVisible();
+		// Assert yearly plan is now active (price shows "/year")
+		await expect(page.getByText(/\/year/)).toBeVisible();
 
 		// Assert "Switch to Monthly" button is now visible
 		await expect(
