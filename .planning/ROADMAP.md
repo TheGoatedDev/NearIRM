@@ -525,7 +525,12 @@ Plans:
   3. An organization's data (teams, policies, alerts, schedules) is not visible to a user authenticated in a different organization
   4. Escalation steps fire in sequence after configured timeouts (simulated via clock advancement or accelerated timers)
   5. Acknowledging an alert stops the escalation chain -- no further escalation steps execute after acknowledgment
-**Plans**: TBD
+**Plans**: 3 plans
+
+Plans:
+- [ ] 24-01-PLAN.md — Worker lifecycle, webhook helpers, and Grafana/generic webhook ingestion tests (ADV-01, ADV-02)
+- [ ] 24-02-PLAN.md — Multi-org fixture and cross-tenant data isolation tests (ADV-03)
+- [ ] 24-03-PLAN.md — Escalation timing progression and acknowledgment halt tests (ADV-04, ADV-05)
 
 ## Progress
 
@@ -560,4 +565,4 @@ Plans:
 | 21. Auth & Marketing Tests | v1.3 | 3/3 | Complete | 2026-02-08 |
 | 22. Dashboard CRUD Tests | v1.3 | 5/5 | Complete | 2026-02-09 |
 | 23. Billing Flow Tests | v1.3 | 6/6 | Complete | 2026-02-09 |
-| 24. Integration & Advanced Tests | v1.3 | 0/TBD | Not started | - |
+| 24. Integration & Advanced Tests | v1.3 | 0/3 | Not started | - |
