@@ -166,8 +166,8 @@ test.describe("Plan Change & Cancellation", () => {
 		// Assert: period end retention text is visible
 		await expect(page.getByText(/retain full access until/i)).toBeVisible();
 
-		// Assert: read-only mode warning is visible
-		await expect(page.getByText(/read-only mode/i)).toBeVisible();
+		// Assert: read-only mode warning is visible (use .first() for strict mode compliance)
+		await expect(page.getByText(/read-only mode/i).first()).toBeVisible();
 
 		// Assert: cancel button is visible
 		await expect(
