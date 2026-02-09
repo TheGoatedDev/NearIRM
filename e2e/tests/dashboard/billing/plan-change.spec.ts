@@ -1,6 +1,11 @@
 import type { Page } from "@playwright/test";
 import { test, expect } from "../../../fixtures/org-context";
 import {
+	setupTrpcMocks,
+	clearTrpcMocks,
+	mockCustomerPortal,
+} from "../../../utils/route-helpers";
+import {
 	replayPolarWebhook,
 	createSubscriptionUpdatedEvent,
 } from "../../../utils/webhook-replay";
@@ -13,96 +18,53 @@ async function setupActiveBillingMocks(page: Page) {
 	const periodEnd = new Date(Date.now() + 23 * 24 * 60 * 60 * 1000).toISOString();
 	const periodStart = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
 
-	await page.route("**/api/trpc/billing.getStatus*", async (route) => {
-		await route.fulfill({
-			status: 200,
-			contentType: "application/json",
-			body: JSON.stringify([
-				{
-					result: {
-						data: {
-							hasAccess: true,
-							isTrialing: false,
-							daysLeftInTrial: null,
-							requiresUpgrade: false,
-							planName: "NearIRM Pro",
-							status: "active",
-							periodEnd,
-						},
-					},
+	await setupTrpcMocks(page, {
+		"billing.getStatus": {
+			hasAccess: true,
+			isTrialing: false,
+			daysLeftInTrial: null,
+			requiresUpgrade: false,
+			planName: "NearIRM Pro",
+			status: "active",
+			periodEnd,
+		},
+		"billing.getOwnerStatus": {
+			hasAccess: true,
+			isTrialing: false,
+			daysLeftInTrial: null,
+			requiresUpgrade: false,
+			isCanceled: false,
+			canceledAt: null,
+			cancelAtPeriodEnd: false,
+			planName: "NearIRM Pro",
+			subscription: {
+				status: "active",
+				plan: "monthly",
+				periodEnd,
+				periodStart,
+				trialEnd: null,
+				cancelAtPeriodEnd: false,
+				canceledAt: null,
+				endedAt: null,
+			},
+			config: {
+				trialDays: 14,
+				planName: "NearIRM Pro",
+				intervals: {
+					monthly: { slug: "monthly", label: "Monthly" },
+					yearly: { slug: "yearly", label: "Yearly" },
 				},
-			]),
-		});
+			},
+		},
+		"billing.syncSubscription": {
+			success: true,
+			status: "active",
+			plan: "monthly",
+			message: "Subscription synced",
+		},
 	});
 
-	await page.route("**/api/trpc/billing.getOwnerStatus*", async (route) => {
-		await route.fulfill({
-			status: 200,
-			contentType: "application/json",
-			body: JSON.stringify([
-				{
-					result: {
-						data: {
-							hasAccess: true,
-							isTrialing: false,
-							daysLeftInTrial: null,
-							requiresUpgrade: false,
-							isCanceled: false,
-							canceledAt: null,
-							cancelAtPeriodEnd: false,
-							planName: "NearIRM Pro",
-							subscription: {
-								status: "active",
-								plan: "monthly",
-								periodEnd,
-								periodStart,
-								trialEnd: null,
-								cancelAtPeriodEnd: false,
-								canceledAt: null,
-								endedAt: null,
-							},
-							config: {
-								trialDays: 14,
-								planName: "NearIRM Pro",
-								intervals: {
-									monthly: { slug: "monthly", label: "Monthly" },
-									yearly: { slug: "yearly", label: "Yearly" },
-								},
-							},
-						},
-					},
-				},
-			]),
-		});
-	});
-
-	await page.route("**/api/trpc/billing.syncSubscription*", async (route) => {
-		await route.fulfill({
-			status: 200,
-			contentType: "application/json",
-			body: JSON.stringify([
-				{
-					result: {
-						data: {
-							success: true,
-							status: "active",
-							plan: "monthly",
-							message: "Subscription synced",
-						},
-					},
-				},
-			]),
-		});
-	});
-
-	// Mock portal endpoint
-	await page.route("**/api/auth/polar/customer/portal*", async (route) => {
-		await route.fulfill({
-			status: 200,
-			contentType: "application/json",
-			body: JSON.stringify({ url: "http://localhost:3001/portal/mock-session" }),
-		});
-	});
+	await mockCustomerPortal(page, "http://localhost:3001/portal/mock-session");
 
 	return { periodEnd };
 }
@@ -184,16 +146,16 @@ test.describe("Plan Change & Cancellation", () => {
 	test("cancel subscription dialog shows period end date and warning", async ({
 		page,
 	}) => {
-		const { periodEnd } = await setupActiveBillingMocks(page);
+		await setupActiveBillingMocks(page);
 		await page.goto("/dashboard/settings");
 
-		// Click the "Cancel subscription" link (small button at bottom of PlanSelectionCard)
+		// Click the "Cancel subscription" link
 		await page
 			.locator("button")
 			.filter({ hasText: /^cancel subscription$/i })
 			.click();
 
-		// Assert: dialog is visible with correct title (use .first() as button also has this text)
+		// Assert: dialog is visible with correct title
 		await expect(page.getByText("Cancel Subscription").first()).toBeVisible();
 
 		// Assert: warning text is visible
@@ -234,7 +196,7 @@ test.describe("Plan Change & Cancellation", () => {
 		// Set up popup listener before clicking
 		const popupPromise = page.waitForEvent("popup");
 
-		// Click the dialog's Cancel Subscription action button (last one, or target by destructive styling)
+		// Click the dialog's Cancel Subscription action button
 		await page
 			.getByRole("button", { name: /cancel subscription/i })
 			.last()
@@ -276,7 +238,6 @@ test.describe("Plan Change & Cancellation", () => {
 		await popup.close();
 
 		// Phase 2: Webhook confirmation and plan change verification
-		// Replay subscription.updated webhook with yearly interval
 		const subscriptionId = `sub_${Date.now()}`;
 		const customerId = `cust_${Date.now()}`;
 		const webhookResponse = await replayPolarWebhook(
@@ -293,9 +254,7 @@ test.describe("Plan Change & Cancellation", () => {
 		expect(webhookResponse.status).toBe(200);
 
 		// Remove mocked routes to allow real tRPC queries
-		await page.unroute("**/api/trpc/billing.getOwnerStatus*");
-		await page.unroute("**/api/trpc/billing.getStatus*");
-		await page.unroute("**/api/trpc/billing.syncSubscription*");
+		await clearTrpcMocks(page);
 		await page.unroute("**/api/auth/polar/customer/portal*");
 
 		// Reload page to fetch real subscription status
@@ -305,10 +264,9 @@ test.describe("Plan Change & Cancellation", () => {
 		await page.waitForLoadState("networkidle");
 
 		// Assert yearly plan is now active
-		// Look for "Yearly" or yearly pricing indicators
 		await expect(page.getByText(/yearly/i)).toBeVisible();
 
-		// Assert "Switch to Monthly" button is now visible (instead of "Switch to Yearly")
+		// Assert "Switch to Monthly" button is now visible
 		await expect(
 			page.getByRole("button", { name: /switch to monthly/i }),
 		).toBeVisible();

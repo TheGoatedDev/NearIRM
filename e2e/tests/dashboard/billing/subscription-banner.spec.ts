@@ -1,54 +1,26 @@
 import { expect, test } from "../../../fixtures/org-context";
+import { setupTrpcMocks } from "../../../utils/route-helpers";
 
 test.describe("Subscription Banner", () => {
 	test("trial banner displays on all dashboard pages", async ({ page }) => {
-		// Mock billing status as trialing (set route once, persists across navigations)
-		await page.route("**/api/trpc/billing.getStatus*", async (route) => {
-			await route.fulfill({
-				status: 200,
-				contentType: "application/json",
-				body: JSON.stringify([
-					{
-						result: {
-							data: {
-								hasAccess: true,
-								isTrialing: true,
-								daysLeftInTrial: 10,
-								requiresUpgrade: false,
-								planName: "NearIRM Pro",
-								status: "trialing",
-								periodEnd: null,
-							},
-						},
-					},
-				]),
-			});
+		await setupTrpcMocks(page, {
+			"billing.getStatus": {
+				hasAccess: true,
+				isTrialing: true,
+				daysLeftInTrial: 10,
+				requiresUpgrade: false,
+				planName: "NearIRM Pro",
+				status: "trialing",
+				periodEnd: null,
+			},
+			"billing.syncSubscription": {
+				success: true,
+				status: "trialing",
+				plan: "monthly",
+				message: "Subscription synced",
+			},
 		});
 
-		// Mock syncSubscription mutation to prevent real Polar API calls
-		await page.route(
-			"**/api/trpc/billing.syncSubscription*",
-			async (route) => {
-				await route.fulfill({
-					status: 200,
-					contentType: "application/json",
-					body: JSON.stringify([
-						{
-							result: {
-								data: {
-									success: true,
-									status: "trialing",
-									plan: "monthly",
-									message: "Subscription synced",
-								},
-							},
-						},
-					]),
-				});
-			},
-		);
-
-		// Test banner visibility on all dashboard pages
 		const dashboardPages = [
 			"/dashboard",
 			"/dashboard/alerts",
@@ -69,55 +41,26 @@ test.describe("Subscription Banner", () => {
 	});
 
 	test("active subscription hides banner on dashboard", async ({ page }) => {
-		// Mock billing status as active
-		await page.route("**/api/trpc/billing.getStatus*", async (route) => {
-			await route.fulfill({
-				status: 200,
-				contentType: "application/json",
-				body: JSON.stringify([
-					{
-						result: {
-							data: {
-								hasAccess: true,
-								isTrialing: false,
-								daysLeftInTrial: null,
-								requiresUpgrade: false,
-								planName: "NearIRM Pro",
-								status: "active",
-								periodEnd: new Date(
-									Date.now() + 23 * 24 * 60 * 60 * 1000,
-								).toISOString(),
-							},
-						},
-					},
-				]),
-			});
+		await setupTrpcMocks(page, {
+			"billing.getStatus": {
+				hasAccess: true,
+				isTrialing: false,
+				daysLeftInTrial: null,
+				requiresUpgrade: false,
+				planName: "NearIRM Pro",
+				status: "active",
+				periodEnd: new Date(
+					Date.now() + 23 * 24 * 60 * 60 * 1000,
+				).toISOString(),
+			},
+			"billing.syncSubscription": {
+				success: true,
+				status: "active",
+				plan: "monthly",
+				message: "Subscription synced",
+			},
 		});
 
-		// Mock syncSubscription
-		await page.route(
-			"**/api/trpc/billing.syncSubscription*",
-			async (route) => {
-				await route.fulfill({
-					status: 200,
-					contentType: "application/json",
-					body: JSON.stringify([
-						{
-							result: {
-								data: {
-									success: true,
-									status: "active",
-									plan: "monthly",
-									message: "Subscription synced",
-								},
-							},
-						},
-					]),
-				});
-			},
-		);
-
-		// Navigate to dashboard
 		await page.goto("/dashboard");
 
 		// Assert banner is NOT visible (active subscriptions don't show banner)
@@ -130,55 +73,26 @@ test.describe("Subscription Banner", () => {
 	test("canceled subscription shows ending date banner on dashboard", async ({
 		page,
 	}) => {
-		// Mock billing status as canceled
-		await page.route("**/api/trpc/billing.getStatus*", async (route) => {
-			await route.fulfill({
-				status: 200,
-				contentType: "application/json",
-				body: JSON.stringify([
-					{
-						result: {
-							data: {
-								hasAccess: true,
-								isTrialing: false,
-								daysLeftInTrial: null,
-								requiresUpgrade: false,
-								planName: "NearIRM Pro",
-								status: "canceled",
-								periodEnd: new Date(
-									Date.now() + 15 * 24 * 60 * 60 * 1000,
-								).toISOString(),
-							},
-						},
-					},
-				]),
-			});
+		await setupTrpcMocks(page, {
+			"billing.getStatus": {
+				hasAccess: true,
+				isTrialing: false,
+				daysLeftInTrial: null,
+				requiresUpgrade: false,
+				planName: "NearIRM Pro",
+				status: "canceled",
+				periodEnd: new Date(
+					Date.now() + 15 * 24 * 60 * 60 * 1000,
+				).toISOString(),
+			},
+			"billing.syncSubscription": {
+				success: true,
+				status: "canceled",
+				plan: "monthly",
+				message: "Subscription synced",
+			},
 		});
 
-		// Mock syncSubscription
-		await page.route(
-			"**/api/trpc/billing.syncSubscription*",
-			async (route) => {
-				await route.fulfill({
-					status: 200,
-					contentType: "application/json",
-					body: JSON.stringify([
-						{
-							result: {
-								data: {
-									success: true,
-									status: "canceled",
-									plan: "monthly",
-									message: "Subscription synced",
-								},
-							},
-						},
-					]),
-				});
-			},
-		);
-
-		// Navigate to dashboard
 		await page.goto("/dashboard");
 
 		// Assert canceled banner is visible with ending date
@@ -188,53 +102,24 @@ test.describe("Subscription Banner", () => {
 	test("expired subscription shows read-only mode banner", async ({
 		page,
 	}) => {
-		// Mock billing status as expired (no access, requires upgrade)
-		await page.route("**/api/trpc/billing.getStatus*", async (route) => {
-			await route.fulfill({
-				status: 200,
-				contentType: "application/json",
-				body: JSON.stringify([
-					{
-						result: {
-							data: {
-								hasAccess: false,
-								isTrialing: false,
-								daysLeftInTrial: null,
-								requiresUpgrade: true,
-								planName: "NearIRM Pro",
-								status: null,
-								periodEnd: null,
-							},
-						},
-					},
-				]),
-			});
+		await setupTrpcMocks(page, {
+			"billing.getStatus": {
+				hasAccess: false,
+				isTrialing: false,
+				daysLeftInTrial: null,
+				requiresUpgrade: true,
+				planName: "NearIRM Pro",
+				status: null,
+				periodEnd: null,
+			},
+			"billing.syncSubscription": {
+				success: true,
+				status: null,
+				plan: null,
+				message: "Subscription synced",
+			},
 		});
 
-		// Mock syncSubscription
-		await page.route(
-			"**/api/trpc/billing.syncSubscription*",
-			async (route) => {
-				await route.fulfill({
-					status: 200,
-					contentType: "application/json",
-					body: JSON.stringify([
-						{
-							result: {
-								data: {
-									success: true,
-									status: null,
-									plan: null,
-									message: "Subscription synced",
-								},
-							},
-						},
-					]),
-				});
-			},
-		);
-
-		// Navigate to dashboard
 		await page.goto("/dashboard");
 
 		// Assert read-only mode banner is visible
