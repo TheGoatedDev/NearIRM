@@ -5,14 +5,14 @@
 See: .planning/PROJECT.md (updated 2026-02-08)
 
 **Core value:** Alerts reach the right person, reliably, every time.
-**Current focus:** v1.3 End-to-End Test Suite — Phase 22 (Dashboard CRUD Tests)
+**Current focus:** v1.3 End-to-End Test Suite — Phase 23 (Billing Flow Tests)
 
 ## Current Position
 
-Phase: 22 of 24 (Dashboard CRUD Tests)
-Plan: 04 of 05
+Phase: 23 of 24 (Billing Flow Tests)
+Plan: 03 of 03
 Status: In progress
-Last activity: 2026-02-08 - Completed quick task 17: Fix 57 failing E2E tests across auth, dashboard, and CRUD test suites
+Last activity: 2026-02-09 - Completed 23-02-PLAN.md: Plan selection UI and checkout flow E2E tests
 
 Progress: [#####################░░░] 88% (21/24 phases complete)
 
@@ -90,6 +90,8 @@ Recent decisions affecting current work:
 - **22-05:** Next.js 16 standalone output mode disabled due to incomplete builds (missing prerender-manifest.json, pages-manifest.json)
 - **22-05:** Playwright strict mode compliance requires .first() on all locators when UI has repeated elements (sidebars + page content)
 - [Phase quick-17]: POLAR_SERVER_URL env var enables test environment to override Polar SDK base URL for mock server integration
+- **23-02:** Billing tRPC queries (getOwnerStatus, getStatus, syncSubscription) mocked via page.route() for plan selection UI state control
+- **23-02:** BetterAuth checkout endpoint mocked to return mock Polar URLs, verified via page.waitForURL() for redirect testing
 
 ### Pending Todos
 
@@ -112,7 +114,7 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-02-08
-Stopped at: Completed 22-05-PLAN.md — Integrations CRUD, notification preferences, and org settings E2E tests created (14 tests total). Next.js 16 standalone mode disabled to fix build issues. Phase 22 execution complete (5/5 plans).
+Last session: 2026-02-09
+Stopped at: Completed 23-02-PLAN.md — Plan selection UI and checkout flow E2E tests (7 tests total covering pricing display, yearly toggle, active/canceled states, checkout redirect, and loading state).
 Resume file: N/A
-Next: Phase 22 verification
+Next: Execute 23-03-PLAN.md (billing portal and subscription management tests)
