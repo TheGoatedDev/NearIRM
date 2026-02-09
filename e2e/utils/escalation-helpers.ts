@@ -37,14 +37,16 @@ export async function createEscalationPolicy(
 	const db = await getTestDb();
 	const policyId = createId();
 
-	// Create the notification policy
+	// Create the notification policy with position 0 to ensure it matches first
 	await db.insert(notificationPolicies).values({
 		id: policyId,
 		organizationId: orgId,
 		name: `E2E Escalation Policy ${Date.now()}`,
-		position: 1,
+		description: null,
+		position: 0,
 		matchingRules: { severity: ["critical"] },
 		isActive: true,
+		isDefault: false,
 	});
 
 	// Create escalation steps
@@ -58,6 +60,28 @@ export async function createEscalationPolicy(
 			timeoutMinutes: step.timeoutMinutes,
 			notificationTier: step.notificationTier,
 		});
+	}
+
+	// Verify policy was created with steps
+	const verifyPolicy = await db
+		.select()
+		.from(notificationPolicies)
+		.where(eq(notificationPolicies.id, policyId))
+		.limit(1);
+
+	if (!verifyPolicy[0]) {
+		throw new Error(`Failed to create escalation policy ${policyId}`);
+	}
+
+	const verifySteps = await db
+		.select()
+		.from(policyEscalationSteps)
+		.where(eq(policyEscalationSteps.policyId, policyId));
+
+	if (verifySteps.length !== steps.length) {
+		throw new Error(
+			`Expected ${steps.length} escalation steps, found ${verifySteps.length}`,
+		);
 	}
 
 	return policyId;
