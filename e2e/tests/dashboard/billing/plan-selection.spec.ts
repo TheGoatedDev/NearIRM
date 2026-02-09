@@ -1,78 +1,48 @@
 import { test, expect } from "../../../fixtures/org-context";
+import { setupTrpcMocks } from "../../../utils/route-helpers";
+
+const trialingOwnerStatus = {
+	hasAccess: true,
+	isTrialing: true,
+	daysLeftInTrial: 14,
+	requiresUpgrade: false,
+	isCanceled: false,
+	canceledAt: null,
+	cancelAtPeriodEnd: false,
+	planName: "NearIRM Pro",
+	subscription: {
+		status: "trialing",
+		plan: "monthly",
+		periodEnd: null,
+		periodStart: null,
+		trialEnd: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString(),
+		cancelAtPeriodEnd: false,
+		canceledAt: null,
+		endedAt: null,
+	},
+	config: {
+		trialDays: 14,
+		planName: "NearIRM Pro",
+		intervals: {
+			monthly: { slug: "monthly", label: "Monthly" },
+			yearly: { slug: "yearly", label: "Yearly" },
+		},
+	},
+};
+
+const trialingStatus = {
+	hasAccess: true,
+	isTrialing: true,
+	daysLeftInTrial: 14,
+	requiresUpgrade: false,
+};
 
 test.describe("Plan Selection", () => {
-	test("displays monthly pricing by default", async ({ page, orgContext }) => {
-		// Mock billing.getOwnerStatus with trialing subscription
-		await page.route("**/api/trpc/billing.getOwnerStatus*", async (route) => {
-			await route.fulfill({
-				status: 200,
-				contentType: "application/json",
-				body: JSON.stringify([
-					{
-						result: {
-							data: {
-								hasAccess: true,
-								isTrialing: true,
-								daysLeftInTrial: 14,
-								requiresUpgrade: false,
-								isCanceled: false,
-								canceledAt: null,
-								cancelAtPeriodEnd: false,
-								planName: "NearIRM Pro",
-								subscription: {
-									status: "trialing",
-									plan: "monthly",
-									periodEnd: null,
-									periodStart: null,
-									trialEnd: new Date(
-										Date.now() + 14 * 24 * 60 * 60 * 1000,
-									).toISOString(),
-									cancelAtPeriodEnd: false,
-									canceledAt: null,
-									endedAt: null,
-								},
-								config: {
-									trialDays: 14,
-									planName: "NearIRM Pro",
-									intervals: {
-										monthly: { slug: "monthly", label: "Monthly" },
-										yearly: { slug: "yearly", label: "Yearly" },
-									},
-								},
-							},
-						},
-					},
-				]),
-			});
-		});
-
-		// Mock billing.getStatus
-		await page.route("**/api/trpc/billing.getStatus*", async (route) => {
-			await route.fulfill({
-				status: 200,
-				contentType: "application/json",
-				body: JSON.stringify([
-					{
-						result: {
-							data: {
-								hasAccess: true,
-								isTrialing: true,
-								daysLeftInTrial: 14,
-								requiresUpgrade: false,
-							},
-						},
-					},
-				]),
-			});
-		});
-
-		// Mock billing.syncSubscription
-		await page.route("**/api/trpc/billing.syncSubscription*", async (route) => {
-			await route.fulfill({
-				status: 200,
-				contentType: "application/json",
-				body: JSON.stringify([{ result: { data: null } }]),
-			});
+	test("displays monthly pricing by default", async ({ page }) => {
+		await setupTrpcMocks(page, {
+			"billing.getOwnerStatus": trialingOwnerStatus,
+			"billing.getStatus": trialingStatus,
+			"billing.syncSubscription": null,
 		});
 
 		await page.goto("/dashboard/settings");
@@ -87,81 +57,11 @@ test.describe("Plan Selection", () => {
 		await expect(page.getByText("NearIRM Pro").first()).toBeVisible();
 	});
 
-	test("toggles to yearly pricing with savings badge", async ({
-		page,
-		orgContext,
-	}) => {
-		// Mock billing.getOwnerStatus with trialing subscription
-		await page.route("**/api/trpc/billing.getOwnerStatus*", async (route) => {
-			await route.fulfill({
-				status: 200,
-				contentType: "application/json",
-				body: JSON.stringify([
-					{
-						result: {
-							data: {
-								hasAccess: true,
-								isTrialing: true,
-								daysLeftInTrial: 14,
-								requiresUpgrade: false,
-								isCanceled: false,
-								canceledAt: null,
-								cancelAtPeriodEnd: false,
-								planName: "NearIRM Pro",
-								subscription: {
-									status: "trialing",
-									plan: "monthly",
-									periodEnd: null,
-									periodStart: null,
-									trialEnd: new Date(
-										Date.now() + 14 * 24 * 60 * 60 * 1000,
-									).toISOString(),
-									cancelAtPeriodEnd: false,
-									canceledAt: null,
-									endedAt: null,
-								},
-								config: {
-									trialDays: 14,
-									planName: "NearIRM Pro",
-									intervals: {
-										monthly: { slug: "monthly", label: "Monthly" },
-										yearly: { slug: "yearly", label: "Yearly" },
-									},
-								},
-							},
-						},
-					},
-				]),
-			});
-		});
-
-		// Mock billing.getStatus
-		await page.route("**/api/trpc/billing.getStatus*", async (route) => {
-			await route.fulfill({
-				status: 200,
-				contentType: "application/json",
-				body: JSON.stringify([
-					{
-						result: {
-							data: {
-								hasAccess: true,
-								isTrialing: true,
-								daysLeftInTrial: 14,
-								requiresUpgrade: false,
-							},
-						},
-					},
-				]),
-			});
-		});
-
-		// Mock billing.syncSubscription
-		await page.route("**/api/trpc/billing.syncSubscription*", async (route) => {
-			await route.fulfill({
-				status: 200,
-				contentType: "application/json",
-				body: JSON.stringify([{ result: { data: null } }]),
-			});
+	test("toggles to yearly pricing with savings badge", async ({ page }) => {
+		await setupTrpcMocks(page, {
+			"billing.getOwnerStatus": trialingOwnerStatus,
+			"billing.getStatus": trialingStatus,
+			"billing.syncSubscription": null,
 		});
 
 		await page.goto("/dashboard/settings");
@@ -184,81 +84,47 @@ test.describe("Plan Selection", () => {
 
 	test("shows Current Plan badge for active subscription", async ({
 		page,
-		orgContext,
 	}) => {
-		// Mock billing.getOwnerStatus with active subscription
-		await page.route("**/api/trpc/billing.getOwnerStatus*", async (route) => {
-			await route.fulfill({
-				status: 200,
-				contentType: "application/json",
-				body: JSON.stringify([
-					{
-						result: {
-							data: {
-								hasAccess: true,
-								isTrialing: false,
-								daysLeftInTrial: null,
-								requiresUpgrade: false,
-								isCanceled: false,
-								canceledAt: null,
-								cancelAtPeriodEnd: false,
-								planName: "NearIRM Pro",
-								subscription: {
-									status: "active",
-									plan: "monthly",
-									periodEnd: new Date(
-										Date.now() + 23 * 24 * 60 * 60 * 1000,
-									).toISOString(),
-									periodStart: new Date(
-										Date.now() - 7 * 24 * 60 * 60 * 1000,
-									).toISOString(),
-									trialEnd: null,
-									cancelAtPeriodEnd: false,
-									canceledAt: null,
-									endedAt: null,
-								},
-								config: {
-									trialDays: 14,
-									planName: "NearIRM Pro",
-									intervals: {
-										monthly: { slug: "monthly", label: "Monthly" },
-										yearly: { slug: "yearly", label: "Yearly" },
-									},
-								},
-							},
-						},
+		await setupTrpcMocks(page, {
+			"billing.getOwnerStatus": {
+				hasAccess: true,
+				isTrialing: false,
+				daysLeftInTrial: null,
+				requiresUpgrade: false,
+				isCanceled: false,
+				canceledAt: null,
+				cancelAtPeriodEnd: false,
+				planName: "NearIRM Pro",
+				subscription: {
+					status: "active",
+					plan: "monthly",
+					periodEnd: new Date(
+						Date.now() + 23 * 24 * 60 * 60 * 1000,
+					).toISOString(),
+					periodStart: new Date(
+						Date.now() - 7 * 24 * 60 * 60 * 1000,
+					).toISOString(),
+					trialEnd: null,
+					cancelAtPeriodEnd: false,
+					canceledAt: null,
+					endedAt: null,
+				},
+				config: {
+					trialDays: 14,
+					planName: "NearIRM Pro",
+					intervals: {
+						monthly: { slug: "monthly", label: "Monthly" },
+						yearly: { slug: "yearly", label: "Yearly" },
 					},
-				]),
-			});
-		});
-
-		// Mock billing.getStatus
-		await page.route("**/api/trpc/billing.getStatus*", async (route) => {
-			await route.fulfill({
-				status: 200,
-				contentType: "application/json",
-				body: JSON.stringify([
-					{
-						result: {
-							data: {
-								hasAccess: true,
-								isTrialing: false,
-								daysLeftInTrial: null,
-								requiresUpgrade: false,
-							},
-						},
-					},
-				]),
-			});
-		});
-
-		// Mock billing.syncSubscription
-		await page.route("**/api/trpc/billing.syncSubscription*", async (route) => {
-			await route.fulfill({
-				status: 200,
-				contentType: "application/json",
-				body: JSON.stringify([{ result: { data: null } }]),
-			});
+				},
+			},
+			"billing.getStatus": {
+				hasAccess: true,
+				isTrialing: false,
+				daysLeftInTrial: null,
+				requiresUpgrade: false,
+			},
+			"billing.syncSubscription": null,
 		});
 
 		await page.goto("/dashboard/settings");
@@ -279,82 +145,48 @@ test.describe("Plan Selection", () => {
 
 	test("shows Resubscribe button for canceled subscription", async ({
 		page,
-		orgContext,
 	}) => {
-		// Mock billing.getOwnerStatus with canceled subscription
-		await page.route("**/api/trpc/billing.getOwnerStatus*", async (route) => {
-			await route.fulfill({
-				status: 200,
-				contentType: "application/json",
-				body: JSON.stringify([
-					{
-						result: {
-							data: {
-								hasAccess: true,
-								isTrialing: false,
-								daysLeftInTrial: null,
-								requiresUpgrade: false,
-								isCanceled: true,
-								canceledAt: new Date().toISOString(),
-								cancelAtPeriodEnd: true,
-								planName: "NearIRM Pro",
-								subscription: {
-									status: "canceled",
-									plan: "monthly",
-									periodEnd: new Date(
-										Date.now() + 15 * 24 * 60 * 60 * 1000,
-									).toISOString(),
-									periodStart: new Date(
-										Date.now() - 15 * 24 * 60 * 60 * 1000,
-									).toISOString(),
-									trialEnd: null,
-									cancelAtPeriodEnd: true,
-									canceledAt: new Date().toISOString(),
-									endedAt: null,
-								},
-								config: {
-									trialDays: 14,
-									planName: "NearIRM Pro",
-									intervals: {
-										monthly: { slug: "monthly", label: "Monthly" },
-										yearly: { slug: "yearly", label: "Yearly" },
-									},
-								},
-							},
-						},
+		await setupTrpcMocks(page, {
+			"billing.getOwnerStatus": {
+				hasAccess: true,
+				isTrialing: false,
+				daysLeftInTrial: null,
+				requiresUpgrade: false,
+				isCanceled: true,
+				canceledAt: new Date().toISOString(),
+				cancelAtPeriodEnd: true,
+				planName: "NearIRM Pro",
+				subscription: {
+					status: "canceled",
+					plan: "monthly",
+					periodEnd: new Date(
+						Date.now() + 15 * 24 * 60 * 60 * 1000,
+					).toISOString(),
+					periodStart: new Date(
+						Date.now() - 15 * 24 * 60 * 60 * 1000,
+					).toISOString(),
+					trialEnd: null,
+					cancelAtPeriodEnd: true,
+					canceledAt: new Date().toISOString(),
+					endedAt: null,
+				},
+				config: {
+					trialDays: 14,
+					planName: "NearIRM Pro",
+					intervals: {
+						monthly: { slug: "monthly", label: "Monthly" },
+						yearly: { slug: "yearly", label: "Yearly" },
 					},
-				]),
-			});
-		});
-
-		// Mock billing.getStatus
-		await page.route("**/api/trpc/billing.getStatus*", async (route) => {
-			await route.fulfill({
-				status: 200,
-				contentType: "application/json",
-				body: JSON.stringify([
-					{
-						result: {
-							data: {
-								hasAccess: true,
-								isTrialing: false,
-								daysLeftInTrial: null,
-								requiresUpgrade: false,
-								isCanceled: true,
-							},
-						},
-					},
-				]),
-			});
-		});
-
-		// Mock billing.syncSubscription
-		await page.route("**/api/trpc/billing.syncSubscription*", async (route) => {
-			await route.fulfill({
-				status: 200,
-				contentType: "application/json",
-				body: JSON.stringify([{ result: { data: null } }]),
-			});
+				},
+			},
+			"billing.getStatus": {
+				hasAccess: true,
+				isTrialing: false,
+				daysLeftInTrial: null,
+				requiresUpgrade: false,
+				isCanceled: true,
+			},
+			"billing.syncSubscription": null,
 		});
 
 		await page.goto("/dashboard/settings");

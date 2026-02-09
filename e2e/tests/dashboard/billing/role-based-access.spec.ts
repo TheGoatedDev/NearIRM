@@ -2,12 +2,12 @@ import { and, eq } from "drizzle-orm";
 import { test, expect } from "../../../fixtures/org-context";
 import { member as memberTable } from "../../../../src/server/db/schema/better-auth";
 import { getTestDb } from "../../../utils/db-helpers";
+import { setupTrpcMocks } from "../../../utils/route-helpers";
 
 test.describe("Role-based Billing Access", () => {
 	// Change user role to "member" before each test to simulate non-owner view
 	test.beforeEach(async ({ orgContext }) => {
 		const db = await getTestDb();
-		// Change the user's role from owner to member for non-owner tests
 		await db
 			.update(memberTable)
 			.set({ role: "member" })
@@ -22,7 +22,6 @@ test.describe("Role-based Billing Access", () => {
 	// Restore owner role after each test for cleanup
 	test.afterEach(async ({ orgContext }) => {
 		const db = await getTestDb();
-		// Restore owner role for cleanup
 		await db
 			.update(memberTable)
 			.set({ role: "owner" })
@@ -35,50 +34,24 @@ test.describe("Role-based Billing Access", () => {
 	});
 
 	test("non-owner sees plan name and trial status", async ({ page }) => {
-		// Mock billing.getStatus for non-owner with trialing data
-		await page.route("**/api/trpc/billing.getStatus*", async (route) => {
-			await route.fulfill({
-				status: 200,
-				contentType: "application/json",
-				body: JSON.stringify([
-					{
-						result: {
-							data: {
-								hasAccess: true,
-								isTrialing: true,
-								daysLeftInTrial: 10,
-								requiresUpgrade: false,
-								planName: "NearIRM Pro",
-								status: "trialing",
-								periodEnd: null,
-							},
-						},
-					},
-				]),
-			});
+		await setupTrpcMocks(page, {
+			"billing.getStatus": {
+				hasAccess: true,
+				isTrialing: true,
+				daysLeftInTrial: 10,
+				requiresUpgrade: false,
+				planName: "NearIRM Pro",
+				status: "trialing",
+				periodEnd: null,
+			},
+			"billing.syncSubscription": {
+				success: true,
+				status: "trialing",
+				plan: null,
+				message: "Subscription synced",
+			},
 		});
 
-		// Mock syncSubscription to prevent errors
-		await page.route("**/api/trpc/billing.syncSubscription*", async (route) => {
-			await route.fulfill({
-				status: 200,
-				contentType: "application/json",
-				body: JSON.stringify([
-					{
-						result: {
-							data: {
-								success: true,
-								status: "trialing",
-								plan: null,
-								message: "Subscription synced",
-							},
-						},
-					},
-				]),
-			});
-		});
-
-		// Navigate to settings page
 		await page.goto("/dashboard/settings");
 
 		// Assert: plan name is visible in simple status card
@@ -96,52 +69,26 @@ test.describe("Role-based Billing Access", () => {
 	test("non-owner sees active status without management buttons", async ({
 		page,
 	}) => {
-		// Mock billing.getStatus for non-owner with active data
-		await page.route("**/api/trpc/billing.getStatus*", async (route) => {
-			await route.fulfill({
-				status: 200,
-				contentType: "application/json",
-				body: JSON.stringify([
-					{
-						result: {
-							data: {
-								hasAccess: true,
-								isTrialing: false,
-								daysLeftInTrial: null,
-								requiresUpgrade: false,
-								planName: "NearIRM Pro",
-								status: "active",
-								periodEnd: new Date(
-									Date.now() + 23 * 24 * 60 * 60 * 1000,
-								).toISOString(),
-							},
-						},
-					},
-				]),
-			});
+		await setupTrpcMocks(page, {
+			"billing.getStatus": {
+				hasAccess: true,
+				isTrialing: false,
+				daysLeftInTrial: null,
+				requiresUpgrade: false,
+				planName: "NearIRM Pro",
+				status: "active",
+				periodEnd: new Date(
+					Date.now() + 23 * 24 * 60 * 60 * 1000,
+				).toISOString(),
+			},
+			"billing.syncSubscription": {
+				success: true,
+				status: "active",
+				plan: "monthly",
+				message: "Subscription synced",
+			},
 		});
 
-		// Mock syncSubscription
-		await page.route("**/api/trpc/billing.syncSubscription*", async (route) => {
-			await route.fulfill({
-				status: 200,
-				contentType: "application/json",
-				body: JSON.stringify([
-					{
-						result: {
-							data: {
-								success: true,
-								status: "active",
-								plan: "monthly",
-								message: "Subscription synced",
-							},
-						},
-					},
-				]),
-			});
-		});
-
-		// Navigate to settings page
 		await page.goto("/dashboard/settings");
 
 		// Assert: plan name is visible
@@ -166,50 +113,24 @@ test.describe("Role-based Billing Access", () => {
 	});
 
 	test("non-owner sees expired status with admin prompt", async ({ page }) => {
-		// Mock billing.getStatus for non-owner with expired/requiresUpgrade data
-		await page.route("**/api/trpc/billing.getStatus*", async (route) => {
-			await route.fulfill({
-				status: 200,
-				contentType: "application/json",
-				body: JSON.stringify([
-					{
-						result: {
-							data: {
-								hasAccess: false,
-								isTrialing: false,
-								daysLeftInTrial: null,
-								requiresUpgrade: true,
-								planName: "NearIRM Pro",
-								status: null,
-								periodEnd: null,
-							},
-						},
-					},
-				]),
-			});
+		await setupTrpcMocks(page, {
+			"billing.getStatus": {
+				hasAccess: false,
+				isTrialing: false,
+				daysLeftInTrial: null,
+				requiresUpgrade: true,
+				planName: "NearIRM Pro",
+				status: null,
+				periodEnd: null,
+			},
+			"billing.syncSubscription": {
+				success: true,
+				status: null,
+				plan: null,
+				message: "Subscription synced",
+			},
 		});
 
-		// Mock syncSubscription
-		await page.route("**/api/trpc/billing.syncSubscription*", async (route) => {
-			await route.fulfill({
-				status: 200,
-				contentType: "application/json",
-				body: JSON.stringify([
-					{
-						result: {
-							data: {
-								success: true,
-								status: null,
-								plan: null,
-								message: "Subscription synced",
-							},
-						},
-					},
-				]),
-			});
-		});
-
-		// Navigate to settings page
 		await page.goto("/dashboard/settings");
 
 		// Assert: plan name is visible
