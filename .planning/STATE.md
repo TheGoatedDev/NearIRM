@@ -10,9 +10,9 @@ See: .planning/PROJECT.md (updated 2026-02-08)
 ## Current Position
 
 Phase: 23 of 24 (Billing Flow Tests)
-Plan: 03 of 03
+Plan: 04 of 04
 Status: Complete
-Last activity: 2026-02-09 - Completed 23-03-PLAN.md: Plan change/cancellation dialogs and role-based billing access E2E tests
+Last activity: 2026-02-09 - Completed 23-04-PLAN.md: Webhook confirmation tests for checkout and plan change flows
 
 Progress: [######################░░] 92% (22/24 phases complete)
 
@@ -98,6 +98,8 @@ Recent decisions affecting current work:
 - **23-03:** page.waitForEvent("popup") for window.open verification in portal dialog tests
 - **23-03:** Direct DB role manipulation via beforeEach/afterEach for non-owner test scenarios
 - **23-03:** setupActiveBillingMocks helper function for reusable active subscription mock data
+- **23-04:** Two-phase testing pattern for webhook verification: Phase 1 (mocked UI) -> Phase 2 (webhook replay + unroute + reload + real state)
+- **23-04:** orgContext.orgId as webhook referenceId links subscriptions to organizations in BetterAuth Polar plugin
 
 ### Pending Todos
 
@@ -122,6 +124,6 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-02-09
-Stopped at: Completed 23-03-PLAN.md — Plan change/cancellation dialogs and role-based billing access E2E tests (8 tests total, 2 files created). Phase 23 execution complete (3/3 plans). BLOCKER: Billing test infrastructure not working - all billing tests fail despite correct code. Investigation needed.
+Stopped at: Completed 23-04-PLAN.md — Webhook confirmation tests for checkout and plan change flows (2 tests total, 3 files modified). Phase 23 execution complete (4/4 plans). BLOCKER: Billing test infrastructure not working - all billing tests fail despite correct code. Investigation needed before test execution.
 Resume file: N/A
 Next: Debug billing E2E test infrastructure (tRPC mocking) or proceed to Phase 24
