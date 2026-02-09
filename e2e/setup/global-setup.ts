@@ -75,7 +75,7 @@ function getTestEnv(databaseUrl: string): NodeJS.ProcessEnv {
 		NEXT_PUBLIC_WEB_PUSH_PUBLIC_KEY:
 			"BEl62iUYgUivxIkv69yViEuiBIa-Ib9-SkvMeAtA3LFgDzkrxZJjSgSnfckjBJuBkr3qBUYIHBQFLXYp5Nksh8U",
 		POLAR_ACCESS_TOKEN: "pat_test_placeholder",
-		POLAR_WEBHOOK_SECRET: "whsec_test_placeholder",
+		POLAR_WEBHOOK_SECRET: "whsec_test_secret_for_e2e_webhooks_validation",
 		POLAR_PRODUCT_ID_MONTHLY: "prod_test_monthly_placeholder",
 		POLAR_PRODUCT_ID_YEARLY: "prod_test_yearly_placeholder",
 		REDIS_HOST: "localhost",
