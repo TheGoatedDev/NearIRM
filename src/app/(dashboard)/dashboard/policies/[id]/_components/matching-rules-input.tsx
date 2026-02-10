@@ -29,7 +29,7 @@ const severityColors: Record<string, string> = {
 // Predefined suggestions
 const suggestions: Record<MatchingRulesInputProps["type"], string[]> = {
 	severity: ["critical", "high", "medium", "low", "info"],
-	source: ["grafana", "prometheus", "datadog", "sentry", "custom"],
+	source: ["grafana", "signoz", "prometheus", "datadog", "sentry", "custom"],
 	label: [], // Labels use key:value format, no predefined suggestions
 };
 

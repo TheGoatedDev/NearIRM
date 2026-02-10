@@ -45,7 +45,7 @@ export function CreateIntegrationDialog({
 }: CreateIntegrationDialogProps) {
 	const [step, setStep] = useState<ResultStep>("form");
 	const [name, setName] = useState("");
-	const [type, setType] = useState<"grafana" | "generic">("generic");
+	const [type, setType] = useState<"grafana" | "generic" | "signoz">("generic");
 	const [result, setResult] = useState<CreateResult | null>(null);
 
 	const createMutation = api.integrations.create.useMutation({
@@ -139,7 +139,9 @@ export function CreateIntegrationDialog({
 							<div className="space-y-2">
 								<Label htmlFor="type">Type</Label>
 								<Select
-									onValueChange={(v) => setType(v as "grafana" | "generic")}
+									onValueChange={(v) =>
+										setType(v as "grafana" | "generic" | "signoz")
+									}
 									value={type}
 								>
 									<SelectTrigger className="w-full" id="type">
@@ -147,6 +149,7 @@ export function CreateIntegrationDialog({
 									</SelectTrigger>
 									<SelectContent>
 										<SelectItem value="grafana">Grafana</SelectItem>
+										<SelectItem value="signoz">SigNoz</SelectItem>
 										<SelectItem value="generic">Generic</SelectItem>
 									</SelectContent>
 								</Select>

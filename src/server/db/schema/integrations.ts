@@ -19,6 +19,7 @@ import { organization } from "./better-auth";
 export const integrationType = mysqlEnum("integration_type", [
 	"grafana",
 	"generic",
+	"signoz",
 ]);
 
 // ============================================================================
