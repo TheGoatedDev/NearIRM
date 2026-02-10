@@ -9,13 +9,13 @@
  */
 
 import { and, eq } from "drizzle-orm";
-import { test, expect } from "../../../fixtures/org-context";
 import { alerts } from "../../../../src/server/db/schema/alerts";
+import { expect, test } from "../../../fixtures/org-context";
 import { getTestDb } from "../../../utils/db-helpers";
 import { pollDatabase, waitForAlertStatus } from "../../../utils/job-helpers";
 import {
-	createTestIntegration,
 	createGrafanaPayload,
+	createTestIntegration,
 	sendWebhook,
 } from "../../../utils/webhook-helpers";
 
@@ -159,11 +159,9 @@ test.describe("Grafana Webhook Ingestion", () => {
 		expect(resolvedResponse.status).toBe(202);
 
 		// Poll for state update to resolved
-		const resolvedAlert = await waitForAlertStatus(
-			firingAlert.id,
-			"resolved",
-			{ timeout: 15000 },
-		);
+		const resolvedAlert = await waitForAlertStatus(firingAlert.id, "resolved", {
+			timeout: 15000,
+		});
 
 		expect(resolvedAlert.state).toBe("resolved");
 		expect(resolvedAlert.resolvedAt).not.toBeNull();
@@ -173,6 +171,8 @@ test.describe("Grafana Webhook Ingestion", () => {
 		await page.waitForLoadState("networkidle");
 
 		// Verify resolved status badge is visible
-		await expect(page.getByText("Resolved", { exact: false }).first()).toBeVisible();
+		await expect(
+			page.getByText("Resolved", { exact: false }).first(),
+		).toBeVisible();
 	});
 });

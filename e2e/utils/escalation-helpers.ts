@@ -10,12 +10,12 @@
 
 import { createId } from "@paralleldrive/cuid2";
 import { eq } from "drizzle-orm";
+import { notificationDeliveries } from "../../src/server/db/schema/notifications";
 import {
 	alertEscalations,
 	notificationPolicies,
 	policyEscalationSteps,
 } from "../../src/server/db/schema/policies";
-import { notificationDeliveries } from "../../src/server/db/schema/notifications";
 import { getTestDb } from "./db-helpers";
 import { pollDatabase } from "./job-helpers";
 

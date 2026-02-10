@@ -39,7 +39,9 @@ test.describe("Alert Detail", () => {
 		await page.waitForURL(/\/dashboard\/alerts\/[a-z0-9]+/);
 
 		// Verify alert name is visible on detail page (heading + breadcrumb both show it)
-		await expect(page.getByText(alertData.alerts[0].alertname).first()).toBeVisible();
+		await expect(
+			page.getByText(alertData.alerts[0].alertname).first(),
+		).toBeVisible();
 
 		// Verify severity badge is shown (critical severity)
 		await expect(page.getByText(/critical/i).first()).toBeVisible();

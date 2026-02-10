@@ -10,7 +10,10 @@ test.describe("Shift Overrides", () => {
 		await page.goto("/dashboard/schedules");
 		await page.waitForLoadState("networkidle");
 
-		await page.getByRole("button", { name: /create schedule/i }).first().click();
+		await page
+			.getByRole("button", { name: /create schedule/i })
+			.first()
+			.click();
 		await expect(page.getByRole("dialog")).toBeVisible();
 
 		await page.getByLabel(/^name/i).fill("Schedule for Override Test");
@@ -33,7 +36,9 @@ test.describe("Shift Overrides", () => {
 		});
 
 		// Verify schedule detail page is displayed
-		await expect(page.getByText("Schedule for Override Test").first()).toBeVisible();
+		await expect(
+			page.getByText("Schedule for Override Test").first(),
+		).toBeVisible();
 
 		// The calendar is clickable, and clicking a day should allow override creation
 		// Look for calendar day cells (they are buttons)
@@ -46,7 +51,10 @@ test.describe("Shift Overrides", () => {
 		await page.goto("/dashboard/schedules");
 		await page.waitForLoadState("networkidle");
 
-		await page.getByRole("button", { name: /create schedule/i }).first().click();
+		await page
+			.getByRole("button", { name: /create schedule/i })
+			.first()
+			.click();
 		await expect(page.getByRole("dialog")).toBeVisible();
 
 		await page.getByLabel(/^name/i).fill("Override Form Test Schedule");
@@ -119,7 +127,10 @@ test.describe("Shift Overrides", () => {
 		await page.goto("/dashboard/schedules");
 		await page.waitForLoadState("networkidle");
 
-		await page.getByRole("button", { name: /create schedule/i }).first().click();
+		await page
+			.getByRole("button", { name: /create schedule/i })
+			.first()
+			.click();
 		await expect(page.getByRole("dialog")).toBeVisible();
 
 		await page.getByLabel(/^name/i).fill("Create Override Test Schedule");
@@ -143,17 +154,25 @@ test.describe("Shift Overrides", () => {
 
 		// Click on a calendar day that has a team scheduled (not an empty day)
 		// Days with teams show the team name inside the button
-		await page.getByTestId("calendar-day").filter({ hasText: orgContext.teamName }).first().click();
+		await page
+			.getByTestId("calendar-day")
+			.filter({ hasText: orgContext.teamName })
+			.first()
+			.click();
 
 		// Click "Create Override" button in the day detail Sheet
-		const createOverrideButton = page.getByRole("button", {
-			name: /create override/i,
-		}).first();
+		const createOverrideButton = page
+			.getByRole("button", {
+				name: /create override/i,
+			})
+			.first();
 		await expect(createOverrideButton).toBeVisible({ timeout: 5000 });
 		await createOverrideButton.click();
 
 		// Wait for override form dialog
-		const overrideDialog = page.getByRole("dialog", { name: /create override/i });
+		const overrideDialog = page.getByRole("dialog", {
+			name: /create override/i,
+		});
 		await expect(overrideDialog).toBeVisible();
 
 		// Select original team
@@ -172,10 +191,14 @@ test.describe("Shift Overrides", () => {
 		await overrideDialog.getByLabel(/end date/i).fill(tomorrowStr!);
 
 		// Fill reason
-		await overrideDialog.getByLabel(/reason/i).fill("Testing override functionality");
+		await overrideDialog
+			.getByLabel(/reason/i)
+			.fill("Testing override functionality");
 
 		// Submit the form (scope to dialog to avoid hitting Sheet's "Create Override" button)
-		await overrideDialog.getByRole("button", { name: /^create override$/i }).click();
+		await overrideDialog
+			.getByRole("button", { name: /^create override$/i })
+			.click();
 
 		// Wait for success toast
 		await expect(page.getByText(/override created successfully/i)).toBeVisible({

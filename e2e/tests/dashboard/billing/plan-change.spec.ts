@@ -1,13 +1,13 @@
 import type { Page } from "@playwright/test";
-import { test, expect } from "../../../fixtures/org-context";
+import { expect, test } from "../../../fixtures/org-context";
 import {
-	setupTrpcMocks,
 	clearTrpcMocks,
 	mockCustomerPortal,
+	setupTrpcMocks,
 } from "../../../utils/route-helpers";
 import {
-	replayPolarWebhook,
 	createSubscriptionUpdatedEvent,
+	replayPolarWebhook,
 } from "../../../utils/webhook-replay";
 
 /**
@@ -15,8 +15,12 @@ import {
  * Returns period end date for use in assertions.
  */
 async function setupActiveBillingMocks(page: Page) {
-	const periodEnd = new Date(Date.now() + 23 * 24 * 60 * 60 * 1000).toISOString();
-	const periodStart = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
+	const periodEnd = new Date(
+		Date.now() + 23 * 24 * 60 * 60 * 1000,
+	).toISOString();
+	const periodStart = new Date(
+		Date.now() - 7 * 24 * 60 * 60 * 1000,
+	).toISOString();
 
 	await setupTrpcMocks(page, {
 		"billing.getStatus": {
@@ -75,10 +79,12 @@ test.describe("Plan Change & Cancellation", () => {
 		orgContext,
 	}) => {
 		await setupActiveBillingMocks(page);
-		await page.goto("/dashboard/settings");
+		await page.goto("/dashboard/settings/billing");
 
-		// Wait for organization to load
-		await page.waitForSelector(`text=${orgContext.orgName}`, { timeout: 10000 });
+		// Wait for billing page to load
+		await page.getByRole("button", { name: /switch to yearly/i }).waitFor({
+			timeout: 10000,
+		});
 
 		// Click the "Switch to Yearly" button
 		await page.getByRole("button", { name: /switch to yearly/i }).click();
@@ -87,9 +93,7 @@ test.describe("Plan Change & Cancellation", () => {
 		await expect(page.getByText("Change Billing Interval")).toBeVisible();
 
 		// Assert: prorated pricing text is visible (mentions monthly $29 and yearly $290)
-		await expect(
-			page.getByText(/monthly.*\$29.*yearly.*\$290/i),
-		).toBeVisible();
+		await expect(page.getByText(/monthly.*\$29.*yearly.*\$290/i)).toBeVisible();
 
 		// Assert: cancel button is visible
 		await expect(
@@ -102,9 +106,12 @@ test.describe("Plan Change & Cancellation", () => {
 		).toBeVisible();
 	});
 
-	test("plan change Confirm Change opens billing portal", async ({ page, orgContext: _org }) => {
+	test("plan change Confirm Change opens billing portal", async ({
+		page,
+		orgContext: _org,
+	}) => {
 		await setupActiveBillingMocks(page);
-		await page.goto("/dashboard/settings");
+		await page.goto("/dashboard/settings/billing");
 
 		// Click the "Switch to Yearly" button
 		await page.getByRole("button", { name: /switch to yearly/i }).click();
@@ -126,9 +133,12 @@ test.describe("Plan Change & Cancellation", () => {
 		await popup.close();
 	});
 
-	test("plan change Keep Current Plan closes dialog", async ({ page, orgContext: _org }) => {
+	test("plan change Keep Current Plan closes dialog", async ({
+		page,
+		orgContext: _org,
+	}) => {
 		await setupActiveBillingMocks(page);
-		await page.goto("/dashboard/settings");
+		await page.goto("/dashboard/settings/billing");
 
 		// Click the "Switch to Yearly" button
 		await page.getByRole("button", { name: /switch to yearly/i }).click();
@@ -148,7 +158,7 @@ test.describe("Plan Change & Cancellation", () => {
 		orgContext: _org,
 	}) => {
 		await setupActiveBillingMocks(page);
-		await page.goto("/dashboard/settings");
+		await page.goto("/dashboard/settings/billing");
 
 		// Click the "Cancel subscription" link
 		await page
@@ -181,9 +191,12 @@ test.describe("Plan Change & Cancellation", () => {
 		).toBeVisible();
 	});
 
-	test("cancel subscription dialog opens billing portal", async ({ page, orgContext: _org }) => {
+	test("cancel subscription dialog opens billing portal", async ({
+		page,
+		orgContext: _org,
+	}) => {
 		await setupActiveBillingMocks(page);
-		await page.goto("/dashboard/settings");
+		await page.goto("/dashboard/settings/billing");
 
 		// Click the cancel subscription link in PlanSelectionCard
 		await page
@@ -217,7 +230,7 @@ test.describe("Plan Change & Cancellation", () => {
 	}) => {
 		// Phase 1: Active monthly state (mocked)
 		await setupActiveBillingMocks(page);
-		await page.goto("/dashboard/settings");
+		await page.goto("/dashboard/settings/billing");
 
 		// Click the "Switch to Yearly" button
 		await page.getByRole("button", { name: /switch to yearly/i }).click();
@@ -259,7 +272,9 @@ test.describe("Plan Change & Cancellation", () => {
 		await clearTrpcMocks(page);
 		await page.unroute("**/api/auth/customer/portal*");
 
-		const yearlyPeriodEnd = new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString();
+		const yearlyPeriodEnd = new Date(
+			Date.now() + 365 * 24 * 60 * 60 * 1000,
+		).toISOString();
 		const yearlyPeriodStart = new Date().toISOString();
 		await setupTrpcMocks(page, {
 			"billing.getStatus": {

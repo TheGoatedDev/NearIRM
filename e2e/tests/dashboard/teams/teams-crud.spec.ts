@@ -98,7 +98,10 @@ test.describe("Teams CRUD", () => {
 		await expect(page.getByText("Temp Team").first()).not.toBeVisible();
 	});
 
-	test("team name validation shows error for short names", async ({ page, orgContext }) => {
+	test("team name validation shows error for short names", async ({
+		page,
+		orgContext,
+	}) => {
 		await page.goto("/dashboard/teams");
 
 		// Click Create Team

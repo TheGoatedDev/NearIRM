@@ -1,6 +1,6 @@
 import { and, eq } from "drizzle-orm";
-import { test, expect } from "../../../fixtures/org-context";
 import { member as memberTable } from "../../../../src/server/db/schema/better-auth";
+import { expect, test } from "../../../fixtures/org-context";
 import { getTestDb } from "../../../utils/db-helpers";
 import { setupTrpcMocks } from "../../../utils/route-helpers";
 
@@ -52,7 +52,7 @@ test.describe("Role-based Billing Access", () => {
 			},
 		});
 
-		await page.goto("/dashboard/settings");
+		await page.goto("/dashboard/settings/billing");
 
 		// Assert: plan name is visible in simple status card
 		await expect(page.getByText("NearIRM Pro").first()).toBeVisible();
@@ -89,7 +89,7 @@ test.describe("Role-based Billing Access", () => {
 			},
 		});
 
-		await page.goto("/dashboard/settings");
+		await page.goto("/dashboard/settings/billing");
 
 		// Assert: plan name is visible
 		await expect(page.getByText("NearIRM Pro").first()).toBeVisible();
@@ -131,7 +131,7 @@ test.describe("Role-based Billing Access", () => {
 			},
 		});
 
-		await page.goto("/dashboard/settings");
+		await page.goto("/dashboard/settings/billing");
 
 		// Assert: plan name is visible
 		await expect(page.getByText("NearIRM Pro").first()).toBeVisible();

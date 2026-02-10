@@ -39,7 +39,10 @@ test.describe("Schedule CRUD", () => {
 		await page.waitForLoadState("networkidle");
 
 		// Click "Create Schedule" button
-		await page.getByRole("button", { name: /create schedule/i }).first().click();
+		await page
+			.getByRole("button", { name: /create schedule/i })
+			.first()
+			.click();
 
 		// Verify dialog opens
 		await expect(page.getByRole("dialog")).toBeVisible();
@@ -64,7 +67,10 @@ test.describe("Schedule CRUD", () => {
 		await page.waitForLoadState("networkidle");
 
 		// Click "Create Schedule" button
-		await page.getByRole("button", { name: /create schedule/i }).first().click();
+		await page
+			.getByRole("button", { name: /create schedule/i })
+			.first()
+			.click();
 
 		// Wait for dialog
 		await expect(page.getByRole("dialog")).toBeVisible();
@@ -110,7 +116,10 @@ test.describe("Schedule CRUD", () => {
 		await page.goto("/dashboard/schedules");
 		await page.waitForLoadState("networkidle");
 
-		await page.getByRole("button", { name: /create schedule/i }).first().click();
+		await page
+			.getByRole("button", { name: /create schedule/i })
+			.first()
+			.click();
 		await expect(page.getByRole("dialog")).toBeVisible();
 
 		await page.getByLabel(/^name/i).fill("Test Schedule for Calendar");

@@ -1,12 +1,12 @@
-import { test, expect } from "../../../fixtures/org-context";
+import { expect, test } from "../../../fixtures/org-context";
 import {
-	setupTrpcMocks,
 	clearTrpcMocks,
 	mockSubscriptionCheckout,
+	setupTrpcMocks,
 } from "../../../utils/route-helpers";
 import {
-	replayPolarWebhook,
 	createSubscriptionCreatedEvent,
+	replayPolarWebhook,
 } from "../../../utils/webhook-replay";
 
 const trialingOwnerStatus = {
@@ -85,7 +85,10 @@ const activeStatus = {
 };
 
 test.describe("Checkout Flow", () => {
-	test("owner can initiate monthly checkout", async ({ page, orgContext: _org }) => {
+	test("owner can initiate monthly checkout", async ({
+		page,
+		orgContext: _org,
+	}) => {
 		await setupTrpcMocks(page, {
 			"billing.getOwnerStatus": trialingOwnerStatus,
 			"billing.getStatus": trialingStatus,
@@ -97,10 +100,13 @@ test.describe("Checkout Flow", () => {
 			"http://localhost:3001/checkout/mock-session",
 		);
 
-		await page.goto("/dashboard/settings");
+		await page.goto("/dashboard/settings/billing");
 
 		// Click Subscribe Now button
-		await page.getByRole("button", { name: /subscribe now/i }).first().click();
+		await page
+			.getByRole("button", { name: /subscribe now/i })
+			.first()
+			.click();
 
 		// Wait for redirect to checkout URL
 		await page.waitForURL("**/checkout/mock-session**", { timeout: 10000 });
@@ -109,7 +115,10 @@ test.describe("Checkout Flow", () => {
 		expect(page.url()).toContain("checkout/mock-session");
 	});
 
-	test("owner can initiate yearly checkout", async ({ page, orgContext: _org }) => {
+	test("owner can initiate yearly checkout", async ({
+		page,
+		orgContext: _org,
+	}) => {
 		await setupTrpcMocks(page, {
 			"billing.getOwnerStatus": trialingOwnerStatus,
 			"billing.getStatus": trialingStatus,
@@ -121,7 +130,7 @@ test.describe("Checkout Flow", () => {
 			"http://localhost:3001/checkout/mock-session",
 		);
 
-		await page.goto("/dashboard/settings");
+		await page.goto("/dashboard/settings/billing");
 
 		// Toggle to yearly
 		await page
@@ -130,7 +139,10 @@ test.describe("Checkout Flow", () => {
 			.click();
 
 		// Click Subscribe Now button
-		await page.getByRole("button", { name: /subscribe now/i }).first().click();
+		await page
+			.getByRole("button", { name: /subscribe now/i })
+			.first()
+			.click();
 
 		// Wait for redirect to checkout URL
 		await page.waitForURL("**/checkout/mock-session**", { timeout: 10000 });
@@ -139,7 +151,10 @@ test.describe("Checkout Flow", () => {
 		expect(page.url()).toContain("checkout/mock-session");
 	});
 
-	test("checkout button shows loading state", async ({ page, orgContext: _org }) => {
+	test("checkout button shows loading state", async ({
+		page,
+		orgContext: _org,
+	}) => {
 		await setupTrpcMocks(page, {
 			"billing.getOwnerStatus": trialingOwnerStatus,
 			"billing.getStatus": trialingStatus,
@@ -158,10 +173,13 @@ test.describe("Checkout Flow", () => {
 			});
 		});
 
-		await page.goto("/dashboard/settings");
+		await page.goto("/dashboard/settings/billing");
 
 		// Click Subscribe Now button
-		await page.getByRole("button", { name: /subscribe now/i }).first().click();
+		await page
+			.getByRole("button", { name: /subscribe now/i })
+			.first()
+			.click();
 
 		// Assert loading state is shown
 		await expect(
@@ -185,10 +203,13 @@ test.describe("Checkout Flow", () => {
 			"http://localhost:3001/checkout/mock-session",
 		);
 
-		await page.goto("/dashboard/settings");
+		await page.goto("/dashboard/settings/billing");
 
 		// Click Subscribe Now button
-		await page.getByRole("button", { name: /subscribe now/i }).first().click();
+		await page
+			.getByRole("button", { name: /subscribe now/i })
+			.first()
+			.click();
 
 		// Wait for redirect to checkout URL
 		await page.waitForURL("**/checkout/mock-session**", { timeout: 10000 });
@@ -198,7 +219,7 @@ test.describe("Checkout Flow", () => {
 
 		// Phase 2: Webhook confirmation and status verification
 		// Navigate back to settings (simulating user returning from checkout)
-		await page.goto("/dashboard/settings");
+		await page.goto("/dashboard/settings/billing");
 
 		// Replay subscription.created webhook
 		const customerId = `cust_${Date.now()}`;

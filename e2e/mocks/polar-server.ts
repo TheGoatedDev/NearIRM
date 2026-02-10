@@ -82,7 +82,10 @@ export function createPolarMockServer(port = 3001): PolarMockServer {
 			}
 
 			// GET /v1/customers - List/search customers
-			if ((url === "/v1/customers" || url === "/v1/customers/") && method === "GET") {
+			if (
+				(url === "/v1/customers" || url === "/v1/customers/") &&
+				method === "GET"
+			) {
 				// Return empty list (no existing customers)
 				res.writeHead(200);
 				res.end(
@@ -98,7 +101,10 @@ export function createPolarMockServer(port = 3001): PolarMockServer {
 			}
 
 			// POST /v1/customers/ - Create customer
-			if ((url === "/v1/customers" || url === "/v1/customers/") && method === "POST") {
+			if (
+				(url === "/v1/customers" || url === "/v1/customers/") &&
+				method === "POST"
+			) {
 				const customerId = `cus_mock_${Date.now()}`;
 				res.writeHead(201);
 				res.end(
@@ -146,23 +152,115 @@ export function createPolarMockServer(port = 3001): PolarMockServer {
 			}
 
 			// POST /v1/checkout/custom - Create checkout session
-			if ((url === "/v1/checkout/custom" || url === "/v1/checkout/custom/") && method === "POST") {
+			if (
+				(url === "/v1/checkout/custom" || url === "/v1/checkout/custom/") &&
+				method === "POST"
+			) {
+				const now = new Date().toISOString();
+				const checkoutId = `cs_mock_${Date.now()}`;
+				const productId =
+					parsedBody?.product_id || "prod_mock_123";
+
 				res.writeHead(200);
 				res.end(
 					JSON.stringify({
-						id: `cs_mock_${Date.now()}`,
-						url: `http://localhost:${port}/checkout/mock-session`,
+						id: checkoutId,
+						created_at: now,
+						modified_at: now,
+						payment_processor: "stripe",
 						status: "open",
+						client_secret: "mock_client_secret",
+						url: `http://localhost:${port}/checkout/mock-session`,
+						expires_at: new Date(
+							Date.now() + 30 * 60 * 1000,
+						).toISOString(),
+						success_url: `http://localhost:3000/dashboard/settings?checkout=success`,
+						embed_origin: null,
+						amount: 2900,
+						subtotal_amount: 2900,
+						discount_amount: 0,
+						net_amount: 2900,
+						tax_amount: 0,
+						total_amount: 2900,
+						currency: "usd",
+						is_payment_required: true,
+						is_payment_setup_required: false,
+						is_payment_form_required: true,
+						is_discount_applicable: true,
+						is_free_product_price: false,
 						customer_id: "cus_mock_123",
-						product_id: parsedBody?.product_id || "prod_mock_123",
-						created_at: new Date().toISOString(),
+						customer_name: "Test User",
+						customer_email: "test@example.com",
+						customer_ip_address: null,
+						customer_billing_address: null,
+						customer_tax_id: null,
+						product_id: productId,
+						product_price_id: "price_mock_123",
+						discount_id: null,
+						allow_discount_codes: true,
+						is_discount_code_applicable: true,
+						subscription_id: null,
+						attached_custom_fields: [],
+						custom_field_data: {},
+						metadata: {},
+						product: {
+							id: productId,
+							created_at: now,
+							modified_at: now,
+							name: "NearIRM Pro",
+							description: null,
+							recurring_interval: "month",
+							recurring_interval_count: 1,
+							is_recurring: true,
+							is_archived: false,
+							organization_id: "org_mock_000",
+							metadata: {},
+							trial_interval: null,
+							trial_interval_count: null,
+							prices: [
+								{
+									id: "price_mock_123",
+									created_at: now,
+									modified_at: now,
+									is_archived: false,
+									product_id: productId,
+									type: "recurring",
+									recurring_interval: "month",
+									price_currency: "usd",
+									price_amount: 2900,
+									amount_type: "fixed",
+									source: "catalog",
+								},
+							],
+							benefits: [],
+							medias: [],
+							attached_custom_fields: [],
+						},
+						product_price: {
+							id: "price_mock_123",
+							created_at: now,
+							modified_at: now,
+							is_archived: false,
+							product_id: productId,
+							type: "recurring",
+							recurring_interval: "month",
+							price_currency: "usd",
+							price_amount: 2900,
+							amount_type: "fixed",
+							source: "catalog",
+						},
+						discount: null,
 					}),
 				);
 				return;
 			}
 
 			// POST /v1/customers/portal/sessions - Create portal session
-			if ((url === "/v1/customers/portal/sessions" || url === "/v1/customers/portal/sessions/") && method === "POST") {
+			if (
+				(url === "/v1/customers/portal/sessions" ||
+					url === "/v1/customers/portal/sessions/") &&
+				method === "POST"
+			) {
 				res.writeHead(200);
 				res.end(
 					JSON.stringify({
@@ -174,26 +272,101 @@ export function createPolarMockServer(port = 3001): PolarMockServer {
 			}
 
 			// GET /v1/subscriptions - List subscriptions
-			if ((url === "/v1/subscriptions" || url === "/v1/subscriptions/") && method === "GET") {
+			if (
+				(url === "/v1/subscriptions" || url === "/v1/subscriptions/") &&
+				method === "GET"
+			) {
+				const now = new Date().toISOString();
+				const periodStart = new Date(
+					Date.now() - 7 * 24 * 60 * 60 * 1000,
+				).toISOString();
+				const periodEnd = new Date(
+					Date.now() + 23 * 24 * 60 * 60 * 1000,
+				).toISOString();
+
+				const mockPrice = {
+					id: "price_mock_123",
+					created_at: periodStart,
+					modified_at: periodStart,
+					is_archived: false,
+					product_id: "prod_mock_monthly",
+					type: "recurring",
+					recurring_interval: "month",
+					price_currency: "usd",
+					price_amount: 2900,
+					amount_type: "fixed",
+					source: "catalog",
+				};
+
 				res.writeHead(200);
 				res.end(
 					JSON.stringify({
 						items: [
 							{
 								id: "sub_mock_123",
+								created_at: periodStart,
+								modified_at: now,
+								amount: 2900,
+								currency: "usd",
+								recurring_interval: "month",
+								recurring_interval_count: 1,
 								status: "active",
+								current_period_start: periodStart,
+								current_period_end: periodEnd,
+								cancel_at_period_end: false,
+								canceled_at: null,
+								started_at: periodStart,
+								ends_at: null,
+								ended_at: null,
+								trial_start: null,
+								trial_end: null,
 								customer_id: "cus_mock_123",
 								product_id: "prod_mock_monthly",
 								price_id: "price_mock_123",
-								current_period_start: new Date(
-									Date.now() - 7 * 24 * 60 * 60 * 1000,
-								).toISOString(),
-								current_period_end: new Date(
-									Date.now() + 23 * 24 * 60 * 60 * 1000,
-								).toISOString(),
-								created_at: new Date(
-									Date.now() - 7 * 24 * 60 * 60 * 1000,
-								).toISOString(),
+								discount_id: null,
+								checkout_id: null,
+								customer_cancellation_reason: null,
+								customer_cancellation_comment: null,
+								metadata: {},
+								custom_field_data: {},
+								customer: {
+									id: "cus_mock_123",
+									created_at: periodStart,
+									modified_at: periodStart,
+									metadata: {},
+									external_id: null,
+									email: "test@example.com",
+									email_verified: false,
+									name: "Test User",
+									billing_address: null,
+									tax_id: null,
+									organization_id: "org_mock_000",
+									deleted_at: null,
+									avatar_url:
+										"https://avatar.vercel.sh/cus_mock_123",
+								},
+								product: {
+									id: "prod_mock_monthly",
+									created_at: periodStart,
+									modified_at: periodStart,
+									name: "NearIRM Pro Monthly",
+									description: null,
+									recurring_interval: "month",
+									recurring_interval_count: 1,
+									is_recurring: true,
+									is_archived: false,
+									organization_id: "org_mock_000",
+									metadata: {},
+									trial_interval: null,
+									trial_interval_count: null,
+									prices: [mockPrice],
+									benefits: [],
+									medias: [],
+									attached_custom_fields: [],
+								},
+								discount: null,
+								prices: [mockPrice],
+								meters: [],
 							},
 						],
 						pagination: {

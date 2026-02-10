@@ -4,6 +4,7 @@ import { setupTrpcMocks } from "../../../utils/route-helpers";
 test.describe("Trial Flow", () => {
 	test("settings page shows trial status banner for trialing org", async ({
 		page,
+		orgContext: _org,
 	}) => {
 		await setupTrpcMocks(page, {
 			"billing.getStatus": {
@@ -48,7 +49,7 @@ test.describe("Trial Flow", () => {
 			"billing.syncSubscription": null,
 		});
 
-		await page.goto("/dashboard/settings");
+		await page.goto("/dashboard/settings/billing");
 
 		// Assert trial status banner is visible (from SubscriptionStatusBanner)
 		await expect(page.getByText("Free Trial").first()).toBeVisible();
@@ -62,6 +63,7 @@ test.describe("Trial Flow", () => {
 
 	test("settings page shows Subscribe Now button during trial", async ({
 		page,
+		orgContext: _org,
 	}) => {
 		await setupTrpcMocks(page, {
 			"billing.getStatus": {
@@ -106,7 +108,7 @@ test.describe("Trial Flow", () => {
 			"billing.syncSubscription": null,
 		});
 
-		await page.goto("/dashboard/settings");
+		await page.goto("/dashboard/settings/billing");
 
 		// Assert Subscribe Now button is visible
 		await expect(
@@ -119,7 +121,7 @@ test.describe("Trial Flow", () => {
 		).toBeVisible();
 	});
 
-	test("settings page shows active subscription status", async ({ page }) => {
+	test("settings page shows active subscription status", async ({ page, orgContext: _org }) => {
 		const periodEndDate = new Date(Date.now() + 23 * 24 * 60 * 60 * 1000);
 		const periodStart = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
 
@@ -164,7 +166,7 @@ test.describe("Trial Flow", () => {
 			"billing.syncSubscription": null,
 		});
 
-		await page.goto("/dashboard/settings");
+		await page.goto("/dashboard/settings/billing");
 
 		// Assert Active Subscription banner is visible
 		await expect(page.getByText("Active Subscription").first()).toBeVisible();

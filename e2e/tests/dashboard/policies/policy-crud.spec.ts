@@ -163,7 +163,9 @@ test.describe("Policy CRUD", () => {
 		// The page either shows the empty state or a list of policies
 		// Check if empty state is visible
 		const emptyState = page.getByText(/no policies yet/i);
-		const createButton = page.getByRole("link", { name: /create policy/i }).first();
+		const createButton = page
+			.getByRole("link", { name: /create policy/i })
+			.first();
 
 		// At minimum, the create button should be visible
 		await expect(createButton).toBeVisible();

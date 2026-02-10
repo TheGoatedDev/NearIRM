@@ -73,7 +73,9 @@ export function SchedulesTable({ data }: SchedulesTableProps) {
 								className="cursor-pointer hover:bg-muted/50"
 								data-state={row.getIsSelected() && "selected"}
 								key={row.id}
-								onClick={() => router.push(`/dashboard/schedules/${row.original.id}`)}
+								onClick={() =>
+									router.push(`/dashboard/schedules/${row.original.id}`)
+								}
 							>
 								{row.getVisibleCells().map((cell) => (
 									<TableCell

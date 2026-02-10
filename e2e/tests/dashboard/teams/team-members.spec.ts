@@ -1,4 +1,4 @@
-import { test, expect } from "../../../fixtures/org-context";
+import { expect, test } from "../../../fixtures/org-context";
 
 test.describe("Team Members", () => {
 	test("team detail shows existing members", async ({ page, orgContext }) => {
@@ -15,7 +15,9 @@ test.describe("Team Members", () => {
 
 		// The org-context fixture adds the authenticated user as a team member
 		// Verify at least 1 member is shown (should be in the heading count)
-		await expect(page.getByRole("heading", { name: /members.*\(.*\)/i })).toBeVisible();
+		await expect(
+			page.getByRole("heading", { name: /members.*\(.*\)/i }),
+		).toBeVisible();
 	});
 
 	test("user can add a member to the team", async ({ page, orgContext }) => {
@@ -37,7 +39,9 @@ test.describe("Team Members", () => {
 		).toBeVisible();
 
 		// Verify Search members label and input
-		await expect(page.getByPlaceholder(/search by name or email/i)).toBeVisible();
+		await expect(
+			page.getByPlaceholder(/search by name or email/i),
+		).toBeVisible();
 
 		// Verify "Select member" label
 		await expect(page.getByText(/select member/i).first()).toBeVisible();
@@ -107,14 +111,19 @@ test.describe("Team Members", () => {
 
 		// Verify at least one member is shown in the list
 		// Members are shown in rounded-lg border containers with avatar and email
-		const memberCards = page.locator(".flex.items-center.justify-between.rounded-lg.border.p-4");
+		const memberCards = page.locator(
+			".flex.items-center.justify-between.rounded-lg.border.p-4",
+		);
 		await expect(memberCards.first()).toBeVisible();
 
 		// Find the trash/remove button within a member card
 		// The remove button has the Trash2 icon with text-destructive class
-		const removeButton = memberCards.first().getByRole("button").filter({
-			has: page.locator(".text-destructive"),
-		});
+		const removeButton = memberCards
+			.first()
+			.getByRole("button")
+			.filter({
+				has: page.locator(".text-destructive"),
+			});
 
 		// Click the remove button
 		await removeButton.click();
