@@ -10,7 +10,6 @@ interface NavItem {
 	title: string;
 	href: string;
 	icon: React.ComponentType<{ className?: string }>;
-	indent?: boolean;
 }
 
 const navItems: NavItem[] = [
@@ -23,7 +22,6 @@ const navItems: NavItem[] = [
 		title: "Members",
 		href: "/dashboard/settings/members",
 		icon: Users,
-		indent: true,
 	},
 	{
 		title: "Integrations",
@@ -50,7 +48,6 @@ export function SettingsSidebar() {
 							isActive
 								? "bg-muted text-foreground"
 								: "text-muted-foreground hover:bg-muted/50 hover:text-foreground",
-							item.indent && "pl-7",
 						)}
 						href={item.href}
 						key={item.href}
