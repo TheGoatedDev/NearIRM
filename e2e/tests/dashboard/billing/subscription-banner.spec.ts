@@ -2,7 +2,7 @@ import { expect, test } from "../../../fixtures/org-context";
 import { setupTrpcMocks } from "../../../utils/route-helpers";
 
 test.describe("Subscription Banner", () => {
-	test("trial banner displays on all dashboard pages", async ({ page }) => {
+	test("trial banner displays on all dashboard pages", async ({ page, orgContext: _org }) => {
 		await setupTrpcMocks(page, {
 			"billing.getStatus": {
 				hasAccess: true,
@@ -34,13 +34,11 @@ test.describe("Subscription Banner", () => {
 			await page.goto(pageUrl);
 
 			// Assert trial banner is visible with days remaining
-			await expect(
-				page.getByText(/trial.*\d+.*day/i).first(),
-			).toBeVisible();
+			await expect(page.getByText(/trial.*\d+.*day/i).first()).toBeVisible();
 		}
 	});
 
-	test("active subscription hides banner on dashboard", async ({ page }) => {
+	test("active subscription hides banner on dashboard", async ({ page, orgContext: _org }) => {
 		await setupTrpcMocks(page, {
 			"billing.getStatus": {
 				hasAccess: true,
@@ -72,6 +70,7 @@ test.describe("Subscription Banner", () => {
 
 	test("canceled subscription shows ending date banner on dashboard", async ({
 		page,
+		orgContext: _org,
 	}) => {
 		await setupTrpcMocks(page, {
 			"billing.getStatus": {
@@ -99,9 +98,7 @@ test.describe("Subscription Banner", () => {
 		await expect(page.getByText(/subscription ending/i).first()).toBeVisible();
 	});
 
-	test("expired subscription shows read-only mode banner", async ({
-		page,
-	}) => {
+	test("expired subscription shows read-only mode banner", async ({ page, orgContext: _org }) => {
 		await setupTrpcMocks(page, {
 			"billing.getStatus": {
 				hasAccess: false,

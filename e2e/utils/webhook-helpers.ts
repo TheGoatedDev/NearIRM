@@ -9,11 +9,11 @@
 
 import { createHmac, randomBytes } from "node:crypto";
 import { createId } from "@paralleldrive/cuid2";
-import { integrations } from "../../src/server/db/schema/integrations";
 import type {
-	GrafanaWebhookPayload,
 	GenericWebhookPayload,
+	GrafanaWebhookPayload,
 } from "../../src/server/alerts/schemas";
+import { integrations } from "../../src/server/db/schema/integrations";
 import { getTestDb } from "./db-helpers";
 
 /**

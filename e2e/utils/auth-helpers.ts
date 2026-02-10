@@ -360,9 +360,7 @@ export async function cleanupTestUser(email: string): Promise<void> {
 	await db
 		.delete(notificationDeliveries)
 		.where(eq(notificationDeliveries.userId, userId));
-	await db
-		.delete(alertAuditLog)
-		.where(eq(alertAuditLog.actorId, userId));
+	await db.delete(alertAuditLog).where(eq(alertAuditLog.actorId, userId));
 	await db
 		.delete(teamAuditLog)
 		.where(
@@ -381,12 +379,7 @@ export async function cleanupTestUser(email: string): Promise<void> {
 	// Delete team members referencing this user
 	await db
 		.delete(teamMembers)
-		.where(
-			or(
-				eq(teamMembers.userId, userId),
-				eq(teamMembers.addedBy, userId),
-			),
-		);
+		.where(or(eq(teamMembers.userId, userId), eq(teamMembers.addedBy, userId)));
 
 	// Delete organization member records
 	await db.delete(member).where(eq(member.userId, userId));

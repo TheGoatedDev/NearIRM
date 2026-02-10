@@ -11,8 +11,13 @@
  */
 
 import { randomUUID } from "node:crypto";
-import { test as base, expect, type BrowserContext, type Page } from "@playwright/test";
 import { createId } from "@paralleldrive/cuid2";
+import {
+	type BrowserContext,
+	test as base,
+	expect,
+	type Page,
+} from "@playwright/test";
 import { eq } from "drizzle-orm";
 import {
 	member,

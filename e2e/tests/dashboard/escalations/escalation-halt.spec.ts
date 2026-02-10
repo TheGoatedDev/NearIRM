@@ -5,22 +5,22 @@
  * Tests that no further escalation steps execute after acknowledgment.
  */
 
+import { eq } from "drizzle-orm";
+import { alerts } from "../../../../src/server/db/schema/alerts";
 import { expect, test } from "../../../fixtures/org-context";
+import { getTestDb } from "../../../utils/db-helpers";
 import {
 	countNotificationDeliveries,
 	createEscalationPolicy,
 	waitForEscalationStatus,
 	waitForEscalationStep,
 } from "../../../utils/escalation-helpers";
+import { pollDatabase } from "../../../utils/job-helpers";
 import {
 	createGrafanaPayload,
 	createTestIntegration,
 	sendWebhook,
 } from "../../../utils/webhook-helpers";
-import { pollDatabase } from "../../../utils/job-helpers";
-import { getTestDb } from "../../../utils/db-helpers";
-import { alerts } from "../../../../src/server/db/schema/alerts";
-import { eq } from "drizzle-orm";
 
 test.describe("Escalation Halt on Acknowledgment", () => {
 	// Longer timeout for tests that verify no progression over time
@@ -76,7 +76,10 @@ test.describe("Escalation Halt on Acknowledgment", () => {
 		await page.goto(`/dashboard/alerts/${alert.id}`);
 
 		// Click the Acknowledge button
-		await page.getByRole("button", { name: /acknowledge/i }).first().click();
+		await page
+			.getByRole("button", { name: /acknowledge/i })
+			.first()
+			.click();
 
 		// Wait for UI to show acknowledged state
 		await expect(page.getByText(/acknowledged/i).first()).toBeVisible({
@@ -146,7 +149,10 @@ test.describe("Escalation Halt on Acknowledgment", () => {
 
 		// Navigate to alert detail page and acknowledge
 		await page.goto(`/dashboard/alerts/${alert.id}`);
-		await page.getByRole("button", { name: /acknowledge/i }).first().click();
+		await page
+			.getByRole("button", { name: /acknowledge/i })
+			.first()
+			.click();
 
 		// Wait for escalation status to be acknowledged
 		await waitForEscalationStatus(alert.id, "acknowledged", {

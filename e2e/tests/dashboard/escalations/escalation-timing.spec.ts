@@ -5,22 +5,22 @@
  * Tests the full async pipeline: webhook -> alert worker -> policy match -> escalation worker -> notification worker.
  */
 
+import { eq } from "drizzle-orm";
+import { alerts } from "../../../../src/server/db/schema/alerts";
+import { notificationPolicies } from "../../../../src/server/db/schema/policies";
 import { expect, test } from "../../../fixtures/org-context";
+import { getTestDb } from "../../../utils/db-helpers";
 import {
 	countNotificationDeliveries,
 	createEscalationPolicy,
 	waitForEscalationStep,
 } from "../../../utils/escalation-helpers";
+import { pollDatabase } from "../../../utils/job-helpers";
 import {
 	createGrafanaPayload,
 	createTestIntegration,
 	sendWebhook,
 } from "../../../utils/webhook-helpers";
-import { pollDatabase } from "../../../utils/job-helpers";
-import { getTestDb } from "../../../utils/db-helpers";
-import { alerts } from "../../../../src/server/db/schema/alerts";
-import { notificationPolicies } from "../../../../src/server/db/schema/policies";
-import { eq } from "drizzle-orm";
 
 test.describe("Escalation Timing", () => {
 	// Longer timeout for tests that wait for BullMQ delayed jobs

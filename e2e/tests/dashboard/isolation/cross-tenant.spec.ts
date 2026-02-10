@@ -9,12 +9,12 @@
  */
 
 import { createId } from "@paralleldrive/cuid2";
-import { test, expect } from "../../../fixtures/multi-org";
-import { getTestDb } from "../../../utils/db-helpers";
 import { alerts } from "../../../../src/server/db/schema/alerts";
 import { integrations } from "../../../../src/server/db/schema/integrations";
 import { notificationPolicies } from "../../../../src/server/db/schema/policies";
 import { teams } from "../../../../src/server/db/schema/teams";
+import { expect, test } from "../../../fixtures/multi-org";
+import { getTestDb } from "../../../utils/db-helpers";
 
 test.describe("Cross-Tenant Data Isolation", () => {
 	test("org A user cannot see org B alerts", async ({ orgA, orgB }) => {
@@ -87,9 +87,9 @@ test.describe("Cross-Tenant Data Isolation", () => {
 		await expect(orgA.page.getByText(alertAName).first()).toBeVisible();
 
 		// Verify org B's alert is NOT visible (short timeout to avoid long waits)
-		await expect(
-			orgA.page.getByText(alertBName),
-		).not.toBeVisible({ timeout: 3000 });
+		await expect(orgA.page.getByText(alertBName)).not.toBeVisible({
+			timeout: 3000,
+		});
 
 		// Navigate org B's page to /dashboard/alerts
 		await orgB.page.goto("/dashboard/alerts");
@@ -99,9 +99,9 @@ test.describe("Cross-Tenant Data Isolation", () => {
 		await expect(orgB.page.getByText(alertBName).first()).toBeVisible();
 
 		// Verify org A's alert is NOT visible
-		await expect(
-			orgB.page.getByText(alertAName),
-		).not.toBeVisible({ timeout: 3000 });
+		await expect(orgB.page.getByText(alertAName)).not.toBeVisible({
+			timeout: 3000,
+		});
 	});
 
 	test("org A user cannot see org B teams", async ({ orgA, orgB }) => {
@@ -127,9 +127,9 @@ test.describe("Cross-Tenant Data Isolation", () => {
 		await expect(orgA.page.getByText(orgA.teamName).first()).toBeVisible();
 
 		// Verify org B's secret team is NOT visible
-		await expect(
-			orgA.page.getByText(teamBName),
-		).not.toBeVisible({ timeout: 3000 });
+		await expect(orgA.page.getByText(teamBName)).not.toBeVisible({
+			timeout: 3000,
+		});
 
 		// Navigate org B's page to /dashboard/teams
 		await orgB.page.goto("/dashboard/teams");
@@ -139,9 +139,9 @@ test.describe("Cross-Tenant Data Isolation", () => {
 		await expect(orgB.page.getByText(teamBName).first()).toBeVisible();
 
 		// Verify org A's team is NOT visible
-		await expect(
-			orgB.page.getByText(orgA.teamName),
-		).not.toBeVisible({ timeout: 3000 });
+		await expect(orgB.page.getByText(orgA.teamName)).not.toBeVisible({
+			timeout: 3000,
+		});
 	});
 
 	test("org A user cannot see org B policies", async ({ orgA, orgB }) => {
@@ -180,9 +180,9 @@ test.describe("Cross-Tenant Data Isolation", () => {
 		await expect(orgA.page.getByText(policyAName).first()).toBeVisible();
 
 		// Verify org B's secret policy is NOT visible
-		await expect(
-			orgA.page.getByText(policyBName),
-		).not.toBeVisible({ timeout: 3000 });
+		await expect(orgA.page.getByText(policyBName)).not.toBeVisible({
+			timeout: 3000,
+		});
 
 		// Navigate org B's page to /dashboard/policies
 		await orgB.page.goto("/dashboard/policies");
@@ -192,8 +192,8 @@ test.describe("Cross-Tenant Data Isolation", () => {
 		await expect(orgB.page.getByText(policyBName).first()).toBeVisible();
 
 		// Verify org A's policy is NOT visible
-		await expect(
-			orgB.page.getByText(policyAName),
-		).not.toBeVisible({ timeout: 3000 });
+		await expect(orgB.page.getByText(policyAName)).not.toBeVisible({
+			timeout: 3000,
+		});
 	});
 });

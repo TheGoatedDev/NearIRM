@@ -1,4 +1,4 @@
-import { test, expect } from "../../../fixtures/org-context";
+import { expect, test } from "../../../fixtures/org-context";
 import { setupTrpcMocks } from "../../../utils/route-helpers";
 
 const trialingOwnerStatus = {
@@ -38,14 +38,14 @@ const trialingStatus = {
 };
 
 test.describe("Plan Selection", () => {
-	test("displays monthly pricing by default", async ({ page }) => {
+	test("displays monthly pricing by default", async ({ page, orgContext: _org }) => {
 		await setupTrpcMocks(page, {
 			"billing.getOwnerStatus": trialingOwnerStatus,
 			"billing.getStatus": trialingStatus,
 			"billing.syncSubscription": null,
 		});
 
-		await page.goto("/dashboard/settings");
+		await page.goto("/dashboard/settings/billing");
 
 		// Assert monthly price is visible
 		await expect(page.getByText("$29").first()).toBeVisible();
@@ -57,14 +57,14 @@ test.describe("Plan Selection", () => {
 		await expect(page.getByText("NearIRM Pro").first()).toBeVisible();
 	});
 
-	test("toggles to yearly pricing with savings badge", async ({ page }) => {
+	test("toggles to yearly pricing with savings badge", async ({ page, orgContext: _org }) => {
 		await setupTrpcMocks(page, {
 			"billing.getOwnerStatus": trialingOwnerStatus,
 			"billing.getStatus": trialingStatus,
 			"billing.syncSubscription": null,
 		});
 
-		await page.goto("/dashboard/settings");
+		await page.goto("/dashboard/settings/billing");
 
 		// Find and click the billing period toggle
 		await page
@@ -82,9 +82,7 @@ test.describe("Plan Selection", () => {
 		await expect(page.getByText(/save.*17%/i).first()).toBeVisible();
 	});
 
-	test("shows Current Plan badge for active subscription", async ({
-		page,
-	}) => {
+	test("shows Current Plan badge for active subscription", async ({ page, orgContext: _org }) => {
 		await setupTrpcMocks(page, {
 			"billing.getOwnerStatus": {
 				hasAccess: true,
@@ -127,7 +125,7 @@ test.describe("Plan Selection", () => {
 			"billing.syncSubscription": null,
 		});
 
-		await page.goto("/dashboard/settings");
+		await page.goto("/dashboard/settings/billing");
 
 		// Assert Current Plan badge is visible
 		await expect(page.getByText(/current plan/i).first()).toBeVisible();
@@ -145,6 +143,7 @@ test.describe("Plan Selection", () => {
 
 	test("shows Resubscribe button for canceled subscription", async ({
 		page,
+		orgContext: _org,
 	}) => {
 		await setupTrpcMocks(page, {
 			"billing.getOwnerStatus": {
@@ -189,7 +188,7 @@ test.describe("Plan Selection", () => {
 			"billing.syncSubscription": null,
 		});
 
-		await page.goto("/dashboard/settings");
+		await page.goto("/dashboard/settings/billing");
 
 		// Assert "subscription ending" warning is visible
 		await expect(page.getByText(/subscription ending/i).first()).toBeVisible();

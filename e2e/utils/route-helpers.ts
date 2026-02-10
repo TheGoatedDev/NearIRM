@@ -23,9 +23,7 @@ import type { Page, Route } from "@playwright/test";
  *
  * Format: {"json": {"0": [[{result: {data: value0}}]], "1": [[{result: {data: value1}}]]}}\n
  */
-function buildJsonlHead(
-	results: Record<string, unknown>,
-): string {
+function buildJsonlHead(results: Record<string, unknown>): string {
 	// Line-level SuperJSON serialization (no meta needed for JSON-safe types)
 	return JSON.stringify({ json: results }) + "\n";
 }
@@ -171,13 +169,20 @@ export async function setupTrpcMocks(
 			const filteredChunks: string[] = [];
 			for (const chunkLine of lines.slice(1)) {
 				try {
-					const chunk = JSON.parse(chunkLine) as { json: Record<string, unknown>; meta?: { values?: Record<string, unknown> } };
+					const chunk = JSON.parse(chunkLine) as {
+						json: Record<string, unknown>;
+						meta?: { values?: Record<string, unknown> };
+					};
 					// Get the indices in this chunk
 					const chunkIndices = Object.keys(chunk.json);
 					// Check which indices correspond to mocked procedures
 					const mockedIndices = chunkIndices.filter((idx) => {
 						const procIndex = Number(idx);
-						return !isNaN(procIndex) && procIndex < procedures.length && mockedProcs.has(procedures[procIndex]);
+						return (
+							!isNaN(procIndex) &&
+							procIndex < procedures.length &&
+							mockedProcs.has(procedures[procIndex])
+						);
 					});
 
 					if (mockedIndices.length === chunkIndices.length) {
@@ -223,9 +228,7 @@ export async function setupTrpcMocks(
 			// Parse failed - pass through the original response
 			await route.fulfill({
 				status: realResponse.status(),
-				headers: Object.fromEntries(
-					Object.entries(realResponse.headers()),
-				),
+				headers: Object.fromEntries(Object.entries(realResponse.headers())),
 				body: realBody,
 			});
 		}
@@ -264,14 +267,11 @@ export async function mockCustomerPortal(
 	page: Page,
 	portalUrl: string,
 ): Promise<void> {
-	await page.route(
-		"**/api/auth/customer/portal*",
-		async (route: Route) => {
-			await route.fulfill({
-				status: 200,
-				contentType: "application/json",
-				body: JSON.stringify({ url: portalUrl }),
-			});
-		},
-	);
+	await page.route("**/api/auth/customer/portal*", async (route: Route) => {
+		await route.fulfill({
+			status: 200,
+			contentType: "application/json",
+			body: JSON.stringify({ url: portalUrl }),
+		});
+	});
 }

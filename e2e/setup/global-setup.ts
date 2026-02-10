@@ -139,7 +139,10 @@ export default async function globalSetup() {
 			await cleanupTestData("%@e2e-auth.local");
 			console.log("✅ Cleaned stale test data from database");
 		} catch (error) {
-			console.warn("⚠️  Stale test data cleanup failed (may be first run):", error);
+			console.warn(
+				"⚠️  Stale test data cleanup failed (may be first run):",
+				error,
+			);
 		}
 
 		// Start mock servers for external services
@@ -155,14 +158,10 @@ export default async function globalSetup() {
 		// Start BullMQ workers for alert processing
 		console.log("🔧 Starting BullMQ workers...");
 		const { spawn } = await import("node:child_process");
-		const workerProcess = spawn(
-			"npx",
-			["tsx", "scripts/start-worker.ts"],
-			{
-				env: testEnv,
-				stdio: "pipe",
-			},
-		);
+		const workerProcess = spawn("npx", ["tsx", "scripts/start-worker.ts"], {
+			env: testEnv,
+			stdio: "pipe",
+		});
 
 		// Pipe worker output to console with prefix for debugging
 		workerProcess.stdout?.on("data", (data) => {
