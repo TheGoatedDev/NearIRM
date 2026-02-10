@@ -1,6 +1,6 @@
 "use client";
 
-import { Building2, Users, Webhook } from "lucide-react";
+import { Building2, CreditCard, Users, Webhook } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -22,6 +22,11 @@ const navItems: NavItem[] = [
 		title: "Members",
 		href: "/dashboard/settings/members",
 		icon: Users,
+	},
+	{
+		title: "Billing",
+		href: "/dashboard/settings/billing",
+		icon: CreditCard,
 	},
 	{
 		title: "Integrations",
