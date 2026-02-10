@@ -14,7 +14,7 @@ interface NavItem {
 
 const navItems: NavItem[] = [
 	{
-		title: "Organization",
+		title: "General",
 		href: "/dashboard/settings",
 		icon: Building2,
 	},
