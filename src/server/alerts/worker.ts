@@ -18,6 +18,7 @@ import { createAlertAuditEntry } from "./audit";
 import { computeIncidentKey } from "./fingerprint";
 import {
 	extractGrafanaSeverity,
+	extractSignozSeverity,
 	type InternalSeverity,
 	normalizeSeverity,
 } from "./normalize";
@@ -26,6 +27,7 @@ import type {
 	AlertJobData,
 	GenericWebhookPayload,
 	GrafanaWebhookPayload,
+	SignozWebhookPayload,
 } from "./schemas";
 
 interface ProcessedAlert {
@@ -70,6 +72,25 @@ export async function processAlertJob(
 				integration.organizationId,
 				alert,
 				grafanaPayload,
+				severityMapping,
+				dedupWindowHours,
+				receivedAt,
+			);
+			results.push(result);
+		}
+
+		return results;
+	} else if (source === "signoz") {
+		// SigNoz sends array of alerts - process each
+		const signozPayload = payload as SignozWebhookPayload;
+		const results: ProcessedAlert[] = [];
+
+		for (const alert of signozPayload.alerts) {
+			const result = await processSignozAlert(
+				integrationId,
+				integration.organizationId,
+				alert,
+				signozPayload,
 				severityMapping,
 				dedupWindowHours,
 				receivedAt,
@@ -134,6 +155,47 @@ async function processGrafanaAlert(
 	});
 }
 
+async function processSignozAlert(
+	integrationId: string,
+	organizationId: string,
+	alert: SignozWebhookPayload["alerts"][0],
+	envelope: SignozWebhookPayload,
+	severityMapping: Record<string, string> | null,
+	dedupWindowHours: number,
+	receivedAt: string,
+): Promise<ProcessedAlert> {
+	// Extract alertname from labels (SigNoz convention)
+	const alertname = alert.labels.alertname ?? "unknown";
+
+	// Compute incident key from alertname + labels
+	const incidentKey = await computeIncidentKey({
+		alertname,
+		labels: alert.labels,
+	});
+
+	// Extract and normalize severity
+	const severity = extractSignozSeverity(alert.labels, severityMapping);
+
+	// Map status to internal state
+	const state = alert.status === "resolved" ? "resolved" : "firing";
+
+	// Check for existing alert within dedup window
+	return deduplicateAndInsert({
+		integrationId,
+		organizationId,
+		incidentKey,
+		alertname,
+		severity,
+		state,
+		labels: alert.labels,
+		annotations: alert.annotations ?? {},
+		source: "signoz",
+		rawPayload: { alert, envelope },
+		dedupWindowHours,
+		receivedAt,
+	});
+}
+
 async function processGenericAlert(
 	integrationId: string,
 	organizationId: string,
@@ -187,7 +249,7 @@ interface AlertData {
 	state: "firing" | "acknowledged" | "resolved";
 	labels: Record<string, string>;
 	annotations: Record<string, string>;
-	source: "grafana" | "generic";
+	source: "grafana" | "generic" | "signoz";
 	rawPayload: unknown;
 	dedupWindowHours: number;
 	receivedAt: string;

@@ -106,7 +106,7 @@ export const integrationsRouter = createTRPCRouter({
 			z.object({
 				organizationId: z.string().min(1),
 				name: z.string().min(1).max(255),
-				type: z.enum(["grafana", "generic"]),
+				type: z.enum(["grafana", "generic", "signoz"]),
 				severityMapping: z.record(z.string(), z.string()).optional(),
 				dedupWindowHours: z.number().int().min(1).max(168).optional(), // 1 hour to 1 week
 			}),

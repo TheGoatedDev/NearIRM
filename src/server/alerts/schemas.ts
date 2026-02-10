@@ -70,12 +70,50 @@ export const genericWebhookSchema = z
 export type GenericWebhookPayload = z.infer<typeof genericWebhookSchema>;
 
 // ============================================================================
+// SigNoz Webhook Schema
+// SigNoz uses Alertmanager webhook format (Prometheus-compatible)
+// ============================================================================
+
+/**
+ * Individual alert within SigNoz webhook payload
+ */
+const signozAlertSchema = z.object({
+	status: z.enum(["firing", "resolved"]),
+	labels: z.record(z.string(), z.string()),
+	annotations: z.record(z.string(), z.string()).optional().default({}),
+	startsAt: z.string(),
+	endsAt: z.string().optional(),
+	generatorURL: z.string().optional(),
+	fingerprint: z.string(),
+});
+
+export type SignozAlert = z.infer<typeof signozAlertSchema>;
+
+/**
+ * SigNoz Alertmanager webhook payload (outer envelope)
+ * Contains array of alerts and common metadata
+ */
+export const signozWebhookSchema = z.object({
+	receiver: z.string(),
+	status: z.enum(["firing", "resolved"]),
+	alerts: z.array(signozAlertSchema).min(1),
+	groupLabels: z.record(z.string(), z.string()).optional().default({}),
+	commonLabels: z.record(z.string(), z.string()).optional().default({}),
+	commonAnnotations: z.record(z.string(), z.string()).optional().default({}),
+	externalURL: z.string().optional(),
+	version: z.string().optional(),
+	groupKey: z.string().optional(),
+});
+
+export type SignozWebhookPayload = z.infer<typeof signozWebhookSchema>;
+
+// ============================================================================
 // Alert Job Data Schema (for BullMQ queue)
 // ============================================================================
 
 export const alertJobDataSchema = z.object({
 	integrationId: z.string(),
-	source: z.enum(["grafana", "generic"]),
+	source: z.enum(["grafana", "generic", "signoz"]),
 	payload: z.unknown(), // Validated upstream, preserved for processing
 	receivedAt: z.string(), // ISO timestamp
 });

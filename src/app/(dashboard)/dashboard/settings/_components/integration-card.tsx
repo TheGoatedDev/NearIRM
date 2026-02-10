@@ -44,7 +44,7 @@ interface IntegrationCardProps {
 	integration: {
 		id: string;
 		name: string;
-		type: "grafana" | "generic";
+		type: "grafana" | "generic" | "signoz";
 		webhookUrl: string;
 		apiKeyPrefix: string;
 		isEnabled: boolean;
@@ -65,9 +65,12 @@ function truncateUrl(url: string): string {
 	return `${url.slice(0, 20)}...${url.slice(-10)}`;
 }
 
-function getTypeBadgeStyles(type: "grafana" | "generic"): string {
+function getTypeBadgeStyles(type: "grafana" | "generic" | "signoz"): string {
 	if (type === "grafana") {
 		return "bg-orange-100 text-orange-800 border-orange-200 dark:bg-orange-900/30 dark:text-orange-400 dark:border-orange-800";
+	}
+	if (type === "signoz") {
+		return "bg-violet-100 text-violet-800 border-violet-200 dark:bg-violet-900/30 dark:text-violet-400 dark:border-violet-800";
 	}
 	return "bg-blue-100 text-blue-800 border-blue-200 dark:bg-blue-900/30 dark:text-blue-400 dark:border-blue-800";
 }
@@ -146,7 +149,11 @@ export function IntegrationCard({
 								className={getTypeBadgeStyles(integration.type)}
 								variant="outline"
 							>
-								{integration.type === "grafana" ? "Grafana" : "Generic"}
+								{integration.type === "grafana"
+									? "Grafana"
+									: integration.type === "signoz"
+										? "SigNoz"
+										: "Generic"}
 							</Badge>
 						</div>
 						<DropdownMenu>
