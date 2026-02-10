@@ -70,8 +70,6 @@ export default defineConfig({
 			name: "chromium",
 			use: {
 				...devices["Desktop Chrome"],
-				// Use stored auth state
-				storageState: "e2e/.auth/user.json",
 			},
 		},
 
@@ -80,7 +78,6 @@ export default defineConfig({
 		// 	name: "firefox",
 		// 	use: {
 		// 		...devices["Desktop Firefox"],
-		// 		storageState: "e2e/.auth/user.json",
 		// 	},
 		// },
 
@@ -88,7 +85,6 @@ export default defineConfig({
 		// 	name: "webkit",
 		// 	use: {
 		// 		...devices["Desktop Safari"],
-		// 		storageState: "e2e/.auth/user.json",
 		// 	},
 		// },
 	],
