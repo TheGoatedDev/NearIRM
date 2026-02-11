@@ -11,6 +11,15 @@ datasource db {
   provider = "mysql"
 }
 
+// ============================================================================
+// MIGRATION NOTES: Dead Tables & Deprecated Columns (cleanup in Phase 31)
+// ============================================================================
+// DEPRECATED COLUMNS (remove after 2026-05-05):
+//   - User.stripeCustomerIdDeprecated (stripe_customer_id) — historical Stripe data
+//   - Subscription.stripeCustomerIdDeprecated (stripe_customer_id) — historical Stripe data
+//   - Subscription.stripeSubscriptionIdDeprecated (stripe_subscription_id) — historical Stripe data
+// ============================================================================
+
 model DrizzleMigrations {
   id        BigInt  @id @unique(map: "id") @default(autoincrement()) @db.UnsignedBigInt
   hash      String  @db.Text
@@ -63,9 +72,12 @@ model Alert {
   alertname              String                 @db.VarChar(255)
   severity               AlertSeverity          @map("alert_severity")
   state                  AlertState             @default(firing) @map("alert_state")
+  /// [AlertLabels]
   labels                 Json
+  /// [AlertAnnotations]
   annotations            Json?
   source                 String                 @db.VarChar(50)
+  /// [AlertRawPayload]
   rawPayload             Json?                  @map("raw_payload")
   occurrenceCount        Int                    @default(1) @map("occurrence_count")
   firstSeenAt            DateTime               @default(dbgenerated("(now())")) @map("first_seen_at") @db.Timestamp(3)
@@ -159,6 +171,7 @@ model Integration {
   apiKeyHash       String          @map("api_key_hash") @db.VarChar(64)
   apiKeyPrefix     String          @map("api_key_prefix") @db.VarChar(8)
   isEnabled        Boolean         @default(true) @map("is_enabled")
+  /// [SeverityMapping]
   severityMapping  Json?           @map("severity_mapping")
   dedupWindowHours Int             @default(24) @map("dedup_window_hours")
   createdAt        DateTime        @default(dbgenerated("(now())")) @map("created_at") @db.Timestamp(3)
@@ -241,6 +254,7 @@ model NotificationPolicy {
   position                  Int
   isActive                  Boolean                @default(true) @map("is_active")
   isDefault                 Boolean                @default(false) @map("is_default")
+  /// [MatchingRules]
   matchingRules             Json                   @map("matching_rules")
   createdAt                 DateTime               @default(dbgenerated("(now())")) @map("created_at") @db.Timestamp(3)
   updatedAt                 DateTime?              @map("updated_at") @db.Timestamp(3)
@@ -261,6 +275,7 @@ model NotificationTarget {
   organizationId  String                 @map("organization_id") @db.VarChar(24)
   name            String                 @db.VarChar(128)
   type            NotificationTargetType
+  /// [TargetConfig]
   config          Json
   enabled         Boolean
   createdById     String                 @map("created_by_id") @db.VarChar(24)
