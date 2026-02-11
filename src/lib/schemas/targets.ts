@@ -33,3 +33,11 @@ export const targetConfigSchema = z.discriminatedUnion("type", [
 ]);
 
 export type TargetConfigValue = z.infer<typeof targetConfigSchema>;
+
+// Union of just the config values (for JSON column storage)
+export type TargetConfig =
+	| z.infer<typeof emailConfigSchema>
+	| z.infer<typeof webpushConfigSchema>
+	| z.infer<typeof slackConfigSchema>
+	| z.infer<typeof webhookConfigSchema>
+	| z.infer<typeof discordConfigSchema>;

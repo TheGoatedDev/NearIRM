@@ -17,27 +17,12 @@ import {
 	NOTIFICATION_TIERS,
 	RE_ACK_BEHAVIORS,
 } from "@/lib/schemas/enums";
+import type { MatchingRules } from "@/lib/schemas/policies";
 import { alerts } from "./alerts";
 import { organization, user } from "./better-auth";
 import { notificationTargets } from "./notifications";
 import { schedules } from "./schedules";
 import { teams } from "./teams";
-
-// ============================================================================
-// TypeScript Interfaces for JSON columns
-// ============================================================================
-
-export interface LabelMatcher {
-	key: string;
-	value: string; // "*" for key-exists
-	operator: "equals" | "exists";
-}
-
-export interface MatchingRules {
-	severity?: Array<"critical" | "high" | "medium" | "low" | "info">;
-	sources?: string[];
-	labels?: LabelMatcher[];
-}
 
 // ============================================================================
 // Enums

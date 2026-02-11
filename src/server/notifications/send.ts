@@ -8,6 +8,7 @@
 import { eq } from "drizzle-orm";
 import { env } from "@/env";
 import { isChannelDisabled } from "@/lib/notifications";
+import { webpushConfigSchema } from "@/lib/schemas/targets";
 import { generateAckToken } from "@/server/alerts/tokens";
 import { db } from "@/server/db";
 import { alerts } from "@/server/db/schema/alerts";
@@ -207,10 +208,7 @@ export async function sendNotification(
 
 			case "push": {
 				// Parse push subscription from destination (stored as JSON string)
-				const subscription = JSON.parse(destination) as {
-					endpoint: string;
-					keys: { p256dh: string; auth: string };
-				};
+				const subscription = webpushConfigSchema.parse(JSON.parse(destination));
 
 				await sendWebPush({
 					subscription,

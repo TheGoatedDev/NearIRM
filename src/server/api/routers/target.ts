@@ -3,7 +3,14 @@ import { TRPCError } from "@trpc/server";
 import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 import { isChannelDisabled } from "@/lib/notifications";
-import { targetConfigSchema } from "@/lib/schemas/targets";
+import {
+	discordConfigSchema,
+	emailConfigSchema,
+	slackConfigSchema,
+	targetConfigSchema,
+	webhookConfigSchema,
+	webpushConfigSchema,
+} from "@/lib/schemas/targets";
 import {
 	orgGuard,
 	orgGuardWithSubscription,
@@ -179,7 +186,7 @@ export const targetRouter = createTRPCRouter({
 			try {
 				switch (target.type) {
 					case "email": {
-						const config = target.config as { email: string };
+						const config = emailConfigSchema.parse(target.config);
 						await sendEmailSMTP({
 							to: config.email,
 							subject: "[TEST] NEAR IRM Test Notification",
@@ -189,25 +196,22 @@ export const targetRouter = createTRPCRouter({
 						break;
 					}
 					case "slack": {
-						const config = target.config as { webhookUrl: string };
+						const config = slackConfigSchema.parse(target.config);
 						await sendSlackWebhook(config.webhookUrl, testPayload);
 						break;
 					}
 					case "discord": {
-						const config = target.config as { webhookUrl: string };
+						const config = discordConfigSchema.parse(target.config);
 						await sendDiscordEmbed(config.webhookUrl, testPayload);
 						break;
 					}
 					case "webhook": {
-						const config = target.config as { url: string };
+						const config = webhookConfigSchema.parse(target.config);
 						await sendGenericWebhook(config.url, testPayload);
 						break;
 					}
 					case "webpush": {
-						const config = target.config as {
-							endpoint: string;
-							keys: { p256dh: string; auth: string };
-						};
+						const config = webpushConfigSchema.parse(target.config);
 						await sendWebPush({
 							subscription: {
 								endpoint: config.endpoint,
