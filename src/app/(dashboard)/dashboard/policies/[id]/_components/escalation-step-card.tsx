@@ -29,6 +29,7 @@ interface EscalationStepCardProps {
 		userName: string | null;
 		userEmail: string | null;
 	}>;
+	targets: Array<{ id: string; name: string; type: string }>;
 	disabled?: boolean;
 }
 
@@ -41,6 +42,7 @@ export function EscalationStepCard({
 	teams,
 	schedules,
 	users,
+	targets,
 	disabled = false,
 }: EscalationStepCardProps) {
 	const {
@@ -80,6 +82,11 @@ export function EscalationStepCard({
 				return users.map((u) => ({
 					id: u.userId,
 					label: u.userName ?? u.userEmail ?? u.userId,
+				}));
+			case "target":
+				return targets.map((t) => ({
+					id: t.id,
+					label: `${t.name} (${t.type})`,
 				}));
 		}
 	};
@@ -148,6 +155,7 @@ export function EscalationStepCard({
 								<SelectItem value="team">Team</SelectItem>
 								<SelectItem value="schedule">Schedule</SelectItem>
 								<SelectItem value="user">User</SelectItem>
+								<SelectItem value="target">Notification Target</SelectItem>
 							</SelectContent>
 						</Select>
 					</div>
@@ -159,7 +167,9 @@ export function EscalationStepCard({
 								? "Team"
 								: step.targetType === "schedule"
 									? "Schedule"
-									: "User"}
+									: step.targetType === "user"
+										? "User"
+										: "Notification Target"}
 						</Label>
 						<Select
 							disabled={disabled}

@@ -21,7 +21,7 @@ import { MatchingRulesInput } from "./matching-rules-input";
 
 // Step data structure used in form
 export interface StepData {
-	targetType: "team" | "schedule" | "user";
+	targetType: "team" | "schedule" | "user" | "target";
 	targetId: string;
 	timeoutMinutes: number;
 	notificationTier: "standard" | "important" | "critical";
@@ -46,10 +46,11 @@ interface PolicyFormProps {
 		escalationSteps: Array<{
 			id: string;
 			stepNumber: number;
-			targetType: "team" | "schedule" | "user";
+			targetType: "team" | "schedule" | "user" | "target";
 			targetTeamId: string | null;
 			targetScheduleId: string | null;
 			targetUserId: string | null;
+			targetNotificationTargetId: string | null;
 			timeoutMinutes: number;
 			notificationTier: "standard" | "important" | "critical";
 		}>;
@@ -99,7 +100,9 @@ function escalationStepsToStepData(
 				? (step.targetTeamId ?? "")
 				: step.targetType === "schedule"
 					? (step.targetScheduleId ?? "")
-					: (step.targetUserId ?? ""),
+					: step.targetType === "user"
+						? (step.targetUserId ?? "")
+						: (step.targetNotificationTargetId ?? ""),
 		timeoutMinutes: step.timeoutMinutes,
 		notificationTier: step.notificationTier,
 	}));
@@ -113,6 +116,8 @@ function stepDataToApiFormat(steps: StepData[]) {
 		targetScheduleId:
 			step.targetType === "schedule" ? step.targetId : undefined,
 		targetUserId: step.targetType === "user" ? step.targetId : undefined,
+		targetNotificationTargetId:
+			step.targetType === "target" ? step.targetId : undefined,
 		timeoutMinutes: step.timeoutMinutes,
 		notificationTier: step.notificationTier,
 	}));

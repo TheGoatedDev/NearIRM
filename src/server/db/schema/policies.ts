@@ -13,6 +13,7 @@ import {
 } from "drizzle-orm/mysql-core";
 import { alerts } from "./alerts";
 import { organization, user } from "./better-auth";
+import { notificationTargets } from "./notifications";
 import { schedules } from "./schedules";
 import { teams } from "./teams";
 
@@ -40,6 +41,7 @@ export const escalationTargetType = mysqlEnum("escalation_target_type", [
 	"team",
 	"schedule",
 	"user",
+	"target",
 ]);
 
 export const notificationTier = mysqlEnum("notification_tier", [
@@ -116,6 +118,10 @@ export const policyEscalationSteps = mysqlTable(
 		),
 		targetUserId: varchar("target_user_id", { length: 36 }).references(
 			() => user.id,
+		),
+		targetNotificationTargetId: varchar("target_notif_id", { length: 24 }).references(
+			() => notificationTargets.id,
+			{ onDelete: "set null" },
 		),
 		timeoutMinutes: int("timeout_minutes").notNull(),
 		notificationTier: notificationTier.notNull(),
@@ -223,6 +229,10 @@ export const policyEscalationStepsRelations = relations(
 		targetUser: one(user, {
 			fields: [policyEscalationSteps.targetUserId],
 			references: [user.id],
+		}),
+		targetNotificationTarget: one(notificationTargets, {
+			fields: [policyEscalationSteps.targetNotificationTargetId],
+			references: [notificationTargets.id],
 		}),
 	}),
 );
