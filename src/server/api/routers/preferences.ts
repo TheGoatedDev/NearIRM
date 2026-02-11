@@ -8,6 +8,11 @@ import {
 	isChannelDisabled,
 } from "@/lib/notifications";
 import { resolveNotificationChannel } from "@/lib/preferences";
+import {
+	channelSchema,
+	phoneNumberSchema,
+	severityTierSchema,
+} from "@/lib/schemas/preferences";
 import { isWhatsAppConfigured, sendVerificationMessage } from "@/lib/whatsapp";
 import {
 	orgGuard,
@@ -18,14 +23,6 @@ import {
 	userNotificationPreferences,
 	whatsappVerificationCodes,
 } from "@/server/db/schema/preferences";
-
-// Validation schemas
-const channelSchema = z.enum(["push", "whatsapp_message", "whatsapp_call"]);
-const phoneNumberSchema = z
-	.string()
-	.regex(/^\+[1-9]\d{1,14}$/, "Phone number must be in E.164 format")
-	.optional();
-const severitySchema = z.enum(["standard", "important", "critical"]);
 
 // Helper function to generate 6-digit verification code
 function generateVerificationCode(): string {
@@ -59,7 +56,7 @@ export const preferencesRouter = createTRPCRouter({
 		.input(
 			z.object({
 				organizationId: z.string().min(1),
-				severity: severitySchema,
+				severity: severityTierSchema,
 			}),
 		)
 		.query(async ({ ctx, input }) => {

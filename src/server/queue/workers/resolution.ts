@@ -7,15 +7,11 @@
 
 import { type Job, Worker } from "bullmq";
 import { eq } from "drizzle-orm";
+import { resolutionJobDataSchema } from "@/lib/schemas/jobs";
 import { resolveAlert } from "@/server/alerts/resolve";
 import { db } from "@/server/db";
 import { alerts } from "@/server/db/schema/alerts";
 import { workerConnection } from "@/server/queue/connection";
-
-interface ResolutionJobData {
-	alertId: string;
-	organizationId: string;
-}
 
 /**
  * Process auto-resolution job.
@@ -23,10 +19,8 @@ interface ResolutionJobData {
  * Race condition defense: Check alert state before resolving.
  * If already resolved, return early (idempotent).
  */
-async function processResolutionJob(
-	job: Job<ResolutionJobData>,
-): Promise<void> {
-	const { alertId } = job.data;
+async function processResolutionJob(job: Job): Promise<void> {
+	const { alertId } = resolutionJobDataSchema.parse(job.data);
 
 	// Check alert state first (race condition defense)
 	const alert = await db.query.alerts.findFirst({
@@ -67,8 +61,8 @@ async function processResolutionJob(
  * Start the resolution worker.
  * Call this from the worker process alongside alert and escalation workers.
  */
-export function startResolutionWorker(): Worker<ResolutionJobData> {
-	const worker = new Worker<ResolutionJobData>(
+export function startResolutionWorker(): Worker {
+	const worker = new Worker(
 		"resolutions",
 		processResolutionJob,
 		{
