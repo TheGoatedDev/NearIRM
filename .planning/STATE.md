@@ -12,7 +12,7 @@ See: .planning/PROJECT.md (updated 2026-02-08)
 Phase: 24 of 24 (Integration & Advanced Tests)
 Plan: 03 of 03
 Status: Complete
-Last activity: 2026-02-11 - Completed quick task 30, plan 02: Router and component schema migration (eliminated 120 lines of duplicates, fixed delivery.ts discord bug)
+Last activity: 2026-02-11 - Completed quick task 30, plan 03: Runtime validation at process boundaries (replaced 8 unsafe casts with Zod .parse() calls, upgraded alertJobDataSchema to discriminated union)
 
 Progress: [########################] 100% (24/24 phases complete)
 
@@ -125,6 +125,8 @@ Recent decisions affecting current work:
 - **24-03:** Real timeout testing strategy for BullMQ delayed jobs - Playwright Clock API doesn't affect Node.js workers, so tests use actual 1-minute timeouts with extended test timeouts (120s)
 - **24-03:** Test escalation policies use position 0 to ensure first-match-wins behavior in policy evaluation
 - **24-03:** Escalation helper verification queries confirm policy and steps committed to database before test proceeds
+- [Phase quick-30-03]: Discriminated union for alert payloads (z.unknown() → source-based narrowing)
+- [Phase quick-30-03]: TargetConfig union type for Drizzle $type (config values only, not discriminated)
 
 ### Pending Todos
 
