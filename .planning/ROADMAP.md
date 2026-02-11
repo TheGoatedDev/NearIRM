@@ -539,7 +539,7 @@ Plans:
 **Milestone Goal:** Replace Drizzle ORM with Prisma across the entire codebase, cleaning up schema inconsistencies and leveraging Prisma's type-safe relation queries, generated Zod schemas, and built-in validation. This is a foundational data layer swap executed through an Expand-and-Contract pattern: introspect existing schema, run dual-ORM during transition, migrate incrementally, then remove Drizzle dependencies.
 
 - [x] **Phase 25: Schema Foundation & Introspection** - Prisma schema from MySQL, enum consolidation, JSON type preservation
-- [ ] **Phase 26: Client Infrastructure & Dual-ORM Context** - Prisma Client singleton, connection pooling, tRPC dual-ORM bridge
+- [x] **Phase 26: Client Infrastructure & Dual-ORM Context** - Prisma Client singleton, connection pooling, tRPC dual-ORM bridge
 - [ ] **Phase 27: Router Migration** - All tRPC routers from Drizzle to Prisma with relation queries
 - [ ] **Phase 28: Worker Migration** - BullMQ workers using Prisma with ESM compatibility
 - [ ] **Phase 29: Auth Migration** - Better Auth Prisma adapter with schema regeneration
@@ -581,8 +581,8 @@ Plans:
 **Plans**: 2 plans
 
 Plans:
-- [ ] 26-01-PLAN.md — Install deps, create Prisma Client singleton with mariadb adapter and cuid2 extension
-- [ ] 26-02-PLAN.md — Add Prisma to tRPC context, verify full application build
+- [x] 26-01-PLAN.md — Install deps, create Prisma Client singleton with mariadb adapter and cuid2 extension
+- [x] 26-02-PLAN.md — Add Prisma to tRPC context, verify full application build
 
 ### Phase 27: Router Migration
 **Goal**: All tRPC routers migrated from Drizzle queries to Prisma client with type-safe relation loading and transaction support
@@ -703,7 +703,7 @@ Plans:
 | 23. Billing Flow Tests | v1.3 | 6/6 | Complete | 2026-02-09 |
 | 24. Integration & Advanced Tests | v1.3 | 3/3 | Complete | 2026-02-09 |
 | 25. Schema Foundation & Introspection | v1.4 | 3/3 | Complete | 2026-02-11 |
-| 26. Client Infrastructure & Dual-ORM Context | v1.4 | 0/TBD | Not started | - |
+| 26. Client Infrastructure & Dual-ORM Context | v1.4 | 2/2 | Complete | 2026-02-11 |
 | 27. Router Migration | v1.4 | 0/TBD | Not started | - |
 | 28. Worker Migration | v1.4 | 0/TBD | Not started | - |
 | 29. Auth Migration | v1.4 | 0/TBD | Not started | - |
