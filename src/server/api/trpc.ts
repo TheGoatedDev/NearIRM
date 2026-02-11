@@ -12,7 +12,7 @@ import superjson from "superjson";
 import { ZodError } from "zod";
 
 import { auth } from "@/server/better-auth";
-import { db } from "@/server/db";
+import { db, prisma } from "@/server/db";
 
 /**
  * 1. CONTEXT
@@ -32,6 +32,7 @@ export const createTRPCContext = async (opts: { headers: Headers }) => {
 	});
 	return {
 		db,
+		prisma,
 		session,
 		...opts,
 	};
