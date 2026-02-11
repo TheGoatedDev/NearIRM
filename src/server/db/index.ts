@@ -1,10 +1,10 @@
 import { PrismaMariaDb } from "@prisma/adapter-mariadb";
+// Prisma imports
+import { PrismaClient } from "@prisma/client";
 import { drizzle } from "drizzle-orm/mysql2";
 import { createPool, type Pool } from "mysql2/promise";
 import cuid2Extension from "prisma-extension-cuid2";
 import { env } from "@/env";
-// Prisma imports
-import { PrismaClient } from "../../../generated/prisma/client.js";
 import * as alertsSchema from "./schema/alerts";
 import * as betterAuthSchema from "./schema/better-auth";
 import * as integrationsSchema from "./schema/integrations";
