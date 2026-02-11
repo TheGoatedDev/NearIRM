@@ -69,6 +69,9 @@ export const targetColumns: ColumnDef<TargetListItem>[] = [
 				case "slack":
 					destination = "(Slack Webhook)";
 					break;
+				case "discord":
+					destination = "(Discord Webhook)";
+					break;
 				case "webhook":
 					destination =
 						((config as { url: string }).url || "").substring(0, 50) +

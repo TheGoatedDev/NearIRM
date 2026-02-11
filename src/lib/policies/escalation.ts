@@ -365,6 +365,10 @@ export async function resolveEscalationTarget(
 					keys: (config as { keys: { p256dh: string; auth: string } }).keys,
 				});
 				break;
+			case "discord":
+				channel = "discord";
+				destination = (config as { webhookUrl: string }).webhookUrl;
+				break;
 			default:
 				throw new Error(`Unknown notification target type: ${target.type}`);
 		}
