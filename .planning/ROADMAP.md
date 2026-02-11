@@ -595,11 +595,13 @@ Plans:
   4. All conditional/idempotent updates use Prisma `updateMany` with complex `where` clauses (e.g., acknowledge only if not already acknowledged)
   5. All existing E2E dashboard CRUD tests pass without modification (Phase 22 tests validate router behavior)
   6. tRPC context no longer references `ctx.db` (Drizzle client removed from context)
-**Plans**: TBD
+**Plans**: 4 plans
 
 Plans:
-- [ ] 27-01: [To be planned during phase planning]
-- [ ] 27-02: [To be planned during phase planning]
+- [ ] 27-01-PLAN.md — Migrate delivery.ts, target.ts, integrations.ts to Prisma (simple routers + SQL aggregation)
+- [ ] 27-02-PLAN.md — Migrate preferences.ts, teams.ts to Prisma (upsert patterns + transactions + audit helper)
+- [ ] 27-03-PLAN.md — Migrate schedules.ts, policies.ts to Prisma (nested includes + transactions + target validation)
+- [ ] 27-04-PLAN.md — Migrate alert.ts, org-guard.ts, subscription-helpers.ts to Prisma (deep relations + middleware)
 
 ### Phase 28: Worker Migration
 **Goal**: All BullMQ workers migrated to Prisma with alert processing pipeline working end-to-end and ESM compatibility verified
