@@ -115,21 +115,8 @@ test.describe("Alert Detail", () => {
 		// Wait for state change
 		await expect(page.getByText(/acknowledged/i).first()).toBeVisible();
 
-		// Click "Resolve" button
+		// Click "Resolve" button (resolves directly without dialog)
 		await page.getByRole("button", { name: /^resolve$/i }).click();
-
-		// Check if resolve dialog appears (it does based on resolve-dialog.tsx import)
-		// The dialog should have a confirm button
-		const dialogResolveButton = page
-			.getByRole("button", { name: /resolve/i })
-			.last();
-
-		// If dialog is visible, click the confirm button
-		if (
-			await dialogResolveButton.isVisible({ timeout: 1000 }).catch(() => false)
-		) {
-			await dialogResolveButton.click();
-		}
 
 		// Verify state changes to "resolved"
 		await expect(page.getByText(/resolved/i).first()).toBeVisible();
