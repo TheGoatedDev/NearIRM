@@ -2,19 +2,17 @@
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-02-08)
+See: .planning/PROJECT.md (updated 2026-02-11)
 
 **Core value:** Alerts reach the right person, reliably, every time.
-**Current focus:** v1.3 End-to-End Test Suite — Complete
+**Current focus:** v1.4 Drizzle to Prisma Migration
 
 ## Current Position
 
-Phase: 24 of 24 (Integration & Advanced Tests)
-Plan: 03 of 03
-Status: Complete
-Last activity: 2026-02-11 - Completed quick task 30 (all 3 plans): Consolidated Zod schemas backed by Drizzle — shared enum constants, domain schemas, router/component migration, runtime validation at process boundaries
-
-Progress: [########################] 100% (24/24 phases complete)
+Phase: Not started (defining requirements)
+Plan: —
+Status: Defining requirements
+Last activity: 2026-02-11 — Milestone v1.4 started
 
 ## Previous Milestone Performance
 
