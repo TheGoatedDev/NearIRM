@@ -5,7 +5,13 @@ const ALL_ESCALATION_CHANNELS = [
 	"whatsapp_message",
 	"whatsapp_call",
 ] as const;
-const ALL_TARGET_CHANNELS = ["email", "webpush", "slack", "webhook"] as const;
+const ALL_TARGET_CHANNELS = [
+	"email",
+	"webpush",
+	"slack",
+	"webhook",
+	"discord",
+] as const;
 
 let _disabledChannels: Set<string> | null = null;
 

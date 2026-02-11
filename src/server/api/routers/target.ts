@@ -39,6 +39,12 @@ const targetConfigSchema = z.discriminatedUnion("type", [
 			url: z.string().url(),
 		}),
 	}),
+	z.object({
+		type: z.literal("discord"),
+		config: z.object({
+			webhookUrl: z.string().url(),
+		}),
+	}),
 ]);
 
 const createTargetSchema = z

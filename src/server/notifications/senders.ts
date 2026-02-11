@@ -147,3 +147,52 @@ export const sendWebPush = async (params: {
 		}),
 	);
 };
+
+export const sendDiscordEmbed = async (
+	webhookUrl: string,
+	payload: WebhookPayload,
+) => {
+	// Map severity to Discord embed color (hex integer)
+	const severityColors: Record<string, number> = {
+		critical: 0xdc2626, // red
+		high: 0xf59e0b, // amber
+		warning: 0xf59e0b, // amber
+		medium: 0x3b82f6, // blue
+		low: 0x22c55e, // green
+		info: 0x22c55e, // green
+	};
+
+	const color = severityColors[payload.severity.toLowerCase()] ?? 0x6b7280; // gray default
+
+	const embed = {
+		title: payload.title,
+		description: payload.body,
+		color,
+		fields: [
+			{
+				name: "Severity",
+				value: payload.severity,
+				inline: true,
+			},
+			{
+				name: "Alert ID",
+				value: payload.alertId,
+				inline: true,
+			},
+		],
+		timestamp: new Date().toISOString(),
+		footer: {
+			text: "NEAR IRM",
+		},
+	};
+
+	const response = await fetch(webhookUrl, {
+		method: "POST",
+		headers: { "Content-Type": "application/json" },
+		body: JSON.stringify({ embeds: [embed] }),
+	});
+
+	if (!response.ok) {
+		throw new Error(`Discord webhook failed: ${response.status}`);
+	}
+};
