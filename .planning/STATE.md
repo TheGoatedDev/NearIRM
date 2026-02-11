@@ -155,10 +155,11 @@ None yet.
 | 23 | Create separate notification targets page with table view and integrate targets as policy escalation step type | 2026-02-11 | 96fe444 | [23-create-separate-notification-targets-pag](./quick/23-create-separate-notification-targets-pag/) |
 | 24 | Fix home page tables to show fewer items with pagination on full-page tables | 2026-02-11 | dbcd96e | [24-fix-home-page-tables-to-show-fewer-items](./quick/24-fix-home-page-tables-to-show-fewer-items/) |
 | 25 | Add Discord embed as a notification target with rich formatting and full integration | 2026-02-11 | 1e6f71b | [25-add-discord-embed-as-a-notification-targ](./quick/25-add-discord-embed-as-a-notification-targ/) |
+| 26 | Add test notification button to all notification targets | 2026-02-11 | 68f4fee | [26-add-test-notification-button-to-all-noti](./quick/26-add-test-notification-button-to-all-noti/) |
 
 ## Session Continuity
 
 Last session: 2026-02-11
-Stopped at: Quick task 25 complete. Discord notification target type added with rich embed formatting (severity-colored borders, structured fields, footer). Full integration across schema, API, escalation routing, and UI. Users can create Discord targets via webhook URLs.
+Stopped at: Quick task 26 complete. Added "Send Test" button to notification targets table with backend sendTest mutation supporting all 5 channel types (email, Slack, Discord, webhook, webpush) and toast feedback for success/error states.
 Resume file: N/A
 Next: Continue with quick tasks or `/gsd:complete-milestone` to archive v1.3
