@@ -560,11 +560,12 @@ Plans:
   5. Baseline migration created and marked as applied without executing DDL (existing data preserved, `_prisma_migrations` table initialized)
   6. Dead tables and columns identified in migration notes (cleanup deferred to Phase 31)
   7. Prisma schema follows consistent naming conventions (camelCase fields, PascalCase models)
-**Plans**: TBD
+**Plans**: 3 plans
 
 Plans:
-- [ ] 25-01: [To be planned during phase planning]
-- [ ] 25-02: [To be planned during phase planning]
+- [ ] 25-01-PLAN.md — Install Prisma, introspect MySQL, consolidate enums, apply naming conventions
+- [ ] 25-02-PLAN.md — Restore semantic relation names, add JSON type annotations, document dead columns
+- [ ] 25-03-PLAN.md — Generate Prisma Client, create baseline migration, mark as applied
 
 ### Phase 26: Client Infrastructure & Dual-ORM Context
 **Goal**: Prisma Client singleton operational with connection pooling, and tRPC context exposes both Drizzle and Prisma for incremental migration
