@@ -55,6 +55,26 @@ export const targetRouter = createTRPCRouter({
 		});
 	}),
 
+	getById: orgGuard
+		.input(
+			z.object({
+				organizationId: z.string().min(1),
+				id: z.string().min(1),
+			}),
+		)
+		.query(async ({ ctx, input }) => {
+			const target = await ctx.db.query.notificationTargets.findFirst({
+				where: and(
+					eq(notificationTargets.id, input.id),
+					eq(notificationTargets.organizationId, input.organizationId),
+				),
+			});
+			if (!target) {
+				throw new TRPCError({ code: "NOT_FOUND" });
+			}
+			return target;
+		}),
+
 	create: orgGuardWithSubscription
 		.input(createTargetSchema)
 		.mutation(async ({ ctx, input }) => {
@@ -73,6 +93,46 @@ export const targetRouter = createTRPCRouter({
 				config: input.config,
 				createdById: ctx.user?.id,
 			});
+		}),
+
+	update: orgGuardWithSubscription
+		.input(
+			z.object({
+				organizationId: z.string().min(1),
+				id: z.string().min(1),
+				name: z.string().min(1).optional(),
+				enabled: z.boolean().optional(),
+			}),
+		)
+		.mutation(async ({ ctx, input }) => {
+			// Verify target belongs to org
+			const existing = await ctx.db.query.notificationTargets.findFirst({
+				where: and(
+					eq(notificationTargets.id, input.id),
+					eq(notificationTargets.organizationId, input.organizationId),
+				),
+			});
+			if (!existing) {
+				throw new TRPCError({ code: "NOT_FOUND" });
+			}
+
+			const updateData: Record<string, unknown> = {};
+			if (input.name !== undefined) updateData.name = input.name;
+			if (input.enabled !== undefined) updateData.enabled = input.enabled;
+
+			if (Object.keys(updateData).length === 0) {
+				throw new TRPCError({
+					code: "BAD_REQUEST",
+					message: "No updates provided",
+				});
+			}
+
+			await ctx.db
+				.update(notificationTargets)
+				.set(updateData)
+				.where(eq(notificationTargets.id, input.id));
+
+			return { success: true };
 		}),
 
 	delete: orgGuardWithSubscription
