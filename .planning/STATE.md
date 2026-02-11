@@ -113,6 +113,10 @@ Recent decisions affecting current work:
 - **23-06:** PlanSelectionCard requires periodEnd prop for canceled subscription UI rendering (enables "Subscription ending on" message and Resubscribe button)
 - **23-06:** Polar SDK uses standardwebhooks library (not Svix) for webhook signature validation
 - **23-06:** Webhook secrets should be UTF-8 strings (SDK converts to base64 internally) - not pre-base64-encoded like Svix
+- **quick-23:** Used shortened column name (target_notif_id) to fit MySQL 64-character FK constraint limit
+- **quick-23:** Notification targets use createdById as userId for delivery tracking (org-level resources)
+- **quick-23:** Manual migration script for DB schema changes due to interactive drizzle-kit prompts
+- **quick-23:** Direct channel delivery bypasses user preference resolution for target-type steps
 - **24-02:** Multi-org fixture extends Playwright base test directly (not authenticated fixture) to avoid worker-scoped storage state conflicts when creating new browser contexts
 - **24-02:** Each org fixture creates separate browser context with independent auth session for true multi-tenant isolation testing
 - **24-02:** Cross-tenant isolation tests use Date.now() suffixes for unique test data across parallel runs
@@ -148,10 +152,11 @@ None yet.
 | 20 | Update SigNoz webhook to support Bearer token authentication | 2026-02-11 | 61482b6 | [20-signoz-integration-use-api-key-as-bearer](./quick/20-signoz-integration-use-api-key-as-bearer/) |
 | 21 | Fix dashboard home page deliveries table to display human-readable names | 2026-02-11 | ae5ebb0 | [21-fix-dashboard-home-page-deliveries-to-di](./quick/21-fix-dashboard-home-page-deliveries-to-di/) |
 | 22 | Add SigNoz integration to documentation | 2026-02-11 | 3b5e64c | [22-add-signoz-integration-to-documentation](./quick/22-add-signoz-integration-to-documentation/) |
+| 23 | Create separate notification targets page with CRUD UI and target escalation type | 2026-02-11 | d277e1d | [23-create-separate-notification-targets-pag](./quick/23-create-separate-notification-targets-pag/) |
 
 ## Session Continuity
 
 Last session: 2026-02-11
-Stopped at: Quick task 22 complete. SigNoz integration documentation added to features page and webhooks API reference with complete setup steps, severity mappings, and authentication details.
+Stopped at: Quick task 23 complete. Dedicated /dashboard/targets page with full CRUD UI and "target" as fourth escalation step type for direct channel delivery.
 Resume file: N/A
 Next: Continue with quick tasks or `/gsd:complete-milestone` to archive v1.3
