@@ -1,317 +1,421 @@
-# Technology Stack: v1.1 Frontend UI Integration
+# Stack Research: Drizzle to Prisma ORM Migration
 
-**Project:** NIR-IRM v1.1 Frontend
-**Researched:** 2026-01-30
-**Scope:** Additional libraries needed for IRM dashboard UI (forms, tables, real-time)
+**Domain:** ORM Migration (Drizzle → Prisma)
+**Researched:** 2026-02-11
+**Confidence:** MEDIUM
 
 ## Executive Summary
 
-The existing stack (Next.js 16, React 19, tRPC v11, React Query v5, shadcn/ui, Tailwind CSS v4) is SOLID. The v1.1 frontend needs only THREE targeted additions:
+Migrating from Drizzle ORM to Prisma 7 in a Next.js 16 + tRPC 11 + MySQL 8 environment requires careful attention to Prisma 7's architectural changes, particularly the mandatory driver adapter requirement and Turbopack compatibility. The migration introduces four new core packages, replaces drizzle-zod with prisma-zod-generator for runtime validation, and requires specific configuration to work with Better Auth's Prisma adapter and Next.js 16's Turbopack bundler.
 
-1. **react-hook-form + @hookform/resolvers** - Complex policy/schedule forms with nested arrays
-2. **@tanstack/react-table** - Alert lists with filtering/sorting
-3. **date-fns** (already present) - No additional date libraries needed
+**Key constraint:** Prisma 7 requires driver adapters for MySQL (no longer optional), explicit connection management, and specific bundler configuration for Next.js 16 + Turbopack compatibility.
 
-Everything else already exists or can be built with current primitives.
+## Recommended Stack
 
-## Required Additions
+### Core ORM Packages
 
-### Forms: react-hook-form Ecosystem
+| Package | Version | Purpose | Why Required |
+|---------|---------|---------|--------------|
+| `prisma` | `^7.4.0` | CLI for migrations, introspection, schema management | Official Prisma CLI; required for `prisma migrate`, `prisma generate`, `prisma db pull`, `prisma studio` |
+| `@prisma/client` | `^7.4.0` | Query builder and type-safe database client | Core Prisma Client runtime; must match CLI version exactly |
+| `@prisma/adapter-mariadb` | `^7.4.0` | MySQL/MariaDB driver adapter | **MANDATORY in Prisma 7** for MySQL connections (adapter architecture replaces direct connection) |
+| `mariadb` | Latest compatible | Node.js MariaDB/MySQL driver | Required peer dependency for `@prisma/adapter-mariadb`; official MariaDB connector |
 
-| Package | Version | Purpose | Integration Point |
-|---------|---------|---------|------------------|
-| `react-hook-form` | `^7.71.1` | Form state management for complex policy/schedule configuration | Works with existing shadcn/ui primitives |
-| `@hookform/resolvers` | `^5.2.2` | Zod schema validation integration | Connects to existing Zod v4.3.6 |
+**Version constraint:** All `@prisma/*` packages MUST use identical versions to avoid runtime conflicts.
 
-**Why react-hook-form:**
-- Official shadcn/ui recommendation (documented at ui.shadcn.com/docs/forms/react-hook-form)
-- `useFieldArray` hook handles dynamic policy steps and escalation chains elegantly
-- Minimal re-renders critical for complex forms (policy with 5+ steps, each with conditions)
-- Already uses Zod for tRPC schemas, same validation approach
-- Subscription-based updates prevent full form re-renders on single field changes
+**Node.js requirement:** Node.js v20.19+, v22.12+, or v24.0+ (Prisma 7 requirement)
 
-**Integration pattern:**
-```typescript
-// Policy step array form
-const { control, handleSubmit } = useForm({
-  resolver: zodResolver(policySchema),
-  defaultValues: { steps: [{ teamId: '', timeout: 300 }] }
-});
+### Schema Validation & Code Generation
 
-const { fields, append, remove } = useFieldArray({
-  control,
-  name: "steps"
-});
+| Package | Version | Purpose | Why Recommended |
+|---------|---------|---------|-----------------|
+| `prisma-zod-generator` | `^2.0.0+` (Prisma 7 compatible) | Generates Zod schemas from Prisma models | **Recommended over zod-prisma-types** (limited maintenance). Supports Prisma 7, bundles Prisma 7 internals. Replaces `drizzle-zod` for input validation. |
 
-// Use existing shadcn/ui primitives: Input, Select, Label
-```
+**Critical compatibility note:** `prisma-zod-generator@^2.0+` requires Prisma 7. If using Prisma 6, pin to `prisma-zod-generator@1.32.1`. The generator now bundles Prisma 7 internals, so Prisma 6 installs will fail silently.
 
-**Alternative considered:** TanStack Form v0.x - Rejected because react-hook-form has mature ecosystem, better TypeScript inference, and proven shadcn/ui patterns. TanStack Form is still pre-v1.
+**Alternative (NOT recommended):** `zod-prisma-types@3.3.11` supports Prisma 4-6 only, is in limited maintenance mode, and maintainer recommends `prisma-zod-generator` for new projects.
 
-### Tables: @tanstack/react-table
+### Better Auth Integration
 
-| Package | Version | Purpose | Integration Point |
-|---------|---------|---------|------------------|
-| `@tanstack/react-table` | `^8.21.3` | Alert list filtering, sorting, pagination | Works with shadcn/ui Table primitives |
+| Package | Version | Purpose | Integration Notes |
+|---------|---------|---------|-------------------|
+| `better-auth` (existing) | `^1.4.13` | Auth library | No version change needed |
+| `@polar-sh/better-auth` (existing) | `^1.8.0` | Polar subscription plugin | No version change needed |
 
-**Why @tanstack/react-table:**
-- Headless design matches shadcn/ui philosophy (you own the markup)
-- Built-in column filtering, global filtering, sorting, pagination
-- Server-side data integration via controlled state + React Query
-- Same TanStack ecosystem as existing React Query v5
-- Lightweight core (33KB), features are tree-shakable
+**Prisma adapter:** Built-in to Better Auth. Import from `better-auth/adapters/prisma`.
 
-**Integration pattern:**
-```typescript
-// Alert list with server-side filtering
-const [sorting, setSorting] = useState([]);
-const [columnFilters, setColumnFilters] = useState([]);
+**Schema generation:** Use `npx @better-auth/cli generate` to auto-generate User, Session, Account, Verification tables in `schema.prisma`. Organization plugin and subscription plugin tables are included automatically.
 
-// tRPC query with table state
-const { data } = api.alerts.list.useQuery({
-  sorting,
-  filters: columnFilters,
-  pagination: { pageIndex, pageSize }
-});
+**Joins optimization:** Enable `experimental: { joins: true }` in Better Auth config for 2-3x performance improvement on `/get-session` and `/get-full-organization` endpoints (available since Better Auth 1.4.0).
 
-// TanStack Table manages UI state only
-const table = useReactTable({
-  data: data?.alerts ?? [],
-  columns: alertColumns,
-  state: { sorting, columnFilters },
-  onSortingChange: setSorting,
-  onColumnFiltersChange: setColumnFilters,
-  getCoreRowModel: getCoreRowModel(),
-  getSortedRowModel: getSortedRowModel(),
-  getFilteredRowModel: getFilteredRowModel(),
-});
+**Prisma 7 requirement:** If using custom output path in `schema.prisma`, must import PrismaClient from that path instead of `@prisma/client`.
 
-// Render with existing shadcn/ui Table components
-```
+### tRPC Compatibility
 
-**Alternative considered:** Custom table with manual filtering - Rejected because TanStack Table provides battle-tested state management for complex filtering (severity + status + date range). Building this manually risks bugs and poor performance.
+| Aspect | Current (Drizzle) | With Prisma | Notes |
+|--------|------------------|-------------|-------|
+| **tRPC version** | `^11.8.1` | `^11.8.1` (no change) | Prisma works seamlessly with tRPC 11 |
+| **Transformer** | `superjson` | `superjson` (no change) | Works with Prisma; handles Date, Decimal, etc. |
+| **Query pattern** | `db.query.*` in procedures | `prisma.*` in procedures | Direct replacement in tRPC context |
+| **Transaction support** | `db.transaction()` | `prisma.$transaction()` | Both ORMs support transactions in tRPC procedures |
 
-### Date/Time Handling: Existing + Community Component
+**No tRPC changes required.** Prisma Client works identically to Drizzle in tRPC procedures. SuperJSON transformer handles Prisma types (Date, Decimal, BigInt) out of the box.
 
-| Package | Version | Purpose | Notes |
-|---------|---------|---------|-------|
-| `date-fns` | `^4.1.0` | Date manipulation | Already installed |
-| `date-fns-tz` | `^3.2.0` | Timezone support | Already installed |
+### BullMQ Worker Compatibility
 
-**For date/time pickers:** Use shadcn/ui community datetime picker pattern (no new dependencies needed):
-- Official shadcn/ui Date Picker (Popover + Calendar) for date selection
-- Add time input fields using existing Input component
-- Community pattern at shadcnui-expansions.typeart.cc/docs/datetime-picker shows 12h/24h formats
-- Schedule rotation times are simple (weekly rotations, start time), don't need complex calendar UI
+| Concern | Solution | Notes |
+|---------|----------|-------|
+| **Connection pooling** | Single `PrismaClient` instance | Same pattern as Drizzle (create once, reuse). Prisma 7 driver adapters use Node.js driver pooling defaults. |
+| **Worker concurrency** | Configure driver adapter connection limit | Set `connectionLimit` in `PrismaMariaDb` adapter config based on worker concurrency |
+| **Shared instance** | Singleton pattern + module cache | Workers import same `db` instance from `src/server/db/index.ts` |
 
-**Why NO react-day-picker upgrade:**
-- Current date-fns handles all schedule logic (rotation resolution, shift calculations)
-- shadcn/ui Calendar component already uses react-day-picker internally
-- Schedule forms need time inputs (HH:MM), not datetime pickers
-- AVOID overengineering - time input + existing Calendar is sufficient
+**No BullMQ changes required.** Prisma works identically to Drizzle in worker processors.
 
-## Real-Time Updates: Already Solved
+## Migration Tooling
 
-**NO additional libraries needed.** React Query v5 (already installed) provides THREE real-time strategies:
+### Database Schema Migration
 
-### Strategy 1: Polling with refetchInterval
+| Tool | Command | Purpose |
+|------|---------|---------|
+| **Introspection** | `npx prisma db pull` | Reads existing MySQL schema, generates `schema.prisma` from current Drizzle-created tables |
+| **Baseline migration** | `npx prisma migrate diff --from-empty --to-schema prisma/schema.prisma --script > prisma/migrations/0_init/migration.sql` | Creates initial migration file representing current schema |
+| **Mark as applied** | `npx prisma migrate resolve --applied 0_init` | Adds migration to `_prisma_migrations` table without executing (schema already exists) |
+| **Future migrations** | `npx prisma migrate dev --name <name>` | Creates + applies new migrations as schema evolves |
+| **Studio** | `npx prisma studio` | GUI for browsing/editing data (replacement for Drizzle Studio) |
 
-```typescript
-// Active alerts auto-refresh every 30 seconds
-const { data } = api.alerts.active.useQuery(undefined, {
-  refetchInterval: 30000,
-  refetchIntervalInBackground: false // Pause when tab hidden
-});
-```
+**Migration strategy:** Use baselining approach to preserve existing data and avoid re-creating tables. Prisma introspection handles schema translation automatically.
 
-**Use for:** Alert list, on-call schedule display
+**Migration history:** Drizzle migrations remain in place (historical record). Prisma takes over from baseline forward. No need to delete `drizzle/` migrations folder.
 
-### Strategy 2: Window Focus Refetching (Default)
+### Code Generation
 
-```typescript
-// Already configured in src/trpc/query-client.ts
-// Refetches stale queries when user returns to tab
-```
+| Command | When to Run | Output |
+|---------|-------------|--------|
+| `npx prisma generate` | After every `schema.prisma` change | Generates TypeScript types, Prisma Client, and Zod schemas (if `prisma-zod-generator` configured) |
+| `npx @better-auth/cli generate` | Once during Better Auth setup, or when adding plugins | Adds Better Auth tables to `schema.prisma` |
 
-**Use for:** All dashboard data (existing 30s staleTime config is good)
-
-### Strategy 3: Manual Invalidation on Mutations
-
-```typescript
-// After acknowledging alert
-const acknowledgeMutation = api.alerts.acknowledge.useMutation({
-  onSuccess: () => {
-    utils.alerts.active.invalidate();
-    utils.alerts.detail.invalidate();
-  }
-});
-```
-
-**Use for:** Immediate updates after user actions
-
-**Why NO WebSocket/SSE:**
-- Alert volume is low (incidents, not logs)
-- 30-second polling is acceptable for IRM (not chat)
-- Adds deployment complexity (sticky sessions, connection management)
-- Can add in v2 if customers demand sub-second updates
-- PagerDuty itself uses polling for web dashboard
-
-## Visualization: Use Existing Primitives
-
-### Alert Status Badges
-
-**Use existing:** `src/components/ui/badge.tsx` with custom variants
-
-```typescript
-// Add to badge.tsx variants
-const badgeVariants = cva(
-  "...",
-  {
-    variants: {
-      variant: {
-        // ... existing variants
-        critical: "bg-red-600 text-white",
-        warning: "bg-yellow-500 text-black",
-        info: "bg-blue-500 text-white"
-      }
-    }
-  }
-)
-```
-
-**Why NO new library:** Badge component already uses CVA (class-variance-authority), adding variants is trivial
-
-### Alert Severity Indicators
-
-**Use existing:** Lucide icons + Badge combinations
-
-```tsx
-<Badge variant="critical">
-  <AlertCircle className="h-3 w-3 mr-1" />
-  Critical
-</Badge>
-```
-
-**Why NO recharts/tremor:** IRM dashboard needs status indicators, not charts. Metrics (MTTR, acknowledgment time) are better shown as cards with numbers, not graphs. Save charting for v2 analytics features.
-
-### Empty States
-
-**Use existing:** Alert component + Lucide icons
-
-```tsx
-<Alert>
-  <InfoIcon className="h-4 w-4" />
-  <AlertTitle>No active alerts</AlertTitle>
-  <AlertDescription>
-    All systems operational. You'll be notified when alerts arrive.
-  </AlertDescription>
-</Alert>
-```
+**Critical:** In Prisma 7, `prisma migrate dev` no longer auto-runs `prisma generate`. Must run explicitly after schema changes.
 
 ## Installation
 
 ```bash
-# Forms
-pnpm add react-hook-form @hookform/resolvers
+# Remove Drizzle packages (after migration complete)
+pnpm remove drizzle-orm drizzle-zod drizzle-kit
 
-# Tables
-pnpm add @tanstack/react-table
+# Install Prisma core
+pnpm add prisma @prisma/client @prisma/adapter-mariadb mariadb
+
+# Install schema validation generator (dev dependency)
+pnpm add -D prisma-zod-generator
+
+# Initialize Prisma (creates prisma/schema.prisma)
+npx prisma init --datasource-provider mysql
+
+# Introspect existing database
+npx prisma db pull
+
+# Generate Better Auth schema additions
+npx @better-auth/cli generate
+
+# Create baseline migration
+mkdir -p prisma/migrations/0_init
+npx prisma migrate diff --from-empty --to-schema prisma/schema.prisma --script > prisma/migrations/0_init/migration.sql
+
+# Mark baseline as applied
+npx prisma migrate resolve --applied 0_init
+
+# Generate Prisma Client + Zod schemas
+npx prisma generate
 ```
 
-## Integration Checklist
+## Required Configuration Changes
 
-- [ ] Add react-hook-form to policy configuration page (steps array)
-- [ ] Add react-hook-form to schedule rotation page (team members array)
-- [ ] Add @tanstack/react-table to alert list page
-- [ ] Configure table server-side filtering with tRPC
-- [ ] Add refetchInterval to active alerts query
-- [ ] Add custom Badge variants for alert severity
-- [ ] Build datetime input component using Input + Calendar
+### 1. Prisma Schema (`prisma/schema.prisma`)
 
-## What NOT to Add
+```prisma
+generator client {
+  provider = "prisma-client-js"
+  // CRITICAL: Do NOT set custom output path for Next.js 16 + Turbopack compatibility
+  // Custom output paths break Turbopack bundling in Next.js 16
+}
 
-### Rejected: State Management Libraries
+generator zod {
+  provider = "prisma-zod-generator"
+  // Output location for generated Zod schemas
+  output = "../src/server/db/zod"
+}
 
-**NO Redux, Zustand, Jotai:**
-- React Query already manages server state (alerts, policies, schedules)
-- React Context sufficient for UI state (sidebar collapse, theme)
-- Forms managed by react-hook-form
-- No global client state needed
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
 
-### Rejected: Animation Libraries
+// Models introspected from existing database
+// Better Auth tables added via CLI
+```
 
-**NO Framer Motion, React Spring:**
-- Tailwind CSS already includes animation utilities (tw-animate-css installed)
-- shadcn/ui components have built-in transitions
-- IRM dashboard needs clarity, not flashiness
-- Avoid bundle bloat
+**Turbopack compatibility:** Use default `prisma-client-js` provider WITHOUT custom `output` path. Custom paths cause "Cannot find module" errors with Next.js 16's Turbopack bundler.
 
-### Rejected: Charting Libraries
+### 2. Database Client (`src/server/db/index.ts`)
 
-**NO Recharts, Chart.js, Victory:**
-- v1.1 scope is CRUD, not analytics
-- Metrics can be shown as numbers in cards
-- Defer to v2 when customers request trends/graphs
-- Keep bundle size lean
+**Replace:**
+```typescript
+import { drizzle } from "drizzle-orm/mysql2";
+import { createPool, type Pool } from "mysql2/promise";
 
-### Rejected: Additional Date Libraries
+const conn = globalForDb.conn ?? createPool({ uri: env.DATABASE_URL });
+export const db = drizzle(conn, { schema, mode: "default" });
+```
 
-**NO moment.js, dayjs, luxon:**
-- date-fns already installed and sufficient
-- Moment.js deprecated
-- Schedule logic uses date-fns successfully in v1.0 backend
+**With:**
+```typescript
+import { PrismaClient } from "@prisma/client";
+import { PrismaMariaDb } from "@prisma/adapter-mariadb";
+import { createPool, type Pool } from "mariadb";
 
-### Rejected: Toast Alternatives
+const globalForDb = globalThis as unknown as {
+  pool: Pool | undefined;
+  prisma: PrismaClient | undefined;
+};
 
-**NO react-hot-toast:**
-- Sonner already installed and working
-- Don't duplicate notification systems
+const pool = globalForDb.pool ?? createPool({
+  connectionString: env.DATABASE_URL,
+  connectionLimit: 10, // Adjust based on app + worker concurrency
+});
 
-### Rejected: Icon Libraries
+const adapter = new PrismaMariaDb(pool);
 
-**NO react-icons, heroicons:**
-- Lucide already installed (0.562.0)
-- Consistent icon style across app
-- Lucide has 1000+ icons (sufficient)
+export const db = globalForDb.prisma ?? new PrismaClient({ adapter });
 
-## Confidence Assessment
+if (env.NODE_ENV !== "production") {
+  globalForDb.pool = pool;
+  globalForDb.prisma = db;
+}
+```
 
-| Decision | Confidence | Source |
-|----------|-----------|--------|
-| react-hook-form | HIGH | Official shadcn/ui docs, npm version verified |
-| @hookform/resolvers | HIGH | Official integration for Zod, npm version verified |
-| @tanstack/react-table | HIGH | TanStack ecosystem consistency, npm version verified |
-| NO additional date libs | HIGH | date-fns/date-fns-tz already cover all use cases |
-| Polling vs WebSocket | MEDIUM | Assumption based on IRM domain, validate with users |
-| NO charting in v1.1 | MEDIUM | Based on stated scope, may need adjustment |
+**Critical differences:**
+- `mariadb` driver instead of `mysql2/promise`
+- Adapter wraps connection pool
+- Singleton pattern for both pool and PrismaClient
+
+### 3. Package Scripts (`package.json`)
+
+**Replace:**
+```json
+{
+  "db:push": "drizzle-kit push",
+  "db:generate": "drizzle-kit generate",
+  "db:migrate": "drizzle-kit migrate",
+  "db:studio": "drizzle-kit studio",
+  "auth:generate": "better-auth generate"
+}
+```
+
+**With:**
+```json
+{
+  "db:push": "prisma db push",
+  "db:generate": "prisma generate",
+  "db:migrate": "prisma migrate deploy",
+  "db:migrate:dev": "prisma migrate dev",
+  "db:studio": "prisma studio",
+  "auth:generate": "@better-auth/cli generate"
+}
+```
+
+**Key changes:**
+- `db:migrate` for production (apply only)
+- `db:migrate:dev` for development (create + apply)
+- `prisma generate` no longer auto-runs in Prisma 7
+
+## What NOT to Use
+
+| Avoid | Why | Use Instead |
+|-------|-----|-------------|
+| **Prisma Accelerate** | Adds cost, complexity for self-hosted MySQL | Driver adapter with connection pooling (built-in) |
+| **Prisma Data Proxy** | Deprecated in favor of Accelerate | Driver adapter pattern |
+| **Custom output path in generator** | Breaks Turbopack bundling in Next.js 16 | Default `prisma-client-js` without output field |
+| **zod-prisma-types** | Limited maintenance, Prisma 4-6 only | `prisma-zod-generator` (actively maintained, Prisma 7 support) |
+| **prisma-trpc-generator** | Auto-generates routers (too magical, reduces control) | Manual tRPC routers with Prisma Client (existing pattern) |
+| **`url = env("DATABASE_URL")` in datasource** | Prisma 7 deprecates inline connection strings | Keep for now (removal planned for future Prisma version) |
+| **`prisma migrate dev` in production** | Creates new migrations, runs generators | `prisma migrate deploy` (apply only, no generation) |
+
+## Version Compatibility Matrix
+
+| Package | Version | Compatible With |
+|---------|---------|-----------------|
+| Prisma CLI | 7.4.0 | Node.js 20.19+, 22.12+, 24.0+ |
+| @prisma/client | 7.4.0 | Next.js 16, React 19, TypeScript 5.4+ |
+| @prisma/adapter-mariadb | 7.4.0 | MySQL 8.0+, MariaDB 10.5+ |
+| prisma-zod-generator | 2.0.0+ | Prisma 7.x, Zod 3.x-4.x |
+| better-auth | 1.4.13+ | Prisma adapter built-in (no separate package) |
+| tRPC | 11.8.1 | Prisma Client (no changes needed) |
+| BullMQ | 5.67.0+ | Prisma Client (shared singleton pattern) |
+
+## Known Issues & Workarounds
+
+### Issue 1: Turbopack "Cannot find module" Error
+
+**Symptom:** `Error: Cannot find module '@prisma/client'` in Next.js 16 dev mode
+
+**Root cause:** Custom output path in generator breaks Turbopack module resolution
+
+**Solution:**
+```prisma
+generator client {
+  provider = "prisma-client-js"
+  // Remove or comment out: output = "./generated/client"
+}
+```
+
+**Source:** [Prisma v7 Migration on Next.js 16 — Turbopack Fix Guide](https://www.buildwithmatija.com/blog/migrate-prisma-v7-nextjs-16-turbopack-fix)
+
+### Issue 2: "used `new Date()` before accessing uncached data" in Next.js 16
+
+**Symptom:** Error on pages using Prisma after deploying to Vercel/production
+
+**Root cause:** Next.js 16 static rendering + Prisma queries in RSC without `connection()`
+
+**Solution:**
+```typescript
+import { connection } from 'next/server';
+
+export default async function Page() {
+  await connection(); // Add this before Prisma queries
+  const data = await prisma.model.findMany();
+  // ...
+}
+```
+
+**Source:** [Prisma 7 + Nextjs + CacheComponents Issue #28588](https://github.com/prisma/prisma/issues/28588)
+
+### Issue 3: Prisma 7 Requires Adapter (Breaking Change)
+
+**Symptom:** `Using engine type "client" requires either "adapter" or "accelerateUrl" to be provided to PrismaClient constructor`
+
+**Root cause:** Prisma 7 mandatory adapter architecture for MySQL
+
+**Solution:** Always instantiate PrismaClient with adapter (see Configuration Changes section)
+
+**Source:** [Breaking changes with mysql adapter for prisma 7 - Issue #28665](https://github.com/prisma/prisma/issues/28665)
+
+### Issue 4: Better Auth Schema with Custom Output Path
+
+**Symptom:** Better Auth can't find PrismaClient when using custom output path
+
+**Root cause:** Better Auth Prisma adapter expects `@prisma/client` import
+
+**Solution:** If custom output required, import from custom path in Better Auth config:
+```typescript
+import { PrismaClient } from "../generated/client"; // Custom path
+import { prismaAdapter } from "better-auth/adapters/prisma";
+
+export const auth = betterAuth({
+  database: prismaAdapter(prisma, { provider: "mysql" }),
+});
+```
+
+**Better solution:** Avoid custom output path entirely (see Issue 1)
+
+## Migration Complexity Assessment
+
+| Area | Complexity | Estimated Effort | Notes |
+|------|------------|------------------|-------|
+| **Schema migration** | Low | 1-2 hours | `prisma db pull` auto-generates schema from existing DB |
+| **Database client replacement** | Low | 2-4 hours | Update `src/server/db/index.ts`, test connection |
+| **tRPC router queries** | Medium | 8-16 hours | Replace Drizzle queries with Prisma queries in ~10 routers |
+| **BullMQ worker queries** | Low | 2-4 hours | Replace Drizzle queries in worker processors |
+| **Better Auth integration** | Low | 1-2 hours | Use built-in Prisma adapter, regenerate schema |
+| **Zod validation migration** | Medium | 4-8 hours | Replace `drizzle-zod` imports with `prisma-zod-generator` schemas |
+| **Testing** | High | 16+ hours | Update unit tests, E2E tests, verify all query paths |
+
+**Total estimated effort:** 34-56 hours for full migration + testing
+
+**Recommended approach:** Incremental migration (Prisma extension for hybrid usage NOT applicable to Drizzle → Prisma migration; only works Prisma → Drizzle direction).
+
+## Alternatives Considered
+
+| Alternative | Why NOT Chosen |
+|-------------|----------------|
+| **Stay with Drizzle** | Drizzle-Zod fragile integration is migration driver. Prisma's Better Auth adapter is first-class, Zod generation is more mature. |
+| **Hybrid Drizzle + Prisma** | Drizzle Prisma extension only works for Prisma → Drizzle migration (adds Drizzle API to Prisma client). Reverse not supported. |
+| **TypeORM** | Decorator-based, less type-safe than Prisma. Not as well-integrated with Better Auth. |
+| **Kysely** | SQL query builder (like Drizzle philosophy) but doesn't solve drizzle-zod fragility issue. Migration effort similar to Prisma but less ecosystem support. |
+| **Raw SQL + Zod** | Maximum control but loses type safety, auto-completion, migration tooling. Not suitable for 15+ table schema. |
+
+## Stack Patterns by Scenario
+
+### If Using Prisma Accelerate (Global Connection Pooling)
+
+**When to use:** Multi-region deployment, edge runtime (Vercel Edge, Cloudflare Workers)
+
+**Changes required:**
+- Replace driver adapter with `accelerateUrl` in PrismaClient constructor
+- Add `@prisma/extension-accelerate` package
+- Configure Accelerate connection string in env
+- Remove `@prisma/adapter-mariadb` and `mariadb` packages
+
+**Not needed for:** Self-hosted single-region MySQL (current architecture)
+
+### If Using Custom Prisma Output Path (NOT RECOMMENDED)
+
+**When necessary:** Monorepo with shared Prisma Client across packages
+
+**Additional config:**
+```prisma
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma-client"
+}
+```
+
+**Import changes:**
+```typescript
+import { PrismaClient } from "@/generated/prisma-client";
+```
+
+**Trade-offs:** Breaks Turbopack, requires Better Auth adapter import path changes, adds complexity
+
+**Recommendation:** Use default output unless monorepo architecture requires otherwise
+
+### If Using Prisma in Edge Runtime
+
+**When:** Deploying API routes to Vercel Edge Functions or Cloudflare Workers
+
+**Constraint:** Driver adapters (including `@prisma/adapter-mariadb`) don't work in edge runtime (Node.js APIs unavailable)
+
+**Required changes:**
+- Use Prisma Accelerate (connection pooling service)
+- Replace adapter config with Accelerate URL
+- Add `@prisma/extension-accelerate`
+
+**Not applicable to:** Current architecture (Node.js runtime for tRPC + BullMQ workers)
 
 ## Sources
 
-**Official Documentation:**
-- [shadcn/ui Form Component](https://ui.shadcn.com/docs/components/form)
-- [shadcn/ui React Hook Form Guide](https://ui.shadcn.com/docs/forms/react-hook-form)
-- [TanStack Table v8 Documentation](https://tanstack.com/table/latest)
-- [TanStack Query v5 Documentation](https://tanstack.com/query/latest)
-- [React Hook Form Official Documentation](https://react-hook-form.com/)
+### High Confidence (Official Documentation)
 
-**Package Versions (verified 2026-01-30):**
-- react-hook-form: 7.71.1 (via npm)
-- @hookform/resolvers: 5.2.2 (via npm)
-- @tanstack/react-table: 8.21.3 (via npm)
-- @tanstack/react-query: 5.90.18 (already installed)
-- zod: 4.3.6 (already installed)
+- [Prisma MySQL Quickstart Guide](https://www.prisma.io/docs/getting-started/prisma-orm/quickstart/mysql) — MySQL driver adapter requirements
+- [Better Auth Prisma Adapter](https://www.better-auth.com/docs/adapters/prisma) — Prisma adapter configuration
+- [How to migrate from Drizzle to Prisma ORM](https://www.prisma.io/docs/guides/migrate-from-drizzle) — Official migration strategy
+- [Baselining a database](https://www.prisma.io/docs/orm/prisma-migrate/workflows/baselining) — Migration baseline process
+- [Prisma CLI reference](https://www.prisma.io/docs/orm/reference/prisma-cli-reference) — CLI commands
 
-**Community Resources:**
-- [Building Robust Forms in shadcn UI with React Hook Form](https://medium.com/@enayetflweb/building-robust-forms-in-shadcn-ui-with-react-hook-form-407106c84862)
-- [Advanced React Hook Form with Zod and Shadcn](https://wasp.sh/blog/2025/01/22/advanced-react-hook-form-zod-shadcn)
-- [TanStack Table React Query Integration Discussion](https://github.com/TanStack/table/discussions/2193)
-- [React Hook Form useFieldArray Documentation](https://react-hook-form.com/docs/usefieldarray)
-- [shadcn/ui Nested Fields Discussion](https://github.com/shadcn-ui/ui/discussions/2807)
-- [TanStack Query Polling Guide](https://medium.com/@soodakriti45/tanstack-query-mastering-polling-ee11dc3625cb)
-- [shadcn/ui Badge Component Variants](https://ui.shadcn.com/docs/components/badge)
-- [shadcnui-expansions datetime-picker](https://shadcnui-expansions.typeart.cc/docs/datetime-picker)
-- [Incident Management Dashboard UI Patterns](https://www.boldbi.com/dashboard-examples/support/incident-management-dashboard/)
+### Medium Confidence (Official Releases + Community)
+
+- [Prisma Releases](https://github.com/prisma/prisma/releases) — Prisma 7.4.0 version confirmation
+- [prisma-zod-generator npm](https://www.npmjs.com/package/prisma-zod-generator) — Zod generator package info
+- [prisma-zod-generator Releases](https://github.com/omar-dulaimi/prisma-zod-generator/releases) — Prisma 7 compatibility confirmation
+- [zod-prisma-types Releases](https://github.com/chrishoermann/zod-prisma-types/releases) — Maintenance status
+
+### Low Confidence (Community Solutions, Not Verified with Official Docs)
+
+- [Prisma v7 Migration on Next.js 16 — Turbopack Fix Guide](https://www.buildwithmatija.com/blog/migrate-prisma-v7-nextjs-16-turbopack-fix) — Turbopack compatibility workaround
+- [Fixes the issue where Prisma 7 is not compatible with NextJS 16](https://medium.com/@chakhit.kanchana/fixes-the-issue-where-prisma-7-is-not-compatible-with-nextjs-16-564dc6979636) — Next.js 16 compatibility
+- [Guide to Prisma 7 with Next.js 16](https://medium.com/@gauravkmaurya09/guide-to-prisma-7-with-next-js-16-javascript-edition-99c8c4ca10be) — Next.js 16 integration patterns
 
 ---
 
-**Bottom line:** The existing stack is 95% complete. Add react-hook-form for complex forms, @tanstack/react-table for alert lists, and build everything else with current primitives. Resist the urge to add "nice-to-have" libraries.
+**Research completed:** 2026-02-11
+**Stack confidence:** MEDIUM (official docs verified for Prisma + Better Auth; community sources for Next.js 16 Turbopack issues)
+**Recommended action:** Proceed with migration using baselining strategy; prioritize Turbopack compatibility configuration
