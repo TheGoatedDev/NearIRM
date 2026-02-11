@@ -32,7 +32,7 @@ interface ResolveResult {
  *
  * Per CONTEXT.md:
  * - External 'resolved' always wins
- * - Manual resolution requires comment
+ * - Manual resolution optionally includes comment
  * - Single 'resolved' status regardless of source (tracked in audit)
  *
  * @param alertId - Alert to resolve
@@ -47,10 +47,6 @@ export async function resolveAlert(
 		comment?: string;
 	},
 ): Promise<ResolveResult> {
-	// Manual resolution requires comment per CONTEXT.md
-	if (source === "manual" && !options?.comment) {
-		return { success: false, error: "Manual resolution requires a comment" };
-	}
 
 	return db
 		.transaction(async (tx) => {

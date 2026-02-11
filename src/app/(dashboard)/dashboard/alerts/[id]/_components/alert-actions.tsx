@@ -2,12 +2,10 @@
 
 import { useQueryClient } from "@tanstack/react-query";
 import { CheckCircle, UserCheck } from "lucide-react";
-import { useState } from "react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { api } from "@/trpc/react";
-import { ResolveDialog } from "./resolve-dialog";
 
 type AlertState = "firing" | "acknowledged" | "resolved";
 
@@ -22,7 +20,6 @@ export function AlertActions({
 	currentState,
 	organizationId,
 }: AlertActionsProps) {
-	const [resolveDialogOpen, setResolveDialogOpen] = useState(false);
 	const queryClient = useQueryClient();
 
 	// Build query key for the alert.get query
@@ -94,7 +91,6 @@ export function AlertActions({
 			} else {
 				toast.success("Alert resolved");
 			}
-			setResolveDialogOpen(false);
 		},
 		onSettled: () => {
 			// Invalidate to ensure consistency
@@ -106,8 +102,8 @@ export function AlertActions({
 		acknowledgeMutation.mutate({ alertId });
 	};
 
-	const handleResolve = (comment: string) => {
-		resolveMutation.mutate({ alertId, comment });
+	const handleResolve = () => {
+		resolveMutation.mutate({ alertId });
 	};
 
 	// If resolved, show badge only
@@ -123,22 +119,14 @@ export function AlertActions({
 	// If acknowledged, show Resolve button only
 	if (currentState === "acknowledged") {
 		return (
-			<>
-				<Button
-					disabled={resolveMutation.isPending}
-					onClick={() => setResolveDialogOpen(true)}
-					variant="outline"
-				>
-					<CheckCircle className="mr-2 size-4" />
-					Resolve
-				</Button>
-				<ResolveDialog
-					isPending={resolveMutation.isPending}
-					onOpenChange={setResolveDialogOpen}
-					onResolve={handleResolve}
-					open={resolveDialogOpen}
-				/>
-			</>
+			<Button
+				disabled={resolveMutation.isPending}
+				onClick={handleResolve}
+				variant="outline"
+			>
+				<CheckCircle className="mr-2 size-4" />
+				Resolve
+			</Button>
 		);
 	}
 
@@ -155,18 +143,12 @@ export function AlertActions({
 			</Button>
 			<Button
 				disabled={resolveMutation.isPending}
-				onClick={() => setResolveDialogOpen(true)}
+				onClick={handleResolve}
 				variant="default"
 			>
 				<CheckCircle className="mr-2 size-4" />
 				Resolve
 			</Button>
-			<ResolveDialog
-				isPending={resolveMutation.isPending}
-				onOpenChange={setResolveDialogOpen}
-				onResolve={handleResolve}
-				open={resolveDialogOpen}
-			/>
 		</div>
 	);
 }
