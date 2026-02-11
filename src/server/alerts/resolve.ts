@@ -47,7 +47,6 @@ export async function resolveAlert(
 		comment?: string;
 	},
 ): Promise<ResolveResult> {
-
 	return db
 		.transaction(async (tx) => {
 			// Idempotent update - only if NOT already resolved (Pitfall 5)
