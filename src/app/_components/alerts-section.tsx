@@ -1,6 +1,7 @@
 "use client";
 
 import { MoreHorizontal, Plus, Send } from "lucide-react";
+import Link from "next/link";
 import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
@@ -78,6 +79,7 @@ export function AlertsSection({
 	};
 
 	const alertRows = alertsQuery.data ?? [];
+	const displayedAlerts = alertRows.slice(0, 5);
 
 	return (
 		<Card id="alerts">
@@ -117,66 +119,78 @@ export function AlertsSection({
 								</p>
 							</div>
 						) : (
-							<Table>
-								<TableHeader>
-									<TableRow>
-										<TableHead>Title</TableHead>
-										<TableHead>Severity</TableHead>
-										<TableHead>Created</TableHead>
-										<TableHead className="w-[100px]">Actions</TableHead>
-									</TableRow>
-								</TableHeader>
-								<TableBody>
-									{alertRows.map((alert) => (
-										<TableRow key={alert.id}>
-											<TableCell className="font-medium">
-												{alert.alertname}
-											</TableCell>
-											<TableCell>
-												<Tooltip>
-													<TooltipTrigger asChild>
-														<Badge
-															className={severityColors[alert.severity]}
-															variant="outline"
-														>
-															{alert.severity}
-														</Badge>
-													</TooltipTrigger>
-													<TooltipContent>
-														{severityDescriptions[alert.severity]}
-													</TooltipContent>
-												</Tooltip>
-											</TableCell>
-											<TableCell className="text-muted-foreground">
-												{new Date(alert.createdAt).toLocaleDateString()}
-											</TableCell>
-											<TableCell>
-												<DropdownMenu>
-													<DropdownMenuTrigger asChild>
-														<Button size="icon-sm" variant="ghost">
-															<MoreHorizontal className="h-4 w-4" />
-															<span className="sr-only">Actions</span>
-														</Button>
-													</DropdownMenuTrigger>
-													<DropdownMenuContent align="end">
-														<DropdownMenuItem
-															onClick={() => handleSendAlert(alert.id)}
-														>
-															<Send className="mr-2 h-4 w-4" />
-															Send alert
-														</DropdownMenuItem>
-														<DropdownMenuItem
-															onClick={() => onSelectAlert?.(alert.id)}
-														>
-															View deliveries
-														</DropdownMenuItem>
-													</DropdownMenuContent>
-												</DropdownMenu>
-											</TableCell>
+							<>
+								<Table>
+									<TableHeader>
+										<TableRow>
+											<TableHead>Title</TableHead>
+											<TableHead>Severity</TableHead>
+											<TableHead>Created</TableHead>
+											<TableHead className="w-[100px]">Actions</TableHead>
 										</TableRow>
-									))}
-								</TableBody>
-							</Table>
+									</TableHeader>
+									<TableBody>
+										{displayedAlerts.map((alert) => (
+											<TableRow key={alert.id}>
+												<TableCell className="font-medium">
+													{alert.alertname}
+												</TableCell>
+												<TableCell>
+													<Tooltip>
+														<TooltipTrigger asChild>
+															<Badge
+																className={severityColors[alert.severity]}
+																variant="outline"
+															>
+																{alert.severity}
+															</Badge>
+														</TooltipTrigger>
+														<TooltipContent>
+															{severityDescriptions[alert.severity]}
+														</TooltipContent>
+													</Tooltip>
+												</TableCell>
+												<TableCell className="text-muted-foreground">
+													{new Date(alert.createdAt).toLocaleDateString()}
+												</TableCell>
+												<TableCell>
+													<DropdownMenu>
+														<DropdownMenuTrigger asChild>
+															<Button size="icon-sm" variant="ghost">
+																<MoreHorizontal className="h-4 w-4" />
+																<span className="sr-only">Actions</span>
+															</Button>
+														</DropdownMenuTrigger>
+														<DropdownMenuContent align="end">
+															<DropdownMenuItem
+																onClick={() => handleSendAlert(alert.id)}
+															>
+																<Send className="mr-2 h-4 w-4" />
+																Send alert
+															</DropdownMenuItem>
+															<DropdownMenuItem
+																onClick={() => onSelectAlert?.(alert.id)}
+															>
+																View deliveries
+															</DropdownMenuItem>
+														</DropdownMenuContent>
+													</DropdownMenu>
+												</TableCell>
+											</TableRow>
+										))}
+									</TableBody>
+								</Table>
+								{alertRows.length > 5 && (
+									<div className="flex justify-center border-t pt-3">
+										<Link
+											className="text-muted-foreground text-sm transition-colors hover:text-foreground"
+											href="/dashboard/alerts"
+										>
+											View all {alertRows.length} alerts
+										</Link>
+									</div>
+								)}
+							</>
 						)}
 					</TabsContent>
 
