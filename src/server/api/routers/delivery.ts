@@ -60,6 +60,14 @@ export const deliveryRouter = createTRPCRouter({
 					)
 				: eq(alertDeliveries.organizationId, input.organizationId),
 			orderBy: [desc(alertDeliveries.createdAt)],
+			with: {
+				alert: {
+					columns: { alertname: true },
+				},
+				target: {
+					columns: { name: true },
+				},
+			},
 		});
 	}),
 
