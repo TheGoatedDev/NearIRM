@@ -94,7 +94,7 @@ src/
 
 **Environment Validation** — All env vars validated at build time via `src/env.js` using `@t3-oss/env-nextjs` + Zod. Skip with `SKIP_ENV_VALIDATION=true` for Docker builds.
 
-**Database Schema** — Schema files live in `src/server/db/schema/`, one per domain. `better-auth.ts` is auto-generated (run `pnpm auth:generate`). Drizzle config at `drizzle.config.ts` points to `./src/server/db/schema/**/*.ts`.
+**Database Schema** — Schema files live in `src/server/db/schema/`, one per domain. `better-auth.ts` is auto-generated (run `pnpm auth:generate`). Drizzle config at `drizzle.config.ts` points to `./src/server/db/schema/**/*.ts`. **Always run `pnpm db:generate` after modifying schema files** to create a migration in `drizzle/`. Never rely on `db:push` alone for schema changes.
 
 ### E2E Test Infrastructure
 

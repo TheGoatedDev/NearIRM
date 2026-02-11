@@ -1,0 +1,1 @@
+ALTER TABLE `notification_target` MODIFY COLUMN `type` enum('email','webpush','slack','webhook','discord') NOT NULL;
