@@ -2,7 +2,10 @@ import { expect, test } from "../../../fixtures/org-context";
 import { setupTrpcMocks } from "../../../utils/route-helpers";
 
 test.describe("Subscription Banner", () => {
-	test("trial banner displays on all dashboard pages", async ({ page, orgContext: _org }) => {
+	test("trial banner displays on all dashboard pages", async ({
+		page,
+		orgContext: _org,
+	}) => {
 		await setupTrpcMocks(page, {
 			"billing.getStatus": {
 				hasAccess: true,
@@ -38,7 +41,10 @@ test.describe("Subscription Banner", () => {
 		}
 	});
 
-	test("active subscription hides banner on dashboard", async ({ page, orgContext: _org }) => {
+	test("active subscription hides banner on dashboard", async ({
+		page,
+		orgContext: _org,
+	}) => {
 		await setupTrpcMocks(page, {
 			"billing.getStatus": {
 				hasAccess: true,
@@ -98,7 +104,10 @@ test.describe("Subscription Banner", () => {
 		await expect(page.getByText(/subscription ending/i).first()).toBeVisible();
 	});
 
-	test("expired subscription shows read-only mode banner", async ({ page, orgContext: _org }) => {
+	test("expired subscription shows read-only mode banner", async ({
+		page,
+		orgContext: _org,
+	}) => {
 		await setupTrpcMocks(page, {
 			"billing.getStatus": {
 				hasAccess: false,

@@ -1,20 +1,27 @@
 {
-  "version": "7",
-  "dialect": "mysql",
-  "entries": [
-    {
-      "idx": 0,
-      "version": "5",
-      "when": 1770334777584,
-      "tag": "0000_brown_runaways",
-      "breakpoints": true
-    },
-    {
-      "idx": 1,
-      "version": "5",
-      "when": 1770760208744,
-      "tag": "0001_stiff_loki",
-      "breakpoints": true
-    }
-  ]
+	"version": "7",
+	"dialect": "mysql",
+	"entries": [
+		{
+			"idx": 0,
+			"version": "5",
+			"when": 1770334777584,
+			"tag": "0000_brown_runaways",
+			"breakpoints": true
+		},
+		{
+			"idx": 1,
+			"version": "5",
+			"when": 1770760208744,
+			"tag": "0001_stiff_loki",
+			"breakpoints": true
+		},
+		{
+			"idx": 2,
+			"version": "5",
+			"when": 1770820565375,
+			"tag": "0002_flashy_switch",
+			"breakpoints": true
+		}
+	]
 }

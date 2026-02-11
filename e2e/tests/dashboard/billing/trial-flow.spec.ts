@@ -121,7 +121,10 @@ test.describe("Trial Flow", () => {
 		).toBeVisible();
 	});
 
-	test("settings page shows active subscription status", async ({ page, orgContext: _org }) => {
+	test("settings page shows active subscription status", async ({
+		page,
+		orgContext: _org,
+	}) => {
 		const periodEndDate = new Date(Date.now() + 23 * 24 * 60 * 60 * 1000);
 		const periodStart = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
 
