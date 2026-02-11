@@ -1,6 +1,5 @@
-import { createId } from "@paralleldrive/cuid2";
+import type { PrismaClient } from "@prisma/client";
 import { TRPCError } from "@trpc/server";
-import { and, desc, eq, sql } from "drizzle-orm";
 import { z } from "zod";
 import { teamNameSchema, teamRoleSchema } from "@/lib/schemas/teams";
 import {
@@ -9,53 +8,53 @@ import {
 	requireOrgMember,
 } from "@/server/api/routers/org-guard";
 import { createTRPCRouter } from "@/server/api/trpc";
-import type { db } from "@/server/db";
-import { member, user } from "@/server/db/schema/better-auth";
-import { teamAuditLog, teamMembers, teams } from "@/server/db/schema/teams";
+
+// Prisma transaction client type
+type TransactionClient = Omit<
+	PrismaClient,
+	"$connect" | "$disconnect" | "$on" | "$transaction" | "$use" | "$extends"
+>;
 
 // Helper function to create audit log entries
 async function createAuditEntry(
-	tx: Parameters<Parameters<typeof db.transaction>[0]>[0],
+	tx: TransactionClient,
 	teamId: string,
 	action: string,
 	actorId: string,
 	targetUserId?: string,
 	metadata?: Record<string, unknown>,
 ) {
-	await tx.insert(teamAuditLog).values({
-		id: createId(),
-		teamId,
-		action,
-		actorId,
-		targetUserId,
-		metadata: metadata ? JSON.stringify(metadata) : null,
+	await tx.teamAuditLog.create({
+		data: {
+			teamId,
+			action,
+			actorId,
+			targetUserId,
+			metadata: metadata ? JSON.stringify(metadata) : null,
+		},
 	});
 }
 
 export const teamsRouter = createTRPCRouter({
 	// Query: List all non-archived teams in organization
 	list: orgGuard.query(async ({ ctx, input }) => {
-		const teamsList = await ctx.db
-			.select({
-				id: teams.id,
-				name: teams.name,
-				description: teams.description,
-				createdAt: teams.createdAt,
-				updatedAt: teams.updatedAt,
-				memberCount: sql<number>`count(${teamMembers.id})`,
-			})
-			.from(teams)
-			.leftJoin(teamMembers, eq(teams.id, teamMembers.teamId))
-			.where(
-				and(
-					eq(teams.organizationId, input.organizationId),
-					eq(teams.isArchived, false),
-				),
-			)
-			.groupBy(teams.id)
-			.orderBy(desc(teams.createdAt));
+		const teamsList = await ctx.prisma.team.findMany({
+			where: {
+				organizationId: input.organizationId,
+				isArchived: false,
+			},
+			include: {
+				_count: {
+					select: { teamMembers: true },
+				},
+			},
+			orderBy: { createdAt: "desc" },
+		});
 
-		return teamsList;
+		return teamsList.map(({ _count, ...team }) => ({
+			...team,
+			memberCount: _count.teamMembers,
+		}));
 	}),
 
 	// Query: Get single team with members
@@ -68,59 +67,64 @@ export const teamsRouter = createTRPCRouter({
 		)
 		.query(async ({ ctx, input }) => {
 			// Verify team belongs to organization
-			const team = await ctx.db.query.teams.findFirst({
-				where: and(
-					eq(teams.id, input.teamId),
-					eq(teams.organizationId, input.organizationId),
-				),
+			const team = await ctx.prisma.team.findFirst({
+				where: {
+					id: input.teamId,
+					organizationId: input.organizationId,
+				},
+				include: {
+					teamMembers: {
+						include: {
+							user: {
+								select: { name: true, email: true },
+							},
+						},
+					},
+				},
 			});
 
 			if (!team) {
 				throw new TRPCError({ code: "NOT_FOUND" });
 			}
 
-			// Get members with user details
-			const members = await ctx.db
-				.select({
-					id: teamMembers.id,
-					userId: teamMembers.userId,
-					role: teamMembers.role,
-					addedAt: teamMembers.addedAt,
-					userName: user.name,
-					userEmail: user.email,
-				})
-				.from(teamMembers)
-				.innerJoin(user, eq(teamMembers.userId, user.id))
-				.where(eq(teamMembers.teamId, input.teamId));
-
+			// Transform to match existing return shape
+			const { teamMembers, ...teamData } = team;
 			return {
-				...team,
-				members,
+				...teamData,
+				members: teamMembers.map((m) => ({
+					id: m.id,
+					userId: m.userId,
+					role: m.role,
+					addedAt: m.addedAt,
+					userName: m.user.name,
+					userEmail: m.user.email,
+				})),
 			};
 		}),
 
 	// Query: List teams the current user belongs to
 	listMyTeams: orgGuard.query(async ({ ctx, input }) => {
-		const myTeams = await ctx.db
-			.select({
-				id: teams.id,
-				name: teams.name,
-				description: teams.description,
-				role: teamMembers.role,
-				createdAt: teams.createdAt,
-			})
-			.from(teams)
-			.innerJoin(teamMembers, eq(teams.id, teamMembers.teamId))
-			.where(
-				and(
-					eq(teams.organizationId, input.organizationId),
-					eq(teamMembers.userId, ctx.user.id),
-					eq(teams.isArchived, false),
-				),
-			)
-			.orderBy(desc(teams.createdAt));
+		const myTeams = await ctx.prisma.team.findMany({
+			where: {
+				organizationId: input.organizationId,
+				isArchived: false,
+				teamMembers: {
+					some: { userId: ctx.user.id },
+				},
+			},
+			include: {
+				teamMembers: {
+					where: { userId: ctx.user.id },
+					select: { role: true },
+				},
+			},
+			orderBy: { createdAt: "desc" },
+		});
 
-		return myTeams;
+		return myTeams.map(({ teamMembers, ...team }) => ({
+			...team,
+			role: teamMembers[0]?.role ?? "member",
+		}));
 	}),
 
 	// Query: Get members of a team
@@ -133,33 +137,36 @@ export const teamsRouter = createTRPCRouter({
 		)
 		.query(async ({ ctx, input }) => {
 			// Verify team belongs to organization
-			const team = await ctx.db.query.teams.findFirst({
-				where: and(
-					eq(teams.id, input.teamId),
-					eq(teams.organizationId, input.organizationId),
-				),
+			const team = await ctx.prisma.team.findFirst({
+				where: {
+					id: input.teamId,
+					organizationId: input.organizationId,
+				},
 			});
 
 			if (!team) {
 				throw new TRPCError({ code: "NOT_FOUND" });
 			}
 
-			const members = await ctx.db
-				.select({
-					id: teamMembers.id,
-					userId: teamMembers.userId,
-					role: teamMembers.role,
-					addedAt: teamMembers.addedAt,
-					userName: user.name,
-					userEmail: user.email,
-					userImage: user.image,
-				})
-				.from(teamMembers)
-				.innerJoin(user, eq(teamMembers.userId, user.id))
-				.where(eq(teamMembers.teamId, input.teamId))
-				.orderBy(teamMembers.addedAt);
+			const members = await ctx.prisma.teamMember.findMany({
+				where: { teamId: input.teamId },
+				include: {
+					user: {
+						select: { name: true, email: true, image: true },
+					},
+				},
+				orderBy: { addedAt: "asc" },
+			});
 
-			return members;
+			return members.map((m) => ({
+				id: m.id,
+				userId: m.userId,
+				role: m.role,
+				addedAt: m.addedAt,
+				userName: m.user.name,
+				userEmail: m.user.email,
+				userImage: m.user.image,
+			}));
 		}),
 
 	// Query: List organization members (for add-member dropdown)
@@ -172,30 +179,36 @@ export const teamsRouter = createTRPCRouter({
 		)
 		.query(async ({ ctx, input }) => {
 			// Get all org members with user details
-			const orgMembers = await ctx.db
-				.select({
-					userId: member.userId,
-					userName: user.name,
-					userEmail: user.email,
-					userImage: user.image,
-					role: member.role,
-				})
-				.from(member)
-				.innerJoin(user, eq(member.userId, user.id))
-				.where(eq(member.organizationId, input.organizationId));
+			const orgMembers = await ctx.prisma.member.findMany({
+				where: { organizationId: input.organizationId },
+				include: {
+					user: {
+						select: { name: true, email: true, image: true },
+					},
+				},
+			});
+
+			// Transform to match existing return shape
+			const result = orgMembers.map((m) => ({
+				userId: m.userId,
+				userName: m.user.name,
+				userEmail: m.user.email,
+				userImage: m.user.image,
+				role: m.role,
+			}));
 
 			// If excludeTeamId provided, filter out users already in that team
 			if (input.excludeTeamId) {
-				const teamMemberIds = await ctx.db
-					.select({ userId: teamMembers.userId })
-					.from(teamMembers)
-					.where(eq(teamMembers.teamId, input.excludeTeamId));
+				const teamMemberIds = await ctx.prisma.teamMember.findMany({
+					where: { teamId: input.excludeTeamId },
+					select: { userId: true },
+				});
 
 				const excludeIds = new Set(teamMemberIds.map((m) => m.userId));
-				return orgMembers.filter((m) => !excludeIds.has(m.userId));
+				return result.filter((m) => !excludeIds.has(m.userId));
 			}
 
-			return orgMembers;
+			return result;
 		}),
 
 	// Mutation: Create new team
@@ -208,26 +221,29 @@ export const teamsRouter = createTRPCRouter({
 			}),
 		)
 		.mutation(async ({ ctx, input }) => {
-			const teamId = createId();
+			let teamId: string;
 
 			// Use transaction to ensure atomicity
-			await ctx.db.transaction(async (tx) => {
+			await ctx.prisma.$transaction(async (tx) => {
 				// Create team
-				await tx.insert(teams).values({
-					id: teamId,
-					organizationId: input.organizationId,
-					name: input.name,
-					description: input.description,
-					isArchived: false,
+				const team = await tx.team.create({
+					data: {
+						organizationId: input.organizationId,
+						name: input.name,
+						description: input.description,
+						isArchived: false,
+					},
 				});
+				teamId = team.id;
 
 				// Add creator as team admin
-				await tx.insert(teamMembers).values({
-					id: createId(),
-					teamId,
-					userId: ctx.user.id,
-					role: "admin",
-					addedBy: ctx.user.id,
+				await tx.teamMember.create({
+					data: {
+						teamId,
+						userId: ctx.user.id,
+						role: "admin",
+						addedBy: ctx.user.id,
+					},
 				});
 
 				// Create audit log entry
@@ -245,8 +261,8 @@ export const teamsRouter = createTRPCRouter({
 			});
 
 			// Return the created team
-			const createdTeam = await ctx.db.query.teams.findFirst({
-				where: eq(teams.id, teamId),
+			const createdTeam = await ctx.prisma.team.findFirst({
+				where: { id: teamId },
 			});
 
 			return createdTeam;
@@ -264,11 +280,11 @@ export const teamsRouter = createTRPCRouter({
 		)
 		.mutation(async ({ ctx, input }) => {
 			// Verify team belongs to org
-			const team = await ctx.db.query.teams.findFirst({
-				where: and(
-					eq(teams.id, input.teamId),
-					eq(teams.organizationId, input.organizationId),
-				),
+			const team = await ctx.prisma.team.findFirst({
+				where: {
+					id: input.teamId,
+					organizationId: input.organizationId,
+				},
 			});
 
 			if (!team) {
@@ -276,16 +292,16 @@ export const teamsRouter = createTRPCRouter({
 			}
 
 			// Update team
-			await ctx.db.transaction(async (tx) => {
+			await ctx.prisma.$transaction(async (tx) => {
 				const updateData: { name?: string; description?: string } = {};
 				if (input.name !== undefined) updateData.name = input.name;
 				if (input.description !== undefined)
 					updateData.description = input.description;
 
-				await tx
-					.update(teams)
-					.set(updateData)
-					.where(eq(teams.id, input.teamId));
+				await tx.team.update({
+					where: { id: input.teamId },
+					data: updateData,
+				});
 
 				// Create audit log entry
 				await createAuditEntry(
@@ -299,8 +315,8 @@ export const teamsRouter = createTRPCRouter({
 			});
 
 			// Return updated team
-			const updatedTeam = await ctx.db.query.teams.findFirst({
-				where: eq(teams.id, input.teamId),
+			const updatedTeam = await ctx.prisma.team.findFirst({
+				where: { id: input.teamId },
 			});
 
 			return updatedTeam;
@@ -316,11 +332,11 @@ export const teamsRouter = createTRPCRouter({
 		)
 		.mutation(async ({ ctx, input }) => {
 			// Verify team belongs to org
-			const team = await ctx.db.query.teams.findFirst({
-				where: and(
-					eq(teams.id, input.teamId),
-					eq(teams.organizationId, input.organizationId),
-				),
+			const team = await ctx.prisma.team.findFirst({
+				where: {
+					id: input.teamId,
+					organizationId: input.organizationId,
+				},
 			});
 
 			if (!team) {
@@ -328,11 +344,11 @@ export const teamsRouter = createTRPCRouter({
 			}
 
 			// Archive team
-			await ctx.db.transaction(async (tx) => {
-				await tx
-					.update(teams)
-					.set({ isArchived: true })
-					.where(eq(teams.id, input.teamId));
+			await ctx.prisma.$transaction(async (tx) => {
+				await tx.team.update({
+					where: { id: input.teamId },
+					data: { isArchived: true },
+				});
 
 				// Create audit log entry
 				await createAuditEntry(tx, input.teamId, "team_archived", ctx.user.id);
@@ -351,26 +367,26 @@ export const teamsRouter = createTRPCRouter({
 		)
 		.mutation(async ({ ctx, input }) => {
 			// Verify team belongs to org
-			const team = await ctx.db.query.teams.findFirst({
-				where: and(
-					eq(teams.id, input.teamId),
-					eq(teams.organizationId, input.organizationId),
-				),
+			const team = await ctx.prisma.team.findFirst({
+				where: {
+					id: input.teamId,
+					organizationId: input.organizationId,
+				},
 			});
 
 			if (!team) {
 				throw new TRPCError({ code: "NOT_FOUND" });
 			}
 
-			// Verify target user is org member
+			// Verify target user is org member (ctx.db still exists for requireOrgMember - migrated in Plan 04)
 			await requireOrgMember(ctx.db, input.userId, input.organizationId);
 
 			// Verify user not already in team
-			const existingMember = await ctx.db.query.teamMembers.findFirst({
-				where: and(
-					eq(teamMembers.teamId, input.teamId),
-					eq(teamMembers.userId, input.userId),
-				),
+			const existingMember = await ctx.prisma.teamMember.findFirst({
+				where: {
+					teamId: input.teamId,
+					userId: input.userId,
+				},
 			});
 
 			if (existingMember) {
@@ -381,13 +397,14 @@ export const teamsRouter = createTRPCRouter({
 			}
 
 			// Add member to team
-			await ctx.db.transaction(async (tx) => {
-				await tx.insert(teamMembers).values({
-					id: createId(),
-					teamId: input.teamId,
-					userId: input.userId,
-					role: input.role,
-					addedBy: ctx.user.id,
+			await ctx.prisma.$transaction(async (tx) => {
+				await tx.teamMember.create({
+					data: {
+						teamId: input.teamId,
+						userId: input.userId,
+						role: input.role,
+						addedBy: ctx.user.id,
+					},
 				});
 
 				// Create audit log entry
@@ -413,11 +430,11 @@ export const teamsRouter = createTRPCRouter({
 		)
 		.mutation(async ({ ctx, input }) => {
 			// Verify team belongs to org
-			const team = await ctx.db.query.teams.findFirst({
-				where: and(
-					eq(teams.id, input.teamId),
-					eq(teams.organizationId, input.organizationId),
-				),
+			const team = await ctx.prisma.team.findFirst({
+				where: {
+					id: input.teamId,
+					organizationId: input.organizationId,
+				},
 			});
 
 			if (!team) {
@@ -425,11 +442,11 @@ export const teamsRouter = createTRPCRouter({
 			}
 
 			// Get the member to remove
-			const memberToRemove = await ctx.db.query.teamMembers.findFirst({
-				where: and(
-					eq(teamMembers.teamId, input.teamId),
-					eq(teamMembers.userId, input.userId),
-				),
+			const memberToRemove = await ctx.prisma.teamMember.findFirst({
+				where: {
+					teamId: input.teamId,
+					userId: input.userId,
+				},
 			});
 
 			if (!memberToRemove) {
@@ -441,17 +458,14 @@ export const teamsRouter = createTRPCRouter({
 
 			// If removing an admin, check if they're the last admin
 			if (memberToRemove.role === "admin") {
-				const adminCount = await ctx.db
-					.select({ count: sql<number>`count(*)` })
-					.from(teamMembers)
-					.where(
-						and(
-							eq(teamMembers.teamId, input.teamId),
-							eq(teamMembers.role, "admin"),
-						),
-					);
+				const adminCount = await ctx.prisma.teamMember.count({
+					where: {
+						teamId: input.teamId,
+						role: "admin",
+					},
+				});
 
-				if (adminCount[0]?.count === 1) {
+				if (adminCount === 1) {
 					throw new TRPCError({
 						code: "BAD_REQUEST",
 						message:
@@ -461,15 +475,13 @@ export const teamsRouter = createTRPCRouter({
 			}
 
 			// Remove member from team
-			await ctx.db.transaction(async (tx) => {
-				await tx
-					.delete(teamMembers)
-					.where(
-						and(
-							eq(teamMembers.teamId, input.teamId),
-							eq(teamMembers.userId, input.userId),
-						),
-					);
+			await ctx.prisma.$transaction(async (tx) => {
+				await tx.teamMember.deleteMany({
+					where: {
+						teamId: input.teamId,
+						userId: input.userId,
+					},
+				});
 
 				// Create audit log entry
 				await createAuditEntry(
@@ -495,11 +507,11 @@ export const teamsRouter = createTRPCRouter({
 		)
 		.mutation(async ({ ctx, input }) => {
 			// Verify team belongs to org
-			const team = await ctx.db.query.teams.findFirst({
-				where: and(
-					eq(teams.id, input.teamId),
-					eq(teams.organizationId, input.organizationId),
-				),
+			const team = await ctx.prisma.team.findFirst({
+				where: {
+					id: input.teamId,
+					organizationId: input.organizationId,
+				},
 			});
 
 			if (!team) {
@@ -507,11 +519,11 @@ export const teamsRouter = createTRPCRouter({
 			}
 
 			// Get current member
-			const currentMember = await ctx.db.query.teamMembers.findFirst({
-				where: and(
-					eq(teamMembers.teamId, input.teamId),
-					eq(teamMembers.userId, input.userId),
-				),
+			const currentMember = await ctx.prisma.teamMember.findFirst({
+				where: {
+					teamId: input.teamId,
+					userId: input.userId,
+				},
 			});
 
 			if (!currentMember) {
@@ -523,17 +535,14 @@ export const teamsRouter = createTRPCRouter({
 
 			// If demoting from admin, verify not last admin
 			if (currentMember.role === "admin" && input.newRole === "member") {
-				const adminCount = await ctx.db
-					.select({ count: sql<number>`count(*)` })
-					.from(teamMembers)
-					.where(
-						and(
-							eq(teamMembers.teamId, input.teamId),
-							eq(teamMembers.role, "admin"),
-						),
-					);
+				const adminCount = await ctx.prisma.teamMember.count({
+					where: {
+						teamId: input.teamId,
+						role: "admin",
+					},
+				});
 
-				if (adminCount[0]?.count === 1) {
+				if (adminCount === 1) {
 					throw new TRPCError({
 						code: "BAD_REQUEST",
 						message: "Cannot demote the last admin. Add another admin first.",
@@ -542,16 +551,14 @@ export const teamsRouter = createTRPCRouter({
 			}
 
 			// Update role
-			await ctx.db.transaction(async (tx) => {
-				await tx
-					.update(teamMembers)
-					.set({ role: input.newRole })
-					.where(
-						and(
-							eq(teamMembers.teamId, input.teamId),
-							eq(teamMembers.userId, input.userId),
-						),
-					);
+			await ctx.prisma.$transaction(async (tx) => {
+				await tx.teamMember.updateMany({
+					where: {
+						teamId: input.teamId,
+						userId: input.userId,
+					},
+					data: { role: input.newRole },
+				});
 
 				// Create audit log entry
 				await createAuditEntry(
