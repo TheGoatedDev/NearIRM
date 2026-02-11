@@ -12,7 +12,7 @@ See: .planning/PROJECT.md (updated 2026-02-08)
 Phase: 24 of 24 (Integration & Advanced Tests)
 Plan: 03 of 03
 Status: Complete
-Last activity: 2026-02-11 - Completed quick task 23: Create separate notification targets page with table view and integrate targets as policy escalation step type
+Last activity: 2026-02-11 - Completed quick task 24: Fix home page tables to show fewer items and add pagination to all tables
 
 Progress: [########################] 100% (24/24 phases complete)
 
