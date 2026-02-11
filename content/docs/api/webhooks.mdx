@@ -90,6 +90,106 @@ NearIRM maps the `severity` label to internal levels:
 | `info` | Low |
 | (not set) | Medium |
 
+## SigNoz
+
+Endpoint:
+```
+POST https://irm.nearlunar.com/api/webhooks/signoz/{integrationId}
+```
+
+### Request Format
+
+NearIRM accepts the standard Prometheus Alertmanager webhook format used by SigNoz:
+
+```json
+{
+  "receiver": "signoz-alert",
+  "status": "firing",
+  "alerts": [
+    {
+      "status": "firing",
+      "labels": {
+        "alertname": "HighMemoryUsage",
+        "severity": "critical",
+        "service": "payments",
+        "env": "production"
+      },
+      "annotations": {
+        "summary": "Memory usage above 90%",
+        "description": "Payments service memory at 92%, threshold is 90%"
+      },
+      "startsAt": "2024-01-15T10:30:00Z",
+      "endsAt": "0001-01-01T00:00:00Z",
+      "generatorURL": "https://signoz.example.com/alerts/abc123",
+      "fingerprint": "abc123def456"
+    }
+  ],
+  "groupLabels": {
+    "alertname": "HighMemoryUsage"
+  },
+  "commonLabels": {
+    "alertname": "HighMemoryUsage",
+    "severity": "critical"
+  },
+  "commonAnnotations": {
+    "summary": "Memory usage above 90%"
+  },
+  "externalURL": "https://signoz.example.com",
+  "version": "4",
+  "groupKey": "{}:{alertname=\"HighMemoryUsage\"}"
+}
+```
+
+### Required Fields
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `receiver` | string | Receiver name |
+| `status` | string | `firing` or `resolved` |
+| `alerts` | array | List of alert objects (minimum 1) |
+| `alerts[].status` | string | `firing` or `resolved` |
+| `alerts[].labels` | object | Key-value labels (include `alertname` and `severity`) |
+| `alerts[].startsAt` | string | ISO 8601 start timestamp |
+| `alerts[].fingerprint` | string | Unique alert fingerprint |
+
+### Optional Fields
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `alerts[].annotations` | object | Summary and description |
+| `alerts[].endsAt` | string | ISO 8601 end timestamp |
+| `alerts[].generatorURL` | string | Link back to SigNoz |
+| `groupLabels` | object | Labels used for grouping |
+| `commonLabels` | object | Labels common to all alerts |
+| `commonAnnotations` | object | Annotations common to all alerts |
+| `externalURL` | string | SigNoz instance URL |
+| `version` | string | API version |
+| `groupKey` | string | Group key for deduplication |
+
+### Severity Mapping
+
+NearIRM maps the `severity` label to internal levels:
+
+| SigNoz Label | NearIRM Level |
+|--------------|---------------|
+| `critical` | Critical |
+| `error` | High |
+| `warning` | Medium |
+| `info` | Info |
+| `p1` | Critical |
+| `p2` | High |
+| `p3` | Medium |
+| `p4` | Low |
+| `p5` | Info |
+| (not set) | Medium |
+
+### Authentication
+
+SigNoz sends the API key as a Bearer token. NearIRM supports two authentication methods:
+
+- **Primary:** `Authorization: Bearer <api_key>` header (SigNoz default)
+- **Fallback:** `X-API-Key: <api_key>` header (backward compatibility)
+
 ## Generic Webhook
 
 Endpoint:
@@ -181,6 +281,31 @@ curl -X POST \
   }'
 ```
 
+### SigNoz Format
+
+```bash
+curl -X POST \
+  'https://irm.nearlunar.com/api/webhooks/signoz/abc123def456' \
+  -H 'Content-Type: application/json' \
+  -H 'Authorization: Bearer YOUR_API_KEY' \
+  -d '{
+    "receiver": "test",
+    "status": "firing",
+    "alerts": [{
+      "status": "firing",
+      "labels": {
+        "alertname": "TestAlert",
+        "severity": "warning"
+      },
+      "annotations": {
+        "summary": "Test alert from curl"
+      },
+      "startsAt": "2024-01-15T10:30:00Z",
+      "fingerprint": "test-fingerprint-001"
+    }]
+  }'
+```
+
 ### Generic Format
 
 ```bash
@@ -204,5 +329,6 @@ curl -X POST \
 | Requests per minute per integration | 100 |
 | Payload size | 1 MB |
 | Alerts per request (Grafana) | 100 |
+| Alerts per request (SigNoz) | 100 |
 
 Exceeding limits returns `429 Too Many Requests`.
