@@ -378,8 +378,8 @@ export const teamsRouter = createTRPCRouter({
 				throw new TRPCError({ code: "NOT_FOUND" });
 			}
 
-			// Verify target user is org member (ctx.db still exists for requireOrgMember - migrated in Plan 04)
-			await requireOrgMember(ctx.db, input.userId, input.organizationId);
+			// Verify target user is org member
+			await requireOrgMember(ctx.prisma, input.userId, input.organizationId);
 
 			// Verify user not already in team
 			const existingMember = await ctx.prisma.teamMember.findFirst({

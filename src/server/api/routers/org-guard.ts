@@ -1,21 +1,23 @@
 import { TRPCError } from "@trpc/server";
-import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 
 import { env } from "@/env";
-import { member, subscription } from "@/server/db/schema/better-auth";
 import { publicProcedure } from "../trpc";
 
+// Use a permissive type that works with both extended and base Prisma clients
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type PrismaLike = any;
+
 export const requireOrgMember = async (
-	dbInstance: typeof import("@/server/db").db,
+	prismaInstance: PrismaLike,
 	userId: string,
 	organizationId: string,
 ) => {
-	const membership = await dbInstance.query.member.findFirst({
-		where: and(
-			eq(member.organizationId, organizationId),
-			eq(member.userId, userId),
-		),
+	const membership = await prismaInstance.member.findFirst({
+		where: {
+			organizationId,
+			userId,
+		},
 	});
 
 	if (!membership) {
@@ -34,7 +36,7 @@ export const orgGuard = publicProcedure
 		}
 
 		await requireOrgMember(
-			await import("@/server/db").then((m) => m.db),
+			ctx.prisma,
 			ctx.session.user.id,
 			input.organizationId,
 		);
@@ -50,14 +52,12 @@ export const orgGuard = publicProcedure
 
 // New: owner-only guard for billing management
 export const orgOwnerGuard = orgGuard.use(async ({ input, next, ctx }) => {
-	const dbInstance = await import("@/server/db").then((m) => m.db);
-
 	// Query membership for role check
-	const membership = await dbInstance.query.member.findFirst({
-		where: and(
-			eq(member.organizationId, input.organizationId),
-			eq(member.userId, ctx.user.id),
-		),
+	const membership = await ctx.prisma.member.findFirst({
+		where: {
+			organizationId: input.organizationId,
+			userId: ctx.user.id,
+		},
 	});
 
 	if (!membership || membership.role !== "owner") {
@@ -92,11 +92,9 @@ export const orgGuardWithSubscription = orgGuard.use(
 			});
 		}
 
-		const dbInstance = await import("@/server/db").then((m) => m.db);
-
 		// Check subscription status
-		const sub = await dbInstance.query.subscription.findFirst({
-			where: eq(subscription.referenceId, orgId),
+		const sub = await ctx.prisma.subscription.findFirst({
+			where: { referenceId: orgId },
 		});
 
 		const hasAccess =
