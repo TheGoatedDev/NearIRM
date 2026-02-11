@@ -9,6 +9,13 @@ import {
 } from "@/server/api/routers/org-guard";
 import { createTRPCRouter } from "@/server/api/trpc";
 import { notificationTargets } from "@/server/db/schema/notifications";
+import {
+	sendDiscordEmbed,
+	sendEmailSMTP,
+	sendGenericWebhook,
+	sendSlackWebhook,
+	sendWebPush,
+} from "@/server/notifications/senders";
 
 const targetConfigSchema = z.discriminatedUnion("type", [
 	z.object({
@@ -157,5 +164,106 @@ export const targetRouter = createTRPCRouter({
 						eq(notificationTargets.organizationId, input.organizationId),
 					),
 				);
+		}),
+
+	sendTest: orgGuardWithSubscription
+		.input(
+			z.object({
+				organizationId: z.string().min(1),
+				id: z.string().min(1),
+			}),
+		)
+		.mutation(async ({ ctx, input }) => {
+			// Fetch the target
+			const target = await ctx.db.query.notificationTargets.findFirst({
+				where: and(
+					eq(notificationTargets.id, input.id),
+					eq(notificationTargets.organizationId, input.organizationId),
+				),
+			});
+
+			if (!target) {
+				throw new TRPCError({ code: "NOT_FOUND" });
+			}
+
+			// Check if channel is disabled
+			if (isChannelDisabled(target.type)) {
+				throw new TRPCError({
+					code: "BAD_REQUEST",
+					message: `The ${target.type} channel is currently disabled by the administrator.`,
+				});
+			}
+
+			// Check if target is enabled
+			if (!target.enabled) {
+				throw new TRPCError({
+					code: "BAD_REQUEST",
+					message: "Target is disabled",
+				});
+			}
+
+			// Build test payload
+			const testPayload = {
+				title: "NEAR IRM Test Notification",
+				body: "This is a test notification to verify your target configuration is working correctly.",
+				severity: "info",
+				alertId: "test-000000",
+				organizationId: input.organizationId,
+			};
+
+			// Send test notification based on type
+			try {
+				switch (target.type) {
+					case "email": {
+						const config = target.config as { email: string };
+						await sendEmailSMTP({
+							to: config.email,
+							subject: "[TEST] NEAR IRM Test Notification",
+							html: "<h2>Test Notification</h2><p>This is a test from NEAR IRM to verify your email notification target is configured correctly.</p>",
+							text: "Test Notification\n\nThis is a test from NEAR IRM to verify your email notification target is configured correctly.",
+						});
+						break;
+					}
+					case "slack": {
+						const config = target.config as { webhookUrl: string };
+						await sendSlackWebhook(config.webhookUrl, testPayload);
+						break;
+					}
+					case "discord": {
+						const config = target.config as { webhookUrl: string };
+						await sendDiscordEmbed(config.webhookUrl, testPayload);
+						break;
+					}
+					case "webhook": {
+						const config = target.config as { url: string };
+						await sendGenericWebhook(config.url, testPayload);
+						break;
+					}
+					case "webpush": {
+						const config = target.config as {
+							endpoint: string;
+							keys: { p256dh: string; auth: string };
+						};
+						await sendWebPush({
+							subscription: {
+								endpoint: config.endpoint,
+								keys: config.keys,
+							},
+							payload: testPayload,
+						});
+						break;
+					}
+				}
+
+				return { success: true };
+			} catch (error) {
+				throw new TRPCError({
+					code: "INTERNAL_SERVER_ERROR",
+					message:
+						error instanceof Error
+							? error.message
+							: "Failed to send test notification",
+				});
+			}
 		}),
 });
