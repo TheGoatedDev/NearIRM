@@ -1,0 +1,1 @@
+ALTER TABLE `integration` MODIFY COLUMN `integration_type` enum('grafana','generic','signoz') NOT NULL;

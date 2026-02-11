@@ -1,0 +1,3 @@
+ALTER TABLE `policy_escalation_step` MODIFY COLUMN `escalation_target_type` enum('team','schedule','user','target') NOT NULL;--> statement-breakpoint
+ALTER TABLE `policy_escalation_step` ADD `target_notif_id` varchar(24);--> statement-breakpoint
+ALTER TABLE `policy_escalation_step` ADD CONSTRAINT `policy_escalation_step_target_notif_id_notification_target_id_fk` FOREIGN KEY (`target_notif_id`) REFERENCES `notification_target`(`id`) ON DELETE set null ON UPDATE no action;

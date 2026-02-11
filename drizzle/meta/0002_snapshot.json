@@ -1,7 +1,7 @@
 {
 	"version": "5",
 	"dialect": "mysql",
-	"id": "97f788c9-95a7-472e-a8cc-af09443c92e5",
+	"id": "59c93ad7-37f2-47bd-86ee-0accde74b549",
 	"prevId": "1c04dbee-0a68-4657-9b56-20f48808f270",
 	"tables": {
 		"alert_audit_log": {
@@ -1868,8 +1868,8 @@
 					"notNull": false,
 					"autoincrement": false
 				},
-				"target_notif_target_id": {
-					"name": "target_notif_target_id",
+				"target_notif_id": {
+					"name": "target_notif_id",
 					"type": "varchar(24)",
 					"primaryKey": false,
 					"notNull": false,
@@ -1949,11 +1949,11 @@
 					"onDelete": "no action",
 					"onUpdate": "no action"
 				},
-				"policy_escalation_step_target_notif_target_id_notification_target_id_fk": {
-					"name": "policy_escalation_step_target_notif_target_id_notification_target_id_fk",
+				"policy_escalation_step_target_notif_id_notification_target_id_fk": {
+					"name": "policy_escalation_step_target_notif_id_notification_target_id_fk",
 					"tableFrom": "policy_escalation_step",
 					"tableTo": "notification_target",
-					"columnsFrom": ["target_notif_target_id"],
+					"columnsFrom": ["target_notif_id"],
 					"columnsTo": ["id"],
 					"onDelete": "set null",
 					"onUpdate": "no action"
