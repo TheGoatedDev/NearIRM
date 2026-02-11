@@ -1,6 +1,4 @@
-import { createId } from "@paralleldrive/cuid2";
 import { TRPCError } from "@trpc/server";
-import { and, desc, eq, sql } from "drizzle-orm";
 import { z } from "zod";
 import { cancelShiftSwap, createShiftSwap } from "@/lib/schedules/shift-swap";
 import {
@@ -13,45 +11,55 @@ import {
 	orgGuardWithSubscription,
 } from "@/server/api/routers/org-guard";
 import { createTRPCRouter } from "@/server/api/trpc";
-import {
-	scheduleLayers,
-	scheduleLayerTeams,
-	scheduleOverrides,
-	schedules,
-} from "@/server/db/schema/schedules";
-import { teams } from "@/server/db/schema/teams";
 
 export const schedulesRouter = createTRPCRouter({
 	// Query: List all active schedules in organization
 	list: orgGuard.query(async ({ ctx, input }) => {
-		const schedulesList = await ctx.db
-			.select({
-				id: schedules.id,
-				name: schedules.name,
-				description: schedules.description,
-				timezone: schedules.timezone,
-				isActive: schedules.isActive,
-				createdAt: schedules.createdAt,
-				updatedAt: schedules.updatedAt,
-				layerCount: sql<number>`count(distinct ${scheduleLayers.id})`,
-				teamCount: sql<number>`count(distinct ${scheduleLayerTeams.teamId})`,
-			})
-			.from(schedules)
-			.leftJoin(scheduleLayers, eq(schedules.id, scheduleLayers.scheduleId))
-			.leftJoin(
-				scheduleLayerTeams,
-				eq(scheduleLayers.id, scheduleLayerTeams.layerId),
-			)
-			.where(
-				and(
-					eq(schedules.organizationId, input.organizationId),
-					eq(schedules.isActive, true),
-				),
-			)
-			.groupBy(schedules.id)
-			.orderBy(desc(schedules.createdAt));
+		const schedulesList = await ctx.prisma.$queryRaw<
+			Array<{
+				id: string;
+				name: string;
+				description: string | null;
+				timezone: string;
+				isActive: boolean;
+				createdAt: Date;
+				updatedAt: Date | null;
+				layerCount: bigint;
+				teamCount: bigint;
+			}>
+		>`
+			SELECT
+				s.id, s.name, s.description, s.timezone,
+				s.is_active as isActive,
+				s.created_at as createdAt,
+				s.updated_at as updatedAt,
+				COUNT(DISTINCT sl.id) as layerCount,
+				COUNT(DISTINCT slt.team_id) as teamCount
+			FROM schedule s
+			LEFT JOIN schedule_layer sl ON s.id = sl.schedule_id
+			LEFT JOIN schedule_layer_team slt ON sl.id = slt.layer_id
+			WHERE s.organization_id = ${input.organizationId}
+				AND s.is_active = true
+			GROUP BY s.id
+			ORDER BY s.created_at DESC
+		`;
 
-		return schedulesList;
+		return schedulesList.map((s: {
+			id: string;
+			name: string;
+			description: string | null;
+			timezone: string;
+			isActive: boolean;
+			createdAt: Date;
+			updatedAt: Date | null;
+			layerCount: bigint;
+			teamCount: bigint;
+		}) => ({
+			...s,
+			isActive: Boolean(s.isActive),
+			layerCount: Number(s.layerCount),
+			teamCount: Number(s.teamCount),
+		}));
 	}),
 
 	// Query: Get single schedule with full details
@@ -63,85 +71,49 @@ export const schedulesRouter = createTRPCRouter({
 			}),
 		)
 		.query(async ({ ctx, input }) => {
-			// Verify schedule belongs to organization
-			const schedule = await ctx.db.query.schedules.findFirst({
-				where: and(
-					eq(schedules.id, input.scheduleId),
-					eq(schedules.organizationId, input.organizationId),
-				),
+			const schedule = await ctx.prisma.schedule.findFirst({
+				where: {
+					id: input.scheduleId,
+					organizationId: input.organizationId,
+				},
+				include: {
+					scheduleLayers: {
+						orderBy: { id: "asc" },
+						include: {
+							scheduleLayerTeams: {
+								orderBy: { orderIndex: "asc" },
+								include: {
+									team: { select: { name: true } },
+								},
+							},
+						},
+					},
+				},
 			});
 
 			if (!schedule) {
 				throw new TRPCError({ code: "NOT_FOUND" });
 			}
 
-			// Get layers with teams (ordered by orderIndex)
-			const layers = await ctx.db
-				.select({
-					layerId: scheduleLayers.id,
-					layerName: scheduleLayers.name,
-					rotationType: scheduleLayers.rotationType,
-					rotationStartDate: scheduleLayers.rotationStartDate,
-					rotationLengthSeconds: scheduleLayers.rotationLengthSeconds,
-					handoffTime: scheduleLayers.handoffTime,
-					teamId: scheduleLayerTeams.teamId,
-					teamName: teams.name,
-					orderIndex: scheduleLayerTeams.orderIndex,
-				})
-				.from(scheduleLayers)
-				.leftJoin(
-					scheduleLayerTeams,
-					eq(scheduleLayers.id, scheduleLayerTeams.layerId),
-				)
-				.leftJoin(teams, eq(scheduleLayerTeams.teamId, teams.id))
-				.where(eq(scheduleLayers.scheduleId, input.scheduleId))
-				.orderBy(scheduleLayers.id, scheduleLayerTeams.orderIndex);
-
-			// Group teams by layer
-			const layersWithTeams = layers.reduce(
-				(acc, row) => {
-					const layerId = row.layerId;
-					if (!acc[layerId]) {
-						acc[layerId] = {
-							id: layerId,
-							name: row.layerName,
-							rotationType: row.rotationType,
-							rotationStartDate: row.rotationStartDate,
-							rotationLengthSeconds: row.rotationLengthSeconds,
-							handoffTime: row.handoffTime,
-							teams: [],
-						};
-					}
-					if (row.teamId && row.teamName && row.orderIndex !== null) {
-						acc[layerId].teams.push({
-							teamId: row.teamId,
-							teamName: row.teamName,
-							orderIndex: row.orderIndex,
-						});
-					}
-					return acc;
-				},
-				{} as Record<
-					string,
-					{
-						id: string;
-						name: string;
-						rotationType: "weekly";
-						rotationStartDate: Date;
-						rotationLengthSeconds: number;
-						handoffTime: string;
-						teams: Array<{
-							teamId: string;
-							teamName: string;
-							orderIndex: number;
-						}>;
-					}
-				>,
-			);
-
+			// Transform to match existing return shape
+			const { scheduleLayers, ...scheduleData } = schedule;
 			return {
-				...schedule,
-				layers: Object.values(layersWithTeams),
+				...scheduleData,
+				layers: scheduleLayers.map((layer: typeof schedule.scheduleLayers[number]) => ({
+					id: layer.id,
+					name: layer.name,
+					rotationType: layer.rotationType,
+					rotationStartDate: layer.rotationStartDate,
+					rotationLengthSeconds: layer.rotationLengthSeconds,
+					handoffTime: layer.handoffTime,
+					teams: layer.scheduleLayerTeams
+						.filter((slt: typeof layer.scheduleLayerTeams[number]) => slt.team !== null)
+						.map((slt: typeof layer.scheduleLayerTeams[number]) => ({
+							teamId: slt.teamId,
+							teamName: slt.team!.name,
+							orderIndex: slt.orderIndex,
+						})),
+				})),
 			};
 		}),
 
@@ -155,11 +127,11 @@ export const schedulesRouter = createTRPCRouter({
 		)
 		.query(async ({ ctx, input }) => {
 			// Verify schedule belongs to organization
-			const schedule = await ctx.db.query.schedules.findFirst({
-				where: and(
-					eq(schedules.id, input.scheduleId),
-					eq(schedules.organizationId, input.organizationId),
-				),
+			const schedule = await ctx.prisma.schedule.findFirst({
+				where: {
+					id: input.scheduleId,
+					organizationId: input.organizationId,
+				},
 			});
 
 			if (!schedule) {
@@ -198,18 +170,15 @@ export const schedulesRouter = createTRPCRouter({
 			}),
 		)
 		.mutation(async ({ ctx, input }) => {
-			const scheduleId = createId();
-			const layerId = createId();
-
 			// Verify all teams exist and belong to organization
-			const teamRecords = await ctx.db.query.teams.findMany({
-				where: and(
-					eq(teams.organizationId, input.organizationId),
-					eq(teams.isArchived, false),
-				),
+			const teamRecords = await ctx.prisma.team.findMany({
+				where: {
+					organizationId: input.organizationId,
+					isArchived: false,
+				},
 			});
 
-			const teamMap = new Map(teamRecords.map((t) => [t.id, t]));
+			const teamMap = new Map(teamRecords.map((t: typeof teamRecords[number]) => [t.id, t]));
 			for (const teamId of input.teamIds) {
 				if (!teamMap.has(teamId)) {
 					throw new TRPCError({
@@ -220,45 +189,45 @@ export const schedulesRouter = createTRPCRouter({
 			}
 
 			// Use transaction to ensure atomicity
-			await ctx.db.transaction(async (tx) => {
-				// Create schedule
-				await tx.insert(schedules).values({
-					id: scheduleId,
-					organizationId: input.organizationId,
-					name: input.name,
-					timezone: input.timezone,
-					description: input.description,
-					isActive: true,
-				});
+			const { scheduleId, layerId } = await ctx.prisma.$transaction(
+				async (tx: typeof ctx.prisma) => {
+					const createdSchedule = await tx.schedule.create({
+						data: {
+							organizationId: input.organizationId,
+							name: input.name,
+							timezone: input.timezone,
+							description: input.description,
+							isActive: true,
+						},
+					});
 
-				// Create initial layer (weekly rotation, 7 days = 604800 seconds)
-				await tx.insert(scheduleLayers).values({
-					id: layerId,
-					scheduleId,
-					name: "Default Layer",
-					rotationType: "weekly",
-					rotationStartDate: input.rotationStartDate,
-					rotationLengthSeconds: 604800,
-					handoffTime: input.handoffTime,
-				});
+					const createdLayer = await tx.scheduleLayer.create({
+						data: {
+							scheduleId: createdSchedule.id,
+							name: "Default Layer",
+							rotationType: "weekly",
+							rotationStartDate: input.rotationStartDate,
+							rotationLengthSeconds: 604800,
+							handoffTime: input.handoffTime,
+						},
+					});
 
-				// Create team assignments with orderIndex
-				const teamAssignments = input.teamIds.map((teamId, index) => ({
-					id: createId(),
-					layerId,
-					teamId,
-					orderIndex: index,
-				}));
+					await tx.scheduleLayerTeam.createMany({
+						data: input.teamIds.map((teamId, index) => ({
+							layerId: createdLayer.id,
+							teamId,
+							orderIndex: index,
+						})),
+					});
 
-				await tx.insert(scheduleLayerTeams).values(teamAssignments);
-			});
+					return { scheduleId: createdSchedule.id, layerId: createdLayer.id };
+				},
+			);
 
 			// Return the created schedule
-			const createdSchedule = await ctx.db.query.schedules.findFirst({
-				where: eq(schedules.id, scheduleId),
+			return ctx.prisma.schedule.findFirst({
+				where: { id: scheduleId },
 			});
-
-			return createdSchedule;
 		}),
 
 	// Mutation: Update schedule name/description/timezone
@@ -274,11 +243,11 @@ export const schedulesRouter = createTRPCRouter({
 		)
 		.mutation(async ({ ctx, input }) => {
 			// Verify schedule belongs to org
-			const schedule = await ctx.db.query.schedules.findFirst({
-				where: and(
-					eq(schedules.id, input.scheduleId),
-					eq(schedules.organizationId, input.organizationId),
-				),
+			const schedule = await ctx.prisma.schedule.findFirst({
+				where: {
+					id: input.scheduleId,
+					organizationId: input.organizationId,
+				},
 			});
 
 			if (!schedule) {
@@ -304,17 +273,15 @@ export const schedulesRouter = createTRPCRouter({
 			}
 
 			// Update schedule
-			await ctx.db
-				.update(schedules)
-				.set(updateData)
-				.where(eq(schedules.id, input.scheduleId));
-
-			// Return updated schedule
-			const updatedSchedule = await ctx.db.query.schedules.findFirst({
-				where: eq(schedules.id, input.scheduleId),
+			await ctx.prisma.schedule.update({
+				where: { id: input.scheduleId },
+				data: updateData,
 			});
 
-			return updatedSchedule;
+			// Return updated schedule
+			return ctx.prisma.schedule.findFirst({
+				where: { id: input.scheduleId },
+			});
 		}),
 
 	// Mutation: Update rotation teams and settings
@@ -330,11 +297,11 @@ export const schedulesRouter = createTRPCRouter({
 		)
 		.mutation(async ({ ctx, input }) => {
 			// Verify schedule belongs to org
-			const schedule = await ctx.db.query.schedules.findFirst({
-				where: and(
-					eq(schedules.id, input.scheduleId),
-					eq(schedules.organizationId, input.organizationId),
-				),
+			const schedule = await ctx.prisma.schedule.findFirst({
+				where: {
+					id: input.scheduleId,
+					organizationId: input.organizationId,
+				},
 			});
 
 			if (!schedule) {
@@ -342,8 +309,8 @@ export const schedulesRouter = createTRPCRouter({
 			}
 
 			// Get the schedule's layer
-			const layer = await ctx.db.query.scheduleLayers.findFirst({
-				where: eq(scheduleLayers.scheduleId, input.scheduleId),
+			const layer = await ctx.prisma.scheduleLayer.findFirst({
+				where: { scheduleId: input.scheduleId },
 			});
 
 			if (!layer) {
@@ -354,14 +321,14 @@ export const schedulesRouter = createTRPCRouter({
 			}
 
 			// Verify all teams exist and belong to organization
-			const teamRecords = await ctx.db.query.teams.findMany({
-				where: and(
-					eq(teams.organizationId, input.organizationId),
-					eq(teams.isArchived, false),
-				),
+			const teamRecords = await ctx.prisma.team.findMany({
+				where: {
+					organizationId: input.organizationId,
+					isArchived: false,
+				},
 			});
 
-			const teamMap = new Map(teamRecords.map((t) => [t.id, t]));
+			const teamMap = new Map(teamRecords.map((t: typeof teamRecords[number]) => [t.id, t]));
 			for (const teamId of input.teamIds) {
 				if (!teamMap.has(teamId)) {
 					throw new TRPCError({
@@ -372,21 +339,20 @@ export const schedulesRouter = createTRPCRouter({
 			}
 
 			// Use transaction to replace team assignments
-			await ctx.db.transaction(async (tx) => {
+			await ctx.prisma.$transaction(async (tx: typeof ctx.prisma) => {
 				// Delete existing team assignments
-				await tx
-					.delete(scheduleLayerTeams)
-					.where(eq(scheduleLayerTeams.layerId, layer.id));
+				await tx.scheduleLayerTeam.deleteMany({
+					where: { layerId: layer.id },
+				});
 
 				// Insert new team assignments with orderIndex
-				const teamAssignments = input.teamIds.map((teamId, index) => ({
-					id: createId(),
-					layerId: layer.id,
-					teamId,
-					orderIndex: index,
-				}));
-
-				await tx.insert(scheduleLayerTeams).values(teamAssignments);
+				await tx.scheduleLayerTeam.createMany({
+					data: input.teamIds.map((teamId, index) => ({
+						layerId: layer.id,
+						teamId,
+						orderIndex: index,
+					})),
+				});
 
 				// Update layer settings if provided
 				const layerUpdateData: {
@@ -399,19 +365,17 @@ export const schedulesRouter = createTRPCRouter({
 					layerUpdateData.rotationStartDate = input.rotationStartDate;
 
 				if (Object.keys(layerUpdateData).length > 0) {
-					await tx
-						.update(scheduleLayers)
-						.set(layerUpdateData)
-						.where(eq(scheduleLayers.id, layer.id));
+					await tx.scheduleLayer.update({
+						where: { id: layer.id },
+						data: layerUpdateData,
+					});
 				}
 			});
 
 			// Return updated schedule
-			const updatedSchedule = await ctx.db.query.schedules.findFirst({
-				where: eq(schedules.id, input.scheduleId),
+			return ctx.prisma.schedule.findFirst({
+				where: { id: input.scheduleId },
 			});
-
-			return updatedSchedule;
 		}),
 
 	// Mutation: Activate/deactivate schedule
@@ -425,11 +389,11 @@ export const schedulesRouter = createTRPCRouter({
 		)
 		.mutation(async ({ ctx, input }) => {
 			// Verify schedule belongs to org
-			const schedule = await ctx.db.query.schedules.findFirst({
-				where: and(
-					eq(schedules.id, input.scheduleId),
-					eq(schedules.organizationId, input.organizationId),
-				),
+			const schedule = await ctx.prisma.schedule.findFirst({
+				where: {
+					id: input.scheduleId,
+					organizationId: input.organizationId,
+				},
 			});
 
 			if (!schedule) {
@@ -437,10 +401,10 @@ export const schedulesRouter = createTRPCRouter({
 			}
 
 			// Update isActive flag
-			await ctx.db
-				.update(schedules)
-				.set({ isActive: input.isActive })
-				.where(eq(schedules.id, input.scheduleId));
+			await ctx.prisma.schedule.update({
+				where: { id: input.scheduleId },
+				data: { isActive: input.isActive },
+			});
 
 			return { success: true };
 		}),
@@ -455,11 +419,11 @@ export const schedulesRouter = createTRPCRouter({
 		)
 		.mutation(async ({ ctx, input }) => {
 			// Verify schedule belongs to org
-			const schedule = await ctx.db.query.schedules.findFirst({
-				where: and(
-					eq(schedules.id, input.scheduleId),
-					eq(schedules.organizationId, input.organizationId),
-				),
+			const schedule = await ctx.prisma.schedule.findFirst({
+				where: {
+					id: input.scheduleId,
+					organizationId: input.organizationId,
+				},
 			});
 
 			if (!schedule) {
@@ -467,7 +431,9 @@ export const schedulesRouter = createTRPCRouter({
 			}
 
 			// Delete schedule (cascade will handle layers, teams, overrides)
-			await ctx.db.delete(schedules).where(eq(schedules.id, input.scheduleId));
+			await ctx.prisma.schedule.delete({
+				where: { id: input.scheduleId },
+			});
 
 			return { success: true };
 		}),
@@ -487,11 +453,11 @@ export const schedulesRouter = createTRPCRouter({
 		)
 		.mutation(async ({ ctx, input }) => {
 			// Verify schedule belongs to org
-			const schedule = await ctx.db.query.schedules.findFirst({
-				where: and(
-					eq(schedules.id, input.scheduleId),
-					eq(schedules.organizationId, input.organizationId),
-				),
+			const schedule = await ctx.prisma.schedule.findFirst({
+				where: {
+					id: input.scheduleId,
+					organizationId: input.organizationId,
+				},
 			});
 
 			if (!schedule) {
@@ -499,11 +465,11 @@ export const schedulesRouter = createTRPCRouter({
 			}
 
 			// Verify both teams belong to org
-			const teamRecords = await ctx.db.query.teams.findMany({
-				where: eq(teams.organizationId, input.organizationId),
+			const teamRecords = await ctx.prisma.team.findMany({
+				where: { organizationId: input.organizationId },
 			});
 
-			const teamIds = teamRecords.map((t) => t.id);
+			const teamIds = teamRecords.map((t: typeof teamRecords[number]) => t.id);
 			if (!teamIds.includes(input.originalTeamId)) {
 				throw new TRPCError({
 					code: "BAD_REQUEST",
@@ -532,11 +498,9 @@ export const schedulesRouter = createTRPCRouter({
 			);
 
 			// Return created override
-			const override = await ctx.db.query.scheduleOverrides.findFirst({
-				where: eq(scheduleOverrides.id, result.overrideId),
+			return ctx.prisma.scheduleOverride.findFirst({
+				where: { id: result.overrideId },
 			});
-
-			return override;
 		}),
 
 	// Query: List overrides for a schedule
@@ -550,59 +514,56 @@ export const schedulesRouter = createTRPCRouter({
 		)
 		.query(async ({ ctx, input }) => {
 			// Verify schedule belongs to org
-			const schedule = await ctx.db.query.schedules.findFirst({
-				where: and(
-					eq(schedules.id, input.scheduleId),
-					eq(schedules.organizationId, input.organizationId),
-				),
+			const schedule = await ctx.prisma.schedule.findFirst({
+				where: {
+					id: input.scheduleId,
+					organizationId: input.organizationId,
+				},
 			});
 
 			if (!schedule) {
 				throw new TRPCError({ code: "NOT_FOUND" });
 			}
 
-			// Query overrides with team names
-			const whereConditions = [
-				eq(scheduleOverrides.scheduleId, input.scheduleId),
-			];
+			// Query overrides
+			const whereClause: Record<string, unknown> = {
+				scheduleId: input.scheduleId,
+			};
 			if (input.status) {
-				whereConditions.push(eq(scheduleOverrides.status, input.status));
+				whereClause.overrideStatus = input.status;
 			}
 
-			const overrides = await ctx.db
-				.select({
-					id: scheduleOverrides.id,
-					scheduleId: scheduleOverrides.scheduleId,
-					originalTeamId: scheduleOverrides.originalTeamId,
-					replacementTeamId: scheduleOverrides.replacementTeamId,
-					startTime: scheduleOverrides.startTime,
-					endTime: scheduleOverrides.endTime,
-					reason: scheduleOverrides.reason,
-					requestedBy: scheduleOverrides.requestedBy,
-					approvedBy: scheduleOverrides.approvedBy,
-					status: scheduleOverrides.status,
-					createdAt: scheduleOverrides.createdAt,
-				})
-				.from(scheduleOverrides)
-				.where(and(...whereConditions))
-				.orderBy(desc(scheduleOverrides.startTime));
+			const overrides = await ctx.prisma.scheduleOverride.findMany({
+				where: whereClause,
+				orderBy: { startTime: "desc" },
+			});
 
 			// Fetch team names separately to avoid complex joins
 			const teamIds = new Set<string>();
-			overrides.forEach((o) => {
+			overrides.forEach((o: typeof overrides[number]) => {
 				teamIds.add(o.originalTeamId);
 				teamIds.add(o.replacementTeamId);
 			});
 
-			const teamsData = await ctx.db.query.teams.findMany({
-				where: eq(teams.organizationId, input.organizationId),
+			const teamsData = await ctx.prisma.team.findMany({
+				where: { organizationId: input.organizationId },
 			});
 
-			const teamMap = new Map(teamsData.map((t) => [t.id, t.name]));
+			const teamMap = new Map(teamsData.map((t: typeof teamsData[number]) => [t.id, t.name]));
 
 			// Enhance overrides with team names
-			return overrides.map((o) => ({
-				...o,
+			return overrides.map((o: typeof overrides[number]) => ({
+				id: o.id,
+				scheduleId: o.scheduleId,
+				originalTeamId: o.originalTeamId,
+				replacementTeamId: o.replacementTeamId,
+				startTime: o.startTime,
+				endTime: o.endTime,
+				reason: o.reason,
+				requestedBy: o.requestedBy,
+				approvedBy: o.approvedBy,
+				status: o.overrideStatus,
+				createdAt: o.createdAt,
 				originalTeamName: teamMap.get(o.originalTeamId) ?? "Unknown",
 				replacementTeamName: teamMap.get(o.replacementTeamId) ?? "Unknown",
 			}));
@@ -619,11 +580,11 @@ export const schedulesRouter = createTRPCRouter({
 		)
 		.mutation(async ({ ctx, input }) => {
 			// Verify schedule belongs to org
-			const schedule = await ctx.db.query.schedules.findFirst({
-				where: and(
-					eq(schedules.id, input.scheduleId),
-					eq(schedules.organizationId, input.organizationId),
-				),
+			const schedule = await ctx.prisma.schedule.findFirst({
+				where: {
+					id: input.scheduleId,
+					organizationId: input.organizationId,
+				},
 			});
 
 			if (!schedule) {
@@ -631,8 +592,8 @@ export const schedulesRouter = createTRPCRouter({
 			}
 
 			// Verify override belongs to schedule
-			const override = await ctx.db.query.scheduleOverrides.findFirst({
-				where: eq(scheduleOverrides.id, input.overrideId),
+			const override = await ctx.prisma.scheduleOverride.findFirst({
+				where: { id: input.overrideId },
 			});
 
 			if (!override || override.scheduleId !== input.scheduleId) {
