@@ -10,17 +10,17 @@ See: .planning/PROJECT.md (updated 2026-02-11)
 ## Current Position
 
 Phase: 27 of 31 (Router Migration)
-Plan: 0 of TBD in current phase
-Status: Ready to plan
-Last activity: 2026-02-11 — Phase 26 verified and complete
+Plan: 1 of TBD in current phase
+Status: In progress
+Last activity: 2026-02-11 — Phase 27 Plan 01 complete
 
 Progress: [█████████████████████████░░] 84% (26/31 phases complete)
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 112 plans (through Phase 26 Plan 02)
-- Average duration: ~6.7 minutes (Phase 26-02: 518s)
+- Total plans completed: 113 plans (through Phase 27 Plan 01)
+- Average duration: ~6.5 minutes (Phase 27-01: 320s)
 - Total execution time: 17 days (2026-01-24 to 2026-02-11)
 
 **By Milestone:**
@@ -31,22 +31,22 @@ Progress: [███████████████████████
 | v1.1 Frontend | 6-9 | 2 days | 19 plans |
 | v1.2 Marketing | 10-17 | 8 days | 31 plans |
 | v1.3 E2E Tests | 18-24 | 2 days | 25 plans |
-| v1.4 Prisma Migration | 25-31 | 0 days | 5 plans |
+| v1.4 Prisma Migration | 25-31 | 0 days | 6 plans |
 
 **Recent Executions:**
 
 | Phase | Plan | Duration | Tasks | Files | Date |
 |-------|------|----------|-------|-------|------|
+| 27-01 | Simple Router Migration | 320s (5m 20s) | 2 | 3 | 2026-02-11 |
 | 26-02 | tRPC Dual-ORM Context | 518s (8m 38s) | 2 | 3 | 2026-02-11 |
 | 26-01 | Client Infrastructure | 264s (4m 24s) | 2 | 2 | 2026-02-11 |
-| 25-03 | Client Generation | 103s (1m 43s) | 2 | 2 | 2026-02-11 |
 
 **Recent Trend:**
-- Phase 26 in progress: Plan 02 completed in 8m 38s (2 tasks, tRPC context integration with Prisma generator fix)
-- Phase 26 Plan 01: 4m 24s (Prisma client infrastructure)
-- Trend: Infrastructure work with troubleshooting (module resolution issues resolved)
+- Phase 27 in progress: Plan 01 completed in 5m 20s (2 tasks, migrated delivery/target/integrations routers to Prisma)
+- Phase 26 complete: Dual-ORM context + Prisma client infrastructure
+- Trend: Router migration from Drizzle to Prisma using include/select and $queryRaw
 
-*Updated after Phase 26 Plan 02 completion*
+*Updated after Phase 27 Plan 01 completion*
 | Phase 27 P03 | 252 | 2 tasks | 2 files |
 
 ## Accumulated Context
@@ -56,6 +56,10 @@ Progress: [███████████████████████
 Decisions are logged in PROJECT.md Key Decisions table.
 Recent decisions affecting current work:
 
+- [27-01]: Use Prisma $queryRaw for alert count aggregation with conditional SUM — MySQL SUM returns bigint/string requiring explicit Number() conversion; Prisma _count cannot express conditional aggregations
+- [27-01]: Add explicit createdAt: new Date() for AlertDelivery and NotificationTarget — No @default in schema unlike other timestamp fields
+- [27-01]: Use Prisma create() return value for ID capture — Cleaner than manual createId(); access created.id for webhookUrl construction
+- [27-01]: Convert Drizzle with/columns to Prisma include/select — include loads relation, select picks specific fields
 - [26-02]: Use prisma-client-js generator for standard @prisma/client resolution — JavaScript generation to standard location fixes module resolution for third-party extensions
 - [26-02]: Remove custom Prisma output path — Standard node_modules/.prisma/client ensures package stubs resolve correctly
 - [26-01]: PrismaMariaDb manages its own connection pool — Driver adapter constructor accepts PoolConfig/string, not pool instance; simplifies implementation by letting adapter handle pooling internally
@@ -97,7 +101,7 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-02-11
-Stopped at: Phase 26 verified and complete, ready for Phase 27 planning
+Stopped at: Phase 27 Plan 01 complete — delivery, target, integrations routers migrated to Prisma
 Resume file: None
 
-**Next up:** `/gsd:plan-phase 27`
+**Next up:** Phase 27 Plan 02 (complex routers: alert, policies, schedules with transactions)
