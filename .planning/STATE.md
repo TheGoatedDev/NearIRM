@@ -47,6 +47,7 @@ Progress: [███████████████████████
 - Trend: Infrastructure work with troubleshooting (module resolution issues resolved)
 
 *Updated after Phase 26 Plan 02 completion*
+| Phase 27 P03 | 252 | 2 tasks | 2 files |
 
 ## Accumulated Context
 
@@ -69,6 +70,9 @@ Recent decisions affecting current work:
 - [v1.4]: Drizzle → Prisma ORM migration — Type-safe relations, built-in validation, eliminates Drizzle-Zod fragility
 - [v1.3]: Playwright for E2E testing — Cross-browser, excellent Next.js support, best DX
 - [v1.3]: Testcontainers for test infra — Self-contained, reproducible, no shared test databases
+- [Phase 27-03]: Use Prisma $queryRaw for count aggregations across nested relations
+- [Phase 27-03]: Map Drizzle field names to Prisma field names explicitly (overrideStatus, escalationTargetType)
+- [Phase 27-03]: Use typeof ctx.prisma for transaction callback types
 
 ### Pending Todos
 
