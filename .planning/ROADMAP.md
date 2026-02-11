@@ -540,7 +540,7 @@ Plans:
 
 - [x] **Phase 25: Schema Foundation & Introspection** - Prisma schema from MySQL, enum consolidation, JSON type preservation
 - [x] **Phase 26: Client Infrastructure & Dual-ORM Context** - Prisma Client singleton, connection pooling, tRPC dual-ORM bridge
-- [ ] **Phase 27: Router Migration** - All tRPC routers from Drizzle to Prisma with relation queries
+- [x] **Phase 27: Router Migration** - All tRPC routers from Drizzle to Prisma with relation queries
 - [ ] **Phase 28: Worker Migration** - BullMQ workers using Prisma with ESM compatibility
 - [ ] **Phase 29: Auth Migration** - Better Auth Prisma adapter with schema regeneration
 - [ ] **Phase 30: Test Migration** - E2E fixtures and helpers using Prisma client
@@ -598,10 +598,10 @@ Plans:
 **Plans**: 4 plans
 
 Plans:
-- [ ] 27-01-PLAN.md — Migrate delivery.ts, target.ts, integrations.ts to Prisma (simple routers + SQL aggregation)
-- [ ] 27-02-PLAN.md — Migrate preferences.ts, teams.ts to Prisma (upsert patterns + transactions + audit helper)
-- [ ] 27-03-PLAN.md — Migrate schedules.ts, policies.ts to Prisma (nested includes + transactions + target validation)
-- [ ] 27-04-PLAN.md — Migrate alert.ts, org-guard.ts, subscription-helpers.ts to Prisma (deep relations + middleware)
+- [x] 27-01-PLAN.md — Migrate delivery.ts, target.ts, integrations.ts to Prisma (simple routers + SQL aggregation)
+- [x] 27-02-PLAN.md — Migrate preferences.ts, teams.ts to Prisma (upsert patterns + transactions + audit helper)
+- [x] 27-03-PLAN.md — Migrate schedules.ts, policies.ts to Prisma (nested includes + transactions + target validation)
+- [x] 27-04-PLAN.md — Migrate alert.ts, org-guard.ts, subscription-helpers.ts to Prisma (deep relations + middleware)
 
 ### Phase 28: Worker Migration
 **Goal**: All BullMQ workers migrated to Prisma with alert processing pipeline working end-to-end and ESM compatibility verified
@@ -706,7 +706,7 @@ Plans:
 | 24. Integration & Advanced Tests | v1.3 | 3/3 | Complete | 2026-02-09 |
 | 25. Schema Foundation & Introspection | v1.4 | 3/3 | Complete | 2026-02-11 |
 | 26. Client Infrastructure & Dual-ORM Context | v1.4 | 2/2 | Complete | 2026-02-11 |
-| 27. Router Migration | v1.4 | 0/TBD | Not started | - |
+| 27. Router Migration | v1.4 | 4/4 | Complete | 2026-02-11 |
 | 28. Worker Migration | v1.4 | 0/TBD | Not started | - |
 | 29. Auth Migration | v1.4 | 0/TBD | Not started | - |
 | 30. Test Migration | v1.4 | 0/TBD | Not started | - |
