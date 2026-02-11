@@ -10,6 +10,7 @@ import {
 	timestamp,
 	varchar,
 } from "drizzle-orm/mysql-core";
+import { ALERT_SEVERITIES, ALERT_STATES } from "@/lib/schemas/enums";
 import { organization, user } from "./better-auth";
 import { integrations } from "./integrations";
 import { alertEscalations } from "./policies";
@@ -18,19 +19,9 @@ import { alertEscalations } from "./policies";
 // Enums
 // ============================================================================
 
-export const alertSeverity = mysqlEnum("alert_severity", [
-	"critical",
-	"high",
-	"medium",
-	"low",
-	"info",
-]);
+export const alertSeverity = mysqlEnum("alert_severity", [...ALERT_SEVERITIES]);
 
-export const alertState = mysqlEnum("alert_state", [
-	"firing",
-	"acknowledged",
-	"resolved",
-]);
+export const alertState = mysqlEnum("alert_state", [...ALERT_STATES]);
 
 // ============================================================================
 // Alert Tables

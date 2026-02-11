@@ -11,6 +11,7 @@ import {
 	uniqueIndex,
 	varchar,
 } from "drizzle-orm/mysql-core";
+import { OVERRIDE_STATUSES, ROTATION_TYPES } from "@/lib/schemas/enums";
 import { organization, user } from "./better-auth";
 import { teams } from "./teams";
 
@@ -18,12 +19,10 @@ import { teams } from "./teams";
 // Enums
 // ============================================================================
 
-export const rotationType = mysqlEnum("rotation_type", ["weekly"]);
+export const rotationType = mysqlEnum("rotation_type", [...ROTATION_TYPES]);
 
 export const overrideStatus = mysqlEnum("override_status", [
-	"pending",
-	"approved",
-	"rejected",
+	...OVERRIDE_STATUSES,
 ]);
 
 // ============================================================================

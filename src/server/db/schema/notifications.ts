@@ -11,6 +11,11 @@ import {
 	timestamp,
 	varchar,
 } from "drizzle-orm/mysql-core";
+import {
+	ALERT_DELIVERY_STATUSES,
+	DELIVERY_STATUSES,
+	NOTIFICATION_TARGET_TYPES,
+} from "@/lib/schemas/enums";
 import { alerts } from "./alerts";
 import { organization, user } from "./better-auth";
 import { alertEscalations, policyEscalationSteps } from "./policies";
@@ -29,13 +34,7 @@ export const notificationTargets = mysqlTable(
 			.notNull()
 			.references(() => organization.id, { onDelete: "cascade" }),
 		name: varchar("name", { length: 128 }).notNull(),
-		type: mysqlEnum("type", [
-			"email",
-			"webpush",
-			"slack",
-			"webhook",
-			"discord",
-		]).notNull(),
+		type: mysqlEnum("type", [...NOTIFICATION_TARGET_TYPES]).notNull(),
 		config: json("config").notNull(),
 		enabled: boolean("enabled")
 			.$defaultFn(() => true)
@@ -68,7 +67,7 @@ export const alertDeliveries = mysqlTable(
 		targetId: varchar("target_id", { length: 24 })
 			.notNull()
 			.references(() => notificationTargets.id, { onDelete: "cascade" }),
-		status: mysqlEnum("status", ["pending", "sent", "failed"]).notNull(),
+		status: mysqlEnum("status", [...ALERT_DELIVERY_STATUSES]).notNull(),
 		error: text("error"),
 		sentAt: timestamp("sent_at"),
 		createdAt: timestamp("created_at")
@@ -106,14 +105,7 @@ export const notificationDeliveries = mysqlTable(
 		tier: varchar("tier", { length: 20 }).notNull(), // standard, important, critical
 
 		// Delivery status tracking (channel-specific per RESEARCH.md)
-		status: mysqlEnum("delivery_status", [
-			"pending",
-			"sending",
-			"sent",
-			"delivered",
-			"read",
-			"failed",
-		]).notNull(),
+		status: mysqlEnum("delivery_status", [...DELIVERY_STATUSES]).notNull(),
 		sentAt: timestamp("sent_at", { fsp: 3 }),
 		deliveredAt: timestamp("delivered_at", { fsp: 3 }),
 		readAt: timestamp("read_at", { fsp: 3 }),
