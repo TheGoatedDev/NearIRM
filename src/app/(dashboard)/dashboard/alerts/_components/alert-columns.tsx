@@ -2,6 +2,7 @@
 
 import type { ColumnDef } from "@tanstack/react-table";
 import { formatDistanceToNow } from "date-fns";
+import { Checkbox } from "@/components/ui/checkbox";
 import { SeverityBadge } from "./severity-badge";
 import { StatusDot } from "./status-dot";
 
@@ -16,6 +17,30 @@ export type AlertListItem = {
 };
 
 export const alertColumns: ColumnDef<AlertListItem>[] = [
+	{
+		id: "select",
+		header: ({ table }) => (
+			<Checkbox
+				aria-label="Select all"
+				checked={
+					table.getIsAllPageRowsSelected() ||
+					(table.getIsSomePageRowsSelected() && "indeterminate")
+				}
+				onCheckedChange={(value) => table.toggleAllPageRowsSelected(!!value)}
+				onClick={(e) => e.stopPropagation()}
+			/>
+		),
+		cell: ({ row }) => (
+			<Checkbox
+				aria-label="Select row"
+				checked={row.getIsSelected()}
+				onCheckedChange={(value) => row.toggleSelected(!!value)}
+				onClick={(e) => e.stopPropagation()}
+			/>
+		),
+		enableSorting: false,
+		enableHiding: false,
+	},
 	{
 		accessorKey: "state",
 		header: "Status",
