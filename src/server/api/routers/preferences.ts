@@ -1,6 +1,5 @@
 import { createId } from "@paralleldrive/cuid2";
 import { TRPCError } from "@trpc/server";
-import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 import {
 	getEnabledEscalationChannels,
@@ -19,10 +18,6 @@ import {
 	orgGuardWithSubscription,
 } from "@/server/api/routers/org-guard";
 import { createTRPCRouter } from "@/server/api/trpc";
-import {
-	userNotificationPreferences,
-	whatsappVerificationCodes,
-} from "@/server/db/schema/preferences";
 
 // Helper function to generate 6-digit verification code
 function generateVerificationCode(): string {
@@ -32,13 +27,12 @@ function generateVerificationCode(): string {
 export const preferencesRouter = createTRPCRouter({
 	// Query: Get current user's notification preferences for org
 	get: orgGuard.query(async ({ ctx, input }) => {
-		const preferences =
-			await ctx.db.query.userNotificationPreferences.findFirst({
-				where: and(
-					eq(userNotificationPreferences.userId, ctx.user.id),
-					eq(userNotificationPreferences.organizationId, input.organizationId),
-				),
-			});
+		const preferences = await ctx.prisma.userNotificationPreference.findFirst({
+			where: {
+				userId: ctx.user.id,
+				organizationId: input.organizationId,
+			},
+		});
 
 		return preferences ?? null;
 	}),
@@ -82,17 +76,12 @@ export const preferencesRouter = createTRPCRouter({
 		)
 		.mutation(async ({ ctx, input }) => {
 			// Get existing preferences
-			const existing = await ctx.db.query.userNotificationPreferences.findFirst(
-				{
-					where: and(
-						eq(userNotificationPreferences.userId, ctx.user.id),
-						eq(
-							userNotificationPreferences.organizationId,
-							input.organizationId,
-						),
-					),
+			const existing = await ctx.prisma.userNotificationPreference.findFirst({
+				where: {
+					userId: ctx.user.id,
+					organizationId: input.organizationId,
 				},
-			);
+			});
 
 			// Validate no disabled channels are requested
 			const channels = [
@@ -182,37 +171,25 @@ export const preferencesRouter = createTRPCRouter({
 
 			if (existing) {
 				// Update existing preferences
-				await ctx.db
-					.update(userNotificationPreferences)
-					.set(updateData)
-					.where(eq(userNotificationPreferences.id, existing.id));
-
-				// Return updated preferences
-				const updated =
-					await ctx.db.query.userNotificationPreferences.findFirst({
-						where: eq(userNotificationPreferences.id, existing.id),
-					});
+				const updated = await ctx.prisma.userNotificationPreference.update({
+					where: { id: existing.id },
+					data: updateData,
+				});
 
 				return updated;
 			} else {
 				// Create new preferences
-				const id = createId();
-				await ctx.db.insert(userNotificationPreferences).values({
-					id,
-					userId: ctx.user.id,
-					organizationId: input.organizationId,
-					standardChannel: input.standardChannel ?? "push",
-					importantChannel: input.importantChannel ?? "push",
-					criticalChannel: input.criticalChannel ?? "push",
-					whatsappPhoneNumber: input.whatsappPhoneNumber ?? null,
-					whatsappVerified: false,
+				const created = await ctx.prisma.userNotificationPreference.create({
+					data: {
+						userId: ctx.user.id,
+						organizationId: input.organizationId,
+						standardChannel: input.standardChannel ?? "push",
+						importantChannel: input.importantChannel ?? "push",
+						criticalChannel: input.criticalChannel ?? "push",
+						whatsappPhoneNumber: input.whatsappPhoneNumber ?? null,
+						whatsappVerified: false,
+					},
 				});
-
-				// Return created preferences
-				const created =
-					await ctx.db.query.userNotificationPreferences.findFirst({
-						where: eq(userNotificationPreferences.id, id),
-					});
 
 				return created;
 			}
@@ -230,11 +207,11 @@ export const preferencesRouter = createTRPCRouter({
 			}
 
 			// Get user's preferences to find their phone number
-			const prefs = await ctx.db.query.userNotificationPreferences.findFirst({
-				where: and(
-					eq(userNotificationPreferences.userId, ctx.user.id),
-					eq(userNotificationPreferences.organizationId, input.organizationId),
-				),
+			const prefs = await ctx.prisma.userNotificationPreference.findFirst({
+				where: {
+					userId: ctx.user.id,
+					organizationId: input.organizationId,
+				},
 			});
 
 			if (!prefs?.whatsappPhoneNumber) {
@@ -250,23 +227,23 @@ export const preferencesRouter = createTRPCRouter({
 			const expiresAt = new Date(Date.now() + 10 * 60 * 1000);
 
 			// Delete any existing code for this user/org
-			await ctx.db
-				.delete(whatsappVerificationCodes)
-				.where(
-					and(
-						eq(whatsappVerificationCodes.userId, ctx.user.id),
-						eq(whatsappVerificationCodes.organizationId, input.organizationId),
-					),
-				);
+			await ctx.prisma.whatsappVerificationCode.deleteMany({
+				where: {
+					userId: ctx.user.id,
+					organizationId: input.organizationId,
+				},
+			});
 
-			// Store new code
-			await ctx.db.insert(whatsappVerificationCodes).values({
-				id: createId(),
-				userId: ctx.user.id,
-				organizationId: input.organizationId,
-				phoneNumber: prefs.whatsappPhoneNumber,
-				code,
-				expiresAt,
+			// Store new code (WhatsappVerificationCode uses VarChar(30) ID - needs createId)
+			await ctx.prisma.whatsappVerificationCode.create({
+				data: {
+					id: createId(),
+					userId: ctx.user.id,
+					organizationId: input.organizationId,
+					phoneNumber: prefs.whatsappPhoneNumber,
+					code,
+					expiresAt,
+				},
 			});
 
 			// Send code via WhatsApp
@@ -300,11 +277,11 @@ export const preferencesRouter = createTRPCRouter({
 		)
 		.mutation(async ({ ctx, input }) => {
 			// Find pending verification code
-			const pending = await ctx.db.query.whatsappVerificationCodes.findFirst({
-				where: and(
-					eq(whatsappVerificationCodes.userId, ctx.user.id),
-					eq(whatsappVerificationCodes.organizationId, input.organizationId),
-				),
+			const pending = await ctx.prisma.whatsappVerificationCode.findFirst({
+				where: {
+					userId: ctx.user.id,
+					organizationId: input.organizationId,
+				},
 			});
 
 			if (!pending) {
@@ -317,9 +294,9 @@ export const preferencesRouter = createTRPCRouter({
 			// Check if code expired
 			if (new Date() > pending.expiresAt) {
 				// Delete expired code
-				await ctx.db
-					.delete(whatsappVerificationCodes)
-					.where(eq(whatsappVerificationCodes.id, pending.id));
+				await ctx.prisma.whatsappVerificationCode.delete({
+					where: { id: pending.id },
+				});
 
 				throw new TRPCError({
 					code: "BAD_REQUEST",
@@ -336,23 +313,18 @@ export const preferencesRouter = createTRPCRouter({
 			}
 
 			// Code is valid - update preferences to mark as verified
-			await ctx.db
-				.update(userNotificationPreferences)
-				.set({ whatsappVerified: true })
-				.where(
-					and(
-						eq(userNotificationPreferences.userId, ctx.user.id),
-						eq(
-							userNotificationPreferences.organizationId,
-							input.organizationId,
-						),
-					),
-				);
+			await ctx.prisma.userNotificationPreference.updateMany({
+				where: {
+					userId: ctx.user.id,
+					organizationId: input.organizationId,
+				},
+				data: { whatsappVerified: true },
+			});
 
 			// Delete used verification code
-			await ctx.db
-				.delete(whatsappVerificationCodes)
-				.where(eq(whatsappVerificationCodes.id, pending.id));
+			await ctx.prisma.whatsappVerificationCode.delete({
+				where: { id: pending.id },
+			});
 
 			return {
 				verified: true,
