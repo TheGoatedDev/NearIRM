@@ -12,7 +12,7 @@ See: .planning/PROJECT.md (updated 2026-02-08)
 Phase: 24 of 24 (Integration & Advanced Tests)
 Plan: 03 of 03
 Status: Complete
-Last activity: 2026-02-11 - Completed quick task 24: Fix home page tables to show fewer items and add pagination to all tables
+Last activity: 2026-02-11 - Completed quick task 25: Add Discord embed as notification target with rich formatting
 
 Progress: [########################] 100% (24/24 phases complete)
 
@@ -154,10 +154,11 @@ None yet.
 | 22 | Add SigNoz integration to documentation | 2026-02-11 | 3b5e64c | [22-add-signoz-integration-to-documentation](./quick/22-add-signoz-integration-to-documentation/) |
 | 23 | Create separate notification targets page with table view and integrate targets as policy escalation step type | 2026-02-11 | 96fe444 | [23-create-separate-notification-targets-pag](./quick/23-create-separate-notification-targets-pag/) |
 | 24 | Fix home page tables to show fewer items with pagination on full-page tables | 2026-02-11 | dbcd96e | [24-fix-home-page-tables-to-show-fewer-items](./quick/24-fix-home-page-tables-to-show-fewer-items/) |
+| 25 | Add Discord embed as a notification target with rich formatting and full integration | 2026-02-11 | 1e6f71b | [25-add-discord-embed-as-a-notification-targ](./quick/25-add-discord-embed-as-a-notification-targ/) |
 
 ## Session Continuity
 
 Last session: 2026-02-11
-Stopped at: Quick task 24 complete. Home page tables limited to 5 items with "View all" links. All full-page tables now have client-side pagination with DataTablePagination component.
+Stopped at: Quick task 25 complete. Discord notification target type added with rich embed formatting (severity-colored borders, structured fields, footer). Full integration across schema, API, escalation routing, and UI. Users can create Discord targets via webhook URLs.
 Resume file: N/A
 Next: Continue with quick tasks or `/gsd:complete-milestone` to archive v1.3
