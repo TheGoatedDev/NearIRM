@@ -6,6 +6,7 @@ import {
 	ChevronUp,
 	LayoutDashboard,
 	LogOut,
+	Radio,
 	Settings,
 	Shield,
 	User2,
@@ -63,6 +64,11 @@ const navItems = [
 		title: "Policies",
 		icon: Shield,
 		href: "/dashboard/policies",
+	},
+	{
+		title: "Targets",
+		icon: Radio,
+		href: "/dashboard/targets",
 	},
 	{
 		title: "Settings",
