@@ -249,9 +249,7 @@ export const alertRouter = createTRPCRouter({
 			const succeeded = results.filter((r) => r.status === "fulfilled").length;
 			const failed = results.filter((r) => r.status === "rejected").length;
 			const errors = results
-				.filter(
-					(r): r is PromiseRejectedResult => r.status === "rejected",
-				)
+				.filter((r): r is PromiseRejectedResult => r.status === "rejected")
 				.map((r) => r.reason.message || "Unknown error");
 
 			return { succeeded, failed, errors };
@@ -309,9 +307,7 @@ export const alertRouter = createTRPCRouter({
 			const succeeded = results.filter((r) => r.status === "fulfilled").length;
 			const failed = results.filter((r) => r.status === "rejected").length;
 			const errors = results
-				.filter(
-					(r): r is PromiseRejectedResult => r.status === "rejected",
-				)
+				.filter((r): r is PromiseRejectedResult => r.status === "rejected")
 				.map((r) => r.reason.message || "Unknown error");
 
 			return { succeeded, failed, errors };

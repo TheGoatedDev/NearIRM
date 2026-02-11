@@ -308,7 +308,8 @@ export const integrationsRouter = createTRPCRouter({
 			if (!integration.isEnabled) {
 				throw new TRPCError({
 					code: "BAD_REQUEST",
-					message: "Integration is disabled - enable it before sending test alerts",
+					message:
+						"Integration is disabled - enable it before sending test alerts",
 				});
 			}
 
