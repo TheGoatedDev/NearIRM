@@ -9,6 +9,7 @@ import {
 	DropdownMenu,
 	DropdownMenuContent,
 	DropdownMenuItem,
+	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { api } from "@/trpc/react";
@@ -131,6 +132,15 @@ function TargetActions({
 }) {
 	const utils = api.useUtils();
 
+	const sendTestMutation = api.target.sendTest.useMutation({
+		onSuccess: () => {
+			toast.success("Test notification sent successfully");
+		},
+		onError: (err) => {
+			toast.error(err.message || "Failed to send test notification");
+		},
+	});
+
 	const toggleMutation = api.target.update.useMutation({
 		onSuccess: () => {
 			toast.success(enabled ? "Target disabled" : "Target enabled");
@@ -150,6 +160,11 @@ function TargetActions({
 			toast.error(err.message || "Failed to delete target");
 		},
 	});
+
+	const handleSendTest = (e: React.MouseEvent) => {
+		e.stopPropagation();
+		sendTestMutation.mutate({ organizationId, id: targetId });
+	};
 
 	const handleToggle = (e: React.MouseEvent) => {
 		e.stopPropagation();
@@ -187,6 +202,13 @@ function TargetActions({
 				</Button>
 			</DropdownMenuTrigger>
 			<DropdownMenuContent align="end">
+				<DropdownMenuItem
+					disabled={sendTestMutation.isPending}
+					onClick={handleSendTest}
+				>
+					{sendTestMutation.isPending ? "Sending..." : "Send Test"}
+				</DropdownMenuItem>
+				<DropdownMenuSeparator />
 				<DropdownMenuItem onClick={handleToggle}>
 					{enabled ? "Disable" : "Enable"}
 				</DropdownMenuItem>
