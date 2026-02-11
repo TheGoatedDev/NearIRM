@@ -153,10 +153,11 @@ None yet.
 | 21 | Fix dashboard home page deliveries table to display human-readable names | 2026-02-11 | ae5ebb0 | [21-fix-dashboard-home-page-deliveries-to-di](./quick/21-fix-dashboard-home-page-deliveries-to-di/) |
 | 22 | Add SigNoz integration to documentation | 2026-02-11 | 3b5e64c | [22-add-signoz-integration-to-documentation](./quick/22-add-signoz-integration-to-documentation/) |
 | 23 | Create separate notification targets page with table view and integrate targets as policy escalation step type | 2026-02-11 | 96fe444 | [23-create-separate-notification-targets-pag](./quick/23-create-separate-notification-targets-pag/) |
+| 24 | Fix home page tables to show fewer items with pagination on full-page tables | 2026-02-11 | dbcd96e | [24-fix-home-page-tables-to-show-fewer-items](./quick/24-fix-home-page-tables-to-show-fewer-items/) |
 
 ## Session Continuity
 
 Last session: 2026-02-11
-Stopped at: Quick task 23 complete. Dedicated /dashboard/targets page with full CRUD UI and "target" as fourth escalation step type for direct channel delivery.
+Stopped at: Quick task 24 complete. Home page tables limited to 5 items with "View all" links. All full-page tables now have client-side pagination with DataTablePagination component.
 Resume file: N/A
 Next: Continue with quick tasks or `/gsd:complete-milestone` to archive v1.3
