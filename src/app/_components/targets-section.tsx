@@ -389,7 +389,11 @@ export function TargetsSection({ organizationId }: TargetsSectionProps) {
 															</div>
 														</TooltipTrigger>
 														<TooltipContent>
-															{targetTypeDescriptions[target.type as TargetType]}
+															{
+																targetTypeDescriptions[
+																	target.type as TargetType
+																]
+															}
 														</TooltipContent>
 													</Tooltip>
 												</TableCell>
