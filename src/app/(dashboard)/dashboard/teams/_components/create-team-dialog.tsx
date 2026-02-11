@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { toast } from "sonner";
-import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import {
 	Dialog,
@@ -15,6 +14,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { teamNameSchema } from "@/lib/schemas/teams";
 import { api } from "@/trpc/react";
 
 interface CreateTeamDialogProps {
@@ -22,11 +22,6 @@ interface CreateTeamDialogProps {
 	onOpenChange: (open: boolean) => void;
 	organizationId: string;
 }
-
-const teamNameSchema = z
-	.string()
-	.min(3, "Name must be at least 3 characters")
-	.max(100, "Name must be at most 100 characters");
 
 export function CreateTeamDialog({
 	open,

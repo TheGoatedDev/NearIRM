@@ -14,6 +14,10 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import type {
+	EscalationTargetType,
+	NotificationTier,
+} from "@/lib/schemas/enums";
 import { Textarea } from "@/components/ui/textarea";
 import { api } from "@/trpc/react";
 import { EscalationTimeline } from "./escalation-timeline";
@@ -21,10 +25,10 @@ import { MatchingRulesInput } from "./matching-rules-input";
 
 // Step data structure used in form
 export interface StepData {
-	targetType: "team" | "schedule" | "user" | "target";
+	targetType: EscalationTargetType;
 	targetId: string;
 	timeoutMinutes: number;
-	notificationTier: "standard" | "important" | "critical";
+	notificationTier: NotificationTier;
 }
 
 interface PolicyFormProps {
@@ -46,13 +50,13 @@ interface PolicyFormProps {
 		escalationSteps: Array<{
 			id: string;
 			stepNumber: number;
-			targetType: "team" | "schedule" | "user" | "target";
+			targetType: EscalationTargetType;
 			targetTeamId: string | null;
 			targetScheduleId: string | null;
 			targetUserId: string | null;
 			targetNotificationTargetId: string | null;
 			timeoutMinutes: number;
-			notificationTier: "standard" | "important" | "critical";
+			notificationTier: NotificationTier;
 		}>;
 	};
 }

@@ -16,6 +16,11 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
+	handoffTimeSchema,
+	teamIdsSchema,
+	timezoneSchema,
+} from "@/lib/schemas/schedules";
+import {
 	Select,
 	SelectContent,
 	SelectItem,
@@ -68,17 +73,6 @@ const nameSchema = z
 	.string()
 	.min(3, "Name must be at least 3 characters")
 	.max(100, "Name must be at most 100 characters");
-
-const timezoneSchema = z.string().min(1, "Timezone is required");
-
-const handoffTimeSchema = z
-	.string()
-	.regex(
-		/^([01]?\d|2[0-3]):([0-5]\d):([0-5]\d)$/,
-		"Handoff time must be in HH:MM:SS format",
-	);
-
-const teamIdsSchema = z.array(z.string()).min(1, "Select at least one team");
 
 export function CreateScheduleDialog({
 	open,
