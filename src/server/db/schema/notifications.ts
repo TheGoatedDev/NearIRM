@@ -16,6 +16,7 @@ import {
 	DELIVERY_STATUSES,
 	NOTIFICATION_TARGET_TYPES,
 } from "@/lib/schemas/enums";
+import type { TargetConfig } from "@/lib/schemas/targets";
 import { alerts } from "./alerts";
 import { organization, user } from "./better-auth";
 import { alertEscalations, policyEscalationSteps } from "./policies";
@@ -35,7 +36,7 @@ export const notificationTargets = mysqlTable(
 			.references(() => organization.id, { onDelete: "cascade" }),
 		name: varchar("name", { length: 128 }).notNull(),
 		type: mysqlEnum("type", [...NOTIFICATION_TARGET_TYPES]).notNull(),
-		config: json("config").notNull(),
+		config: json("config").$type<TargetConfig>().notNull(),
 		enabled: boolean("enabled")
 			.$defaultFn(() => true)
 			.notNull(),

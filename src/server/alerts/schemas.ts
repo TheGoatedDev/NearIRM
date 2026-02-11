@@ -111,11 +111,25 @@ export type SignozWebhookPayload = z.infer<typeof signozWebhookSchema>;
 // Alert Job Data Schema (for BullMQ queue)
 // ============================================================================
 
-export const alertJobDataSchema = z.object({
-	integrationId: z.string(),
-	source: z.enum(["grafana", "generic", "signoz"]),
-	payload: z.unknown(), // Validated upstream, preserved for processing
-	receivedAt: z.string(), // ISO timestamp
-});
+export const alertJobDataSchema = z.discriminatedUnion("source", [
+	z.object({
+		integrationId: z.string(),
+		source: z.literal("grafana"),
+		payload: grafanaWebhookSchema,
+		receivedAt: z.string(),
+	}),
+	z.object({
+		integrationId: z.string(),
+		source: z.literal("generic"),
+		payload: genericWebhookSchema,
+		receivedAt: z.string(),
+	}),
+	z.object({
+		integrationId: z.string(),
+		source: z.literal("signoz"),
+		payload: signozWebhookSchema,
+		receivedAt: z.string(),
+	}),
+]);
 
 export type AlertJobData = z.infer<typeof alertJobDataSchema>;

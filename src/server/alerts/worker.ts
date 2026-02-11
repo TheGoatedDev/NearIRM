@@ -6,6 +6,7 @@ import {
 	isAlertSuppressed,
 	startEscalation,
 } from "@/lib/policies";
+import { severityMappingSchema } from "@/lib/schemas/integrations";
 import { db } from "@/server/db";
 import { alertAuditLog, alerts } from "@/server/db/schema/alerts";
 import { integrations } from "@/server/db/schema/integrations";
@@ -23,11 +24,12 @@ import {
 	normalizeSeverity,
 } from "./normalize";
 import { cancelAutoResolution, resolveAlert } from "./resolve";
-import type {
-	AlertJobData,
-	GenericWebhookPayload,
-	GrafanaWebhookPayload,
-	SignozWebhookPayload,
+import {
+	alertJobDataSchema,
+	type AlertJobData,
+	type GenericWebhookPayload,
+	type GrafanaWebhookPayload,
+	type SignozWebhookPayload,
 } from "./schemas";
 
 interface ProcessedAlert {
@@ -44,7 +46,9 @@ interface ProcessedAlert {
 export async function processAlertJob(
 	job: Job<AlertJobData>,
 ): Promise<ProcessedAlert | ProcessedAlert[]> {
-	const { integrationId, source, payload, receivedAt } = job.data;
+	// Parse and validate job data with discriminated union
+	const jobData = alertJobDataSchema.parse(job.data);
+	const { integrationId, source, payload, receivedAt } = jobData;
 
 	// Load integration for severity mapping and dedup window
 	const integration = await db.query.integrations.findFirst({
@@ -56,22 +60,21 @@ export async function processAlertJob(
 	}
 
 	const dedupWindowHours = integration.dedupWindowHours ?? 24;
-	const severityMapping = integration.severityMapping as Record<
-		string,
-		string
-	> | null;
+	const severityMapping = severityMappingSchema
+		.nullable()
+		.parse(integration.severityMapping);
 
+	// TypeScript now narrows payload based on source discriminator
 	if (source === "grafana") {
 		// Grafana sends array of alerts - process each
-		const grafanaPayload = payload as GrafanaWebhookPayload;
 		const results: ProcessedAlert[] = [];
 
-		for (const alert of grafanaPayload.alerts) {
+		for (const alert of payload.alerts) {
 			const result = await processGrafanaAlert(
 				integrationId,
 				integration.organizationId,
 				alert,
-				grafanaPayload,
+				payload,
 				severityMapping,
 				dedupWindowHours,
 				receivedAt,
@@ -82,15 +85,14 @@ export async function processAlertJob(
 		return results;
 	} else if (source === "signoz") {
 		// SigNoz sends array of alerts - process each
-		const signozPayload = payload as SignozWebhookPayload;
 		const results: ProcessedAlert[] = [];
 
-		for (const alert of signozPayload.alerts) {
+		for (const alert of payload.alerts) {
 			const result = await processSignozAlert(
 				integrationId,
 				integration.organizationId,
 				alert,
-				signozPayload,
+				payload,
 				severityMapping,
 				dedupWindowHours,
 				receivedAt,
@@ -101,11 +103,10 @@ export async function processAlertJob(
 		return results;
 	} else {
 		// Generic webhook - single alert
-		const genericPayload = payload as GenericWebhookPayload;
 		return processGenericAlert(
 			integrationId,
 			integration.organizationId,
-			genericPayload,
+			payload,
 			severityMapping,
 			dedupWindowHours,
 			receivedAt,

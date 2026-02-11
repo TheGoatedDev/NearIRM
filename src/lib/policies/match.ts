@@ -6,12 +6,10 @@
  */
 
 import { and, asc, eq } from "drizzle-orm";
+import type { MatchingRules } from "@/lib/schemas/policies";
+import { matchingRulesSchema } from "@/lib/schemas/policies";
 import { db } from "@/server/db";
-import {
-	type MatchingRules,
-	notificationPolicies,
-	policyEscalationSteps,
-} from "@/server/db/schema/policies";
+import { notificationPolicies, policyEscalationSteps } from "@/server/db/schema/policies";
 
 export interface AlertForMatching {
 	severity: "critical" | "high" | "medium" | "low" | "info";
@@ -54,7 +52,7 @@ export async function findMatchingPolicy(
 
 	// Evaluate each policy in order
 	for (const policy of policies) {
-		const rules = policy.matchingRules as MatchingRules | null;
+		const rules = matchingRulesSchema.nullable().parse(policy.matchingRules);
 
 		if (evaluateMatchingRules(rules, alert)) {
 			// Load escalation steps for matched policy

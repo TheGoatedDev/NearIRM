@@ -13,6 +13,13 @@ import type {
 	EscalationJobData,
 	ReEscalationJobData,
 } from "@/lib/schemas/jobs";
+import {
+	discordConfigSchema,
+	emailConfigSchema,
+	slackConfigSchema,
+	webhookConfigSchema,
+	webpushConfigSchema,
+} from "@/lib/schemas/targets";
 import { db } from "@/server/db";
 import { alertAuditLog, alerts } from "@/server/db/schema/alerts";
 import { notificationTargets } from "@/server/db/schema/notifications";
@@ -332,34 +339,43 @@ export async function resolveEscalationTarget(
 		}
 
 		// Map notification target type to channel and destination
-		const config = target.config as Record<string, unknown>;
 		let channel: string;
 		let destination: string;
 
 		switch (target.type) {
-			case "email":
+			case "email": {
+				const config = emailConfigSchema.parse(target.config);
 				channel = "email";
-				destination = (config as { email: string }).email;
+				destination = config.email;
 				break;
-			case "slack":
+			}
+			case "slack": {
+				const config = slackConfigSchema.parse(target.config);
 				channel = "slack";
-				destination = (config as { webhookUrl: string }).webhookUrl;
+				destination = config.webhookUrl;
 				break;
-			case "webhook":
+			}
+			case "webhook": {
+				const config = webhookConfigSchema.parse(target.config);
 				channel = "webhook";
-				destination = (config as { url: string }).url;
+				destination = config.url;
 				break;
-			case "webpush":
+			}
+			case "webpush": {
+				const config = webpushConfigSchema.parse(target.config);
 				channel = "push";
 				destination = JSON.stringify({
-					endpoint: (config as { endpoint: string }).endpoint,
-					keys: (config as { keys: { p256dh: string; auth: string } }).keys,
+					endpoint: config.endpoint,
+					keys: config.keys,
 				});
 				break;
-			case "discord":
+			}
+			case "discord": {
+				const config = discordConfigSchema.parse(target.config);
 				channel = "discord";
-				destination = (config as { webhookUrl: string }).webhookUrl;
+				destination = config.webhookUrl;
 				break;
+			}
 			default:
 				throw new Error(`Unknown notification target type: ${target.type}`);
 		}
