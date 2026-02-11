@@ -3,6 +3,11 @@ import { TRPCError } from "@trpc/server";
 import { and, count, desc, eq, sql } from "drizzle-orm";
 import { z } from "zod";
 import { generateApiKey } from "@/server/alerts/auth";
+import {
+	dedupWindowHoursSchema,
+	integrationTypeSchema,
+	severityMappingSchema,
+} from "@/lib/schemas/integrations";
 import { createTRPCRouter } from "@/server/api/trpc";
 import { alerts } from "@/server/db/schema/alerts";
 import { integrations } from "@/server/db/schema/integrations";
@@ -107,9 +112,9 @@ export const integrationsRouter = createTRPCRouter({
 			z.object({
 				organizationId: z.string().min(1),
 				name: z.string().min(1).max(255),
-				type: z.enum(["grafana", "generic", "signoz"]),
-				severityMapping: z.record(z.string(), z.string()).optional(),
-				dedupWindowHours: z.number().int().min(1).max(168).optional(), // 1 hour to 1 week
+				type: integrationTypeSchema,
+				severityMapping: severityMappingSchema.optional(),
+				dedupWindowHours: dedupWindowHoursSchema.optional(),
 			}),
 		)
 		.mutation(async ({ ctx, input }) => {
@@ -156,8 +161,8 @@ export const integrationsRouter = createTRPCRouter({
 				organizationId: z.string().min(1),
 				id: z.string(),
 				name: z.string().min(1).max(255).optional(),
-				severityMapping: z.record(z.string(), z.string()).nullable().optional(),
-				dedupWindowHours: z.number().int().min(1).max(168).optional(),
+				severityMapping: severityMappingSchema.nullable().optional(),
+				dedupWindowHours: dedupWindowHoursSchema.optional(),
 				isEnabled: z.boolean().optional(),
 			}),
 		)

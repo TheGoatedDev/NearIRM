@@ -3,6 +3,11 @@ import { TRPCError } from "@trpc/server";
 import { and, desc, eq, gte, lte, sql } from "drizzle-orm";
 import { z } from "zod";
 import {
+	escalationStepSchema,
+	labelMatcherSchema,
+	matchingRulesSchema,
+} from "@/lib/schemas/policies";
+import {
 	orgGuard,
 	orgGuardWithSubscription,
 } from "@/server/api/routers/org-guard";
@@ -16,40 +21,6 @@ import {
 } from "@/server/db/schema/policies";
 import { schedules } from "@/server/db/schema/schedules";
 import { teams } from "@/server/db/schema/teams";
-
-// ============================================================================
-// Validation Schemas
-// ============================================================================
-
-const labelMatcherSchema = z.object({
-	key: z.string().min(1),
-	value: z.string(), // "*" for key-exists
-	operator: z.enum(["equals", "exists"]),
-});
-
-const matchingRulesSchema = z.object({
-	severity: z
-		.array(z.enum(["critical", "high", "medium", "low", "info"]))
-		.optional(),
-	sources: z.array(z.string()).optional(),
-	labels: z.array(labelMatcherSchema).optional(),
-});
-
-const escalationStepSchema = z.object({
-	targetType: z.enum(["team", "schedule", "user", "target"]),
-	targetTeamId: z.string().optional(),
-	targetScheduleId: z.string().optional(),
-	targetUserId: z.string().optional(),
-	targetNotificationTargetId: z.string().optional(),
-	timeoutMinutes: z.number().int().min(1).max(1440), // 1 min to 24 hours
-	notificationTier: z
-		.enum(["standard", "important", "critical"])
-		.default("standard"),
-});
-
-// ============================================================================
-// Router
-// ============================================================================
 
 export const policiesRouter = createTRPCRouter({
 	// Query: List all policies in organization

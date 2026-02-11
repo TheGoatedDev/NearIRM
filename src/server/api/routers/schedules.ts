@@ -4,6 +4,11 @@ import { and, desc, eq, sql } from "drizzle-orm";
 import { z } from "zod";
 import { cancelShiftSwap, createShiftSwap } from "@/lib/schedules/shift-swap";
 import {
+	handoffTimeSchema,
+	teamIdsSchema,
+	timezoneSchema,
+} from "@/lib/schemas/schedules";
+import {
 	orgGuard,
 	orgGuardWithSubscription,
 } from "@/server/api/routers/org-guard";
@@ -15,31 +20,6 @@ import {
 	schedules,
 } from "@/server/db/schema/schedules";
 import { teams } from "@/server/db/schema/teams";
-
-// Validation schemas
-const timezoneSchema = z.string().refine(
-	(tz) => {
-		try {
-			const supportedTimezones = Intl.supportedValuesOf("timeZone");
-			return supportedTimezones.includes(tz);
-		} catch {
-			return false;
-		}
-	},
-	{ message: "Invalid IANA timezone" },
-);
-
-const handoffTimeSchema = z
-	.string()
-	.regex(
-		/^([01]?\d|2[0-3]):([0-5]\d):([0-5]\d)$/,
-		"Handoff time must be in HH:MM:SS format",
-	);
-
-const teamIdsSchema = z
-	.array(z.string().min(1))
-	.min(1, "At least one team is required")
-	.max(10, "Maximum 10 teams allowed in rotation");
 
 export const schedulesRouter = createTRPCRouter({
 	// Query: List all active schedules in organization

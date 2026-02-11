@@ -9,6 +9,10 @@ import { createId } from "@paralleldrive/cuid2";
 import { and, eq } from "drizzle-orm";
 import { resolveNotificationChannel } from "@/lib/preferences";
 import { getCurrentOnCallTeam } from "@/lib/schedules";
+import type {
+	EscalationJobData,
+	ReEscalationJobData,
+} from "@/lib/schemas/jobs";
 import { db } from "@/server/db";
 import { alertAuditLog, alerts } from "@/server/db/schema/alerts";
 import { notificationTargets } from "@/server/db/schema/notifications";
@@ -32,21 +36,8 @@ const DEFAULT_MAX_RE_ESCALATION_CYCLES = 3;
 // Types
 // ============================================================================
 
-export interface EscalationJobData {
-	alertId: string;
-	escalationId: string;
-	policyId: string;
-	stepNumber: number;
-	organizationId: string;
-}
-
-export interface ReEscalationJobData {
-	alertId: string;
-	escalationId: string;
-	acknowledgedBy: string | null;
-	policyId: string | null;
-	cycle: number;
-}
+// Re-export job data types from shared schemas
+export type { EscalationJobData, ReEscalationJobData } from "@/lib/schemas/jobs";
 
 export interface NotificationTarget {
 	userId: string;

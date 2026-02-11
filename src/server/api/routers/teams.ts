@@ -2,6 +2,7 @@ import { createId } from "@paralleldrive/cuid2";
 import { TRPCError } from "@trpc/server";
 import { and, desc, eq, sql } from "drizzle-orm";
 import { z } from "zod";
+import { teamNameSchema, teamRoleSchema } from "@/lib/schemas/teams";
 import {
 	orgGuard,
 	orgGuardWithSubscription,
@@ -11,10 +12,6 @@ import { createTRPCRouter } from "@/server/api/trpc";
 import type { db } from "@/server/db";
 import { member, user } from "@/server/db/schema/better-auth";
 import { teamAuditLog, teamMembers, teams } from "@/server/db/schema/teams";
-
-// Validation schemas
-const teamNameSchema = z.string().min(3).max(100);
-const teamRoleSchema = z.enum(["member", "admin"]);
 
 // Helper function to create audit log entries
 async function createAuditEntry(

@@ -6,12 +6,11 @@
  */
 
 import { type Job, Worker } from "bullmq";
+import { executeEscalationStep, executeReEscalation } from "@/lib/policies/escalation";
 import {
-	type EscalationJobData,
-	executeEscalationStep,
-	executeReEscalation,
-	type ReEscalationJobData,
-} from "@/lib/policies/escalation";
+	escalationJobDataSchema,
+	reEscalationJobDataSchema,
+} from "@/lib/schemas/jobs";
 import { workerConnection } from "@/server/queue/connection";
 
 /**
@@ -29,19 +28,17 @@ import { workerConnection } from "@/server/queue/connection";
  *
  * @returns Worker instance
  */
-export function startEscalationWorker(): Worker<
-	EscalationJobData | ReEscalationJobData
-> {
-	const worker = new Worker<EscalationJobData | ReEscalationJobData>(
+export function startEscalationWorker(): Worker {
+	const worker = new Worker(
 		"escalations",
-		async (
-			job: Job<EscalationJobData | ReEscalationJobData>,
-		): Promise<void> => {
+		async (job: Job): Promise<void> => {
 			if (job.name === "re-escalation-check") {
-				await executeReEscalation(job.data as ReEscalationJobData);
+				const data = reEscalationJobDataSchema.parse(job.data);
+				await executeReEscalation(data);
 			} else {
 				// Default to escalation-timeout
-				await executeEscalationStep(job.data as EscalationJobData);
+				const data = escalationJobDataSchema.parse(job.data);
+				await executeEscalationStep(data);
 			}
 		},
 		{

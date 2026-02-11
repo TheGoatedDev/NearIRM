@@ -8,26 +8,19 @@
 import { type Job, Worker } from "bullmq";
 import { eq } from "drizzle-orm";
 import { isChannelDisabled } from "@/lib/notifications";
+import {
+	type NotificationJobData,
+	notificationJobDataSchema,
+} from "@/lib/schemas/jobs";
 import { db } from "@/server/db";
 import { alerts } from "@/server/db/schema/alerts";
 import { alertEscalations } from "@/server/db/schema/policies";
 import { sendNotification } from "@/server/notifications/send";
 import { workerConnection } from "@/server/queue/connection";
 
-interface NotificationJobData {
-	userId: string;
-	alertId: string;
-	tier: "standard" | "important" | "critical";
-	channel: string;
-	destination: string;
-	escalationId?: string;
-}
-
-async function processNotificationJob(
-	job: Job<NotificationJobData>,
-): Promise<void> {
+async function processNotificationJob(job: Job): Promise<void> {
 	const { alertId, userId, tier, channel, destination, escalationId } =
-		job.data;
+		notificationJobDataSchema.parse(job.data);
 
 	// Skip globally disabled channels
 	if (isChannelDisabled(channel)) {
@@ -79,8 +72,8 @@ async function processNotificationJob(
 	}
 }
 
-export function startNotificationWorker(): Worker<NotificationJobData> {
-	const worker = new Worker<NotificationJobData>(
+export function startNotificationWorker(): Worker {
+	const worker = new Worker(
 		"notifications",
 		processNotificationJob,
 		{
