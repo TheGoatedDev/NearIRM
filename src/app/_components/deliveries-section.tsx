@@ -145,10 +145,10 @@ export function DeliveriesSection({
 								return (
 									<TableRow key={delivery.id}>
 										<TableCell className="max-w-[150px] truncate font-medium">
-											{delivery.alertId}
+											{delivery.alert?.alertname ?? delivery.alertId}
 										</TableCell>
 										<TableCell className="max-w-[150px] truncate">
-											{delivery.targetId}
+											{delivery.target?.name ?? delivery.targetId}
 										</TableCell>
 										<TableCell>
 											<Badge className={status?.className} variant="outline">
