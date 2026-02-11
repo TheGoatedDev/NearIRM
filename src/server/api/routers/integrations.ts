@@ -6,6 +6,7 @@ import { generateApiKey } from "@/server/alerts/auth";
 import { createTRPCRouter } from "@/server/api/trpc";
 import { alerts } from "@/server/db/schema/alerts";
 import { integrations } from "@/server/db/schema/integrations";
+import { alertIngestionQueue } from "@/server/queue/queues";
 import { orgGuard, orgGuardWithSubscription } from "./org-guard";
 
 export const integrationsRouter = createTRPCRouter({
@@ -274,5 +275,136 @@ export const integrationsRouter = createTRPCRouter({
 			await ctx.db.delete(integrations).where(eq(integrations.id, input.id));
 
 			return { success: true };
+		}),
+
+	/**
+	 * Send a test alert through the integration's webhook endpoint.
+	 * Enqueues a test alert directly to BullMQ for end-to-end pipeline verification.
+	 */
+	sendTest: orgGuardWithSubscription
+		.input(
+			z.object({
+				organizationId: z.string().min(1),
+				id: z.string(),
+				severity: z.enum(["critical", "high", "medium", "low", "info"]),
+			}),
+		)
+		.mutation(async ({ ctx, input }) => {
+			// Verify ownership
+			const integration = await ctx.db.query.integrations.findFirst({
+				where: and(
+					eq(integrations.id, input.id),
+					eq(integrations.organizationId, input.organizationId),
+				),
+			});
+
+			if (!integration) {
+				throw new TRPCError({
+					code: "NOT_FOUND",
+					message: "Integration not found",
+				});
+			}
+
+			if (!integration.isEnabled) {
+				throw new TRPCError({
+					code: "BAD_REQUEST",
+					message: "Integration is disabled - enable it before sending test alerts",
+				});
+			}
+
+			const now = new Date().toISOString();
+			const timestamp = Date.now();
+
+			try {
+				// Build type-appropriate test payload
+				let payload: unknown;
+
+				if (integration.type === "generic") {
+					payload = {
+						alertname: "[TEST] NEAR IRM Test Alert",
+						status: "firing",
+						severity: input.severity,
+						labels: { source: "near-irm-test", severity: input.severity },
+						annotations: {
+							summary: "Test alert sent from NEAR IRM dashboard",
+							description:
+								"This is a test alert to verify your integration pipeline is working correctly.",
+						},
+						timestamp: now,
+					};
+				} else if (integration.type === "grafana") {
+					payload = {
+						receiver: "near-irm-test",
+						status: "firing",
+						alerts: [
+							{
+								status: "firing",
+								labels: {
+									alertname: "[TEST] NEAR IRM Test Alert",
+									severity: input.severity,
+								},
+								annotations: {
+									summary: "Test alert from NEAR IRM dashboard",
+								},
+								startsAt: now,
+								fingerprint: `test-${timestamp}`,
+							},
+						],
+						groupLabels: {},
+						commonLabels: { severity: input.severity },
+						commonAnnotations: {},
+						externalURL: "",
+						version: "4",
+						groupKey: `test-${integration.id}-${timestamp}`,
+					};
+				} else if (integration.type === "signoz") {
+					payload = {
+						receiver: "near-irm-test",
+						status: "firing",
+						alerts: [
+							{
+								status: "firing",
+								labels: {
+									alertname: "[TEST] NEAR IRM Test Alert",
+									severity: input.severity,
+								},
+								annotations: {
+									summary: "Test alert from NEAR IRM dashboard",
+								},
+								startsAt: now,
+								fingerprint: `test-${timestamp}`,
+							},
+						],
+						groupLabels: {},
+						commonLabels: { severity: input.severity },
+						commonAnnotations: {},
+						externalURL: "",
+						version: "4",
+						groupKey: `test-${integration.id}-${timestamp}`,
+					};
+				}
+
+				// Enqueue directly to BullMQ (bypasses HTTP auth)
+				await alertIngestionQueue.add(
+					`test-${integration.type}-${integration.id}`,
+					{
+						integrationId: integration.id,
+						source: integration.type,
+						payload,
+						receivedAt: now,
+					},
+					{
+						jobId: `test-${integration.type}-${integration.id}-${timestamp}`,
+					},
+				);
+
+				return { success: true, message: "Test alert enqueued" };
+			} catch (error) {
+				console.error("Failed to enqueue test alert:", error);
+				throw new TRPCError({
+					code: "INTERNAL_SERVER_ERROR",
+					message: "Failed to enqueue test alert",
+				});
+			}
 		}),
 });
