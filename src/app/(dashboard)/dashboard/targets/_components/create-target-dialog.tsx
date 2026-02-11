@@ -27,7 +27,7 @@ interface CreateTargetDialogProps {
 	organizationId: string;
 }
 
-type TargetType = "email" | "slack" | "webhook" | "webpush";
+type TargetType = "email" | "slack" | "webhook" | "webpush" | "discord";
 
 export function CreateTargetDialog({
 	open,
@@ -42,6 +42,7 @@ export function CreateTargetDialog({
 	const [endpoint, setEndpoint] = useState("");
 	const [p256dh, setP256dh] = useState("");
 	const [auth, setAuth] = useState("");
+	const [discordWebhookUrl, setDiscordWebhookUrl] = useState("");
 
 	const utils = api.useUtils();
 
@@ -66,6 +67,7 @@ export function CreateTargetDialog({
 		setEndpoint("");
 		setP256dh("");
 		setAuth("");
+		setDiscordWebhookUrl("");
 	};
 
 	const handleSubmit = (e: React.FormEvent) => {
@@ -124,6 +126,17 @@ export function CreateTargetDialog({
 					keys: { p256dh, auth },
 				},
 			});
+		} else if (type === "discord") {
+			if (!discordWebhookUrl) {
+				toast.error("Discord Webhook URL is required");
+				return;
+			}
+			createMutation.mutate({
+				organizationId,
+				name: name.trim(),
+				type: "discord",
+				config: { webhookUrl: discordWebhookUrl },
+			});
 		}
 	};
 
@@ -162,6 +175,7 @@ export function CreateTargetDialog({
 							<SelectContent>
 								<SelectItem value="email">Email</SelectItem>
 								<SelectItem value="slack">Slack</SelectItem>
+								<SelectItem value="discord">Discord</SelectItem>
 								<SelectItem value="webhook">Webhook</SelectItem>
 								<SelectItem value="webpush">Web Push</SelectItem>
 							</SelectContent>
@@ -191,6 +205,19 @@ export function CreateTargetDialog({
 								placeholder="https://hooks.slack.com/services/..."
 								type="url"
 								value={webhookUrl}
+							/>
+						</div>
+					)}
+
+					{type === "discord" && (
+						<div className="space-y-2">
+							<Label htmlFor="discordWebhookUrl">Discord Webhook URL</Label>
+							<Input
+								id="discordWebhookUrl"
+								onChange={(e) => setDiscordWebhookUrl(e.target.value)}
+								placeholder="https://discord.com/api/webhooks/..."
+								type="url"
+								value={discordWebhookUrl}
 							/>
 						</div>
 					)}

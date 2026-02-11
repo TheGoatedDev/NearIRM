@@ -14,6 +14,7 @@ import { alerts } from "@/server/db/schema/alerts";
 import { user } from "@/server/db/schema/better-auth";
 import { notificationDeliveries } from "@/server/db/schema/notifications";
 import {
+	sendDiscordEmbed,
 	sendEmailSMTP,
 	sendGenericWebhook,
 	sendSlackWebhook,
@@ -184,6 +185,17 @@ export async function sendNotification(
 
 			case "slack": {
 				await sendSlackWebhook(destination, {
+					title,
+					body,
+					severity,
+					alertId,
+					organizationId: alert.organizationId,
+				});
+				break;
+			}
+
+			case "discord": {
+				await sendDiscordEmbed(destination, {
 					title,
 					body,
 					severity,
