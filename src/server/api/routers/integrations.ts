@@ -1,6 +1,4 @@
-import { createId } from "@paralleldrive/cuid2";
 import { TRPCError } from "@trpc/server";
-import { and, count, desc, eq, sql } from "drizzle-orm";
 import { z } from "zod";
 import { generateApiKey } from "@/server/alerts/auth";
 import {
@@ -9,8 +7,6 @@ import {
 	severityMappingSchema,
 } from "@/lib/schemas/integrations";
 import { createTRPCRouter } from "@/server/api/trpc";
-import { alerts } from "@/server/db/schema/alerts";
-import { integrations } from "@/server/db/schema/integrations";
 import { alertIngestionQueue } from "@/server/queue/queues";
 import { orgGuard, orgGuardWithSubscription } from "./org-guard";
 
@@ -20,9 +16,9 @@ export const integrationsRouter = createTRPCRouter({
 	 * Returns integration metadata but NOT the API key (that's only shown on creation).
 	 */
 	list: orgGuard.query(async ({ ctx, input }) => {
-		const results = await ctx.db.query.integrations.findMany({
-			where: eq(integrations.organizationId, input.organizationId),
-			orderBy: [desc(integrations.createdAt)],
+		const results = await ctx.prisma.integration.findMany({
+			where: { organizationId: input.organizationId },
+			orderBy: { createdAt: "desc" },
 		});
 
 		// Calculate date boundaries for alert stats
@@ -32,43 +28,62 @@ export const integrationsRouter = createTRPCRouter({
 		const weekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
 		const monthAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
 
-		// Query alert counts per integration
-		const alertCounts = await ctx.db
-			.select({
-				integrationId: alerts.integrationId,
-				total: count(),
-				today: sql<number>`sum(case when ${alerts.createdAt} >= ${todayStart} then 1 else 0 end)`,
-				week: sql<number>`sum(case when ${alerts.createdAt} >= ${weekAgo} then 1 else 0 end)`,
-				month: sql<number>`sum(case when ${alerts.createdAt} >= ${monthAgo} then 1 else 0 end)`,
-			})
-			.from(alerts)
-			.where(eq(alerts.organizationId, input.organizationId))
-			.groupBy(alerts.integrationId);
+		// Query alert counts per integration using raw SQL (conditional sums)
+		const alertCounts = await ctx.prisma.$queryRaw<
+			Array<{
+				integrationId: string;
+				total: bigint;
+				today: string;
+				week: string;
+				month: string;
+			}>
+		>`
+			SELECT
+				integration_id as integrationId,
+				COUNT(*) as total,
+				SUM(CASE WHEN created_at >= ${todayStart} THEN 1 ELSE 0 END) as today,
+				SUM(CASE WHEN created_at >= ${weekAgo} THEN 1 ELSE 0 END) as week,
+				SUM(CASE WHEN created_at >= ${monthAgo} THEN 1 ELSE 0 END) as month
+			FROM alert
+			WHERE organization_id = ${input.organizationId}
+			GROUP BY integration_id
+		`;
 
 		// Build lookup map for O(1) access
 		const countMap = new Map(
-			alertCounts.map((c) => [
-				c.integrationId,
-				{
-					total: c.total,
-					today: Number(c.today) || 0,
-					week: Number(c.week) || 0,
-					month: Number(c.month) || 0,
-				},
-			]),
+			alertCounts.map(
+				(c: {
+					integrationId: string;
+					total: bigint;
+					today: string;
+					week: string;
+					month: string;
+				}) => [
+					c.integrationId,
+					{
+						total: Number(c.total),
+						today: Number(c.today) || 0,
+						week: Number(c.week) || 0,
+						month: Number(c.month) || 0,
+					},
+				],
+			),
 		);
 
 		// Return without apiKeyHash (sensitive), with webhook URL and alert stats
-		return results.map(({ apiKeyHash, ...rest }) => ({
-			...rest,
-			webhookUrl: `/api/webhooks/${rest.type}/${rest.id}`,
-			alertStats: countMap.get(rest.id) ?? {
-				total: 0,
-				today: 0,
-				week: 0,
-				month: 0,
-			},
-		}));
+		return results.map((integration: (typeof results)[number]) => {
+			const { apiKeyHash, ...rest } = integration;
+			return {
+				...rest,
+				webhookUrl: `/api/webhooks/${rest.type}/${rest.id}`,
+				alertStats: countMap.get(rest.id) ?? {
+					total: 0,
+					today: 0,
+					week: 0,
+					month: 0,
+				},
+			};
+		});
 	}),
 
 	/**
@@ -82,11 +97,11 @@ export const integrationsRouter = createTRPCRouter({
 			}),
 		)
 		.query(async ({ ctx, input }) => {
-			const result = await ctx.db.query.integrations.findFirst({
-				where: and(
-					eq(integrations.id, input.id),
-					eq(integrations.organizationId, input.organizationId),
-				),
+			const result = await ctx.prisma.integration.findFirst({
+				where: {
+					id: input.id,
+					organizationId: input.organizationId,
+				},
 			});
 
 			if (!result) {
@@ -120,28 +135,28 @@ export const integrationsRouter = createTRPCRouter({
 		.mutation(async ({ ctx, input }) => {
 			// Generate secure API key
 			const { key, hash, prefix } = generateApiKey();
-			const integrationId = createId();
 
-			// Insert integration
-			await ctx.db.insert(integrations).values({
-				id: integrationId,
-				organizationId: input.organizationId,
-				name: input.name,
-				type: input.type,
-				apiKeyHash: hash,
-				apiKeyPrefix: prefix,
-				severityMapping: input.severityMapping
-					? (input.severityMapping as Record<string, string>)
-					: null,
-				dedupWindowHours: input.dedupWindowHours ?? 24,
-				isEnabled: true,
+			// Insert integration and get created record
+			const created = await ctx.prisma.integration.create({
+				data: {
+					organizationId: input.organizationId,
+					name: input.name,
+					type: input.type,
+					apiKeyHash: hash,
+					apiKeyPrefix: prefix,
+					severityMapping: input.severityMapping
+						? (input.severityMapping as Record<string, string>)
+						: null,
+					dedupWindowHours: input.dedupWindowHours ?? 24,
+					isEnabled: true,
+				},
 			});
 
-			const webhookUrl = `/api/webhooks/${input.type}/${integrationId}`;
+			const webhookUrl = `/api/webhooks/${input.type}/${created.id}`;
 
 			// Return with API key (only time it's ever shown)
 			return {
-				id: integrationId,
+				id: created.id,
 				name: input.name,
 				type: input.type,
 				webhookUrl,
@@ -168,11 +183,11 @@ export const integrationsRouter = createTRPCRouter({
 		)
 		.mutation(async ({ ctx, input }) => {
 			// Verify ownership
-			const existing = await ctx.db.query.integrations.findFirst({
-				where: and(
-					eq(integrations.id, input.id),
-					eq(integrations.organizationId, input.organizationId),
-				),
+			const existing = await ctx.prisma.integration.findFirst({
+				where: {
+					id: input.id,
+					organizationId: input.organizationId,
+				},
 			});
 
 			if (!existing) {
@@ -196,10 +211,10 @@ export const integrationsRouter = createTRPCRouter({
 				});
 			}
 
-			await ctx.db
-				.update(integrations)
-				.set(cleanUpdates)
-				.where(eq(integrations.id, id));
+			await ctx.prisma.integration.update({
+				where: { id },
+				data: cleanUpdates,
+			});
 
 			return { success: true };
 		}),
@@ -217,11 +232,11 @@ export const integrationsRouter = createTRPCRouter({
 		)
 		.mutation(async ({ ctx, input }) => {
 			// Verify ownership
-			const existing = await ctx.db.query.integrations.findFirst({
-				where: and(
-					eq(integrations.id, input.id),
-					eq(integrations.organizationId, input.organizationId),
-				),
+			const existing = await ctx.prisma.integration.findFirst({
+				where: {
+					id: input.id,
+					organizationId: input.organizationId,
+				},
 			});
 
 			if (!existing) {
@@ -234,13 +249,13 @@ export const integrationsRouter = createTRPCRouter({
 			// Generate new key
 			const { key, hash, prefix } = generateApiKey();
 
-			await ctx.db
-				.update(integrations)
-				.set({
+			await ctx.prisma.integration.update({
+				where: { id: input.id },
+				data: {
 					apiKeyHash: hash,
 					apiKeyPrefix: prefix,
-				})
-				.where(eq(integrations.id, input.id));
+				},
+			});
 
 			return {
 				apiKey: key,
@@ -263,11 +278,11 @@ export const integrationsRouter = createTRPCRouter({
 		)
 		.mutation(async ({ ctx, input }) => {
 			// Verify ownership
-			const existing = await ctx.db.query.integrations.findFirst({
-				where: and(
-					eq(integrations.id, input.id),
-					eq(integrations.organizationId, input.organizationId),
-				),
+			const existing = await ctx.prisma.integration.findFirst({
+				where: {
+					id: input.id,
+					organizationId: input.organizationId,
+				},
 			});
 
 			if (!existing) {
@@ -277,7 +292,9 @@ export const integrationsRouter = createTRPCRouter({
 				});
 			}
 
-			await ctx.db.delete(integrations).where(eq(integrations.id, input.id));
+			await ctx.prisma.integration.delete({
+				where: { id: input.id },
+			});
 
 			return { success: true };
 		}),
@@ -296,11 +313,11 @@ export const integrationsRouter = createTRPCRouter({
 		)
 		.mutation(async ({ ctx, input }) => {
 			// Verify ownership
-			const integration = await ctx.db.query.integrations.findFirst({
-				where: and(
-					eq(integrations.id, input.id),
-					eq(integrations.organizationId, input.organizationId),
-				),
+			const integration = await ctx.prisma.integration.findFirst({
+				where: {
+					id: input.id,
+					organizationId: input.organizationId,
+				},
 			});
 
 			if (!integration) {
