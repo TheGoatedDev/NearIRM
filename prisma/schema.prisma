@@ -54,33 +54,33 @@ model AcknowledgmentToken {
 }
 
 model Alert {
-  id                   String                 @id @db.VarChar(24)
-  organizationId       String                 @map("organization_id") @db.VarChar(36)
-  createdAt            DateTime               @default(dbgenerated("(now())")) @map("created_at") @db.Timestamp(3)
-  updatedAt            DateTime?              @map("updated_at") @db.Timestamp(3)
-  integrationId        String                 @map("integration_id") @db.VarChar(24)
-  incidentKey          String                 @map("incident_key") @db.VarChar(64)
-  alertname            String                 @db.VarChar(255)
-  severity             AlertSeverity          @map("alert_severity")
-  state                AlertState             @default(firing) @map("alert_state")
-  labels               Json
-  annotations          Json?
-  source               String                 @db.VarChar(50)
-  rawPayload           Json?                  @map("raw_payload")
-  occurrenceCount      Int                    @default(1) @map("occurrence_count")
-  firstSeenAt          DateTime               @default(dbgenerated("(now())")) @map("first_seen_at") @db.Timestamp(3)
-  lastSeenAt           DateTime               @default(dbgenerated("(now())")) @map("last_seen_at") @db.Timestamp(3)
-  acknowledgedAt       DateTime?              @map("acknowledged_at") @db.Timestamp(3)
-  acknowledgedBy       String?                @map("acknowledged_by") @db.VarChar(36)
-  resolvedAt           DateTime?              @map("resolved_at") @db.Timestamp(3)
-  acknowledgmentToken  AcknowledgmentToken[]
-  user                 User?                  @relation(fields: [acknowledgedBy], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "alert_acknowledged_by_user_id_fk")
-  integration          Integration            @relation(fields: [integrationId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "alert_integration_id_integration_id_fk")
-  organization         Organization           @relation(fields: [organizationId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "alert_organization_id_organization_id_fk")
-  alertAuditLog        AlertAuditLog[]
-  alertDelivery        AlertDelivery[]
-  alertEscalation      AlertEscalation[]
-  notificationDelivery NotificationDelivery[]
+  id                     String                 @id @db.VarChar(24)
+  organizationId         String                 @map("organization_id") @db.VarChar(36)
+  createdAt              DateTime               @default(dbgenerated("(now())")) @map("created_at") @db.Timestamp(3)
+  updatedAt              DateTime?              @map("updated_at") @db.Timestamp(3)
+  integrationId          String                 @map("integration_id") @db.VarChar(24)
+  incidentKey            String                 @map("incident_key") @db.VarChar(64)
+  alertname              String                 @db.VarChar(255)
+  severity               AlertSeverity          @map("alert_severity")
+  state                  AlertState             @default(firing) @map("alert_state")
+  labels                 Json
+  annotations            Json?
+  source                 String                 @db.VarChar(50)
+  rawPayload             Json?                  @map("raw_payload")
+  occurrenceCount        Int                    @default(1) @map("occurrence_count")
+  firstSeenAt            DateTime               @default(dbgenerated("(now())")) @map("first_seen_at") @db.Timestamp(3)
+  lastSeenAt             DateTime               @default(dbgenerated("(now())")) @map("last_seen_at") @db.Timestamp(3)
+  acknowledgedAt         DateTime?              @map("acknowledged_at") @db.Timestamp(3)
+  acknowledgedBy         String?                @map("acknowledged_by") @db.VarChar(36)
+  resolvedAt             DateTime?              @map("resolved_at") @db.Timestamp(3)
+  acknowledgmentTokens   AcknowledgmentToken[]
+  acknowledgedByUser     User?                  @relation("AlertAcknowledgedBy", fields: [acknowledgedBy], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "alert_acknowledged_by_user_id_fk")
+  integration            Integration            @relation(fields: [integrationId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "alert_integration_id_integration_id_fk")
+  organization           Organization           @relation(fields: [organizationId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "alert_organization_id_organization_id_fk")
+  auditLog               AlertAuditLog[]
+  alertDeliveries        AlertDelivery[]
+  escalations            AlertEscalation[]
+  notificationDeliveries NotificationDelivery[]
 
   @@index([acknowledgedBy], map: "alert_acknowledged_by_user_id_fk")
   @@index([incidentKey])
@@ -99,7 +99,7 @@ model AlertAuditLog {
   actorId   String?  @map("actor_id") @db.VarChar(36)
   metadata  String?  @db.Text
   createdAt DateTime @default(dbgenerated("(now())")) @map("created_at") @db.Timestamp(3)
-  user      User?    @relation(fields: [actorId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "alert_audit_log_actor_id_user_id_fk")
+  actor     User?    @relation("AlertAuditLogActor", fields: [actorId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "alert_audit_log_actor_id_user_id_fk")
   alert     Alert    @relation(fields: [alertId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "alert_audit_log_alert_id_alert_id_fk")
 
   @@index([alertId], map: "alert_audit_alert_idx")
@@ -109,17 +109,17 @@ model AlertAuditLog {
 }
 
 model AlertDelivery {
-  id                 String              @id @db.VarChar(24)
-  organizationId     String              @map("organization_id") @db.VarChar(24)
-  alertId            String              @map("alert_id") @db.VarChar(24)
-  targetId           String              @map("target_id") @db.VarChar(24)
-  status             AlertDeliveryStatus
-  error              String?             @db.Text
-  sentAt             DateTime?           @map("sent_at") @db.Timestamp(0)
-  createdAt          DateTime            @map("created_at") @db.Timestamp(0)
-  alert              Alert               @relation(fields: [alertId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "alert_delivery_alert_id_alert_id_fk")
-  organization       Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "alert_delivery_organization_id_organization_id_fk")
-  notificationTarget NotificationTarget  @relation(fields: [targetId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "alert_delivery_target_id_notification_target_id_fk")
+  id             String              @id @db.VarChar(24)
+  organizationId String              @map("organization_id") @db.VarChar(24)
+  alertId        String              @map("alert_id") @db.VarChar(24)
+  targetId       String              @map("target_id") @db.VarChar(24)
+  status         AlertDeliveryStatus
+  error          String?             @db.Text
+  sentAt         DateTime?           @map("sent_at") @db.Timestamp(0)
+  createdAt      DateTime            @map("created_at") @db.Timestamp(0)
+  alert          Alert               @relation(fields: [alertId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "alert_delivery_alert_id_alert_id_fk")
+  organization   Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "alert_delivery_organization_id_organization_id_fk")
+  target         NotificationTarget  @relation(fields: [targetId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "alert_delivery_target_id_notification_target_id_fk")
 
   @@index([targetId], map: "alert_delivery_target_id_notification_target_id_fk")
   @@index([alertId], map: "delivery_alert_idx")
@@ -128,21 +128,21 @@ model AlertDelivery {
 }
 
 model AlertEscalation {
-  id                   String                 @id @db.VarChar(24)
-  alertId              String                 @map("alert_id") @db.VarChar(24)
-  policyId             String?                @map("policy_id") @db.VarChar(24)
-  currentStepNumber    Int                    @map("current_step_number")
-  escalationStatus     EscalationStatus       @map("escalation_status")
-  startedAt            DateTime               @map("started_at") @db.Timestamp(3)
-  lastEscalatedAt      DateTime?              @map("last_escalated_at") @db.Timestamp(3)
-  acknowledgedAt       DateTime?              @map("acknowledged_at") @db.Timestamp(3)
-  acknowledgedBy       String?                @map("acknowledged_by") @db.VarChar(36)
-  createdAt            DateTime               @default(dbgenerated("(now())")) @map("created_at") @db.Timestamp(3)
-  updatedAt            DateTime?              @map("updated_at") @db.Timestamp(3)
-  user                 User?                  @relation(fields: [acknowledgedBy], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "alert_escalation_acknowledged_by_user_id_fk")
-  alert                Alert                  @relation(fields: [alertId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "alert_escalation_alert_id_alert_id_fk")
-  notificationPolicy   NotificationPolicy?    @relation(fields: [policyId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "alert_escalation_policy_id_notification_policy_id_fk")
-  notificationDelivery NotificationDelivery[]
+  id                     String                 @id @db.VarChar(24)
+  alertId                String                 @map("alert_id") @db.VarChar(24)
+  policyId               String?                @map("policy_id") @db.VarChar(24)
+  currentStepNumber      Int                    @map("current_step_number")
+  escalationStatus       EscalationStatus       @map("escalation_status")
+  startedAt              DateTime               @map("started_at") @db.Timestamp(3)
+  lastEscalatedAt        DateTime?              @map("last_escalated_at") @db.Timestamp(3)
+  acknowledgedAt         DateTime?              @map("acknowledged_at") @db.Timestamp(3)
+  acknowledgedBy         String?                @map("acknowledged_by") @db.VarChar(36)
+  createdAt              DateTime               @default(dbgenerated("(now())")) @map("created_at") @db.Timestamp(3)
+  updatedAt              DateTime?              @map("updated_at") @db.Timestamp(3)
+  acknowledgedByUser     User?                  @relation("AlertEscalationAcknowledgedBy", fields: [acknowledgedBy], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "alert_escalation_acknowledged_by_user_id_fk")
+  alert                  Alert                  @relation(fields: [alertId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "alert_escalation_alert_id_alert_id_fk")
+  policy                 NotificationPolicy?    @relation(fields: [policyId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "alert_escalation_policy_id_notification_policy_id_fk")
+  notificationDeliveries NotificationDelivery[]
 
   @@index([acknowledgedBy], map: "alert_escalation_acknowledged_by_user_id_fk")
   @@index([alertId], map: "escalation_alert_idx")
@@ -163,7 +163,7 @@ model Integration {
   dedupWindowHours Int             @default(24) @map("dedup_window_hours")
   createdAt        DateTime        @default(dbgenerated("(now())")) @map("created_at") @db.Timestamp(3)
   updatedAt        DateTime?       @map("updated_at") @db.Timestamp(3)
-  alert            Alert[]
+  alerts           Alert[]
   organization     Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "integration_organization_id_organization_id_fk")
 
   @@index([isEnabled], map: "integration_enabled_idx")
@@ -181,7 +181,7 @@ model Invitation {
   expiresAt      DateTime     @map("expires_at") @db.Timestamp(3)
   createdAt      DateTime     @default(dbgenerated("(now())")) @map("created_at") @db.Timestamp(3)
   inviterId      String       @map("inviter_id") @db.VarChar(36)
-  user           User         @relation(fields: [inviterId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "invitation_inviter_id_user_id_fk")
+  inviter        User         @relation("InvitationInviter", fields: [inviterId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "invitation_inviter_id_user_id_fk")
   organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "invitation_organization_id_organization_id_fk")
 
   @@index([email])
@@ -222,8 +222,8 @@ model NotificationDelivery {
   createdAt         DateTime         @default(dbgenerated("(now())")) @map("created_at") @db.Timestamp(3)
   updatedAt         DateTime?        @map("updated_at") @db.Timestamp(3)
   alert             Alert            @relation(fields: [alertId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "notification_delivery_alert_id_alert_id_fk")
-  alertEscalation   AlertEscalation? @relation(fields: [escalationId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "notification_delivery_escalation_id_alert_escalation_id_fk")
-  user              User             @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "notification_delivery_user_id_user_id_fk")
+  escalation        AlertEscalation? @relation(fields: [escalationId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "notification_delivery_escalation_id_alert_escalation_id_fk")
+  user              User             @relation("NotificationDeliveryUser", fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "notification_delivery_user_id_user_id_fk")
 
   @@index([alertId, userId], map: "notification_delivery_alert_user_idx")
   @@index([escalationId], map: "notification_delivery_escalation_id_alert_escalation_id_fk")
@@ -246,9 +246,9 @@ model NotificationPolicy {
   updatedAt                 DateTime?              @map("updated_at") @db.Timestamp(3)
   autoResolveTimeoutMinutes Int?                   @map("auto_resolve_timeout_minutes")
   reAckBehavior             ReAckBehavior          @default(keep_acknowledged) @map("re_ack_behavior")
-  alertEscalation           AlertEscalation[]
+  alertEscalations          AlertEscalation[]
   organization              Organization           @relation(fields: [organizationId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "notification_policy_organization_id_organization_id_fk")
-  policyEscalationStep      PolicyEscalationStep[]
+  escalationSteps           PolicyEscalationStep[]
 
   @@index([isActive], map: "policy_active_idx")
   @@index([organizationId, isDefault], map: "policy_default_idx")
@@ -257,18 +257,18 @@ model NotificationPolicy {
 }
 
 model NotificationTarget {
-  id                   String                 @id @db.VarChar(24)
-  organizationId       String                 @map("organization_id") @db.VarChar(24)
-  name                 String                 @db.VarChar(128)
-  type                 NotificationTargetType
-  config               Json
-  enabled              Boolean
-  createdById          String                 @map("created_by_id") @db.VarChar(24)
-  createdAt            DateTime               @map("created_at") @db.Timestamp(0)
-  alertDelivery        AlertDelivery[]
-  user                 User                   @relation(fields: [createdById], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "notification_target_created_by_id_user_id_fk")
-  organization         Organization           @relation(fields: [organizationId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "notification_target_organization_id_organization_id_fk")
-  policyEscalationStep PolicyEscalationStep[]
+  id              String                 @id @db.VarChar(24)
+  organizationId  String                 @map("organization_id") @db.VarChar(24)
+  name            String                 @db.VarChar(128)
+  type            NotificationTargetType
+  config          Json
+  enabled         Boolean
+  createdById     String                 @map("created_by_id") @db.VarChar(24)
+  createdAt       DateTime               @map("created_at") @db.Timestamp(0)
+  deliveries      AlertDelivery[]
+  createdBy       User                   @relation("NotificationTargetCreatedBy", fields: [createdById], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "notification_target_created_by_id_user_id_fk")
+  organization    Organization           @relation(fields: [organizationId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "notification_target_organization_id_organization_id_fk")
+  escalationSteps PolicyEscalationStep[]
 
   @@index([createdById], map: "notification_target_created_by_id_user_id_fk")
   @@index([organizationId], map: "target_org_idx")
@@ -283,16 +283,16 @@ model Organization {
   logo                       String?                      @db.Text
   createdAt                  DateTime                     @map("created_at") @db.Timestamp(3)
   metadata                   String?                      @db.Text
-  alert                      Alert[]
-  alertDelivery              AlertDelivery[]
-  integration                Integration[]
-  invitation                 Invitation[]
-  member                     Member[]
-  notificationPolicy         NotificationPolicy[]
-  notificationTarget         NotificationTarget[]
-  schedule                   Schedule[]
-  suppressionWindow          SuppressionWindow[]
-  team                       Team[]
+  alerts                     Alert[]
+  alertDeliveries            AlertDelivery[]
+  integrations               Integration[]
+  invitations                Invitation[]
+  members                    Member[]
+  notificationPolicies       NotificationPolicy[]
+  notificationTargets        NotificationTarget[]
+  schedules                  Schedule[]
+  suppressionWindows         SuppressionWindow[]
+  teams                      Team[]
   userNotificationPreference UserNotificationPreference[]
   whatsappVerificationCodes  WhatsappVerificationCode[]
 
@@ -313,11 +313,11 @@ model PolicyEscalationStep {
   updatedAt                  DateTime?            @map("updated_at") @db.Timestamp(3)
   targetNotificationTargetId String?              @map("target_notification_target_id") @db.VarChar(24)
   targetNotifId              String?              @map("target_notif_id") @db.VarChar(24)
-  notificationPolicy         NotificationPolicy   @relation(fields: [policyId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "policy_escalation_step_policy_id_notification_policy_id_fk")
-  schedule                   Schedule?            @relation(fields: [targetScheduleId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "policy_escalation_step_target_schedule_id_schedule_id_fk")
-  team                       Team?                @relation(fields: [targetTeamId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "policy_escalation_step_target_team_id_team_id_fk")
-  user                       User?                @relation(fields: [targetUserId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "policy_escalation_step_target_user_id_user_id_fk")
-  notificationTarget         NotificationTarget?  @relation(fields: [targetNotifId], references: [id], onUpdate: NoAction, map: "step_notif_tgt_fk")
+  policy                     NotificationPolicy   @relation(fields: [policyId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "policy_escalation_step_policy_id_notification_policy_id_fk")
+  targetSchedule             Schedule?            @relation(fields: [targetScheduleId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "policy_escalation_step_target_schedule_id_schedule_id_fk")
+  targetTeam                 Team?                @relation(fields: [targetTeamId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "policy_escalation_step_target_team_id_team_id_fk")
+  targetUser                 User?                @relation("PolicyEscalationStepTargetUser", fields: [targetUserId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "policy_escalation_step_target_user_id_user_id_fk")
+  targetNotificationTarget   NotificationTarget?  @relation(fields: [targetNotifId], references: [id], onUpdate: NoAction, map: "step_notif_tgt_fk")
 
   @@index([targetScheduleId], map: "policy_escalation_step_target_schedule_id_schedule_id_fk")
   @@index([targetTeamId], map: "policy_escalation_step_target_team_id_team_id_fk")
@@ -328,18 +328,18 @@ model PolicyEscalationStep {
 }
 
 model Schedule {
-  id                   String                 @id @db.VarChar(24)
-  organizationId       String                 @map("organization_id") @db.VarChar(36)
-  name                 String                 @db.VarChar(255)
-  timezone             String                 @db.VarChar(100)
-  description          String?                @db.Text
-  isActive             Boolean                @default(true) @map("is_active")
-  createdAt            DateTime               @default(dbgenerated("(now())")) @map("created_at") @db.Timestamp(3)
-  updatedAt            DateTime?              @map("updated_at") @db.Timestamp(3)
-  policyEscalationStep PolicyEscalationStep[]
-  organization         Organization           @relation(fields: [organizationId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "schedule_organization_id_organization_id_fk")
-  scheduleLayer        ScheduleLayer[]
-  scheduleOverride     ScheduleOverride[]
+  id                String                 @id @db.VarChar(24)
+  organizationId    String                 @map("organization_id") @db.VarChar(36)
+  name              String                 @db.VarChar(255)
+  timezone          String                 @db.VarChar(100)
+  description       String?                @db.Text
+  isActive          Boolean                @default(true) @map("is_active")
+  createdAt         DateTime               @default(dbgenerated("(now())")) @map("created_at") @db.Timestamp(3)
+  updatedAt         DateTime?              @map("updated_at") @db.Timestamp(3)
+  escalationSteps   PolicyEscalationStep[]
+  organization      Organization           @relation(fields: [organizationId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "schedule_organization_id_organization_id_fk")
+  scheduleLayers    ScheduleLayer[]
+  scheduleOverrides ScheduleOverride[]
 
   @@index([isActive], map: "schedule_active_idx")
   @@index([organizationId], map: "schedule_org_idx")
@@ -357,7 +357,7 @@ model ScheduleLayer {
   createdAt             DateTime            @default(dbgenerated("(now())")) @map("created_at") @db.Timestamp(3)
   updatedAt             DateTime?           @map("updated_at") @db.Timestamp(3)
   schedule              Schedule            @relation(fields: [scheduleId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "schedule_layer_schedule_id_schedule_id_fk")
-  scheduleLayerTeam     ScheduleLayerTeam[]
+  scheduleLayerTeams    ScheduleLayerTeam[]
 
   @@index([scheduleId], map: "schedule_layer_schedule_idx")
   @@map("schedule_layer")
@@ -379,22 +379,22 @@ model ScheduleLayerTeam {
 }
 
 model ScheduleOverride {
-  id                                               String         @id @db.VarChar(24)
-  scheduleId                                       String         @map("schedule_id") @db.VarChar(24)
-  originalTeamId                                   String         @map("original_team_id") @db.VarChar(24)
-  replacementTeamId                                String         @map("replacement_team_id") @db.VarChar(24)
-  startTime                                        DateTime       @map("start_time") @db.Timestamp(3)
-  endTime                                          DateTime       @map("end_time") @db.Timestamp(3)
-  reason                                           String?        @db.Text
-  requestedBy                                      String         @map("requested_by") @db.VarChar(36)
-  approvedBy                                       String?        @map("approved_by") @db.VarChar(36)
-  overrideStatus                                   OverrideStatus @default(pending) @map("override_status")
-  createdAt                                        DateTime       @default(dbgenerated("(now())")) @map("created_at") @db.Timestamp(3)
-  user_schedule_override_approved_byTouser         User?          @relation("schedule_override_approved_byTouser", fields: [approvedBy], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "schedule_override_approved_by_user_id_fk")
-  team_schedule_override_original_team_idToteam    Team           @relation("schedule_override_original_team_idToteam", fields: [originalTeamId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "schedule_override_original_team_id_team_id_fk")
-  team_schedule_override_replacement_team_idToteam Team           @relation("schedule_override_replacement_team_idToteam", fields: [replacementTeamId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "schedule_override_replacement_team_id_team_id_fk")
-  user_schedule_override_requested_byTouser        User           @relation("schedule_override_requested_byTouser", fields: [requestedBy], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "schedule_override_requested_by_user_id_fk")
-  schedule                                         Schedule       @relation(fields: [scheduleId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "schedule_override_schedule_id_schedule_id_fk")
+  id                String         @id @db.VarChar(24)
+  scheduleId        String         @map("schedule_id") @db.VarChar(24)
+  originalTeamId    String         @map("original_team_id") @db.VarChar(24)
+  replacementTeamId String         @map("replacement_team_id") @db.VarChar(24)
+  startTime         DateTime       @map("start_time") @db.Timestamp(3)
+  endTime           DateTime       @map("end_time") @db.Timestamp(3)
+  reason            String?        @db.Text
+  requestedBy       String         @map("requested_by") @db.VarChar(36)
+  approvedBy        String?        @map("approved_by") @db.VarChar(36)
+  overrideStatus    OverrideStatus @default(pending) @map("override_status")
+  createdAt         DateTime       @default(dbgenerated("(now())")) @map("created_at") @db.Timestamp(3)
+  approvedByUser    User?          @relation("ScheduleOverrideApprovedBy", fields: [approvedBy], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "schedule_override_approved_by_user_id_fk")
+  originalTeam      Team           @relation("ScheduleOverrideOriginalTeam", fields: [originalTeamId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "schedule_override_original_team_id_team_id_fk")
+  replacementTeam   Team           @relation("ScheduleOverrideReplacementTeam", fields: [replacementTeamId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "schedule_override_replacement_team_id_team_id_fk")
+  requestedByUser   User           @relation("ScheduleOverrideRequestedBy", fields: [requestedBy], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "schedule_override_requested_by_user_id_fk")
+  schedule          Schedule       @relation(fields: [scheduleId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "schedule_override_schedule_id_schedule_id_fk")
 
   @@index([approvedBy], map: "schedule_override_approved_by_user_id_fk")
   @@index([originalTeamId], map: "schedule_override_original_team_id_team_id_fk")
@@ -452,7 +452,7 @@ model SuppressionWindow {
   createdBy      String       @map("created_by") @db.VarChar(36)
   createdAt      DateTime     @default(dbgenerated("(now())")) @map("created_at") @db.Timestamp(3)
   updatedAt      DateTime?    @map("updated_at") @db.Timestamp(3)
-  user           User         @relation(fields: [createdBy], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "suppression_window_created_by_user_id_fk")
+  createdByUser  User         @relation("SuppressionWindowCreatedBy", fields: [createdBy], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "suppression_window_created_by_user_id_fk")
   organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "suppression_window_organization_id_organization_id_fk")
 
   @@index([organizationId, startTime, endTime], map: "suppression_org_time_idx")
@@ -461,20 +461,20 @@ model SuppressionWindow {
 }
 
 model Team {
-  id                                                            String                 @id @db.VarChar(24)
-  organizationId                                                String                 @map("organization_id") @db.VarChar(36)
-  name                                                          String                 @db.VarChar(255)
-  description                                                   String?                @db.Text
-  isArchived                                                    Boolean                @default(false) @map("is_archived")
-  createdAt                                                     DateTime               @default(dbgenerated("(now())")) @map("created_at") @db.Timestamp(3)
-  updatedAt                                                     DateTime?              @map("updated_at") @db.Timestamp(3)
-  policyEscalationStep                                          PolicyEscalationStep[]
-  scheduleLayerTeam                                             ScheduleLayerTeam[]
-  schedule_override_schedule_override_original_team_idToteam    ScheduleOverride[]     @relation("schedule_override_original_team_idToteam")
-  schedule_override_schedule_override_replacement_team_idToteam ScheduleOverride[]     @relation("schedule_override_replacement_team_idToteam")
-  organization                                                  Organization           @relation(fields: [organizationId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "team_organization_id_organization_id_fk")
-  teamAuditLog                                                  TeamAuditLog[]
-  teamMember                                                    TeamMember[]
+  id                   String                 @id @db.VarChar(24)
+  organizationId       String                 @map("organization_id") @db.VarChar(36)
+  name                 String                 @db.VarChar(255)
+  description          String?                @db.Text
+  isArchived           Boolean                @default(false) @map("is_archived")
+  createdAt            DateTime               @default(dbgenerated("(now())")) @map("created_at") @db.Timestamp(3)
+  updatedAt            DateTime?              @map("updated_at") @db.Timestamp(3)
+  escalationSteps      PolicyEscalationStep[]
+  scheduleLayerTeams   ScheduleLayerTeam[]
+  originalOverrides    ScheduleOverride[]     @relation("ScheduleOverrideOriginalTeam")
+  replacementOverrides ScheduleOverride[]     @relation("ScheduleOverrideReplacementTeam")
+  organization         Organization           @relation(fields: [organizationId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "team_organization_id_organization_id_fk")
+  teamAuditLog         TeamAuditLog[]
+  teamMembers          TeamMember[]
 
   @@index([isArchived], map: "team_archived_idx")
   @@index([organizationId], map: "team_org_idx")
@@ -482,16 +482,16 @@ model Team {
 }
 
 model TeamAuditLog {
-  id                                       String   @id @db.VarChar(24)
-  teamId                                   String   @map("team_id") @db.VarChar(24)
-  action                                   String   @db.VarChar(100)
-  actorId                                  String   @map("actor_id") @db.VarChar(36)
-  targetUserId                             String?  @map("target_user_id") @db.VarChar(36)
-  metadata                                 String?  @db.Text
-  createdAt                                DateTime @default(dbgenerated("(now())")) @map("created_at") @db.Timestamp(3)
-  user_team_audit_log_actor_idTouser       User     @relation("team_audit_log_actor_idTouser", fields: [actorId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "team_audit_log_actor_id_user_id_fk")
-  user_team_audit_log_target_user_idTouser User?    @relation("team_audit_log_target_user_idTouser", fields: [targetUserId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "team_audit_log_target_user_id_user_id_fk")
-  team                                     Team     @relation(fields: [teamId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "team_audit_log_team_id_team_id_fk")
+  id           String   @id @db.VarChar(24)
+  teamId       String   @map("team_id") @db.VarChar(24)
+  action       String   @db.VarChar(100)
+  actorId      String   @map("actor_id") @db.VarChar(36)
+  targetUserId String?  @map("target_user_id") @db.VarChar(36)
+  metadata     String?  @db.Text
+  createdAt    DateTime @default(dbgenerated("(now())")) @map("created_at") @db.Timestamp(3)
+  actor        User     @relation("TeamAuditLogActor", fields: [actorId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "team_audit_log_actor_id_user_id_fk")
+  targetUser   User?    @relation("TeamAuditLogTargetUser", fields: [targetUserId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "team_audit_log_target_user_id_user_id_fk")
+  team         Team     @relation(fields: [teamId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "team_audit_log_team_id_team_id_fk")
 
   @@index([createdAt], map: "audit_created_idx")
   @@index([teamId], map: "audit_team_idx")
@@ -501,15 +501,15 @@ model TeamAuditLog {
 }
 
 model TeamMember {
-  id                              String   @id @db.VarChar(24)
-  teamId                          String   @map("team_id") @db.VarChar(24)
-  userId                          String   @map("user_id") @db.VarChar(36)
-  role                            String   @default("member") @db.VarChar(50)
-  addedAt                         DateTime @default(dbgenerated("(now())")) @map("added_at") @db.Timestamp(3)
-  addedBy                         String   @map("added_by") @db.VarChar(36)
-  user_team_member_added_byTouser User     @relation("team_member_added_byTouser", fields: [addedBy], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "team_member_added_by_user_id_fk")
-  team                            Team     @relation(fields: [teamId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "team_member_team_id_team_id_fk")
-  user_team_member_user_idTouser  User     @relation("team_member_user_idTouser", fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "team_member_user_id_user_id_fk")
+  id          String   @id @db.VarChar(24)
+  teamId      String   @map("team_id") @db.VarChar(24)
+  userId      String   @map("user_id") @db.VarChar(36)
+  role        String   @default("member") @db.VarChar(50)
+  addedAt     DateTime @default(dbgenerated("(now())")) @map("added_at") @db.Timestamp(3)
+  addedBy     String   @map("added_by") @db.VarChar(36)
+  addedByUser User     @relation("TeamMemberAddedBy", fields: [addedBy], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "team_member_added_by_user_id_fk")
+  team        Team     @relation(fields: [teamId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "team_member_team_id_team_id_fk")
+  user        User     @relation("TeamMemberUser", fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "team_member_user_id_user_id_fk")
 
   @@unique([teamId, userId], map: "team_member_unique_idx")
   @@index([addedBy], map: "team_member_added_by_user_id_fk")
@@ -519,33 +519,33 @@ model TeamMember {
 }
 
 model User {
-  id                                                     String                       @id @db.VarChar(36)
-  name                                                   String                       @db.VarChar(255)
-  email                                                  String                       @unique(map: "user_email_unique") @db.VarChar(255)
-  emailVerified                                          Boolean                      @default(false) @map("email_verified")
-  image                                                  String?                      @db.Text
-  createdAt                                              DateTime                     @default(dbgenerated("(now())")) @map("created_at") @db.Timestamp(3)
-  updatedAt                                              DateTime                     @default(dbgenerated("(now())")) @map("updated_at") @db.Timestamp(3)
-  stripeCustomerId                                       String?                      @map("stripe_customer_id") @db.Text
-  account                                                Account[]
-  alert                                                  Alert[]
-  alertAuditLog                                          AlertAuditLog[]
-  alertEscalation                                        AlertEscalation[]
-  invitation                                             Invitation[]
-  member                                                 Member[]
-  notificationDelivery                                   NotificationDelivery[]
-  notificationTarget                                     NotificationTarget[]
-  policyEscalationStep                                   PolicyEscalationStep[]
-  schedule_override_schedule_override_approved_byTouser  ScheduleOverride[]           @relation("schedule_override_approved_byTouser")
-  schedule_override_schedule_override_requested_byTouser ScheduleOverride[]           @relation("schedule_override_requested_byTouser")
-  session                                                Session[]
-  suppressionWindow                                      SuppressionWindow[]
-  team_audit_log_team_audit_log_actor_idTouser           TeamAuditLog[]               @relation("team_audit_log_actor_idTouser")
-  team_audit_log_team_audit_log_target_user_idTouser     TeamAuditLog[]               @relation("team_audit_log_target_user_idTouser")
-  team_member_team_member_added_byTouser                 TeamMember[]                 @relation("team_member_added_byTouser")
-  team_member_team_member_user_idTouser                  TeamMember[]                 @relation("team_member_user_idTouser")
-  userNotificationPreference                             UserNotificationPreference[]
-  whatsappVerificationCodes                              WhatsappVerificationCode[]
+  id                         String                       @id @db.VarChar(36)
+  name                       String                       @db.VarChar(255)
+  email                      String                       @unique(map: "user_email_unique") @db.VarChar(255)
+  emailVerified              Boolean                      @default(false) @map("email_verified")
+  image                      String?                      @db.Text
+  createdAt                  DateTime                     @default(dbgenerated("(now())")) @map("created_at") @db.Timestamp(3)
+  updatedAt                  DateTime                     @default(dbgenerated("(now())")) @map("updated_at") @db.Timestamp(3)
+  stripeCustomerId           String?                      @map("stripe_customer_id") @db.Text
+  accounts                   Account[]
+  acknowledgedAlerts         Alert[]                      @relation("AlertAcknowledgedBy")
+  alertAuditLogs             AlertAuditLog[]              @relation("AlertAuditLogActor")
+  acknowledgedEscalations    AlertEscalation[]            @relation("AlertEscalationAcknowledgedBy")
+  invitations                Invitation[]                 @relation("InvitationInviter")
+  members                    Member[]
+  notificationDeliveries     NotificationDelivery[]       @relation("NotificationDeliveryUser")
+  createdTargets             NotificationTarget[]         @relation("NotificationTargetCreatedBy")
+  targetedEscalationSteps    PolicyEscalationStep[]       @relation("PolicyEscalationStepTargetUser")
+  approvedOverrides          ScheduleOverride[]           @relation("ScheduleOverrideApprovedBy")
+  requestedOverrides         ScheduleOverride[]           @relation("ScheduleOverrideRequestedBy")
+  sessions                   Session[]
+  createdSuppressionWindows  SuppressionWindow[]          @relation("SuppressionWindowCreatedBy")
+  teamAuditActions           TeamAuditLog[]               @relation("TeamAuditLogActor")
+  teamAuditTargets           TeamAuditLog[]               @relation("TeamAuditLogTargetUser")
+  addedTeamMembers           TeamMember[]                 @relation("TeamMemberAddedBy")
+  teamMemberships            TeamMember[]                 @relation("TeamMemberUser")
+  userNotificationPreference UserNotificationPreference[]
+  whatsappVerificationCodes  WhatsappVerificationCode[]
 
   @@map("user")
 }
