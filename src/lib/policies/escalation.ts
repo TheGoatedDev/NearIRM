@@ -11,6 +11,7 @@ import { resolveNotificationChannel } from "@/lib/preferences";
 import { getCurrentOnCallTeam } from "@/lib/schedules";
 import { db } from "@/server/db";
 import { alertAuditLog, alerts } from "@/server/db/schema/alerts";
+import { notificationTargets } from "@/server/db/schema/notifications";
 import {
 	alertEscalations,
 	notificationPolicies,
@@ -209,10 +210,11 @@ export async function executeEscalationStep(
 /**
  * Resolve escalation target to list of notification targets.
  *
- * Handles three target types:
+ * Handles four target types:
  * - user: Direct user notification
  * - team: All team members
  * - schedule: Current on-call team (dynamic resolution)
+ * - target: Direct notification target (email, slack, webhook, webpush)
  *
  * @param step - Escalation step with target info
  * @param organizationId - Organization ID for preference lookup
@@ -319,6 +321,65 @@ export async function resolveEscalationTarget(
 		}
 
 		return targets;
+	}
+
+	if (step.targetType === "target") {
+		// Direct notification target
+		if (!step.targetNotificationTargetId) {
+			throw new Error(
+				`Step ${step.id} has targetType "target" but no targetNotificationTargetId`,
+			);
+		}
+
+		const target = await db.query.notificationTargets.findFirst({
+			where: eq(notificationTargets.id, step.targetNotificationTargetId),
+		});
+
+		if (!target || !target.enabled) {
+			// Target deleted or disabled - skip silently
+			return [];
+		}
+
+		// Map notification target type to channel and destination
+		const config = target.config as Record<string, unknown>;
+		let channel: string;
+		let destination: string;
+
+		switch (target.type) {
+			case "email":
+				channel = "email";
+				destination = (config as { email: string }).email;
+				break;
+			case "slack":
+				channel = "slack";
+				destination = (config as { webhookUrl: string }).webhookUrl;
+				break;
+			case "webhook":
+				channel = "webhook";
+				destination = (config as { url: string }).url;
+				break;
+			case "webpush":
+				channel = "push";
+				destination = JSON.stringify({
+					endpoint: (config as { endpoint: string }).endpoint,
+					keys: (config as { keys: { p256dh: string; auth: string } }).keys,
+				});
+				break;
+			default:
+				throw new Error(`Unknown notification target type: ${target.type}`);
+		}
+
+		// For notification targets, we don't have a specific user.
+		// Use the target's createdById as the "user" for delivery tracking.
+		// This is a reasonable default since notification targets are org-level resources.
+		return [
+			{
+				userId: target.createdById,
+				channel,
+				destination,
+				usedFallback: false,
+			},
+		];
 	}
 
 	// Should never reach here - TypeScript exhaustiveness check
