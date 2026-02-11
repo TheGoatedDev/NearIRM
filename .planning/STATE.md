@@ -158,7 +158,7 @@ None yet.
 | 26 | Add test notification button to all notification targets | 2026-02-11 | 68f4fee | [26-add-test-notification-button-to-all-noti](./quick/26-add-test-notification-button-to-all-noti/) |
 | 27 | Add bulk acknowledge and resolve actions for multiple selected alerts | 2026-02-11 | 6e626c9 | [27-add-bulk-acknowledge-and-resolve-actions](./quick/27-add-bulk-acknowledge-and-resolve-actions/) |
 | 28 | Implement test webhook button with severity selector for integration cards | 2026-02-11 | 6397739 | [28-implement-test-webhook-button-with-sever](./quick/28-implement-test-webhook-button-with-sever/) |
-| 29 | Make alert resolution not require a comment | 2026-02-11 | bef6e8d | [29-make-alert-resolution-not-require-a-comm](./quick/29-make-alert-resolution-not-require-a-comm/) |
+| 29 | Make alert resolution not require a comment | 2026-02-11 | f48087f | [29-make-alert-resolution-not-require-a-comm](./quick/29-make-alert-resolution-not-require-a-comm/) |
 
 ## Session Continuity
 
