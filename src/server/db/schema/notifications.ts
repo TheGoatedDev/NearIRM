@@ -13,7 +13,7 @@ import {
 } from "drizzle-orm/mysql-core";
 import { alerts } from "./alerts";
 import { organization, user } from "./better-auth";
-import { alertEscalations } from "./policies";
+import { alertEscalations, policyEscalationSteps } from "./policies";
 
 // ============================================================================
 // Notification Tables
@@ -146,6 +146,7 @@ export const notificationTargetsRelations = relations(
 			references: [user.id],
 		}),
 		deliveries: many(alertDeliveries),
+		escalationSteps: many(policyEscalationSteps),
 	}),
 );
 

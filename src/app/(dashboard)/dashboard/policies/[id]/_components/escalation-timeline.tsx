@@ -50,7 +50,13 @@ export function EscalationTimeline({
 			{ enabled: Boolean(organizationId) },
 		);
 
-	const isLoading = teamsLoading || schedulesLoading || usersLoading;
+	const { data: targets, isPending: targetsLoading } = api.target.list.useQuery(
+		{ organizationId },
+		{ enabled: Boolean(organizationId) },
+	);
+
+	const isLoading =
+		teamsLoading || schedulesLoading || usersLoading || targetsLoading;
 
 	// Configure dnd-kit sensors (same as Plan 01)
 	const sensors = useSensors(
@@ -139,6 +145,7 @@ export function EscalationTimeline({
 										onRemove={handleStepRemove}
 										schedules={schedules ?? []}
 										step={step}
+										targets={targets ?? []}
 										teams={teams ?? []}
 										users={users ?? []}
 									/>

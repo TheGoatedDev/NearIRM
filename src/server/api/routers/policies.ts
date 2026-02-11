@@ -8,6 +8,7 @@ import {
 } from "@/server/api/routers/org-guard";
 import { createTRPCRouter } from "@/server/api/trpc";
 import { member } from "@/server/db/schema/better-auth";
+import { notificationTargets } from "@/server/db/schema/notifications";
 import {
 	notificationPolicies,
 	policyEscalationSteps,
@@ -35,10 +36,11 @@ const matchingRulesSchema = z.object({
 });
 
 const escalationStepSchema = z.object({
-	targetType: z.enum(["team", "schedule", "user"]),
+	targetType: z.enum(["team", "schedule", "user", "target"]),
 	targetTeamId: z.string().optional(),
 	targetScheduleId: z.string().optional(),
 	targetUserId: z.string().optional(),
+	targetNotificationTargetId: z.string().optional(),
 	timeoutMinutes: z.number().int().min(1).max(1440), // 1 min to 24 hours
 	notificationTier: z
 		.enum(["standard", "important", "critical"])
@@ -156,6 +158,7 @@ export const policiesRouter = createTRPCRouter({
 					targetTeamId: step.targetTeamId,
 					targetScheduleId: step.targetScheduleId,
 					targetUserId: step.targetUserId,
+					targetNotificationTargetId: step.targetNotificationTargetId,
 					timeoutMinutes: step.timeoutMinutes,
 					notificationTier: step.notificationTier,
 				}));
@@ -535,6 +538,21 @@ export const policiesRouter = createTRPCRouter({
 						});
 					}
 				}
+
+				if (step.targetType === "target" && step.targetNotificationTargetId) {
+					const target = await ctx.db.query.notificationTargets.findFirst({
+						where: and(
+							eq(notificationTargets.id, step.targetNotificationTargetId),
+							eq(notificationTargets.organizationId, input.organizationId),
+						),
+					});
+					if (!target) {
+						throw new TRPCError({
+							code: "BAD_REQUEST",
+							message: `Notification target ${step.targetNotificationTargetId} not found in organization`,
+						});
+					}
+				}
 			}
 
 			await ctx.db.transaction(async (tx) => {
@@ -552,6 +570,7 @@ export const policiesRouter = createTRPCRouter({
 					targetTeamId: step.targetTeamId,
 					targetScheduleId: step.targetScheduleId,
 					targetUserId: step.targetUserId,
+					targetNotificationTargetId: step.targetNotificationTargetId,
 					timeoutMinutes: step.timeoutMinutes,
 					notificationTier: step.notificationTier,
 				}));
