@@ -157,10 +157,11 @@ None yet.
 | 25 | Add Discord embed as a notification target with rich formatting and full integration | 2026-02-11 | 1e6f71b | [25-add-discord-embed-as-a-notification-targ](./quick/25-add-discord-embed-as-a-notification-targ/) |
 | 26 | Add test notification button to all notification targets | 2026-02-11 | 68f4fee | [26-add-test-notification-button-to-all-noti](./quick/26-add-test-notification-button-to-all-noti/) |
 | 27 | Add bulk acknowledge and resolve actions for multiple selected alerts | 2026-02-11 | 6e626c9 | [27-add-bulk-acknowledge-and-resolve-actions](./quick/27-add-bulk-acknowledge-and-resolve-actions/) |
+| 28 | Implement test webhook button with severity selector for integration cards | 2026-02-11 | 6397739 | [28-implement-test-webhook-button-with-sever](./quick/28-implement-test-webhook-button-with-sever/) |
 
 ## Session Continuity
 
 Last session: 2026-02-11
-Stopped at: Quick task 27 complete. Added bulk acknowledge and resolve actions with checkbox selection, floating action bar, and backend mutations supporting up to 100 alerts per request with detailed success/failure feedback.
+Stopped at: Quick task 28 complete. Implemented test webhook button with severity selector for integration cards using direct BullMQ enqueue pattern.
 Resume file: N/A
 Next: Continue with quick tasks or `/gsd:complete-milestone` to archive v1.3
