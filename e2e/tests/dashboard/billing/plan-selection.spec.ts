@@ -38,7 +38,10 @@ const trialingStatus = {
 };
 
 test.describe("Plan Selection", () => {
-	test("displays monthly pricing by default", async ({ page, orgContext: _org }) => {
+	test("displays monthly pricing by default", async ({
+		page,
+		orgContext: _org,
+	}) => {
 		await setupTrpcMocks(page, {
 			"billing.getOwnerStatus": trialingOwnerStatus,
 			"billing.getStatus": trialingStatus,
@@ -57,7 +60,10 @@ test.describe("Plan Selection", () => {
 		await expect(page.getByText("NearIRM Pro").first()).toBeVisible();
 	});
 
-	test("toggles to yearly pricing with savings badge", async ({ page, orgContext: _org }) => {
+	test("toggles to yearly pricing with savings badge", async ({
+		page,
+		orgContext: _org,
+	}) => {
 		await setupTrpcMocks(page, {
 			"billing.getOwnerStatus": trialingOwnerStatus,
 			"billing.getStatus": trialingStatus,
@@ -82,7 +88,10 @@ test.describe("Plan Selection", () => {
 		await expect(page.getByText(/save.*17%/i).first()).toBeVisible();
 	});
 
-	test("shows Current Plan badge for active subscription", async ({ page, orgContext: _org }) => {
+	test("shows Current Plan badge for active subscription", async ({
+		page,
+		orgContext: _org,
+	}) => {
 		await setupTrpcMocks(page, {
 			"billing.getOwnerStatus": {
 				hasAccess: true,

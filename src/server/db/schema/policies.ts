@@ -119,10 +119,9 @@ export const policyEscalationSteps = mysqlTable(
 		targetUserId: varchar("target_user_id", { length: 36 }).references(
 			() => user.id,
 		),
-		targetNotificationTargetId: varchar("target_notif_id", { length: 24 }).references(
-			() => notificationTargets.id,
-			{ onDelete: "set null" },
-		),
+		targetNotificationTargetId: varchar("target_notif_id", {
+			length: 24,
+		}).references(() => notificationTargets.id, { onDelete: "set null" }),
 		timeoutMinutes: int("timeout_minutes").notNull(),
 		notificationTier: notificationTier.notNull(),
 		createdAt: timestamp("created_at", { fsp: 3 }).defaultNow().notNull(),

@@ -158,8 +158,7 @@ export function createPolarMockServer(port = 3001): PolarMockServer {
 			) {
 				const now = new Date().toISOString();
 				const checkoutId = `cs_mock_${Date.now()}`;
-				const productId =
-					parsedBody?.product_id || "prod_mock_123";
+				const productId = parsedBody?.product_id || "prod_mock_123";
 
 				res.writeHead(200);
 				res.end(
@@ -171,9 +170,7 @@ export function createPolarMockServer(port = 3001): PolarMockServer {
 						status: "open",
 						client_secret: "mock_client_secret",
 						url: `http://localhost:${port}/checkout/mock-session`,
-						expires_at: new Date(
-							Date.now() + 30 * 60 * 1000,
-						).toISOString(),
+						expires_at: new Date(Date.now() + 30 * 60 * 1000).toISOString(),
 						success_url: `http://localhost:3000/dashboard/settings?checkout=success`,
 						embed_origin: null,
 						amount: 2900,
@@ -342,8 +339,7 @@ export function createPolarMockServer(port = 3001): PolarMockServer {
 									tax_id: null,
 									organization_id: "org_mock_000",
 									deleted_at: null,
-									avatar_url:
-										"https://avatar.vercel.sh/cus_mock_123",
+									avatar_url: "https://avatar.vercel.sh/cus_mock_123",
 								},
 								product: {
 									id: "prod_mock_monthly",
