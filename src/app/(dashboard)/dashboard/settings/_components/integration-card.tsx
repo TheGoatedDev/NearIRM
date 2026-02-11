@@ -4,6 +4,7 @@ import { formatDistanceToNow } from "date-fns";
 import {
 	Activity,
 	Copy,
+	FlaskConical,
 	MoreVertical,
 	RefreshCw,
 	Trash2,
@@ -38,6 +39,18 @@ import {
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import {
+	Popover,
+	PopoverContent,
+	PopoverTrigger,
+} from "@/components/ui/popover";
+import {
+	Select,
+	SelectContent,
+	SelectItem,
+	SelectTrigger,
+	SelectValue,
+} from "@/components/ui/select";
 import { api } from "@/trpc/react";
 
 interface IntegrationCardProps {
@@ -82,6 +95,8 @@ export function IntegrationCard({
 }: IntegrationCardProps) {
 	const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
 	const [regenerateDialogOpen, setRegenerateDialogOpen] = useState(false);
+	const [testSeverity, setTestSeverity] = useState<string>("critical");
+	const [testPopoverOpen, setTestPopoverOpen] = useState(false);
 
 	const fullUrl =
 		typeof window !== "undefined"
@@ -107,6 +122,16 @@ export function IntegrationCard({
 		},
 		onError: (err) => {
 			toast.error(err.message);
+		},
+	});
+
+	const sendTestMutation = api.integrations.sendTest.useMutation({
+		onSuccess: () => {
+			toast.success("Test alert sent — check your alerts page");
+			setTestPopoverOpen(false);
+		},
+		onError: (err) => {
+			toast.error(err.message || "Failed to send test alert");
 		},
 	});
 
@@ -225,13 +250,57 @@ export function IntegrationCard({
 				</CardContent>
 
 				<CardFooter>
-					<Button
-						onClick={() => toast.info("Test webhooks coming soon")}
-						size="sm"
-						variant="outline"
-					>
-						Test
-					</Button>
+					<Popover onOpenChange={setTestPopoverOpen} open={testPopoverOpen}>
+						<PopoverTrigger asChild>
+							<Button size="sm" variant="outline">
+								<FlaskConical className="size-4" />
+								Test
+							</Button>
+						</PopoverTrigger>
+						<PopoverContent align="start" className="w-64">
+							<div className="space-y-3">
+								<div className="space-y-1">
+									<p className="font-medium text-sm">Send Test Alert</p>
+									<p className="text-muted-foreground text-xs">
+										Sends a test alert through the full processing pipeline.
+									</p>
+								</div>
+								<Select onValueChange={setTestSeverity} value={testSeverity}>
+									<SelectTrigger>
+										<SelectValue placeholder="Select severity" />
+									</SelectTrigger>
+									<SelectContent>
+										<SelectItem value="critical">Critical</SelectItem>
+										<SelectItem value="high">High</SelectItem>
+										<SelectItem value="medium">Medium</SelectItem>
+										<SelectItem value="low">Low</SelectItem>
+										<SelectItem value="info">Info</SelectItem>
+									</SelectContent>
+								</Select>
+								<Button
+									className="w-full"
+									disabled={sendTestMutation.isPending}
+									onClick={() =>
+										sendTestMutation.mutate({
+											organizationId,
+											id: integration.id,
+											severity: testSeverity as
+												| "critical"
+												| "high"
+												| "medium"
+												| "low"
+												| "info",
+										})
+									}
+									size="sm"
+								>
+									{sendTestMutation.isPending
+										? "Sending..."
+										: "Send Test Alert"}
+								</Button>
+							</div>
+						</PopoverContent>
+					</Popover>
 				</CardFooter>
 			</Card>
 
