@@ -538,7 +538,7 @@ Plans:
 
 **Milestone Goal:** Replace Drizzle ORM with Prisma across the entire codebase, cleaning up schema inconsistencies and leveraging Prisma's type-safe relation queries, generated Zod schemas, and built-in validation. This is a foundational data layer swap executed through an Expand-and-Contract pattern: introspect existing schema, run dual-ORM during transition, migrate incrementally, then remove Drizzle dependencies.
 
-- [ ] **Phase 25: Schema Foundation & Introspection** - Prisma schema from MySQL, enum consolidation, JSON type preservation
+- [x] **Phase 25: Schema Foundation & Introspection** - Prisma schema from MySQL, enum consolidation, JSON type preservation
 - [ ] **Phase 26: Client Infrastructure & Dual-ORM Context** - Prisma Client singleton, connection pooling, tRPC dual-ORM bridge
 - [ ] **Phase 27: Router Migration** - All tRPC routers from Drizzle to Prisma with relation queries
 - [ ] **Phase 28: Worker Migration** - BullMQ workers using Prisma with ESM compatibility
@@ -563,9 +563,9 @@ Plans:
 **Plans**: 3 plans
 
 Plans:
-- [ ] 25-01-PLAN.md — Install Prisma, introspect MySQL, consolidate enums, apply naming conventions
-- [ ] 25-02-PLAN.md — Restore semantic relation names, add JSON type annotations, document dead columns
-- [ ] 25-03-PLAN.md — Generate Prisma Client, create baseline migration, mark as applied
+- [x] 25-01-PLAN.md — Install Prisma, introspect MySQL, consolidate enums, apply naming conventions
+- [x] 25-02-PLAN.md — Restore semantic relation names, add JSON type annotations, document dead columns
+- [x] 25-03-PLAN.md — Generate Prisma Client, create baseline migration, mark as applied
 
 ### Phase 26: Client Infrastructure & Dual-ORM Context
 **Goal**: Prisma Client singleton operational with connection pooling, and tRPC context exposes both Drizzle and Prisma for incremental migration
@@ -702,7 +702,7 @@ Plans:
 | 22. Dashboard CRUD Tests | v1.3 | 5/5 | Complete | 2026-02-09 |
 | 23. Billing Flow Tests | v1.3 | 6/6 | Complete | 2026-02-09 |
 | 24. Integration & Advanced Tests | v1.3 | 3/3 | Complete | 2026-02-09 |
-| 25. Schema Foundation & Introspection | v1.4 | 0/TBD | Not started | - |
+| 25. Schema Foundation & Introspection | v1.4 | 3/3 | Complete | 2026-02-11 |
 | 26. Client Infrastructure & Dual-ORM Context | v1.4 | 0/TBD | Not started | - |
 | 27. Router Migration | v1.4 | 0/TBD | Not started | - |
 | 28. Worker Migration | v1.4 | 0/TBD | Not started | - |
