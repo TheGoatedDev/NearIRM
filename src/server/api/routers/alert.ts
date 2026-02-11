@@ -1,18 +1,15 @@
 import { TRPCError } from "@trpc/server";
-import { and, desc, eq } from "drizzle-orm";
 import { z } from "zod";
 import { acknowledgeAlert } from "@/server/alerts/acknowledge";
 import { resolveAlert } from "@/server/alerts/resolve";
 import { orgGuard } from "@/server/api/routers/org-guard";
 import { createTRPCRouter, protectedProcedure } from "@/server/api/trpc";
-import { alertAuditLog, alerts } from "@/server/db/schema/alerts";
-import { member } from "@/server/db/schema/better-auth";
 
 export const alertRouter = createTRPCRouter({
 	list: orgGuard.query(async ({ ctx, input }) => {
-		return ctx.db.query.alerts.findMany({
-			where: eq(alerts.organizationId, input.organizationId),
-			orderBy: [desc(alerts.createdAt)],
+		return ctx.prisma.alert.findMany({
+			where: { organizationId: input.organizationId },
+			orderBy: { createdAt: "desc" },
 		});
 	}),
 
@@ -24,19 +21,18 @@ export const alertRouter = createTRPCRouter({
 			}),
 		)
 		.query(async ({ ctx, input }) => {
-			return ctx.db.query.alerts.findFirst({
-				where: (alert, { and, eq }) =>
-					and(
-						eq(alert.id, input.id),
-						eq(alert.organizationId, input.organizationId),
-					),
-				with: {
+			return ctx.prisma.alert.findFirst({
+				where: {
+					id: input.id,
+					organizationId: input.organizationId,
+				},
+				include: {
 					escalations: {
-						with: {
+						include: {
 							policy: {
-								with: {
+								include: {
 									escalationSteps: {
-										with: {
+										include: {
 											targetSchedule: true,
 										},
 									},
@@ -62,8 +58,8 @@ export const alertRouter = createTRPCRouter({
 			const { alertId } = input;
 
 			// Verify user has access to this alert's organization
-			const alert = await ctx.db.query.alerts.findFirst({
-				where: eq(alerts.id, alertId),
+			const alert = await ctx.prisma.alert.findFirst({
+				where: { id: alertId },
 			});
 
 			if (!alert) {
@@ -74,11 +70,11 @@ export const alertRouter = createTRPCRouter({
 			}
 
 			// Check organization membership
-			const membership = await ctx.db.query.member.findFirst({
-				where: and(
-					eq(member.organizationId, alert.organizationId),
-					eq(member.userId, ctx.session.user.id),
-				),
+			const membership = await ctx.prisma.member.findFirst({
+				where: {
+					organizationId: alert.organizationId,
+					userId: ctx.session.user.id,
+				},
 			});
 
 			if (!membership) {
@@ -116,8 +112,8 @@ export const alertRouter = createTRPCRouter({
 			const { alertId, comment } = input;
 
 			// Verify user has access to this alert's organization
-			const alert = await ctx.db.query.alerts.findFirst({
-				where: eq(alerts.id, alertId),
+			const alert = await ctx.prisma.alert.findFirst({
+				where: { id: alertId },
 			});
 
 			if (!alert) {
@@ -128,11 +124,11 @@ export const alertRouter = createTRPCRouter({
 			}
 
 			// Check organization membership
-			const membership = await ctx.db.query.member.findFirst({
-				where: and(
-					eq(member.organizationId, alert.organizationId),
-					eq(member.userId, ctx.session.user.id),
-				),
+			const membership = await ctx.prisma.member.findFirst({
+				where: {
+					organizationId: alert.organizationId,
+					userId: ctx.session.user.id,
+				},
 			});
 
 			if (!membership) {
@@ -170,12 +166,11 @@ export const alertRouter = createTRPCRouter({
 		)
 		.query(async ({ ctx, input }) => {
 			// First verify alert belongs to organization
-			const alert = await ctx.db.query.alerts.findFirst({
-				where: (alert, { and, eq }) =>
-					and(
-						eq(alert.id, input.alertId),
-						eq(alert.organizationId, input.organizationId),
-					),
+			const alert = await ctx.prisma.alert.findFirst({
+				where: {
+					id: input.alertId,
+					organizationId: input.organizationId,
+				},
 			});
 
 			if (!alert) {
@@ -186,12 +181,12 @@ export const alertRouter = createTRPCRouter({
 			}
 
 			// Fetch audit log entries with actor info
-			return ctx.db.query.alertAuditLog.findMany({
-				where: eq(alertAuditLog.alertId, input.alertId),
-				orderBy: [desc(alertAuditLog.createdAt)],
-				with: {
+			return ctx.prisma.alertAuditLog.findMany({
+				where: { alertId: input.alertId },
+				orderBy: { createdAt: "desc" },
+				include: {
 					actor: {
-						columns: {
+						select: {
 							id: true,
 							name: true,
 							email: true,
@@ -214,8 +209,8 @@ export const alertRouter = createTRPCRouter({
 			const results = await Promise.allSettled(
 				input.alertIds.map(async (alertId) => {
 					// Verify user has access to this alert's organization
-					const alert = await ctx.db.query.alerts.findFirst({
-						where: eq(alerts.id, alertId),
+					const alert = await ctx.prisma.alert.findFirst({
+						where: { id: alertId },
 					});
 
 					if (!alert) {
@@ -223,11 +218,11 @@ export const alertRouter = createTRPCRouter({
 					}
 
 					// Check organization membership
-					const membership = await ctx.db.query.member.findFirst({
-						where: and(
-							eq(member.organizationId, alert.organizationId),
-							eq(member.userId, ctx.session.user.id),
-						),
+					const membership = await ctx.prisma.member.findFirst({
+						where: {
+							organizationId: alert.organizationId,
+							userId: ctx.session.user.id,
+						},
 					});
 
 					if (!membership) {
@@ -269,8 +264,8 @@ export const alertRouter = createTRPCRouter({
 			const results = await Promise.allSettled(
 				input.alertIds.map(async (alertId) => {
 					// Verify user has access to this alert's organization
-					const alert = await ctx.db.query.alerts.findFirst({
-						where: eq(alerts.id, alertId),
+					const alert = await ctx.prisma.alert.findFirst({
+						where: { id: alertId },
 					});
 
 					if (!alert) {
@@ -278,11 +273,11 @@ export const alertRouter = createTRPCRouter({
 					}
 
 					// Check organization membership
-					const membership = await ctx.db.query.member.findFirst({
-						where: and(
-							eq(member.organizationId, alert.organizationId),
-							eq(member.userId, ctx.session.user.id),
-						),
+					const membership = await ctx.prisma.member.findFirst({
+						where: {
+							organizationId: alert.organizationId,
+							userId: ctx.session.user.id,
+						},
 					});
 
 					if (!membership) {
