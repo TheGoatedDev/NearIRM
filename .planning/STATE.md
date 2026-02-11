@@ -12,7 +12,7 @@ See: .planning/PROJECT.md (updated 2026-02-08)
 Phase: 24 of 24 (Integration & Advanced Tests)
 Plan: 03 of 03
 Status: Complete
-Last activity: 2026-02-11 - Completed quick task 21: Fix dashboard home page deliveries table to display alert and target names
+Last activity: 2026-02-11 - Completed quick task 22: Add SigNoz integration to documentation
 
 Progress: [########################] 100% (24/24 phases complete)
 
@@ -147,10 +147,11 @@ None yet.
 | 19 | Add SigNoz as first-class integration with Alertmanager webhook support | 2026-02-10 | e8dab70 | [19-create-a-first-class-integration-with-si](./quick/19-create-a-first-class-integration-with-si/) |
 | 20 | Update SigNoz webhook to support Bearer token authentication | 2026-02-11 | 61482b6 | [20-signoz-integration-use-api-key-as-bearer](./quick/20-signoz-integration-use-api-key-as-bearer/) |
 | 21 | Fix dashboard home page deliveries table to display human-readable names | 2026-02-11 | ae5ebb0 | [21-fix-dashboard-home-page-deliveries-to-di](./quick/21-fix-dashboard-home-page-deliveries-to-di/) |
+| 22 | Add SigNoz integration to documentation | 2026-02-11 | 3b5e64c | [22-add-signoz-integration-to-documentation](./quick/22-add-signoz-integration-to-documentation/) |
 
 ## Session Continuity
 
 Last session: 2026-02-11
-Stopped at: Quick task 21 complete. Dashboard deliveries table now displays human-readable alert names and target names instead of opaque CUID strings.
+Stopped at: Quick task 22 complete. SigNoz integration documentation added to features page and webhooks API reference with complete setup steps, severity mappings, and authentication details.
 Resume file: N/A
 Next: Continue with quick tasks or `/gsd:complete-milestone` to archive v1.3
