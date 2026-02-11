@@ -1,10 +1,8 @@
 import { createId } from "@paralleldrive/cuid2";
 import type { Subscription as PolarSubscription } from "@polar-sh/sdk/models/components/subscription";
-import { eq } from "drizzle-orm";
 import { env } from "@/env";
 import { BILLING_CONFIG } from "@/lib/billing-config";
-import { db } from "@/server/db";
-import { subscription } from "@/server/db/schema/better-auth";
+import { prisma } from "@/server/db";
 
 export async function getSubscriptionStatus(organizationId: string) {
 	// Bypass subscription check if environment variable is set
@@ -23,8 +21,8 @@ export async function getSubscriptionStatus(organizationId: string) {
 		};
 	}
 
-	const sub = await db.query.subscription.findFirst({
-		where: eq(subscription.referenceId, organizationId),
+	const sub = await prisma.subscription.findFirst({
+		where: { referenceId: organizationId },
 	});
 
 	if (!sub) {
@@ -88,8 +86,8 @@ export async function syncPolarSubscriptionToDb(
 ): Promise<void> {
 	const plan = mapRecurringIntervalToPlan(polarSub.recurringInterval);
 
-	const existing = await db.query.subscription.findFirst({
-		where: eq(subscription.referenceId, orgId),
+	const existing = await prisma.subscription.findFirst({
+		where: { referenceId: orgId },
 	});
 
 	const values = {
@@ -107,15 +105,17 @@ export async function syncPolarSubscriptionToDb(
 	};
 
 	if (existing) {
-		await db
-			.update(subscription)
-			.set(values)
-			.where(eq(subscription.referenceId, orgId));
+		await prisma.subscription.update({
+			where: { id: existing.id },
+			data: values,
+		});
 	} else {
-		await db.insert(subscription).values({
-			id: createId(),
-			referenceId: orgId,
-			...values,
+		await prisma.subscription.create({
+			data: {
+				id: createId(),
+				referenceId: orgId,
+				...values,
+			},
 		});
 	}
 }
