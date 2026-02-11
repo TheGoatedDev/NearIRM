@@ -73,24 +73,34 @@ Alerts reach the right person, reliably, every time. The notification routing an
 - ✓ Polar.sh payment integration replacing Stripe — Phase 16
 - ✓ Organisation billing with plan selection and management — Phase 17
 
+**v1.3 End-to-End Test Suite — Complete:**
+- ✓ Playwright test framework with production build testing — Phase 18
+- ✓ Database cleanup and test fixtures — Phase 18
+- ✓ Mock servers for Polar and WAHA — Phase 20
+- ✓ Authentication flow tests — Phase 19
+- ✓ Marketing site and documentation tests — Phase 21
+- ✓ Dashboard CRUD tests (teams, policies, schedules, alerts, integrations) — Phase 22
+- ✓ Billing flow tests (trial, checkout, plan change, cancellation, webhooks) — Phase 23
+- ✓ Integration and cross-tenant security tests — Phase 24
+- ✓ GitHub Actions CI pipeline — Phase 18
+
 ### Active
 
-<!-- Current scope. Building toward these for v1.3. -->
+<!-- Current scope. Building toward these for v1.4. -->
 
-## Current Milestone: v1.3 End-to-End Test Suite
+## Current Milestone: v1.4 Drizzle to Prisma Migration
 
-**Goal:** Comprehensive Playwright E2E test suite covering every page and user flow, with Testcontainers for self-contained test infrastructure and GitHub Actions CI.
+**Goal:** Replace Drizzle ORM with Prisma across the entire codebase, cleaning up schema inconsistencies and leveraging Prisma's generated client for type-safe relation queries and built-in validation.
 
 **Target features:**
-- Playwright test framework with full project configuration
-- Testcontainers for MySQL and Redis (ephemeral, reproducible test environments)
-- Mocked external services (Polar, WAHA, SMTP)
-- Marketing site tests (all pages load, navigation works, forms submit)
-- Documentation and blog tests (pages render, search works, navigation)
-- Authentication flow tests (signup, login, magic links, password reset)
-- Dashboard CRUD tests (teams, policies, schedules, alerts, integrations, settings)
-- Billing flow tests (trial, checkout, plan change, cancellation)
-- GitHub Actions CI pipeline running on PRs and main
+- Prisma schema definition replacing all Drizzle schema files
+- Schema cleanup: consistent naming conventions, proper relation modeling, dead table removal
+- Full migration of all tRPC routers from Drizzle queries to Prisma client
+- Migration of alert processing pipeline (worker, escalation, notification queues)
+- Migration of auth integration (Better Auth with Prisma adapter)
+- Migration of E2E test helpers, fixtures, and cleanup utilities to Prisma
+- All existing E2E tests pass against the new Prisma-backed data layer
+- Drizzle fully removed (zero Drizzle dependencies in production)
 
 ### Out of Scope
 
@@ -112,27 +122,29 @@ Alerts reach the right person, reliably, every time. The notification routing an
 **Technical environment:**
 - Next.js 16 + React 19 frontend with App Router
 - tRPC API layer with React Query
-- MySQL database with Drizzle ORM
+- MySQL database with Drizzle ORM (migrating to Prisma in v1.4)
 - Better Auth for authentication/authorization
 - Four notification channels (email, push, Slack, WhatsApp)
 - PWA with Serwist service workers
 - shadcn/ui component library with Tailwind CSS v4
+- Playwright E2E test suite with GitHub Actions CI
 
 **Prior work:**
 - v1.0 backend complete: full alerting loop (ingest → route → notify → escalate → acknowledge)
 - v1.1 frontend complete: all management UIs (teams, policies, schedules, alerts, settings)
 - v1.2 marketing complete: marketing site, docs, blog, Polar billing, org plan management
-- Dashboard with on-call widget, alert filtering, timeline views
+- v1.3 E2E tests complete: full Playwright suite, CI pipeline, cross-tenant validation
 
-**Key gaps to address (v1.3):**
-- No automated test suite (zero E2E tests)
-- No CI pipeline for test validation
-- Manual testing only — risk of regressions as features grow
-- No test infrastructure for database/service dependencies
+**Key gaps to address (v1.4):**
+- Drizzle-Zod schema integration is fragile (required manual consolidation in quick-30)
+- Relation queries lose type information, need manual typing
+- Inconsistent naming conventions across schema files
+- Dead tables/columns from iterative development
+- No Prisma-native relation modeling (explicit FK constraints, cascade behavior)
 
 ## Constraints
 
-- **Tech stack**: Continue with Next.js/tRPC/Drizzle/MySQL — don't introduce new frameworks
+- **Tech stack**: Continue with Next.js/tRPC/MySQL — replacing Drizzle with Prisma as ORM
 - **Multi-tenancy**: All new features must be organization-scoped
 - **Subscription**: Write operations should respect existing subscription guard pattern
 - **Notification channels**: Build on existing sender implementations, don't replace
@@ -151,8 +163,9 @@ Alerts reach the right person, reliably, every time. The notification routing an
 | Keep existing dashboard layout | User likes current sidebar structure | — Pending |
 | shadcn/ui component library | Already established, consistent with existing UI | — Pending |
 
-| Playwright for E2E testing | Cross-browser, excellent Next.js support, best DX | — Pending |
-| Testcontainers for test infra | Self-contained, reproducible, no shared test databases | — Pending |
+| Playwright for E2E testing | Cross-browser, excellent Next.js support, best DX | ✓ Good |
+| Testcontainers for test infra | Self-contained, reproducible, no shared test databases | ✓ Good |
+| Drizzle → Prisma ORM migration | Type-safe relations, built-in validation, eliminates Drizzle-Zod fragility | — Pending |
 
 ---
-*Last updated: 2026-02-07 after v1.3 milestone start*
+*Last updated: 2026-02-11 after v1.4 milestone start*
