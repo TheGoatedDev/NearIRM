@@ -201,6 +201,122 @@ export const alertRouter = createTRPCRouter({
 			});
 		}),
 
+	/**
+	 * Bulk acknowledge multiple alerts (authenticated user action).
+	 */
+	bulkAcknowledge: protectedProcedure
+		.input(
+			z.object({
+				alertIds: z.array(z.string()).min(1).max(100),
+			}),
+		)
+		.mutation(async ({ ctx, input }) => {
+			const results = await Promise.allSettled(
+				input.alertIds.map(async (alertId) => {
+					// Verify user has access to this alert's organization
+					const alert = await ctx.db.query.alerts.findFirst({
+						where: eq(alerts.id, alertId),
+					});
+
+					if (!alert) {
+						throw new Error("Alert not found");
+					}
+
+					// Check organization membership
+					const membership = await ctx.db.query.member.findFirst({
+						where: and(
+							eq(member.organizationId, alert.organizationId),
+							eq(member.userId, ctx.session.user.id),
+						),
+					});
+
+					if (!membership) {
+						throw new Error("You do not have access to this alert");
+					}
+
+					// Acknowledge the alert
+					const result = await acknowledgeAlert(alertId, ctx.session.user.id);
+
+					if (!result.success) {
+						throw new Error(result.error ?? "Failed to acknowledge alert");
+					}
+
+					return { alertId, success: true };
+				}),
+			);
+
+			// Process results
+			const succeeded = results.filter((r) => r.status === "fulfilled").length;
+			const failed = results.filter((r) => r.status === "rejected").length;
+			const errors = results
+				.filter(
+					(r): r is PromiseRejectedResult => r.status === "rejected",
+				)
+				.map((r) => r.reason.message || "Unknown error");
+
+			return { succeeded, failed, errors };
+		}),
+
+	/**
+	 * Bulk resolve multiple alerts (authenticated user action).
+	 */
+	bulkResolve: protectedProcedure
+		.input(
+			z.object({
+				alertIds: z.array(z.string()).min(1).max(100),
+				comment: z.string().optional().default(""),
+			}),
+		)
+		.mutation(async ({ ctx, input }) => {
+			const results = await Promise.allSettled(
+				input.alertIds.map(async (alertId) => {
+					// Verify user has access to this alert's organization
+					const alert = await ctx.db.query.alerts.findFirst({
+						where: eq(alerts.id, alertId),
+					});
+
+					if (!alert) {
+						throw new Error("Alert not found");
+					}
+
+					// Check organization membership
+					const membership = await ctx.db.query.member.findFirst({
+						where: and(
+							eq(member.organizationId, alert.organizationId),
+							eq(member.userId, ctx.session.user.id),
+						),
+					});
+
+					if (!membership) {
+						throw new Error("You do not have access to this alert");
+					}
+
+					// Resolve the alert
+					const result = await resolveAlert(alertId, "manual", {
+						userId: ctx.session.user.id,
+						comment: input.comment,
+					});
+
+					if (!result.success) {
+						throw new Error(result.error ?? "Failed to resolve alert");
+					}
+
+					return { alertId, success: true };
+				}),
+			);
+
+			// Process results
+			const succeeded = results.filter((r) => r.status === "fulfilled").length;
+			const failed = results.filter((r) => r.status === "rejected").length;
+			const errors = results
+				.filter(
+					(r): r is PromiseRejectedResult => r.status === "rejected",
+				)
+				.map((r) => r.reason.message || "Unknown error");
+
+			return { succeeded, failed, errors };
+		}),
+
 	// Note: Manual alert creation removed - alerts now created via webhook ingestion
 	// See webhook ingestion implementation in future plan
 });
