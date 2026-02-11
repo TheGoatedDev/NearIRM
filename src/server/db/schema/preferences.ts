@@ -9,6 +9,7 @@ import {
 	uniqueIndex,
 	varchar,
 } from "drizzle-orm/mysql-core";
+import { NOTIFICATION_CHANNELS } from "@/lib/schemas/enums";
 import { organization, user } from "./better-auth";
 
 // ============================================================================
@@ -16,9 +17,7 @@ import { organization, user } from "./better-auth";
 // ============================================================================
 
 export const notificationChannel = mysqlEnum("notification_channel", [
-	"push",
-	"whatsapp_message",
-	"whatsapp_call",
+	...NOTIFICATION_CHANNELS,
 ]);
 
 // ============================================================================
@@ -37,25 +36,13 @@ export const userNotificationPreferences = mysqlTable(
 		organizationId: varchar("organization_id", { length: 36 })
 			.notNull()
 			.references(() => organization.id, { onDelete: "cascade" }),
-		standardChannel: mysqlEnum("standard_channel", [
-			"push",
-			"whatsapp_message",
-			"whatsapp_call",
-		])
+		standardChannel: mysqlEnum("standard_channel", [...NOTIFICATION_CHANNELS])
 			.default("push")
 			.notNull(),
-		importantChannel: mysqlEnum("important_channel", [
-			"push",
-			"whatsapp_message",
-			"whatsapp_call",
-		])
+		importantChannel: mysqlEnum("important_channel", [...NOTIFICATION_CHANNELS])
 			.default("push")
 			.notNull(),
-		criticalChannel: mysqlEnum("critical_channel", [
-			"push",
-			"whatsapp_message",
-			"whatsapp_call",
-		])
+		criticalChannel: mysqlEnum("critical_channel", [...NOTIFICATION_CHANNELS])
 			.default("push")
 			.notNull(),
 		whatsappPhoneNumber: varchar("whatsapp_phone_number", { length: 20 }),

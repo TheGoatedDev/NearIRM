@@ -10,6 +10,7 @@ import {
 	timestamp,
 	varchar,
 } from "drizzle-orm/mysql-core";
+import { INTEGRATION_TYPES } from "@/lib/schemas/enums";
 import { organization } from "./better-auth";
 
 // ============================================================================
@@ -17,9 +18,7 @@ import { organization } from "./better-auth";
 // ============================================================================
 
 export const integrationType = mysqlEnum("integration_type", [
-	"grafana",
-	"generic",
-	"signoz",
+	...INTEGRATION_TYPES,
 ]);
 
 // ============================================================================

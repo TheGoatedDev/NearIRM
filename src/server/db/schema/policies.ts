@@ -11,6 +11,12 @@ import {
 	timestamp,
 	varchar,
 } from "drizzle-orm/mysql-core";
+import {
+	ESCALATION_STATUSES,
+	ESCALATION_TARGET_TYPES,
+	NOTIFICATION_TIERS,
+	RE_ACK_BEHAVIORS,
+} from "@/lib/schemas/enums";
 import { alerts } from "./alerts";
 import { organization, user } from "./better-auth";
 import { notificationTargets } from "./notifications";
@@ -38,30 +44,19 @@ export interface MatchingRules {
 // ============================================================================
 
 export const escalationTargetType = mysqlEnum("escalation_target_type", [
-	"team",
-	"schedule",
-	"user",
-	"target",
+	...ESCALATION_TARGET_TYPES,
 ]);
 
 export const notificationTier = mysqlEnum("notification_tier", [
-	"standard",
-	"important",
-	"critical",
+	...NOTIFICATION_TIERS,
 ]);
 
 export const escalationStatus = mysqlEnum("escalation_status", [
-	"active",
-	"acknowledged",
-	"exhausted",
-	"suppressed",
+	...ESCALATION_STATUSES,
 ]);
 
 // Inline enum definition to avoid Drizzle column name collision per 03-02 decision
-const reAckBehaviorEnum = mysqlEnum("re_ack_behavior", [
-	"clear_on_fire",
-	"keep_acknowledged",
-]);
+const reAckBehaviorEnum = mysqlEnum("re_ack_behavior", [...RE_ACK_BEHAVIORS]);
 
 // ============================================================================
 // Policy Tables
