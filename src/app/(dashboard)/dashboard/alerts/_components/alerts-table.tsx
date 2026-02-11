@@ -7,6 +7,7 @@ import {
 	getFilteredRowModel,
 	getPaginationRowModel,
 	getSortedRowModel,
+	type RowSelectionState,
 	type SortingState,
 	useReactTable,
 } from "@tanstack/react-table";
@@ -22,20 +23,24 @@ import {
 	TableRow,
 } from "@/components/ui/table";
 import { type AlertListItem, alertColumns } from "./alert-columns";
+import { BulkActionsBar } from "./bulk-actions-bar";
 
 interface AlertsTableProps {
 	data: AlertListItem[];
 	columnFilters: ColumnFiltersState;
 	globalFilter: string;
+	onRefresh: () => void;
 }
 
 export function AlertsTable({
 	data,
 	columnFilters,
 	globalFilter,
+	onRefresh,
 }: AlertsTableProps) {
 	const router = useRouter();
 	const [sorting, setSorting] = useState<SortingState>([]);
+	const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
 
 	const table = useReactTable({
 		data,
@@ -45,6 +50,8 @@ export function AlertsTable({
 		getPaginationRowModel: getPaginationRowModel(),
 		getSortedRowModel: getSortedRowModel(),
 		onSortingChange: setSorting,
+		onRowSelectionChange: setRowSelection,
+		enableRowSelection: true,
 		initialState: {
 			pagination: {
 				pageSize: 10,
@@ -54,6 +61,7 @@ export function AlertsTable({
 			sorting,
 			columnFilters,
 			globalFilter,
+			rowSelection,
 		},
 		globalFilterFn: (row, _columnId, filterValue) => {
 			const alertname = row.getValue("alertname") as string;
@@ -80,6 +88,17 @@ export function AlertsTable({
 			return false;
 		},
 	});
+
+	// Compute selected alert data
+	const selectedRows = table.getSelectedRowModel().rows;
+	const selectedAlertIds = selectedRows.map((r) => r.original.id);
+	const selectedAlerts = selectedRows.map((r) => r.original);
+
+	// Handle bulk action completion
+	const handleComplete = () => {
+		setRowSelection({});
+		onRefresh();
+	};
 
 	return (
 		<div className="space-y-4">
@@ -137,6 +156,13 @@ export function AlertsTable({
 					</TableBody>
 				</Table>
 			</div>
+			{selectedAlertIds.length > 0 && (
+				<BulkActionsBar
+					onComplete={handleComplete}
+					selectedAlertIds={selectedAlertIds}
+					selectedAlerts={selectedAlerts}
+				/>
+			)}
 			<DataTablePagination table={table} />
 		</div>
 	);

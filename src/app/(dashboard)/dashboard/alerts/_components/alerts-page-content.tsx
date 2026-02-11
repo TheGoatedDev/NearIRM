@@ -151,6 +151,7 @@ export function AlertsPageContent() {
 					columnFilters={columnFilters}
 					data={alertsData}
 					globalFilter={debouncedSearchQuery}
+					onRefresh={handleRefresh}
 				/>
 			) : (
 				<div className="flex flex-1 items-center justify-center rounded-lg border border-dashed p-12">
