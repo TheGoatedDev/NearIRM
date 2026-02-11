@@ -578,11 +578,11 @@ Plans:
   4. cuid2 ID generation works via prisma-extension-cuid2 for models with `@default(cuid2())` annotations
   5. Next.js dev server HMR does not exhaust connection pool (verified by repeated page refreshes)
   6. All existing tRPC procedures continue working with Drizzle (`ctx.db`) unchanged
-**Plans**: TBD
+**Plans**: 2 plans
 
 Plans:
-- [ ] 26-01: [To be planned during phase planning]
-- [ ] 26-02: [To be planned during phase planning]
+- [ ] 26-01-PLAN.md — Install deps, create Prisma Client singleton with mariadb adapter and cuid2 extension
+- [ ] 26-02-PLAN.md — Add Prisma to tRPC context, verify full application build
 
 ### Phase 27: Router Migration
 **Goal**: All tRPC routers migrated from Drizzle queries to Prisma client with type-safe relation loading and transaction support
