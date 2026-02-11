@@ -26,6 +26,24 @@ Native support for Grafana's alerting format:
 - Label extraction
 - Resolved events
 
+### SigNoz
+
+Native support for SigNoz's Prometheus Alertmanager format:
+
+1. Create a "SigNoz" integration in **Settings > Integrations**
+2. Copy the webhook URL and API key
+3. In SigNoz, go to **Settings > Alert Channels > New Channel**
+4. Select "Webhook" as channel type
+5. Paste the webhook URL
+6. Add the API key as a header: `Authorization: Bearer <your-api-key>`
+
+**Supported features:**
+- Prometheus Alertmanager format
+- Bearer token authentication
+- Severity mapping (critical, error, warning, info, p1-p5)
+- Alert grouping and deduplication
+- Resolved events
+
 ### Generic Webhook
 
 For any tool that can send HTTP webhooks:
