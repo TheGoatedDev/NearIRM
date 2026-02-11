@@ -10,7 +10,8 @@ import { alertIngestionQueue } from "@/server/queue/queues";
  * Validates API key, parses payload, enqueues for processing, returns 202.
  *
  * Headers:
- *   X-API-Key: Integration API key (required)
+ *   Authorization: Bearer <key> (primary method, SigNoz default)
+ *   X-API-Key: Integration API key (fallback for backward compatibility)
  *
  * Response:
  *   202 Accepted - Alert enqueued for processing
@@ -25,11 +26,16 @@ export async function POST(
 	const { integrationId } = await params;
 
 	// 1. Authenticate
-	const apiKey = request.headers.get("X-API-Key");
+	// SigNoz sends API key as Bearer token in Authorization header
+	const authHeader = request.headers.get("Authorization");
+	const apiKey = authHeader?.startsWith("Bearer ")
+		? authHeader.slice(7)
+		: request.headers.get("X-API-Key");
 	const integration = await verifyApiKey(integrationId, apiKey);
 
 	if (!integration) {
 		await logFailedAuth(integrationId, "Invalid API key", {
+			hasAuthHeader: !!authHeader,
 			hasKey: !!apiKey,
 			userAgent: request.headers.get("User-Agent"),
 			ip:
