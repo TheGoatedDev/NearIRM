@@ -12,7 +12,7 @@ See: .planning/PROJECT.md (updated 2026-02-08)
 Phase: 24 of 24 (Integration & Advanced Tests)
 Plan: 03 of 03
 Status: Complete
-Last activity: 2026-02-11 - Completed quick task 28: Implement test webhook button with severity selection
+Last activity: 2026-02-11 - Completed quick task 29: Make alert resolution not require a comment
 
 Progress: [########################] 100% (24/24 phases complete)
 
@@ -158,10 +158,11 @@ None yet.
 | 26 | Add test notification button to all notification targets | 2026-02-11 | 68f4fee | [26-add-test-notification-button-to-all-noti](./quick/26-add-test-notification-button-to-all-noti/) |
 | 27 | Add bulk acknowledge and resolve actions for multiple selected alerts | 2026-02-11 | 6e626c9 | [27-add-bulk-acknowledge-and-resolve-actions](./quick/27-add-bulk-acknowledge-and-resolve-actions/) |
 | 28 | Implement test webhook button with severity selector for integration cards | 2026-02-11 | 6397739 | [28-implement-test-webhook-button-with-sever](./quick/28-implement-test-webhook-button-with-sever/) |
+| 29 | Make alert resolution not require a comment | 2026-02-11 | bef6e8d | [29-make-alert-resolution-not-require-a-comm](./quick/29-make-alert-resolution-not-require-a-comm/) |
 
 ## Session Continuity
 
 Last session: 2026-02-11
-Stopped at: Quick task 28 complete. Implemented test webhook button with severity selector for integration cards using direct BullMQ enqueue pattern.
+Stopped at: Quick task 29 complete. Removed mandatory comment requirement for alert resolution, enabling direct one-click resolution.
 Resume file: N/A
 Next: Continue with quick tasks or `/gsd:complete-milestone` to archive v1.3
