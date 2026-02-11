@@ -96,13 +96,46 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| (populated by roadmapper) | | |
+| SCHEMA-01 | Phase 25 | Pending |
+| SCHEMA-02 | Phase 25 | Pending |
+| SCHEMA-03 | Phase 25 | Pending |
+| SCHEMA-04 | Phase 25 | Pending |
+| SCHEMA-05 | Phase 25 | Pending |
+| SCHEMA-06 | Phase 25 | Pending |
+| SCHEMA-07 | Phase 25 | Pending |
+| INFRA-01 | Phase 26 | Pending |
+| INFRA-02 | Phase 26 | Pending |
+| INFRA-03 | Phase 26 | Pending |
+| INFRA-04 | Phase 26 | Pending |
+| ROUTER-01 | Phase 27 | Pending |
+| ROUTER-02 | Phase 27 | Pending |
+| ROUTER-03 | Phase 27 | Pending |
+| ROUTER-04 | Phase 27 | Pending |
+| WORKER-01 | Phase 28 | Pending |
+| WORKER-02 | Phase 28 | Pending |
+| WORKER-03 | Phase 28 | Pending |
+| AUTH-01 | Phase 29 | Pending |
+| AUTH-02 | Phase 29 | Pending |
+| AUTH-03 | Phase 29 | Pending |
+| TEST-01 | Phase 30 | Pending |
+| TEST-02 | Phase 30 | Pending |
+| TEST-03 | Phase 30 | Pending |
+| TEST-04 | Phase 30 | Pending |
+| CLEAN-01 | Phase 31 | Pending |
+| CLEAN-02 | Phase 31 | Pending |
+| CLEAN-03 | Phase 31 | Pending |
+| CLEAN-04 | Phase 31 | Pending |
+| ENHANCE-01 | Phase 31 | Pending |
+| ENHANCE-02 | Phase 31 | Pending |
+| ENHANCE-03 | Phase 31 | Pending |
 
 **Coverage:**
 - v1.4 requirements: 30 total
-- Mapped to phases: 0
-- Unmapped: 30
+- Mapped to phases: 30
+- Unmapped: 0
+
+All requirements mapped ✓
 
 ---
 *Requirements defined: 2026-02-11*
-*Last updated: 2026-02-11 after initial definition*
+*Last updated: 2026-02-11 after roadmap creation*
