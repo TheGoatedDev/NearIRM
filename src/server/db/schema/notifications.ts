@@ -29,7 +29,13 @@ export const notificationTargets = mysqlTable(
 			.notNull()
 			.references(() => organization.id, { onDelete: "cascade" }),
 		name: varchar("name", { length: 128 }).notNull(),
-		type: mysqlEnum("type", ["email", "webpush", "slack", "webhook"]).notNull(),
+		type: mysqlEnum("type", [
+			"email",
+			"webpush",
+			"slack",
+			"webhook",
+			"discord",
+		]).notNull(),
 		config: json("config").notNull(),
 		enabled: boolean("enabled")
 			.$defaultFn(() => true)

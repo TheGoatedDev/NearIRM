@@ -16,7 +16,7 @@ import { api } from "@/trpc/react";
 export interface TargetListItem {
 	id: string;
 	name: string;
-	type: "email" | "webpush" | "slack" | "webhook";
+	type: "email" | "webpush" | "slack" | "webhook" | "discord";
 	config: unknown;
 	enabled: boolean;
 	createdAt: Date;
