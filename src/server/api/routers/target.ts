@@ -1,6 +1,4 @@
-import { createId } from "@paralleldrive/cuid2";
 import { TRPCError } from "@trpc/server";
-import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 import { isChannelDisabled } from "@/lib/notifications";
 import {
@@ -16,7 +14,6 @@ import {
 	orgGuardWithSubscription,
 } from "@/server/api/routers/org-guard";
 import { createTRPCRouter } from "@/server/api/trpc";
-import { notificationTargets } from "@/server/db/schema/notifications";
 import {
 	sendDiscordEmbed,
 	sendEmailSMTP,
@@ -34,8 +31,8 @@ const createTargetSchema = z
 
 export const targetRouter = createTRPCRouter({
 	list: orgGuard.query(async ({ ctx, input }) => {
-		return ctx.db.query.notificationTargets.findMany({
-			where: eq(notificationTargets.organizationId, input.organizationId),
+		return ctx.prisma.notificationTarget.findMany({
+			where: { organizationId: input.organizationId },
 		});
 	}),
 
@@ -47,11 +44,11 @@ export const targetRouter = createTRPCRouter({
 			}),
 		)
 		.query(async ({ ctx, input }) => {
-			const target = await ctx.db.query.notificationTargets.findFirst({
-				where: and(
-					eq(notificationTargets.id, input.id),
-					eq(notificationTargets.organizationId, input.organizationId),
-				),
+			const target = await ctx.prisma.notificationTarget.findFirst({
+				where: {
+					id: input.id,
+					organizationId: input.organizationId,
+				},
 			});
 			if (!target) {
 				throw new TRPCError({ code: "NOT_FOUND" });
@@ -69,13 +66,16 @@ export const targetRouter = createTRPCRouter({
 				});
 			}
 
-			await ctx.db.insert(notificationTargets).values({
-				id: createId(),
-				organizationId: input.organizationId,
-				name: input.name,
-				type: input.type,
-				config: input.config,
-				createdById: ctx.user?.id,
+			await ctx.prisma.notificationTarget.create({
+				data: {
+					organizationId: input.organizationId,
+					name: input.name,
+					type: input.type,
+					config: input.config,
+					createdById: ctx.user?.id ?? "",
+					createdAt: new Date(),
+					enabled: true,
+				},
 			});
 		}),
 
@@ -90,11 +90,11 @@ export const targetRouter = createTRPCRouter({
 		)
 		.mutation(async ({ ctx, input }) => {
 			// Verify target belongs to org
-			const existing = await ctx.db.query.notificationTargets.findFirst({
-				where: and(
-					eq(notificationTargets.id, input.id),
-					eq(notificationTargets.organizationId, input.organizationId),
-				),
+			const existing = await ctx.prisma.notificationTarget.findFirst({
+				where: {
+					id: input.id,
+					organizationId: input.organizationId,
+				},
 			});
 			if (!existing) {
 				throw new TRPCError({ code: "NOT_FOUND" });
@@ -111,10 +111,10 @@ export const targetRouter = createTRPCRouter({
 				});
 			}
 
-			await ctx.db
-				.update(notificationTargets)
-				.set(updateData)
-				.where(eq(notificationTargets.id, input.id));
+			await ctx.prisma.notificationTarget.update({
+				where: { id: input.id },
+				data: updateData,
+			});
 
 			return { success: true };
 		}),
@@ -127,14 +127,12 @@ export const targetRouter = createTRPCRouter({
 			}),
 		)
 		.mutation(async ({ ctx, input }) => {
-			await ctx.db
-				.delete(notificationTargets)
-				.where(
-					and(
-						eq(notificationTargets.id, input.id),
-						eq(notificationTargets.organizationId, input.organizationId),
-					),
-				);
+			await ctx.prisma.notificationTarget.deleteMany({
+				where: {
+					id: input.id,
+					organizationId: input.organizationId,
+				},
+			});
 		}),
 
 	sendTest: orgGuardWithSubscription
@@ -146,11 +144,11 @@ export const targetRouter = createTRPCRouter({
 		)
 		.mutation(async ({ ctx, input }) => {
 			// Fetch the target
-			const target = await ctx.db.query.notificationTargets.findFirst({
-				where: and(
-					eq(notificationTargets.id, input.id),
-					eq(notificationTargets.organizationId, input.organizationId),
-				),
+			const target = await ctx.prisma.notificationTarget.findFirst({
+				where: {
+					id: input.id,
+					organizationId: input.organizationId,
+				},
 			});
 
 			if (!target) {

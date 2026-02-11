@@ -1,5 +1,3 @@
-import { createId } from "@paralleldrive/cuid2";
-import { and, desc, eq } from "drizzle-orm";
 import { z } from "zod";
 import { AlertDeliveryEmail } from "@/emails/alert-delivery-email";
 import { isChannelDisabled } from "@/lib/notifications";
@@ -9,10 +7,6 @@ import {
 	orgGuardWithSubscription,
 } from "@/server/api/routers/org-guard";
 import { createTRPCRouter } from "@/server/api/trpc";
-import {
-	alertDeliveries,
-	notificationTargets,
-} from "@/server/db/schema/notifications";
 import {
 	sendEmailTemplate,
 	sendGenericWebhook,
@@ -28,20 +22,18 @@ const deliveryListInput = z.object({
 export const deliveryRouter = createTRPCRouter({
 	// Read-only: allow even without active subscription
 	list: orgGuard.input(deliveryListInput).query(async ({ ctx, input }) => {
-		return ctx.db.query.alertDeliveries.findMany({
-			where: input.alertId
-				? and(
-						eq(alertDeliveries.organizationId, input.organizationId),
-						eq(alertDeliveries.alertId, input.alertId),
-					)
-				: eq(alertDeliveries.organizationId, input.organizationId),
-			orderBy: [desc(alertDeliveries.createdAt)],
-			with: {
+		return ctx.prisma.alertDelivery.findMany({
+			where: {
+				organizationId: input.organizationId,
+				...(input.alertId ? { alertId: input.alertId } : {}),
+			},
+			orderBy: { createdAt: "desc" },
+			include: {
 				alert: {
-					columns: { alertname: true },
+					select: { alertname: true },
 				},
 				target: {
-					columns: { name: true },
+					select: { name: true },
 				},
 			},
 		});
@@ -56,23 +48,22 @@ export const deliveryRouter = createTRPCRouter({
 			}),
 		)
 		.mutation(async ({ ctx, input }) => {
-			const alert = await ctx.db.query.alerts.findFirst({
-				where: (alert, { and, eq }) =>
-					and(
-						eq(alert.id, input.alertId),
-						eq(alert.organizationId, input.organizationId),
-					),
+			const alert = await ctx.prisma.alert.findFirst({
+				where: {
+					id: input.alertId,
+					organizationId: input.organizationId,
+				},
 			});
 
 			if (!alert) {
 				return;
 			}
 
-			const targets = await ctx.db.query.notificationTargets.findMany({
-				where: and(
-					eq(notificationTargets.organizationId, input.organizationId),
-					eq(notificationTargets.enabled, true),
-				),
+			const targets = await ctx.prisma.notificationTarget.findMany({
+				where: {
+					organizationId: input.organizationId,
+					enabled: true,
+				},
 			});
 
 			const payload = {
@@ -83,7 +74,9 @@ export const deliveryRouter = createTRPCRouter({
 				organizationId: alert.organizationId,
 			};
 
-			const enabledTargets = targets.filter((t) => !isChannelDisabled(t.type));
+			const enabledTargets = targets.filter(
+				(t: { type: string }) => !isChannelDisabled(t.type),
+			);
 
 			for (const target of enabledTargets) {
 				try {
@@ -120,24 +113,28 @@ export const deliveryRouter = createTRPCRouter({
 						await sendGenericWebhook(parsed.config.url, payload);
 					}
 
-					await ctx.db.insert(alertDeliveries).values({
-						id: createId(),
-						organizationId: input.organizationId,
-						alertId: alert.id,
-						targetId: target.id,
-						status: "sent",
-						sentAt: new Date(),
+					await ctx.prisma.alertDelivery.create({
+						data: {
+							organizationId: input.organizationId,
+							alertId: alert.id,
+							targetId: target.id,
+							status: "sent",
+							sentAt: new Date(),
+							createdAt: new Date(),
+						},
 					});
 				} catch (error) {
 					const message =
 						error instanceof Error ? error.message : "Delivery failed";
-					await ctx.db.insert(alertDeliveries).values({
-						id: createId(),
-						organizationId: input.organizationId,
-						alertId: alert.id,
-						targetId: target.id,
-						status: "failed",
-						error: message,
+					await ctx.prisma.alertDelivery.create({
+						data: {
+							organizationId: input.organizationId,
+							alertId: alert.id,
+							targetId: target.id,
+							status: "failed",
+							error: message,
+							createdAt: new Date(),
+						},
 					});
 				}
 			}
