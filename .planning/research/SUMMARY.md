@@ -1,285 +1,228 @@
 # Project Research Summary
 
-**Project:** NearIRM E2E Testing Infrastructure
-**Domain:** E2E test suite for multi-tenant SaaS IRM application
-**Researched:** 2026-02-07
+**Project:** Drizzle to Prisma ORM Migration
+**Domain:** Database ORM Migration (Drizzle ORM → Prisma ORM 7)
+**Researched:** 2026-02-11
 **Confidence:** HIGH
 
 ## Executive Summary
 
-NearIRM already has a functional E2E foundation: 6 auth tests in `e2e/tests/auth/`, a working global-setup/teardown lifecycle, direct database helpers for BetterAuth token extraction, and a Playwright config targeting localhost:3000. The research task was not "how do we start E2E testing" but rather "how do we scale from 6 tests to comprehensive coverage without creating a flaky, unmaintainable mess." The answer is straightforward: keep the existing patterns that work, add targeted infrastructure for external service mocking and queue testing, and resist over-engineering the container strategy.
+Migrating NEAR IRM from Drizzle ORM to Prisma 7 requires a structured, incremental approach focused on preserving type safety and avoiding production downtime. This is a database access layer swap in a production incident response system with MySQL 8, tRPC 11, BullMQ workers, and Better Auth. The recommended strategy is an Expand-and-Contract pattern: introspect the existing schema to create a Prisma baseline, run both ORMs in parallel during transition (dual-ORM context), migrate tRPC routers and workers incrementally, then remove Drizzle dependencies.
 
-The most important architectural tension surfaced by the researchers is around **Testcontainers vs GitHub Actions service containers**. The STACK researcher recommended Testcontainers as the primary approach for both local and CI. The ARCHITECTURE and PITFALLS researchers pushed back hard, noting that the current GitHub Actions service container setup already works, Testcontainers adds Docker-in-Docker complexity in CI (2-5 minute startup vs 30-60 seconds), and local developers can simply use their existing MySQL/Redis instances. **The consensus recommendation: use GitHub Actions service containers for CI, make Testcontainers optional for local dev when Docker is available.** This avoids a rewrite of working infrastructure while preserving the option to adopt Testcontainers later.
+The key technical challenges center on Prisma 7's mandatory driver adapter architecture, preserving JSON column type safety through code generation, and manually reconstructing Drizzle's relation definitions that don't transfer during introspection. Critical risks include enum duplication during introspection (MySQL column-level enums become schema-level duplicates), connection pool exhaustion from multiple client instances, and cascade behavior changes if foreign key constraints aren't explicitly verified. The migration requires approximately 34-56 hours across schema translation, query refactoring in 10+ routers, worker updates, and E2E test rewrites.
 
-The second critical finding is that the current test setup runs against `pnpm dev` (the Next.js development server). All researchers agree this must migrate to `pnpm build && pnpm start` (production builds) to catch hydration mismatches, build-time errors, and performance regressions. This is the single highest-impact change to make before writing any new tests.
+Success depends on meticulous preparation: create a relation mapping document before introspection, install `prisma-json-types-generator` to preserve discriminated union types in JSON columns, implement singleton pattern for Prisma Client to prevent pool exhaustion, and establish E2E test abstraction layers before touching the ORM. The baselining strategy preserves existing data and migration history while establishing Prisma Migrate as the source of truth going forward. This is not a quick drop-in replacement—it's a foundational change requiring careful sequencing and validation at each step.
 
 ## Key Findings
 
 ### Recommended Stack
 
-The existing Playwright setup is solid and requires only minor additions. No new testing frameworks needed.
+Prisma 7 introduces mandatory driver adapters for MySQL, replacing Drizzle's direct connection pooling. The migration requires four core packages (`prisma`, `@prisma/client`, `@prisma/adapter-mariadb`, `mariadb`) with strict version alignment, plus `prisma-zod-generator` (v2.0+) to replace `drizzle-zod` for runtime validation.
 
-**Core technologies (keep):**
-- **Playwright 1.58.x** -- already installed at 1.57.0, update recommended for CI trace improvements
-- **Existing auth helpers** -- direct DB token extraction for BetterAuth works well, keep as-is
-- **Existing global-setup/teardown** -- functional lifecycle, extend rather than replace
+**Core technologies:**
+- **Prisma 7.4.0** (CLI + Client): Type-safe query builder with MySQL 8 via driver adapter — mandatory adapter architecture eliminates direct connections
+- **@prisma/adapter-mariadb 7.4.0**: MySQL connection adapter wrapping `mariadb` Node.js driver — required for Prisma 7's new driver adapter pattern
+- **prisma-zod-generator 2.0+**: Generates Zod schemas from Prisma models — actively maintained replacement for `drizzle-zod`, solves schema drift issue
+- **Better Auth Prisma adapter**: Built-in adapter (`better-auth/adapters/prisma`) — first-class integration, no version changes needed
 
-**New additions (install):**
-- **testcontainers + @testcontainers/mysql + @testcontainers/redis** -- optional local dev isolation; skip if DATABASE_URL already set
-- **drizzle-seed** -- schema-aware test data generation using existing Drizzle schema
-- **@faker-js/faker** -- supplementary edge-case data generation (long strings, special characters)
-
-**Explicitly rejected:**
-- **MSW** -- Playwright's native `page.route()` is simpler and more reliable for E2E network mocking
-- **supertest** -- tests go through browser, not direct HTTP
-- **dotenv-cli** -- global-setup.ts already handles env loading
-- **docker-compose** -- Testcontainers API is more flexible when needed
+**Critical compatibility constraints:**
+- Node.js v20.19+, v22.12+, or v24.0+ (Prisma 7 requirement)
+- Next.js 16 + Turbopack: Must use default Prisma Client output path (custom paths break bundling)
+- Prisma 7 is ESM-only: Requires `"type": "module"` in package.json for BullMQ workers
+- `prisma migrate dev` no longer auto-runs `prisma generate` (manual step required)
 
 ### Expected Features
 
-The FEATURES researcher identified 5 priority tiers for test coverage. See `FEATURES.md` for the full matrix.
+Prisma must provide 1:1 replacements for all existing Drizzle patterns (table stakes) while unlocking new capabilities like nested writes and relation load strategy tuning.
 
 **Must have (table stakes):**
-- Auth flows (signup, login, magic link, password reset, session persistence)
-- Organization CRUD and member invitation
-- Team CRUD and member assignment
-- Notification policy CRUD with escalation step ordering
-- Schedule rotation creation and calendar view
-- Alert list, detail, acknowledge, and resolve actions
-- Integration configuration (webhook URLs)
-- Billing flows (trial, checkout, plan change, cancellation)
+- Nested relation queries — Replace `db.query.*.findFirst({ with })` with `prisma.*.findFirst({ include })`
+- Transaction support — `db.transaction()` → `prisma.$transaction()` with near-identical API
+- Type-safe query results — Prisma generated types via `Prisma.ModelGetPayload<{...}>` replace Drizzle's `$inferSelect`
+- JSON column type preservation — Requires `prisma-json-types-generator` with schema AST comments to preserve `TargetConfig`, `MatchingRules` discriminated unions
+- MySQL enum support — Schema-level enums replace Drizzle's column-level enums (simpler syntax, same runtime)
+- Conditional idempotent updates — `updateMany` with complex `where` clauses replaces Drizzle's `and(eq(...), ne(...))`
+- Organization-scoped queries — Object syntax `{ organizationId: value }` replaces function builders
 
-**Should have (differentiators):**
-- Cross-tenant data isolation validation (security-critical)
-- Escalation timing simulation with mocked clocks
-- Email integration testing (magic link extraction, invitation delivery)
-- Webhook ingestion tests (Grafana Alert Manager, generic)
-- Drag-and-drop policy step reordering
+**Should have (competitive advantages):**
+- Incremental migration support — Official Prisma guide allows gradual Drizzle→Prisma transition via dual-ORM pattern
+- Better migration DX — `prisma migrate dev` provides clearer feedback than `drizzle-kit`, creates version-controlled SQL
+- Relation load strategy (5.10+) — Choose `"join"` (single SQL) vs `"query"` (app-level merge) per query for performance tuning
+- Nested writes — `create({ data: { escalations: { create: {...} } } })` atomically creates parent+children, reducing transaction boilerplate
+- Zod auto-generation — Eliminates manual schema maintenance (current pain point: manual Zod schemas drift from DB)
 
-**Defer (post-MVP):**
-- Cross-browser testing beyond Chromium
-- Performance/load testing (use dedicated tools like k6)
-- Real-time polling validation
-- Security penetration testing
-- Visual regression testing
-
-**Anti-features (do NOT build):**
-- Pixel-perfect visual regression tests
-- Mocking tRPC or the database layer
-- Exhaustive CRUD form variation tests
-- Hard-coded sleep/wait times
-- Shared test data across parallel tests
+**Defer (v2+):**
+- Prisma Accelerate — Paid caching layer; defer until proven performance need
+- Prisma Optimize — AI query optimization; defer until post-migration profiling
+- TypedSQL for raw queries — Not currently needed (no raw SQL in codebase)
 
 ### Architecture Approach
 
-The architecture extends the existing `e2e/` directory structure with new fixture, utility, and test directories. The core pattern is "fixture-based seeding" where each test creates its own isolated data via Playwright fixtures, uses it, and cleans up in teardown. External APIs (Polar, WAHA) are mocked via lightweight HTTP servers started in global-setup, while internal async processing (BullMQ) is verified via database polling rather than queue mocking.
+The migration follows an Expand-and-Contract pattern with 9 sequential phases: introspect existing schema to create baseline, instantiate Prisma Client singleton, add dual-ORM support to tRPC context (both `ctx.db` and `ctx.prisma`), migrate routers incrementally (simplest → most complex), migrate BullMQ workers, swap Better Auth adapter, update E2E test infrastructure, remove Drizzle dependencies, and document changes.
 
 **Major components:**
-1. **`e2e/setup/containers.ts`** -- optional Testcontainers lifecycle; skips if DATABASE_URL already set
-2. **`e2e/setup/mock-servers.ts`** -- HTTP mock servers for Polar (port 3001) and WAHA (port 3002)
-3. **`e2e/utils/redis-helpers.ts`** -- BullMQ queue inspection, job completion polling, queue draining
-4. **`e2e/fixtures/authenticated.ts`** -- pre-logged-in user context via Playwright fixtures
-5. **`e2e/fixtures/organization.ts`** -- user + org + team context for multi-tenant tests
-6. **Page Object Models** -- one per route (`e2e/pages/dashboard/teams.page.ts`, etc.)
-
-**Key patterns:**
-- **Optional Testcontainers** -- containers start only if no DATABASE_URL in env
-- **Database-first verification** -- verify behavior via DB queries, not HTTP interception
-- **Two-tier mocking** -- HTTP mocks for external APIs, DB stubs for fire-and-forget services
-- **BullMQ queue polling** -- poll for job completion instead of mocking workers
+1. **Prisma Client Singleton** (`src/server/db.ts`) — Replaces Drizzle's connection pool with globalThis-cached PrismaClient instance to prevent pool exhaustion in Next.js HMR and BullMQ workers
+2. **tRPC Context (Dual-ORM)** — Temporarily expose both `ctx.db` (Drizzle) and `ctx.prisma` during transition, allowing router-by-router migration without breaking unchanged routers
+3. **Schema Introspection + Baselining** — Use `prisma db pull` to generate schema from existing MySQL tables, create baseline migration with `prisma migrate diff --from-empty`, mark as applied without executing (data already exists)
+4. **JSON Type Generator Setup** — Install `prisma-json-types-generator` BEFORE introspection, annotate JSON columns with AST comments (`/// [TargetConfig]`) to preserve TypeScript discriminated unions
+5. **Better Auth Adapter Swap** — Replace `drizzleAdapter(db, { schema })` with `prismaAdapter(prisma)` after schema migration, run `@better-auth/cli generate --provider prisma` to add auth tables
+6. **E2E Test Abstraction Layer** — Create `e2e/utils/db-fixtures.ts` with wrapper functions (`createAlert()`, `deleteAllAlerts()`) BEFORE migration, allowing ORM swap without rewriting 50+ test files
 
 ### Critical Pitfalls
 
-All four researchers converged on the same top concerns:
+1. **MySQL Enum Introspection Duplication** — Prisma introspects column-level MySQL enums as separate schema enums (`alert_state`, `alert_audit_log_alert_state`), generating 15+ duplicate enums instead of reusable types. Prevention: Manually consolidate enums after introspection, use `@@map("alert_state")` to preserve MySQL names. Detected by excessive `enum` definitions in schema.
 
-1. **Testing against dev server instead of production build** -- Dev server hydration timing, HMR interference, and Turbopack vs webpack differences cause false positives. Migrate to `pnpm build && pnpm start` in playwright.config.ts webServer. Address in Phase 1.
+2. **JSON Column Type Loss** — Drizzle's `json("config").$type<TargetConfig>()` becomes untyped `Json` in Prisma, erasing discriminated union safety for notification configs and alert payloads. Prevention: Install `prisma-json-types-generator` BEFORE introspection, create `src/types/prisma-json.ts` with namespace, annotate columns with AST comments. Critical for compile-time safety.
 
-2. **Incomplete database cleanup in multi-tenant context** -- Current `cleanupTestUser()` misses sessions, org memberships, invitations, and domain-specific data. BetterAuth creates records across 15+ tables per user. Implement comprehensive FK-aware cleanup or adopt database-per-worker strategy. Address in Phase 1.
+3. **Relation Name Loss** — Drizzle's `relations()` metadata doesn't transfer; Prisma generates generic names (`user` instead of `acknowledgedByUser`). Prevention: Create relation mapping document listing Drizzle→Prisma names before migration, manually rename and add missing many-side relations after introspection.
 
-3. **Hydration race conditions in Server Component tests** -- Playwright sees visible buttons before React hydration completes, causing "click had no effect" failures. Add `data-hydrated` markers or use `networkidle` wait strategy. Worse on slow CI machines. Address in Phase 1.
+4. **Foreign Key Cascade Mismatch** — Prisma introspection may incorrectly infer `onDelete` behavior if MySQL constraints don't match Drizzle definitions, risking accidental orphaning or cascade deletes. Prevention: Audit existing constraints with SQL before introspection, compare with Drizzle `{ onDelete: "cascade" }` definitions, test cascade behavior in staging.
 
-4. **BullMQ job processing timing** -- Tests trigger async jobs but don't wait for completion, causing intermittent failures. Implement database polling for job results or disable async processing in test env. Address in Phase 3.
-
-5. **Testcontainers Docker-in-Docker failures in CI** -- 2-5 minute startup, image pull timeouts, port conflicts, memory exhaustion. Keep GitHub Actions service containers for CI. Address by not migrating away from current approach.
-
-## Researcher Consensus and Conflicts
-
-### Consensus
-
-All four researchers agreed on:
-- Playwright is the right framework (already installed, excellent TypeScript support)
-- Do NOT mock tRPC or the database layer in E2E tests
-- Use `page.route()` instead of MSW for network mocking
-- Tests must run against production builds, not dev server
-- Each test must create and clean up its own data
-- Chromium-only in CI is sufficient
-- Page Object Model pattern for selector management
-
-### Conflicts
-
-| Topic | STACK Researcher | ARCHITECTURE/PITFALLS Researchers | Resolution |
-|-------|-----------------|-----------------------------------|------------|
-| **Testcontainers in CI** | Recommended as primary for both local and CI | Recommended GitHub Actions service containers for CI, Testcontainers optional for local | **Use service containers in CI.** Testcontainers adds Docker-in-Docker complexity for no benefit when service containers already work. Make Testcontainers optional for local dev. |
-| **MSW usage** | Initially recommended, then self-corrected to `page.route()` | Not discussed | **Use `page.route()`.** STACK researcher caught this during their own analysis. |
-| **Mock server approach** | Recommended Playwright route mocking | Recommended lightweight HTTP servers in global-setup | **Use HTTP mock servers for server-side calls (Polar API, WAHA API) and `page.route()` for browser-side interception.** Both are needed for different layers. |
-| **drizzle-seed maturity** | Rated MEDIUM confidence | Not assessed | **Install but have faker.js as fallback.** Limited real-world examples but official Drizzle team support. |
+5. **Zero-Downtime Requires Expand-Contract** — Direct ORM swap during deployment causes immediate failure (competing migration systems, different APIs). Prevention: Use dual-ORM pattern with both clients in tRPC context, migrate routes incrementally, remove Drizzle only after all code uses Prisma. This is not a single-step migration.
 
 ## Implications for Roadmap
 
 Based on research, suggested phase structure:
 
-### Phase 1: Test Infrastructure Foundation
+### Phase 1: Schema Foundation & Introspection
+**Rationale:** Must establish Prisma schema before any code changes; introspection automates 90% of schema translation but requires manual cleanup
+**Delivers:** Prisma schema matching existing database, baseline migration, generated Prisma Client types
+**Addresses:** Schema conversion (FEATURES: type-safe queries), enum consolidation (PITFALLS: MySQL enum duplication)
+**Avoids:** Manual schema rewrite (hours saved), custom ID generation conflicts (validate early)
+**Research flag:** LOW — Standard Prisma introspection workflow; follow official baselining guide
 
-**Rationale:** Every subsequent phase depends on reliable infrastructure. The dev-server-vs-production-build issue and incomplete cleanup will undermine all future tests if not addressed first.
+### Phase 2: Client Infrastructure & Singleton Setup
+**Rationale:** Prisma Client instantiation pattern must be correct before first query to prevent connection pool exhaustion
+**Delivers:** Singleton Prisma Client in `src/server/db.ts`, connection pooling configuration, dev mode HMR safety
+**Addresses:** Connection management (STACK: driver adapter setup), pool exhaustion prevention (PITFALLS: singleton pattern)
+**Avoids:** Multiple client instances (PITFALLS: connection pool exhaustion under load)
+**Research flag:** LOW — Official Prisma Next.js best practices, T3 stack patterns
 
-**Delivers:** Production build test target, comprehensive DB cleanup, hydration-aware test helpers, CI workflow with service containers, process cleanup verification.
+### Phase 3: tRPC Context (Dual-ORM Bridge)
+**Rationale:** Enables incremental router migration by exposing both ORMs simultaneously; prerequisite for Phase 4
+**Delivers:** tRPC context with `ctx.db` (Drizzle) and `ctx.prisma` (Prisma) coexisting
+**Addresses:** Incremental adoption (FEATURES: gradual migration), router independence
+**Avoids:** All-or-nothing context change (PITFALLS: breaking all procedures at once)
+**Research flag:** LOW — Standard tRPC pattern, well-documented in examples-next-prisma-starter
 
-**Addresses features:** None directly -- this is pure infrastructure.
+### Phase 4: Incremental Router Migration (10 Routers)
+**Rationale:** Migrate simplest routers first (preferences, integrations) to validate pattern before complex routers (alerts, policies)
+**Delivers:** All tRPC routers using Prisma Client, verified query patterns, relation loading tested
+**Addresses:** Query syntax migration (FEATURES: nested relations, transactions), type safety preservation
+**Avoids:** Relation name loss (PITFALLS: manual mapping from Phase 1), cascade behavior issues (tested per router)
+**Research flag:** MEDIUM — Query patterns are 1:1 documented, but JSON column typing needs validation per router (especially alert router with discriminated unions)
 
-**Avoids pitfalls:** #1 (dev server), #2 (cleanup), #3 (hydration), #5 (CI containers), #10 (process leaks).
+### Phase 5: BullMQ Worker Migration (5 Workers)
+**Rationale:** Workers are isolated from routers, can be migrated independently; critical path for alert processing pipeline
+**Delivers:** Alert ingestion, notification delivery, escalation, resolution workers using Prisma
+**Addresses:** Worker query migration (FEATURES: transactions in acknowledge/resolve), ESM compatibility (STACK: Prisma 7 ESM-only)
+**Avoids:** Connection pool sharing issues (reuse singleton), Prisma 7 ESM crashes (PITFALLS: module format validation)
+**Research flag:** MEDIUM — BullMQ + Prisma 7 ESM compatibility needs testing (limited community reports for this specific combo)
 
-**Details:**
-- Migrate `webServer.command` from `pnpm dev` to `pnpm build && pnpm start`
-- Implement comprehensive `cleanupTestUser()` covering all FK relationships
-- Add hydration markers or adopt `networkidle` wait strategy
-- Create GitHub Actions workflow with MySQL and Redis service containers
-- Add timeout-based process cleanup in global-teardown
-- Install Testcontainers as optional local-dev dependency
-- Update Playwright to 1.58.x
-- Establish read-only auth user convention for storageState reuse
+### Phase 6: Better Auth Adapter Swap
+**Rationale:** Auth is critical path; migrate after routers proven stable to avoid cascading failures
+**Delivers:** Better Auth using Prisma adapter, auth tables in Prisma schema, all auth flows tested
+**Addresses:** Auth integration (STACK: Better Auth Prisma adapter), schema generation
+**Avoids:** Schema conflict (PITFALLS: CLI overwrite with wrong provider), production auth failure
+**Research flag:** LOW — Official Better Auth Prisma adapter guide covers this; experimental joins optimization is optional
 
-### Phase 2: Test Data and Fixtures
+### Phase 7: E2E Test Infrastructure
+**Rationale:** Tests block CI/CD; migrate after application code proven to unblock deployment
+**Delivers:** E2E factories using Prisma API, db-helpers rewritten, global setup using `prisma migrate deploy`
+**Addresses:** Test refactoring (FEATURES: API syntax change), fixture creation patterns
+**Avoids:** Test abstraction layer retroactive creation (PITFALLS: should exist from Phase 0, but can add if missed)
+**Research flag:** LOW — Prisma testing docs cover factory patterns; straightforward API translation
 
-**Rationale:** Before writing feature tests, you need reusable fixtures for authenticated users, organizations, and teams. The fixture pattern prevents test data duplication and ensures cleanup.
+### Phase 8: Drizzle Removal & Cleanup
+**Rationale:** Only safe after all code paths verified with Prisma; removes migration complexity
+**Delivers:** Drizzle dependencies removed, package scripts updated, schema files deleted, dual-ORM code removed
+**Addresses:** Final migration completion (no Drizzle imports remain)
+**Avoids:** Premature removal (ensure no missed worker scripts or background jobs)
+**Research flag:** NONE — Mechanical cleanup phase
 
-**Delivers:** Authenticated and org-scoped Playwright fixtures, test data factories, drizzle-seed integration, worker-specific data namespacing.
-
-**Addresses features:** Organization creation, team creation (as test prerequisites).
-
-**Avoids pitfalls:** #7 (auth state mutation), #9 (parallel data collision), #14 (missing factories).
-
-**Details:**
-- Create `e2e/fixtures/authenticated.ts` with per-test user lifecycle
-- Create `e2e/fixtures/organization.ts` with org + team scaffolding
-- Install drizzle-seed and @faker-js/faker
-- Add worker-specific prefixes to all test data generators
-- Establish tRPC cache invalidation patterns (reload after DB seeding)
-
-### Phase 3: External Service Mocking
-
-**Rationale:** IRM features depend on external services (Polar billing, WAHA notifications, SMTP emails). Mock infrastructure must exist before testing these flows.
-
-**Delivers:** HTTP mock servers for Polar and WAHA, BullMQ job polling utilities, email verification helpers, Playwright route mocking patterns.
-
-**Addresses features:** Billing flows (mocked Polar), notification delivery verification, email integration.
-
-**Avoids pitfalls:** #4 (external service calls), #8 (BullMQ timing).
-
-**Details:**
-- Implement `e2e/setup/mock-servers.ts` with Polar and WAHA endpoints
-- Implement `e2e/utils/redis-helpers.ts` with `waitForJobCompletion()`
-- Configure BullMQ workers to start in global-setup alongside dev server
-- Add Playwright `page.route()` patterns for OAuth callback mocking
-- Create webhook replay utilities for Polar subscription events
-
-### Phase 4: Auth and Marketing Tests
-
-**Rationale:** Auth tests already exist (6 tests). Extend them and add low-complexity marketing page tests. Quick wins that validate infrastructure from Phases 1-3.
-
-**Delivers:** Extended auth flow coverage, marketing page smoke tests.
-
-**Addresses features:** Magic link, password reset, landing page, pricing page, docs search, contact form.
-
-**Avoids pitfalls:** #13 (implementation details -- use role-based selectors).
-
-### Phase 5: Dashboard CRUD Tests
-
-**Rationale:** Core IRM features -- teams, policies, schedules, alerts. Depends on org-scoped fixtures from Phase 2.
-
-**Delivers:** Full CRUD test coverage for IRM domain entities.
-
-**Addresses features:** Team CRUD, notification policy CRUD, schedule rotation, alert list/detail/acknowledge/resolve, integration configuration.
-
-**Avoids pitfalls:** #6 (tRPC cache invalidation), #9 (multi-tenant data isolation).
-
-### Phase 6: Billing Flow Tests
-
-**Rationale:** Revenue path testing depends on Polar mock infrastructure from Phase 3.
-
-**Delivers:** Trial activation, checkout flow, plan upgrade/downgrade, cancellation tests.
-
-**Addresses features:** Trial period, plan selection, checkout, plan change, cancellation, billing info display.
-
-**Avoids pitfalls:** #4 (mocked Polar, not real API).
-
-### Phase 7: Integration and Advanced Tests
-
-**Rationale:** Complex tests that depend on all previous infrastructure. Webhook ingestion, escalation timing, cross-tenant security.
-
-**Delivers:** Webhook ingestion tests, escalation flow simulation, cross-tenant data isolation validation.
-
-**Addresses features:** Grafana webhook, generic webhook, escalation timing, acknowledgment timeout, cross-tenant access prevention.
-
-**Avoids pitfalls:** #8 (BullMQ timing via polling utilities).
+### Phase 9: Documentation & Team Onboarding
+**Rationale:** Update NOTES.md and migration guide after migration validated in production
+**Delivers:** Updated project documentation, Prisma command reference, migration retrospective
+**Addresses:** Knowledge transfer, future developer onboarding
+**Avoids:** Outdated documentation causing confusion
+**Research flag:** NONE — Documentation phase
 
 ### Phase Ordering Rationale
 
-- **Phases 1-3 before 4-7:** Infrastructure must be solid before feature tests. Writing tests on broken infrastructure creates tech debt that compounds.
-- **Phase 2 before 5:** Dashboard CRUD tests need org-scoped fixtures. Building fixtures inline creates duplication.
-- **Phase 3 before 6-7:** Billing and integration tests need mock servers. Without them, tests either hit real APIs (flaky, costly) or skip critical paths.
-- **Phase 4 before 5:** Auth and marketing tests are simpler and validate that the infrastructure works before tackling complex multi-step CRUD flows.
-- **Phase 7 last:** Advanced tests (timing, security, webhooks) are highest complexity and lowest frequency. They deliver important coverage but have the highest implementation cost.
+- **Schema introspection first** because Prisma Client generation depends on schema; no code changes possible until types exist
+- **Client singleton before context** because context instantiation assumes client exists with correct pooling configuration
+- **Dual-ORM context enables incremental router migration** instead of risky all-or-nothing swap; proven pattern for zero-downtime migrations
+- **Routers before workers** because routers are higher risk (user-facing, synchronous), workers can be migrated independently
+- **Better Auth after routers** because auth is critical path; wait until Prisma query patterns validated in production-like load
+- **E2E tests last among code changes** because tests validate application behavior; migrate after application proven correct
+- **Cleanup only after full validation** to preserve rollback option; premature Drizzle removal blocks emergency rollbacks
 
 ### Research Flags
 
 Phases likely needing deeper research during planning:
-- **Phase 3 (External Service Mocking):** Polar webhook signature verification in tests, BullMQ worker lifecycle management, and the specific mock server response contracts all need investigation against the actual application code.
-- **Phase 7 (Integration and Advanced Tests):** Clock mocking for escalation timing, cross-tenant security test methodology, and webhook payload format verification need research.
+- **Phase 4 (Router Migration):** JSON column type safety validation — `prisma-json-types-generator` integration with discriminated unions needs testing against actual `TargetConfig` types
+- **Phase 5 (Worker Migration):** BullMQ + Prisma 7 ESM compatibility — Limited community examples for this specific stack; needs staging validation for worker startup and job retry behavior
 
 Phases with standard patterns (skip research-phase):
-- **Phase 1 (Infrastructure):** Well-documented Playwright CI patterns, standard production build configuration.
-- **Phase 2 (Fixtures):** Playwright fixture documentation is excellent; drizzle-seed has official docs.
-- **Phase 4 (Auth/Marketing):** Extends existing 6 auth tests; marketing tests are simple page-load checks.
-- **Phase 5 (Dashboard CRUD):** Standard form interaction tests with established Page Object Model patterns.
-- **Phase 6 (Billing):** Standard checkout flow testing with mocked payment provider.
+- **Phase 1:** Prisma introspection is well-documented with official baselining guide
+- **Phase 2:** Singleton pattern is official Prisma + Next.js best practice
+- **Phase 3:** Dual-ORM context is standard tRPC pattern (examples-next-prisma-starter)
+- **Phase 6:** Better Auth Prisma adapter has official guide with code examples
+- **Phase 7:** Prisma testing docs cover E2E factory patterns comprehensively
+- **Phases 8-9:** Mechanical cleanup and documentation (no unknowns)
 
 ## Confidence Assessment
 
 | Area | Confidence | Notes |
 |------|------------|-------|
-| Stack | HIGH | Playwright, Testcontainers, and faker.js are well-documented. drizzle-seed is MEDIUM (newer library, fewer examples). |
-| Features | HIGH | Feature prioritization based on standard SaaS testing patterns and IRM domain analysis. Well-sourced from 2025-2026 guides. |
-| Architecture | HIGH | Extends existing working patterns. Container strategy validated against GitHub Actions docs and Testcontainers Node.js docs. |
-| Pitfalls | HIGH | Pitfalls drawn from real Next.js 16 hydration issues, documented CI failures, and established Playwright anti-patterns. |
+| Stack | MEDIUM | Official Prisma 7 + Better Auth docs verified; Turbopack compatibility relies on community blog posts (not official docs) |
+| Features | HIGH | Official Prisma migration guide documents all Drizzle→Prisma query pattern mappings; feature parity confirmed |
+| Architecture | HIGH | Official baselining workflow, tRPC examples repo, Next.js integration guide all confirmed; multi-file schema (Prisma 6.7+) GA since June 2025 |
+| Pitfalls | HIGH | 80%+ verified with official sources or multiple community reports; MySQL enum duplication, JSON type loss, relation mapping all confirmed |
 
 **Overall confidence:** HIGH
 
 ### Gaps to Address
 
-- **drizzle-seed real-world validation:** Limited examples of drizzle-seed with MySQL and complex schemas. Test during Phase 2 and fall back to manual factories if it struggles with the NearIRM schema.
-- **BetterAuth cleanup completeness:** The exact set of tables BetterAuth creates per user needs auditing against the actual schema. Current cleanup may miss tables added since the initial 6 tests were written.
-- **Polar webhook signature format:** Mock servers need to produce valid (or bypassable) webhook signatures. Need to check if the app validates signatures in test mode.
-- **BullMQ worker initialization path:** Whether workers start inside the Next.js process or as separate processes affects how global-setup manages them. Needs codebase investigation during Phase 3 planning.
-- **Production build time impact:** Switching from `pnpm dev` to `pnpm build && pnpm start` adds build time to every test run. May need build caching strategy for local development.
+**During Phase 1 (Schema):**
+- **JSON column type inference accuracy:** `prisma-json-types-generator` compatibility with complex discriminated unions (TargetConfig with email/slack/webhook variants) needs validation in actual codebase — test with real tRPC router that uses discriminated union
+- **Enum consolidation strategy:** Exact mapping of 7 MySQL enums to Prisma schema enums needs manual review (introspection will generate 15+ duplicates) — create enum mapping spreadsheet before introspection
+
+**During Phase 4 (Routers):**
+- **Prisma query performance vs. Drizzle:** Relation queries may cause N+1 issues; current Drizzle `.with({ auditLog: true })` uses optimized joins, Prisma's `.include()` behavior needs profiling — add query logging, benchmark with production data volume in staging
+
+**During Phase 5 (Workers):**
+- **BullMQ job retry with Prisma transactions:** If job starts processing with Drizzle and retries after ORM swap, does state persistence work? Needs testing — validate job retry behavior in staging during dual-ORM transition
+- **Prisma Migrate history conflict:** How to handle existing `drizzle_migrations` table when introducing `_prisma_migrations`? Can both coexist during dual-ORM phase? Test introspection behavior with existing migrations
+
+**During Phase 7 (E2E):**
+- **MySQL 8 JSON filtering:** Prisma's JSON querying (e.g., `where: { labels: { path: ["severity"], equals: "critical" } }`) is less mature for MySQL than PostgreSQL — test JSON filtering patterns against MySQL 8 in E2E suite
+
+**Mitigation strategy:** Each gap has a validation task embedded in corresponding phase; none are blockers (workarounds exist), but testing in staging before production is critical.
 
 ## Sources
 
 ### Primary (HIGH confidence)
-- [Playwright Documentation](https://playwright.dev/docs/intro) -- auth, CI setup, fixtures, network mocking, page object model
-- [Testcontainers for Node.js](https://node.testcontainers.org/) -- MySQL, Redis modules, GitHub Actions compatibility
-- [Next.js Testing: Playwright](https://nextjs.org/docs/app/guides/testing/playwright) -- integration patterns, webServer config
-- [Playwright CI Introduction](https://playwright.dev/docs/ci-intro) -- GitHub Actions workflow, artifact upload
-- [GitHub Actions Service Containers](https://www.freecodecamp.org/news/how-to-run-integration-tests-with-github-service-containers/) -- MySQL, Redis in CI
+- [Prisma MySQL Quickstart](https://www.prisma.io/docs/getting-started/prisma-orm/quickstart/mysql) — Driver adapter requirements, MySQL setup
+- [Better Auth Prisma Adapter](https://www.better-auth.com/docs/adapters/prisma) — Adapter configuration, schema generation
+- [Migrate from Drizzle to Prisma](https://www.prisma.io/docs/guides/migrate-from-drizzle) — Official migration strategy, query pattern mapping
+- [Prisma Baselining](https://www.prisma.io/docs/orm/prisma-migrate/workflows/baselining) — Baseline migration process for existing databases
+- [Prisma Client Instantiation](https://www.prisma.io/docs/orm/prisma-client/setup-and-configuration/instantiate-prisma-client) — Singleton pattern for Next.js
+- [Prisma Upgrade to v7](https://www.prisma.io/docs/orm/more/upgrade-guides/upgrading-versions/upgrading-to-prisma-7) — Breaking changes (ESM-only, auto-seeding removed)
+- [tRPC Examples Next Prisma Starter](https://github.com/trpc/examples-next-prisma-starter) — tRPC + Prisma integration patterns
 
 ### Secondary (MEDIUM confidence)
-- [Drizzle ORM Seeding](https://orm.drizzle.team/docs/seed-overview) -- drizzle-seed API, schema-aware generation
-- [Testcontainers Best Practices](https://www.docker.com/blog/testcontainers-best-practices/) -- CI patterns, startup optimization
-- [BullMQ Integration Testing](https://oneuptime.com/blog/post/2026-01-21-bullmq-integration-testing/view) -- queue inspection, worker testing
-- [Next.js Hydration Errors 2026](https://medium.com/@blogs-world/next-js-hydration-errors-in-2026-the-real-causes-fixes-and-prevention-checklist-4a8304d53702) -- hydration timing, SSR/CSR mismatch
+- [prisma-zod-generator npm](https://www.npmjs.com/package/prisma-zod-generator) — Zod schema generation (124k weekly downloads, actively maintained)
+- [prisma-json-types-generator npm](https://www.npmjs.com/package/prisma-json-types-generator) — JSON type safety via AST comments
+- [Prisma Multi-File Schema](https://www.prisma.io/blog/organize-your-prisma-schema-with-multi-file-support) — Domain-based schema organization (Prisma 6.7+ GA)
+- [Prisma ORM vs Drizzle Comparison](https://www.prisma.io/docs/orm/more/comparisons/prisma-and-drizzle) — Feature comparison, type checking performance
+- [Expand and Contract Pattern](https://www.prisma.io/dataguide/types/relational/expand-and-contract-pattern) — Zero-downtime migration strategy
 
-### Tertiary (LOW confidence)
-- [Mock database in Svelte tests with Drizzle](https://mainmatter.com/blog/2025/08/21/mock-database-in-svelte-tests/) -- drizzle-seed patterns (different framework, may not transfer)
+### Tertiary (LOW confidence, needs validation)
+- [Prisma v7 + Next.js 16 Turbopack Fix](https://www.buildwithmatija.com/blog/migrate-prisma-v7-nextjs-16-turbopack-fix) — Custom output path breaks Turbopack (community blog, not official docs)
+- [Prisma 7 + Next.js 16 Compatibility](https://medium.com/@chakhit.kanchana/fixes-the-issue-where-prisma-7-is-not-compatible-with-nextjs-16-564dc6979636) — `connection()` workaround for static rendering
+- [Zero-Downtime Migration with Prisma](https://kevinsimper.medium.com/how-to-migrate-with-prisma-without-downtime-c7c87f4995a) — Expand-contract implementation (community post)
 
 ---
-*Research completed: 2026-02-08*
+*Research completed: 2026-02-11*
 *Ready for roadmap: yes*
