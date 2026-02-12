@@ -10,17 +10,17 @@ See: .planning/PROJECT.md (updated 2026-02-11)
 ## Current Position
 
 Phase: 28 of 31 (Worker Migration)
-Plan: 1 of TBD in current phase
+Plan: 2 of 3 in current phase
 Status: In progress
-Last activity: 2026-02-12 — Completed 28-01-PLAN.md (Worker Helpers Migration)
+Last activity: 2026-02-12 — Completed 28-02-PLAN.md (Core Alert Pipeline Migration)
 
 Progress: [██████████████████████████░░] 87% (27/31 phases complete)
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 117 plans (through Phase 28 Plan 01)
-- Average duration: ~5.0 minutes (Phase 28 avg: 284s)
+- Total plans completed: 118 plans (through Phase 28 Plan 02)
+- Average duration: ~5.2 minutes (Phase 28 avg: 305s)
 - Total execution time: 17 days (2026-01-24 to 2026-02-12)
 
 **By Milestone:**
@@ -31,22 +31,23 @@ Progress: [███████████████████████
 | v1.1 Frontend | 6-9 | 2 days | 19 plans |
 | v1.2 Marketing | 10-17 | 8 days | 31 plans |
 | v1.3 E2E Tests | 18-24 | 2 days | 25 plans |
-| v1.4 Prisma Migration | 25-31 | 0 days | 10 plans |
+| v1.4 Prisma Migration | 25-31 | 0 days | 11 plans |
 
 **Recent Executions:**
 
 | Phase | Plan | Duration | Tasks | Files | Date |
 |-------|------|----------|-------|-------|------|
+| 28-02 | Core Alert Pipeline Migration | 326s (5m 26s) | 2 | 4 | 2026-02-12 |
 | 28-01 | Worker Helpers Migration | 284s (4m 44s) | 2 | 7 | 2026-02-12 |
 | 27-04 | Alert & Org Guards Migration | 308s (5m 8s) | 2 | 4 | 2026-02-11 |
 | 27-03 | Schedules & Policies Migration | 252s (4m 12s) | 2 | 2 | 2026-02-11 |
-| 27-02 | Preferences & Teams Migration | 323s (5m 23s) | 2 | 2 | 2026-02-11 |
 
 **Recent Trend:**
-- Phase 28 in progress: Plan 01 complete (Worker Helpers Migration)
+- Phase 28 in progress: Plans 01-02 complete (Worker pipeline migration)
+- 28-02: 326s (5m 26s) - 4 core pipeline files with complex transactions
 - 28-01: 284s (4m 44s) - 7 leaf helper files migrated to Prisma
-- Trend: Faster than Phase 27 avg (284s vs 308s), no tRPC context overhead
-- Pattern: Extended Prisma client type for TransactionClient established
+- Trend: Complex transaction logic takes slightly longer (326s vs 284s)
+- Pattern: Prisma updateMany for idempotent patterns, typeof prisma for tx types
 
 *Updated after Phase 28 Plan 01*
 
@@ -57,6 +58,9 @@ Progress: [███████████████████████
 Decisions are logged in PROJECT.md Key Decisions table.
 Recent decisions affecting current work:
 
+- [28-02]: Used Prisma updateMany for idempotent resolution - returns cleanly typed { count: number }
+- [28-02]: Fixed escalationTargetType field name - Prisma schema differs from Drizzle's targetType
+- [28-02]: Maintained identical external APIs for all 4 pipeline files - no breaking changes
 - [28-01]: Used typeof prisma for TransactionClient to include cuid2 extension types (not base PrismaClient)
 - [28-01]: Added explicit createdAt to notificationDelivery.create - model has @default(dbgenerated) not @default(now())
 - [28-01]: Used Prisma nested include for 3-level schedule resolution - cleaner than manual join queries
@@ -94,7 +98,7 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-02-12
-Stopped at: Completed Phase 28 Plan 01 (Worker Helpers Migration)
+Stopped at: Completed Phase 28 Plan 02 (Core Alert Pipeline Migration)
 Resume file: None
 
-**Next up:** Continue Phase 28 with next plan (worker.ts, acknowledge.ts, resolve.ts migration)
+**Next up:** Continue Phase 28 with Plan 03 (worker.ts entry point migration)
