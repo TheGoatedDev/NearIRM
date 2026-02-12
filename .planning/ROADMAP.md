@@ -646,11 +646,12 @@ Plans:
   3. All existing E2E tests pass against Prisma-backed data layer (all 60+ tests from v1.3 green)
   4. CI pipeline runs `prisma generate` and `prisma migrate deploy` in build step before tests
   5. Global setup uses Prisma for data seeding and cleanup (no Drizzle references in `e2e/setup/`)
-**Plans**: TBD
+**Plans**: 3 plans
 
 Plans:
-- [ ] 30-01: [To be planned during phase planning]
-- [ ] 30-02: [To be planned during phase planning]
+- [ ] 30-01-PLAN.md — Cleanup utility, global setup, and CI pipeline migration to Prisma
+- [ ] 30-02-PLAN.md — Fixtures (org-context, multi-org) and seeders (alert-factory, webhook-helpers) migration
+- [ ] 30-03-PLAN.md — Remaining utilities (escalation, job helpers), cross-tenant spec, and final Drizzle audit
 
 ### Phase 31: Cleanup & Enhancements
 **Goal**: Drizzle fully removed, Zod schemas auto-generated from Prisma models, and nested writes refactored where beneficial
