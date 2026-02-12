@@ -7,10 +7,8 @@
  */
 
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
-import { and, eq, gt, isNull } from "drizzle-orm";
 import { env } from "@/env";
-import { db } from "@/server/db";
-import { acknowledgmentTokens } from "@/server/db/schema/tokens";
+import { prisma } from "@/server/db";
 
 // ============================================================================
 // Types
@@ -59,10 +57,12 @@ export async function generateAckToken(
 	const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000); // 24h
 
 	// Store hash in database
-	await db.insert(acknowledgmentTokens).values({
-		alertId,
-		tokenHash,
-		expiresAt,
+	await prisma.acknowledgmentToken.create({
+		data: {
+			alertId,
+			tokenHash,
+			expiresAt,
+		},
 	});
 
 	return { token, tokenHash, expiresAt };
@@ -82,12 +82,12 @@ export async function validateAckToken(
 	providedToken: string,
 ): Promise<{ valid: boolean; tokenId?: string }> {
 	// Find unexpired, unused token for this alert
-	const record = await db.query.acknowledgmentTokens.findFirst({
-		where: and(
-			eq(acknowledgmentTokens.alertId, alertId),
-			isNull(acknowledgmentTokens.usedAt),
-			gt(acknowledgmentTokens.expiresAt, new Date()),
-		),
+	const record = await prisma.acknowledgmentToken.findFirst({
+		where: {
+			alertId,
+			usedAt: null,
+			expiresAt: { gt: new Date() },
+		},
 	});
 
 	if (!record) {
@@ -116,8 +116,8 @@ export async function validateAckToken(
  * @param tokenId - Token ID to mark as consumed
  */
 export async function consumeAckToken(tokenId: string): Promise<void> {
-	await db
-		.update(acknowledgmentTokens)
-		.set({ usedAt: new Date() })
-		.where(eq(acknowledgmentTokens.id, tokenId));
+	await prisma.acknowledgmentToken.update({
+		where: { id: tokenId },
+		data: { usedAt: new Date() },
+	});
 }

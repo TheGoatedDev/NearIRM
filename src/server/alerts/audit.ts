@@ -1,8 +1,9 @@
-import { createId } from "@paralleldrive/cuid2";
-import { db } from "@/server/db";
-import { alertAuditLog } from "@/server/db/schema/alerts";
+import { prisma } from "@/server/db";
 
-type TransactionClient = Parameters<Parameters<typeof db.transaction>[0]>[0];
+type TransactionClient = Omit<
+	typeof prisma,
+	"$connect" | "$disconnect" | "$on" | "$transaction" | "$use" | "$extends"
+>;
 
 /**
  * Alert audit actions
@@ -33,12 +34,13 @@ export async function createAlertAuditEntry(
 	metadata?: Record<string, unknown>,
 	actorId?: string | null,
 ): Promise<void> {
-	await tx.insert(alertAuditLog).values({
-		id: createId(),
-		alertId,
-		action,
-		actorId: actorId ?? null,
-		metadata: metadata ? JSON.stringify(metadata) : null,
+	await tx.alertAuditLog.create({
+		data: {
+			alertId,
+			action,
+			actorId: actorId ?? null,
+			metadata: metadata ? JSON.stringify(metadata) : null,
+		},
 	});
 }
 
@@ -51,11 +53,12 @@ export async function logAlertAudit(
 	metadata?: Record<string, unknown>,
 	actorId?: string | null,
 ): Promise<void> {
-	await db.insert(alertAuditLog).values({
-		id: createId(),
-		alertId,
-		action,
-		actorId: actorId ?? null,
-		metadata: metadata ? JSON.stringify(metadata) : null,
+	await prisma.alertAuditLog.create({
+		data: {
+			alertId,
+			action,
+			actorId: actorId ?? null,
+			metadata: metadata ? JSON.stringify(metadata) : null,
+		},
 	});
 }
