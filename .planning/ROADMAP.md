@@ -543,7 +543,7 @@ Plans:
 - [x] **Phase 27: Router Migration** - All tRPC routers from Drizzle to Prisma with relation queries
 - [x] **Phase 28: Worker Migration** - BullMQ workers using Prisma with ESM compatibility
 - [x] **Phase 29: Auth Migration** - Better Auth Prisma adapter with schema regeneration
-- [ ] **Phase 30: Test Migration** - E2E fixtures and helpers using Prisma client
+- [x] **Phase 30: Test Migration** - E2E fixtures and helpers using Prisma client
 - [ ] **Phase 31: Cleanup & Enhancements** - Drizzle removal, Zod auto-generation, nested writes
 
 ## Phase Details
@@ -665,11 +665,12 @@ Plans:
   5. Zod schemas auto-generated from Prisma models via prisma-zod-generator (replaces manual `src/lib/schemas/`)
   6. Manual Zod schema files replaced with generated schema imports (validation uses generated types)
   7. Alert creation refactored to use Prisma nested writes where it simplifies code (e.g., `create({ data: { escalations: { create: {...} } } })`)
-**Plans**: TBD
+**Plans**: 3 plans
 
 Plans:
-- [ ] 31-01: [To be planned during phase planning]
-- [ ] 31-02: [To be planned during phase planning]
+- [ ] 31-01-PLAN.md — Migrate last Drizzle code (shift-swap, resolve test, db-helpers) and rename ctx.prisma to ctx.db
+- [ ] 31-02-PLAN.md — Remove Drizzle dependencies/files/config and install prisma-zod-generator
+- [ ] 31-03-PLAN.md — Replace manual schemas with generated imports, nested writes, and NOTES.md update
 
 ## Progress
 
