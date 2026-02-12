@@ -11,7 +11,7 @@ See: .planning/PROJECT.md (updated 2026-02-12)
 
 Phase: 31 of 31 (all milestones complete through v1.4)
 Status: Between milestones
-Last activity: 2026-02-12 - Completed quick task 33: Consolidate hand-written enums.ts to re-export from generated Prisma Zod schemas
+Last activity: 2026-02-12 - Completed quick task 34: Split Prisma schema into multi-file setup
 
 Progress: [█████████████████████████████] 100% (31/31 phases, 5/5 milestones)
 
@@ -54,11 +54,12 @@ None — all milestones shipped.
 | 31 | Fix Docker deployment: copy prisma.config.ts to runner stage for migrations | 2026-02-12 | 41bad65 | [31-fix-docker-deployment-copy-prisma-config](./quick/31-fix-docker-deployment-copy-prisma-config/) |
 | 32 | Add discord to NotificationTargetType enum | 2026-02-12 | 3d0640f | [32-add-discord-to-notificationtargettype-pr](./quick/32-add-discord-to-notificationtargettype-pr/) |
 | 33 | Consolidate hand-written enums.ts to re-export from generated Prisma Zod schemas | 2026-02-12 | a693e24 | [33-consolidate-hand-written-enums-ts-to-re-](./quick/33-consolidate-hand-written-enums-ts-to-re-/) |
+| 34 | Split Prisma schema into multi-file setup (auth.prisma, app.prisma) | 2026-02-12 | 84cd18f | [34-split-prisma-schema-into-multi-file-setu](./quick/34-split-prisma-schema-into-multi-file-setu/) |
 
 ## Session Continuity
 
 Last session: 2026-02-12
-Stopped at: Completed quick-33 (consolidate enums.ts)
+Stopped at: Completed quick-34 (split Prisma schema into multi-file setup)
 Resume file: None
 
 **Next up:** Start next milestone with `/gsd:new-milestone`
