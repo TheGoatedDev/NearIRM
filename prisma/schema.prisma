@@ -637,6 +637,7 @@ enum NotificationTargetType {
   webpush
   slack
   webhook
+  discord
 }
 
 enum EscalationTargetType {
