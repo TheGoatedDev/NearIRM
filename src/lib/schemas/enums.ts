@@ -1,71 +1,64 @@
+import { z } from "zod";
+
 // ============================================================================
 // Alert Domain
 // ============================================================================
 // Note: Enums derive from Prisma schema (prisma/schema.prisma)
 // Generated Zod schemas available in @/lib/schemas/generated/schemas/enums/
 
-export const ALERT_SEVERITIES = [
-	"critical",
-	"high",
-	"medium",
-	"low",
-	"info",
-] as const;
-export type AlertSeverity = (typeof ALERT_SEVERITIES)[number];
+import { AlertSeveritySchema } from "@/lib/schemas/generated/schemas/enums/AlertSeverity.schema";
+export { AlertSeveritySchema };
+export const ALERT_SEVERITIES = AlertSeveritySchema.options;
+export type AlertSeverity = z.infer<typeof AlertSeveritySchema>;
 
-export const ALERT_STATES = ["firing", "acknowledged", "resolved"] as const;
-export type AlertState = (typeof ALERT_STATES)[number];
+import { AlertStateSchema } from "@/lib/schemas/generated/schemas/enums/AlertState.schema";
+export { AlertStateSchema };
+export const ALERT_STATES = AlertStateSchema.options;
+export type AlertState = z.infer<typeof AlertStateSchema>;
 
 // ============================================================================
 // Integration Domain
 // ============================================================================
 
-export const INTEGRATION_TYPES = ["grafana", "generic", "signoz"] as const;
-export type IntegrationType = (typeof INTEGRATION_TYPES)[number];
+import { IntegrationTypeSchema } from "@/lib/schemas/generated/schemas/enums/IntegrationType.schema";
+export { IntegrationTypeSchema };
+export const INTEGRATION_TYPES = IntegrationTypeSchema.options;
+export type IntegrationType = z.infer<typeof IntegrationTypeSchema>;
 
 // ============================================================================
 // Notification Target Types
 // ============================================================================
 
-export const NOTIFICATION_TARGET_TYPES = [
-	"email",
-	"webpush",
-	"slack",
-	"webhook",
-	"discord",
-] as const;
-export type NotificationTargetType = (typeof NOTIFICATION_TARGET_TYPES)[number];
+import { NotificationTargetTypeSchema } from "@/lib/schemas/generated/schemas/enums/NotificationTargetType.schema";
+export { NotificationTargetTypeSchema };
+export const NOTIFICATION_TARGET_TYPES = NotificationTargetTypeSchema.options;
+export type NotificationTargetType = z.infer<typeof NotificationTargetTypeSchema>;
 
 // ============================================================================
 // Policy Domain
 // ============================================================================
 
-export const ESCALATION_TARGET_TYPES = [
-	"team",
-	"schedule",
-	"user",
-	"target",
-] as const;
-export type EscalationTargetType = (typeof ESCALATION_TARGET_TYPES)[number];
+import { EscalationTargetTypeSchema } from "@/lib/schemas/generated/schemas/enums/EscalationTargetType.schema";
+export { EscalationTargetTypeSchema };
+export const ESCALATION_TARGET_TYPES = EscalationTargetTypeSchema.options;
+export type EscalationTargetType = z.infer<typeof EscalationTargetTypeSchema>;
 
-export const NOTIFICATION_TIERS = [
-	"standard",
-	"important",
-	"critical",
-] as const;
-export type NotificationTier = (typeof NOTIFICATION_TIERS)[number];
+import { NotificationTierSchema } from "@/lib/schemas/generated/schemas/enums/NotificationTier.schema";
+export { NotificationTierSchema };
+export const NOTIFICATION_TIERS = NotificationTierSchema.options;
+export type NotificationTier = z.infer<typeof NotificationTierSchema>;
 
-export const ESCALATION_STATUSES = [
-	"active",
-	"acknowledged",
-	"exhausted",
-	"suppressed",
-] as const;
-export type EscalationStatus = (typeof ESCALATION_STATUSES)[number];
+import { EscalationStatusSchema } from "@/lib/schemas/generated/schemas/enums/EscalationStatus.schema";
+export { EscalationStatusSchema };
+export const ESCALATION_STATUSES = EscalationStatusSchema.options;
+export type EscalationStatus = z.infer<typeof EscalationStatusSchema>;
 
-export const RE_ACK_BEHAVIORS = ["clear_on_fire", "keep_acknowledged"] as const;
-export type ReAckBehavior = (typeof RE_ACK_BEHAVIORS)[number];
+import { ReAckBehaviorSchema } from "@/lib/schemas/generated/schemas/enums/ReAckBehavior.schema";
+export { ReAckBehaviorSchema };
+export const RE_ACK_BEHAVIORS = ReAckBehaviorSchema.options;
+export type ReAckBehavior = z.infer<typeof ReAckBehaviorSchema>;
 
+// Manual definition (not a Prisma enum)
 export const LABEL_MATCHER_OPERATORS = ["equals", "exists"] as const;
 export type LabelMatcherOperator = (typeof LABEL_MATCHER_OPERATORS)[number];
 
@@ -73,43 +66,43 @@ export type LabelMatcherOperator = (typeof LABEL_MATCHER_OPERATORS)[number];
 // Notification Channels (User Preferences)
 // ============================================================================
 
-export const NOTIFICATION_CHANNELS = [
-	"push",
-	"whatsapp_message",
-	"whatsapp_call",
-] as const;
-export type NotificationChannel = (typeof NOTIFICATION_CHANNELS)[number];
+import { NotificationChannelSchema } from "@/lib/schemas/generated/schemas/enums/NotificationChannel.schema";
+export { NotificationChannelSchema };
+export const NOTIFICATION_CHANNELS = NotificationChannelSchema.options;
+export type NotificationChannel = z.infer<typeof NotificationChannelSchema>;
 
 // ============================================================================
 // Schedule Domain
 // ============================================================================
 
-export const ROTATION_TYPES = ["weekly"] as const;
-export type RotationType = (typeof ROTATION_TYPES)[number];
+import { RotationTypeSchema } from "@/lib/schemas/generated/schemas/enums/RotationType.schema";
+export { RotationTypeSchema };
+export const ROTATION_TYPES = RotationTypeSchema.options;
+export type RotationType = z.infer<typeof RotationTypeSchema>;
 
-export const OVERRIDE_STATUSES = ["pending", "approved", "rejected"] as const;
-export type OverrideStatus = (typeof OVERRIDE_STATUSES)[number];
+import { OverrideStatusSchema } from "@/lib/schemas/generated/schemas/enums/OverrideStatus.schema";
+export { OverrideStatusSchema };
+export const OVERRIDE_STATUSES = OverrideStatusSchema.options;
+export type OverrideStatus = z.infer<typeof OverrideStatusSchema>;
 
 // ============================================================================
 // Delivery Statuses
 // ============================================================================
 
-export const DELIVERY_STATUSES = [
-	"pending",
-	"sending",
-	"sent",
-	"delivered",
-	"read",
-	"failed",
-] as const;
-export type DeliveryStatus = (typeof DELIVERY_STATUSES)[number];
+import { DeliveryStatusSchema } from "@/lib/schemas/generated/schemas/enums/DeliveryStatus.schema";
+export { DeliveryStatusSchema };
+export const DELIVERY_STATUSES = DeliveryStatusSchema.options;
+export type DeliveryStatus = z.infer<typeof DeliveryStatusSchema>;
 
-export const ALERT_DELIVERY_STATUSES = ["pending", "sent", "failed"] as const;
-export type AlertDeliveryStatus = (typeof ALERT_DELIVERY_STATUSES)[number];
+import { AlertDeliveryStatusSchema } from "@/lib/schemas/generated/schemas/enums/AlertDeliveryStatus.schema";
+export { AlertDeliveryStatusSchema };
+export const ALERT_DELIVERY_STATUSES = AlertDeliveryStatusSchema.options;
+export type AlertDeliveryStatus = z.infer<typeof AlertDeliveryStatusSchema>;
 
 // ============================================================================
 // Team Roles
 // ============================================================================
 
+// Manual definition (not a Prisma enum)
 export const TEAM_ROLES = ["member", "admin"] as const;
 export type TeamRole = (typeof TEAM_ROLES)[number];
