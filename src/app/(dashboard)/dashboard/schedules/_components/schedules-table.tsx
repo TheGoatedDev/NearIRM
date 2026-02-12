@@ -9,7 +9,7 @@ import {
 	useReactTable,
 } from "@tanstack/react-table";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { DataTablePagination } from "@/components/ui/data-table-pagination";
 import {
 	Table,
@@ -19,19 +19,32 @@ import {
 	TableHeader,
 	TableRow,
 } from "@/components/ui/table";
-import { type ScheduleListItem, scheduleColumns } from "./schedule-columns";
+import { getScheduleColumns, type ScheduleListItem } from "./schedule-columns";
 
 interface SchedulesTableProps {
 	data: ScheduleListItem[];
+	organizationId: string;
+	onEdit: (scheduleId: string) => void;
+	onDelete: (scheduleId: string, scheduleName: string) => void;
 }
 
-export function SchedulesTable({ data }: SchedulesTableProps) {
+export function SchedulesTable({
+	data,
+	organizationId,
+	onEdit,
+	onDelete,
+}: SchedulesTableProps) {
 	const router = useRouter();
 	const [sorting, setSorting] = useState<SortingState>([]);
 
+	const columns = useMemo(
+		() => getScheduleColumns({ organizationId, onEdit, onDelete }),
+		[organizationId, onEdit, onDelete],
+	);
+
 	const table = useReactTable({
 		data,
-		columns: scheduleColumns,
+		columns,
 		getCoreRowModel: getCoreRowModel(),
 		getPaginationRowModel: getPaginationRowModel(),
 		getSortedRowModel: getSortedRowModel(),
@@ -107,7 +120,7 @@ export function SchedulesTable({ data }: SchedulesTableProps) {
 							<TableRow>
 								<TableCell
 									className="h-24 text-center"
-									colSpan={scheduleColumns.length}
+									colSpan={columns.length}
 								>
 									No results.
 								</TableCell>
