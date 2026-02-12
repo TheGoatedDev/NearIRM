@@ -10,18 +10,18 @@ See: .planning/PROJECT.md (updated 2026-02-11)
 ## Current Position
 
 Phase: 28 of 31 (Worker Migration)
-Plan: 0 of TBD in current phase
-Status: Ready to plan
-Last activity: 2026-02-11 — Phase 27 verified and complete
+Plan: 1 of TBD in current phase
+Status: In progress
+Last activity: 2026-02-12 — Completed 28-01-PLAN.md (Worker Helpers Migration)
 
 Progress: [██████████████████████████░░] 87% (27/31 phases complete)
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 116 plans (through Phase 27 Plan 04)
-- Average duration: ~5.1 minutes (Phase 27 avg: 308s)
-- Total execution time: 17 days (2026-01-24 to 2026-02-11)
+- Total plans completed: 117 plans (through Phase 28 Plan 01)
+- Average duration: ~5.0 minutes (Phase 28 avg: 284s)
+- Total execution time: 17 days (2026-01-24 to 2026-02-12)
 
 **By Milestone:**
 
@@ -31,24 +31,24 @@ Progress: [███████████████████████
 | v1.1 Frontend | 6-9 | 2 days | 19 plans |
 | v1.2 Marketing | 10-17 | 8 days | 31 plans |
 | v1.3 E2E Tests | 18-24 | 2 days | 25 plans |
-| v1.4 Prisma Migration | 25-31 | 0 days | 9 plans |
+| v1.4 Prisma Migration | 25-31 | 0 days | 10 plans |
 
 **Recent Executions:**
 
 | Phase | Plan | Duration | Tasks | Files | Date |
 |-------|------|----------|-------|-------|------|
+| 28-01 | Worker Helpers Migration | 284s (4m 44s) | 2 | 7 | 2026-02-12 |
 | 27-04 | Alert & Org Guards Migration | 308s (5m 8s) | 2 | 4 | 2026-02-11 |
 | 27-03 | Schedules & Policies Migration | 252s (4m 12s) | 2 | 2 | 2026-02-11 |
 | 27-02 | Preferences & Teams Migration | 323s (5m 23s) | 2 | 2 | 2026-02-11 |
-| 27-01 | Simple Router Migration | 320s (5m 20s) | 2 | 3 | 2026-02-11 |
 
 **Recent Trend:**
-- Phase 27 complete: All 4 plans executed across 2 waves, 10 routers migrated to Prisma
-- Wave 1 (parallel): 27-01, 27-02, 27-03 in ~5m each
-- Wave 2 (sequential): 27-04 in 5m 8s (depended on Wave 1)
-- Trend: Consistent ~5min per plan, parallel execution maximizing throughput
+- Phase 28 in progress: Plan 01 complete (Worker Helpers Migration)
+- 28-01: 284s (4m 44s) - 7 leaf helper files migrated to Prisma
+- Trend: Faster than Phase 27 avg (284s vs 308s), no tRPC context overhead
+- Pattern: Extended Prisma client type for TransactionClient established
 
-*Updated after Phase 27 verification*
+*Updated after Phase 28 Plan 01*
 
 ## Accumulated Context
 
@@ -57,6 +57,10 @@ Progress: [███████████████████████
 Decisions are logged in PROJECT.md Key Decisions table.
 Recent decisions affecting current work:
 
+- [28-01]: Used typeof prisma for TransactionClient to include cuid2 extension types (not base PrismaClient)
+- [28-01]: Added explicit createdAt to notificationDelivery.create - model has @default(dbgenerated) not @default(now())
+- [28-01]: Used Prisma nested include for 3-level schedule resolution - cleaner than manual join queries
+- [28-01]: Kept ScheduleOverride type import for find callback - TypeScript can't infer from Prisma return in callback context
 - [27-04]: Used permissive any type for requireOrgMember prismaInstance parameter to support extended Prisma client
 - [27-04]: Converted Drizzle 4-level nested with to Prisma include for alert.get deep relations
 - [27-04]: Removed all dynamic db imports from org-guard.ts — ctx.prisma available in middleware contexts
@@ -89,8 +93,8 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-02-11
-Stopped at: Phase 27 verified and complete, ready for Phase 28 planning
+Last session: 2026-02-12
+Stopped at: Completed Phase 28 Plan 01 (Worker Helpers Migration)
 Resume file: None
 
-**Next up:** `/gsd:plan-phase 28`
+**Next up:** Continue Phase 28 with next plan (worker.ts, acknowledge.ts, resolve.ts migration)
