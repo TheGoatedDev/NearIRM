@@ -1,8 +1,7 @@
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
-import { and, eq } from "drizzle-orm";
+import type { Integration } from "@prisma/client";
 import { env } from "@/env";
-import { db } from "@/server/db";
-import { integrations } from "@/server/db/schema/integrations";
+import { prisma } from "@/server/db";
 
 /**
  * Hash API key for secure storage.
@@ -51,15 +50,15 @@ export function generateApiKey(): {
 export async function verifyApiKey(
 	integrationId: string,
 	providedKey: string | null,
-): Promise<typeof integrations.$inferSelect | null> {
+): Promise<Integration | null> {
 	if (!providedKey) return null;
 
 	// Fetch integration
-	const integration = await db.query.integrations.findFirst({
-		where: and(
-			eq(integrations.id, integrationId),
-			eq(integrations.isEnabled, true),
-		),
+	const integration = await prisma.integration.findFirst({
+		where: {
+			id: integrationId,
+			isEnabled: true,
+		},
 	});
 
 	if (!integration || !integration.apiKeyHash) return null;
