@@ -6,7 +6,10 @@
  */
 
 import { type Job, Worker } from "bullmq";
-import { executeEscalationStep, executeReEscalation } from "@/lib/policies/escalation";
+import {
+	executeEscalationStep,
+	executeReEscalation,
+} from "@/lib/policies/escalation";
 import {
 	escalationJobDataSchema,
 	reEscalationJobDataSchema,

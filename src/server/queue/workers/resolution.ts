@@ -60,14 +60,10 @@ async function processResolutionJob(job: Job): Promise<void> {
  * Call this from the worker process alongside alert and escalation workers.
  */
 export function startResolutionWorker(): Worker {
-	const worker = new Worker(
-		"resolutions",
-		processResolutionJob,
-		{
-			connection: workerConnection,
-			concurrency: 5, // Process 5 jobs in parallel
-		},
-	);
+	const worker = new Worker("resolutions", processResolutionJob, {
+		connection: workerConnection,
+		concurrency: 5, // Process 5 jobs in parallel
+	});
 
 	worker.on("completed", (job) => {
 		console.log(

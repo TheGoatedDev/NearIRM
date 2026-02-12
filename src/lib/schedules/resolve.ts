@@ -5,8 +5,8 @@
  * Handles timezone conversion, rotation calculation, and override application.
  */
 
-import { addSeconds, differenceInSeconds } from "date-fns";
 import type { ScheduleOverride } from "@prisma/client";
+import { addSeconds, differenceInSeconds } from "date-fns";
 import { prisma } from "@/server/db";
 
 export interface ScheduleResolution {

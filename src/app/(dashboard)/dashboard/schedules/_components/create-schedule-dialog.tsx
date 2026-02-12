@@ -16,11 +16,6 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
-	handoffTimeSchema,
-	teamIdsSchema,
-	timezoneSchema,
-} from "@/lib/schemas/schedules";
-import {
 	Select,
 	SelectContent,
 	SelectItem,
@@ -28,6 +23,11 @@ import {
 	SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import {
+	handoffTimeSchema,
+	teamIdsSchema,
+	timezoneSchema,
+} from "@/lib/schemas/schedules";
 import { api } from "@/trpc/react";
 
 interface CreateScheduleDialogProps {

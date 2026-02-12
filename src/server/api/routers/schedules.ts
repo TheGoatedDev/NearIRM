@@ -44,22 +44,24 @@ export const schedulesRouter = createTRPCRouter({
 			ORDER BY s.created_at DESC
 		`;
 
-		return schedulesList.map((s: {
-			id: string;
-			name: string;
-			description: string | null;
-			timezone: string;
-			isActive: boolean;
-			createdAt: Date;
-			updatedAt: Date | null;
-			layerCount: bigint;
-			teamCount: bigint;
-		}) => ({
-			...s,
-			isActive: Boolean(s.isActive),
-			layerCount: Number(s.layerCount),
-			teamCount: Number(s.teamCount),
-		}));
+		return schedulesList.map(
+			(s: {
+				id: string;
+				name: string;
+				description: string | null;
+				timezone: string;
+				isActive: boolean;
+				createdAt: Date;
+				updatedAt: Date | null;
+				layerCount: bigint;
+				teamCount: bigint;
+			}) => ({
+				...s,
+				isActive: Boolean(s.isActive),
+				layerCount: Number(s.layerCount),
+				teamCount: Number(s.teamCount),
+			}),
+		);
 	}),
 
 	// Query: Get single schedule with full details
@@ -99,21 +101,26 @@ export const schedulesRouter = createTRPCRouter({
 			const { scheduleLayers, ...scheduleData } = schedule;
 			return {
 				...scheduleData,
-				layers: scheduleLayers.map((layer: typeof schedule.scheduleLayers[number]) => ({
-					id: layer.id,
-					name: layer.name,
-					rotationType: layer.rotationType,
-					rotationStartDate: layer.rotationStartDate,
-					rotationLengthSeconds: layer.rotationLengthSeconds,
-					handoffTime: layer.handoffTime,
-					teams: layer.scheduleLayerTeams
-						.filter((slt: typeof layer.scheduleLayerTeams[number]) => slt.team !== null)
-						.map((slt: typeof layer.scheduleLayerTeams[number]) => ({
-							teamId: slt.teamId,
-							teamName: slt.team!.name,
-							orderIndex: slt.orderIndex,
-						})),
-				})),
+				layers: scheduleLayers.map(
+					(layer: (typeof schedule.scheduleLayers)[number]) => ({
+						id: layer.id,
+						name: layer.name,
+						rotationType: layer.rotationType,
+						rotationStartDate: layer.rotationStartDate,
+						rotationLengthSeconds: layer.rotationLengthSeconds,
+						handoffTime: layer.handoffTime,
+						teams: layer.scheduleLayerTeams
+							.filter(
+								(slt: (typeof layer.scheduleLayerTeams)[number]) =>
+									slt.team !== null,
+							)
+							.map((slt: (typeof layer.scheduleLayerTeams)[number]) => ({
+								teamId: slt.teamId,
+								teamName: slt.team!.name,
+								orderIndex: slt.orderIndex,
+							})),
+					}),
+				),
 			};
 		}),
 
@@ -178,7 +185,9 @@ export const schedulesRouter = createTRPCRouter({
 				},
 			});
 
-			const teamMap = new Map(teamRecords.map((t: typeof teamRecords[number]) => [t.id, t]));
+			const teamMap = new Map(
+				teamRecords.map((t: (typeof teamRecords)[number]) => [t.id, t]),
+			);
 			for (const teamId of input.teamIds) {
 				if (!teamMap.has(teamId)) {
 					throw new TRPCError({
@@ -328,7 +337,9 @@ export const schedulesRouter = createTRPCRouter({
 				},
 			});
 
-			const teamMap = new Map(teamRecords.map((t: typeof teamRecords[number]) => [t.id, t]));
+			const teamMap = new Map(
+				teamRecords.map((t: (typeof teamRecords)[number]) => [t.id, t]),
+			);
 			for (const teamId of input.teamIds) {
 				if (!teamMap.has(teamId)) {
 					throw new TRPCError({
@@ -469,7 +480,9 @@ export const schedulesRouter = createTRPCRouter({
 				where: { organizationId: input.organizationId },
 			});
 
-			const teamIds = teamRecords.map((t: typeof teamRecords[number]) => t.id);
+			const teamIds = teamRecords.map(
+				(t: (typeof teamRecords)[number]) => t.id,
+			);
 			if (!teamIds.includes(input.originalTeamId)) {
 				throw new TRPCError({
 					code: "BAD_REQUEST",
@@ -540,7 +553,7 @@ export const schedulesRouter = createTRPCRouter({
 
 			// Fetch team names separately to avoid complex joins
 			const teamIds = new Set<string>();
-			overrides.forEach((o: typeof overrides[number]) => {
+			overrides.forEach((o: (typeof overrides)[number]) => {
 				teamIds.add(o.originalTeamId);
 				teamIds.add(o.replacementTeamId);
 			});
@@ -549,10 +562,12 @@ export const schedulesRouter = createTRPCRouter({
 				where: { organizationId: input.organizationId },
 			});
 
-			const teamMap = new Map(teamsData.map((t: typeof teamsData[number]) => [t.id, t.name]));
+			const teamMap = new Map(
+				teamsData.map((t: (typeof teamsData)[number]) => [t.id, t.name]),
+			);
 
 			// Enhance overrides with team names
-			return overrides.map((o: typeof overrides[number]) => ({
+			return overrides.map((o: (typeof overrides)[number]) => ({
 				id: o.id,
 				scheduleId: o.scheduleId,
 				originalTeamId: o.originalTeamId,

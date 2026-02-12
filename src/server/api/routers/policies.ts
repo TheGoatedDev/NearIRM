@@ -43,7 +43,7 @@ export const policiesRouter = createTRPCRouter({
 			ORDER BY np.position ASC
 		`;
 
-		return policiesList.map((p: typeof policiesList[number]) => ({
+		return policiesList.map((p: (typeof policiesList)[number]) => ({
 			...p,
 			isActive: Boolean(p.isActive),
 			isDefault: Boolean(p.isDefault),
@@ -126,10 +126,7 @@ export const policiesRouter = createTRPCRouter({
 
 					await tx.policyEscalationStep.createMany({
 						data: input.escalationSteps.map(
-							(
-								step: z.infer<typeof escalationStepSchema>,
-								index: number,
-							) => ({
+							(step: z.infer<typeof escalationStepSchema>, index: number) => ({
 								policyId: policy.id,
 								stepNumber: index + 1,
 								escalationTargetType: step.targetType,

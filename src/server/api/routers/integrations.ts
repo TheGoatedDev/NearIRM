@@ -1,11 +1,11 @@
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
-import { generateApiKey } from "@/server/alerts/auth";
 import {
 	dedupWindowHoursSchema,
 	integrationTypeSchema,
 	severityMappingSchema,
 } from "@/lib/schemas/integrations";
+import { generateApiKey } from "@/server/alerts/auth";
 import { createTRPCRouter } from "@/server/api/trpc";
 import { alertIngestionQueue } from "@/server/queue/queues";
 import { orgGuard, orgGuardWithSubscription } from "./org-guard";
