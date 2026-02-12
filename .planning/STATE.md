@@ -5,16 +5,16 @@
 See: .planning/PROJECT.md (updated 2026-02-11)
 
 **Core value:** Alerts reach the right person, reliably, every time.
-**Current focus:** Phase 30 - Test Migration
+**Current focus:** Phase 31 - Cleanup & Enhancements
 
 ## Current Position
 
-Phase: 30 of 31 (Test Migration)
-Plan: 3 of 3 in current phase
-Status: Phase 30 complete
-Last activity: 2026-02-12 — Phase 30 Plan 03 complete (Remaining Helpers, Cross-Tenant Spec & E2E Validation)
+Phase: 31 of 31 (Cleanup & Enhancements)
+Plan: 1 of 3 in current phase
+Status: In progress
+Last activity: 2026-02-12 — Phase 31 Plan 01 complete (Drizzle to Prisma Final Migration)
 
-Progress: [████████████████████████████░] 93% (29/31 phases complete)
+Progress: [████████████████████████████░] 94% (30/31 phases complete)
 
 ## Performance Metrics
 
@@ -37,11 +37,11 @@ Progress: [███████████████████████
 
 | Phase | Plan | Duration | Tasks | Files | Date |
 |-------|------|----------|-------|-------|------|
+| 31-01 | Drizzle to Prisma Final Migration | 474s (7m 54s) | 2 | 30 | 2026-02-12 |
 | 30-03 | Remaining Helpers & E2E Validation | — | 3 | 8+ | 2026-02-12 |
 | 30-02 | E2E Fixtures and Factories Migration | 152s (2m 32s) | 2 | 4 | 2026-02-12 |
 | 30-01 | E2E Cleanup and Setup Migration | 115s (1m 55s) | 2 | 3 | 2026-02-12 |
 | 29-02 | E2E Auth Helpers Migration | 222s (3m 42s) | 2 | 3 | 2026-02-12 |
-| 29-01 | Auth Config Migration | 204s (3m 24s) | 2 | 2 | 2026-02-12 |
 
 **Recent Trend:**
 - Phase 29 complete: Auth migration finished in 426s total (~7 minutes for 2 plans)
@@ -62,6 +62,10 @@ Progress: [███████████████████████
 Decisions are logged in PROJECT.md Key Decisions table.
 Recent decisions affecting current work:
 
+- [31-01]: Renamed database export from prisma to db for single-ORM consistency
+- [31-01]: Fixed ScheduleOverride field name: status → overrideStatus (Prisma @map directive)
+- [31-01]: Added dotenv to vitest.config.ts for unit test env loading
+- [31-01]: Removed all Drizzle runtime code - only dead schema files remain
 - [30-03]: E2E Prisma client uses PrismaMariaDb adapter (matching app pattern) - Prisma 7 rejects datasourceUrl with driver adapters
 - [30-03]: escalationTargetType is the correct Prisma field name (Drizzle schema used targetType)
 - [29-02]: Used deleteMany for all cleanup operations - idempotent and supports OR conditions
@@ -115,10 +119,14 @@ None yet.
 **Phase 30 (Test Migration):**
 - MySQL 8 JSON filtering support in Prisma needs E2E validation (PostgreSQL has better JSON query support)
 
+**Phase 31 (Cleanup & Enhancements):**
+- Plan 01 complete: All Drizzle runtime usage eliminated
+- Only dead schema files remain in src/server/db/schema/ (to be removed in Plan 02)
+
 ## Session Continuity
 
 Last session: 2026-02-12
-Stopped at: Completed Phase 30 (Test Migration) — all 3 plans done
+Stopped at: Completed Phase 31 Plan 01 (Drizzle to Prisma Final Migration)
 Resume file: None
 
-**Next up:** Phase 31 (Drizzle Removal / Final Cleanup)
+**Next up:** Phase 31 Plan 02 (Remove Drizzle Dependency)
