@@ -8,10 +8,8 @@
  * 4. Alert is visible in UI
  */
 
-import { and, eq } from "drizzle-orm";
-import { alerts } from "../../../../src/server/db/schema/alerts";
 import { expect, test } from "../../../fixtures/org-context";
-import { getTestDb } from "../../../utils/db-helpers";
+import { getTestPrisma } from "../../../utils/db-helpers";
 import { pollDatabase } from "../../../utils/job-helpers";
 import {
 	createGenericPayload,
@@ -50,19 +48,16 @@ test.describe("Generic Webhook Ingestion", () => {
 		expect(response.status).toBe(202);
 
 		// Poll database for alert creation (15-second timeout for worker processing)
-		const db = await getTestDb();
+		const prisma = await getTestPrisma();
 		const alert = await pollDatabase(
 			async () => {
-				const results = await db
-					.select()
-					.from(alerts)
-					.where(
-						and(
-							eq(alerts.alertname, alertname),
-							eq(alerts.organizationId, orgContext.orgId),
-						),
-					);
-				return results[0] ?? null;
+				const foundAlert = await prisma.alert.findFirst({
+					where: {
+						alertname,
+						organizationId: orgContext.orgId,
+					},
+				});
+				return foundAlert ?? null;
 			},
 			{ timeout: 15000, label: `alert ${alertname}` },
 		);
@@ -122,19 +117,16 @@ test.describe("Generic Webhook Ingestion", () => {
 		expect(response.status).toBe(202);
 
 		// Poll for alert creation
-		const db = await getTestDb();
+		const prisma = await getTestPrisma();
 		const alert = await pollDatabase(
 			async () => {
-				const results = await db
-					.select()
-					.from(alerts)
-					.where(
-						and(
-							eq(alerts.alertname, alertname),
-							eq(alerts.organizationId, orgContext.orgId),
-						),
-					);
-				return results[0] ?? null;
+				const foundAlert = await prisma.alert.findFirst({
+					where: {
+						alertname,
+						organizationId: orgContext.orgId,
+					},
+				});
+				return foundAlert ?? null;
 			},
 			{ timeout: 15000, label: `minimal alert ${alertname}` },
 		);
