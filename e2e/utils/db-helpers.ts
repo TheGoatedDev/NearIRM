@@ -9,6 +9,7 @@
 
 import fs from "node:fs";
 import path from "node:path";
+import { PrismaClient } from "@prisma/client";
 import { drizzle } from "drizzle-orm/mysql2";
 import { createPool, type Pool } from "mysql2/promise";
 import * as alertsSchema from "../../src/server/db/schema/alerts";
@@ -23,6 +24,7 @@ import * as tokensSchema from "../../src/server/db/schema/tokens";
 
 // Shared connection pool for test database
 let pool: Pool | null = null;
+let testPrisma: PrismaClient | null = null;
 
 /**
  * Get the DATABASE_URL from environment or config files.
@@ -98,6 +100,32 @@ export async function closeTestDb() {
 	if (pool) {
 		await pool.end();
 		pool = null;
+	}
+}
+
+/**
+ * Get or create a Prisma client for tests.
+ * Reads DATABASE_URL from environment or test config files.
+ */
+export async function getTestPrisma(): Promise<PrismaClient> {
+	if (!testPrisma) {
+		const databaseUrl = getDatabaseUrl();
+		testPrisma = new PrismaClient({
+			datasources: { db: { url: databaseUrl } },
+			log: process.env.DEBUG ? ["query", "error", "warn"] : ["error"],
+		});
+	}
+	return testPrisma;
+}
+
+/**
+ * Close the Prisma client connection.
+ * Call this in global teardown.
+ */
+export async function disconnectTestPrisma(): Promise<void> {
+	if (testPrisma) {
+		await testPrisma.$disconnect();
+		testPrisma = null;
 	}
 }
 
