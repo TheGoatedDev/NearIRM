@@ -93,6 +93,10 @@ Recent decisions affecting current work:
 - [26-01]: 19 domain models get auto-cuid2 generation
 - [25-01]: PascalCase models with camelCase fields — @map/@@map for DB names
 - [v1.4]: Drizzle → Prisma ORM migration — Type-safe relations, built-in validation
+- [Phase 30-02]: Prisma findFirst returns single object or null (no array destructuring needed)
+- [Phase 30-02]: Prisma updateMany used for session updates (handles zero or multiple matches)
+- [Phase 30-02]: Prisma createMany for batch inserts (alerts, audit logs)
+- [Phase 30-02]: Removed Drizzle type annotations from factory return types (infer from object shape)
 - [Phase 30-01]: Used Prisma deleteMany for all 28 tables - maintains FK-safe deletion order
 - [Phase 30-01]: Changed email pattern from SQL LIKE to Prisma endsWith for type-safe filtering
 - [Phase 30-01]: Replaced db:push with prisma migrate deploy for consistent migrations
@@ -117,7 +121,7 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-02-12
-Stopped at: Completed Phase 29 (Auth Migration)
+Stopped at: Completed Phase 30 Plan 02 (E2E Fixtures and Factories Migration)
 Resume file: None
 
-**Next up:** `/gsd:plan-phase 30`
+**Next up:** Phase 30 Plan 03
