@@ -10,17 +10,17 @@ See: .planning/PROJECT.md (updated 2026-02-11)
 ## Current Position
 
 Phase: 29 of 31 (Auth Migration)
-Plan: 1 of 2 in current phase
-Status: In progress
-Last activity: 2026-02-12 — Phase 29 Plan 01 complete
+Plan: 2 of 2 in current phase
+Status: Phase complete
+Last activity: 2026-02-12 — Phase 29 complete (Auth migration)
 
-Progress: [████████████████████████████░] 90% (28/31 phases complete)
+Progress: [████████████████████████████░] 93% (29/31 phases complete)
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 120 plans (through Phase 29 Plan 01)
-- Average duration: ~5.0 minutes (Phase 29 Plan 01: 204s)
+- Total plans completed: 121 plans (through Phase 29 Plan 02)
+- Average duration: ~5.0 minutes (Phase 29 Plan 02: 222s)
 - Total execution time: 17 days (2026-01-24 to 2026-02-12)
 
 **By Milestone:**
@@ -31,27 +31,28 @@ Progress: [███████████████████████
 | v1.1 Frontend | 6-9 | 2 days | 19 plans |
 | v1.2 Marketing | 10-17 | 8 days | 31 plans |
 | v1.3 E2E Tests | 18-24 | 2 days | 25 plans |
-| v1.4 Prisma Migration | 25-31 | 0 days | 13 plans |
+| v1.4 Prisma Migration | 25-31 | 0 days | 14 plans |
 
 **Recent Executions:**
 
 | Phase | Plan | Duration | Tasks | Files | Date |
 |-------|------|----------|-------|-------|------|
+| 29-02 | E2E Auth Helpers Migration | 222s (3m 42s) | 2 | 3 | 2026-02-12 |
 | 29-01 | Auth Config Migration | 204s (3m 24s) | 2 | 2 | 2026-02-12 |
 | 28-03 | Worker Entry Points Migration | 304s (5m 4s) | 2 | 3 | 2026-02-12 |
 | 28-02 | Core Alert Pipeline Migration | 326s (5m 26s) | 2 | 4 | 2026-02-12 |
-| 28-01 | Worker Helpers Migration | 284s (4m 44s) | 2 | 7 | 2026-02-12 |
 
 **Recent Trend:**
-- Phase 29 in progress: 1 of 2 plans complete (Auth migration started)
+- Phase 29 complete: Auth migration finished in 426s total (~7 minutes for 2 plans)
+- 29-02: 222s (3m 42s) - E2E auth helpers migrated to Prisma (7 functions)
 - 29-01: 204s (3m 24s) - Better Auth migrated from Drizzle to Prisma adapter
 - 28-03: 304s (5m 4s) - 3 worker entry points with transaction refactoring
 - 28-02: 326s (5m 26s) - 4 core pipeline files with complex transactions
-- 28-01: 284s (4m 44s) - 7 leaf helper files migrated to Prisma
-- Trend: Worker migration completed in 914s total (~15 minutes for 14 files)
-- Pattern: Local TransactionClient type, create() return for ID capture
+- Pattern: Auth migration fastest phase yet - focused scope, clear patterns
+- Next: Phase 30 (Test Migration) - E2E test infrastructure to Prisma
 
-*Updated after Phase 28 verification*
+*Updated after Phase 29 completion*
+| Phase 29-02 PE2E Auth Helpers Migration | 222 | 2 tasks | 3 files |
 
 ## Accumulated Context
 
@@ -60,6 +61,9 @@ Progress: [███████████████████████
 Decisions are logged in PROJECT.md Key Decisions table.
 Recent decisions affecting current work:
 
+- [29-02]: E2E Prisma client uses direct mysql2 URL (not MariaDB adapter) - standard PrismaClient sufficient for tests
+- [29-02]: Used deleteMany for all cleanup operations - idempotent and supports OR conditions
+- [29-02]: Used ?? false fallback for isUserVerified - cleaner than length check
 - [29-01]: Better Auth migrated to prismaAdapter - all inline queries now use Prisma client
 - [29-01]: Added explicit type annotations for map/some callbacks in auth config (strict mode requirement)
 - [29-01]: Updated auth:generate script to output Prisma schema (not executed - existing schema sufficient)
@@ -96,12 +100,12 @@ None yet.
 
 ### Blockers/Concerns
 
-**Pre-existing TypeScript errors (discovered in Phase 29-01):**
+**Pre-existing TypeScript errors (discovered in Phase 29-01, still present after 29-02):**
 - 40+ TypeScript errors in frontend components and teams router prevent production build
 - Existed before Phase 29 (verified by checking out commit 130397b)
 - Root cause: Implicit any types in callbacks, missing properties in Prisma creates
 - Files: on-call-widget.tsx, alerts-page-content.tsx, teams.ts, etc.
-- Does not block Phase 29-02 or Phase 30 - auth migration complete and correct
+- Does not block Phase 30 - auth migration complete, E2E utils have zero TypeScript errors
 - Recommend: Create separate fix task (likely quick - add type annotations, add missing fields)
 
 **Phase 30 (Test Migration):**
@@ -110,7 +114,7 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-02-12
-Stopped at: Completed Phase 29 Plan 01 (Auth Config Migration)
+Stopped at: Completed Phase 29 (Auth Migration)
 Resume file: None
 
-**Next up:** `/gsd:execute-plan 29-02` (Middleware migration)
+**Next up:** Phase 30 (Test Migration) - Migrate E2E test infrastructure from Drizzle to Prisma
