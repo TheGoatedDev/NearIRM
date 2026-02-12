@@ -2,11 +2,7 @@
  * Database polling utilities for BullMQ job verification in E2E tests.
  */
 
-import { and, eq, isNotNull } from "drizzle-orm";
-import { alerts } from "../../src/server/db/schema/alerts";
-import { notificationDeliveries } from "../../src/server/db/schema/notifications";
-import { alertEscalations } from "../../src/server/db/schema/policies";
-import { getTestDb } from "./db-helpers";
+import { getTestPrisma } from "./db-helpers";
 
 interface PollOptions {
 	timeout?: number; // Max wait in ms (default: 10000)
@@ -52,15 +48,14 @@ export async function pollDatabase<T>(
 export async function waitForNotificationDelivery(
 	alertId: string,
 	options?: PollOptions,
-): Promise<typeof notificationDeliveries.$inferSelect> {
-	const db = await getTestDb();
+) {
+	const prisma = await getTestPrisma();
 
 	return pollDatabase(
 		async () => {
-			const deliveries = await db
-				.select()
-				.from(notificationDeliveries)
-				.where(eq(notificationDeliveries.alertId, alertId));
+			const deliveries = await prisma.notificationDelivery.findMany({
+				where: { alertId },
+			});
 
 			const sent = deliveries.find((d) => d.status === "sent");
 			return sent ?? null;
@@ -78,22 +73,19 @@ export async function waitForNotificationDelivery(
 export async function waitForAlertEscalation(
 	alertId: string,
 	options?: PollOptions,
-): Promise<typeof alertEscalations.$inferSelect> {
-	const db = await getTestDb();
+) {
+	const prisma = await getTestPrisma();
 
 	return pollDatabase(
 		async () => {
-			const escalations = await db
-				.select()
-				.from(alertEscalations)
-				.where(
-					and(
-						eq(alertEscalations.alertId, alertId),
-						isNotNull(alertEscalations.lastEscalatedAt),
-					),
-				);
+			const escalation = await prisma.alertEscalation.findFirst({
+				where: {
+					alertId,
+					lastEscalatedAt: { not: null },
+				},
+			});
 
-			return escalations[0] ?? null;
+			return escalation ?? null;
 		},
 		{
 			...options,
@@ -110,17 +102,19 @@ export async function waitForAlertStatus(
 	alertId: string,
 	expectedState: "firing" | "acknowledged" | "resolved",
 	options?: PollOptions,
-): Promise<typeof alerts.$inferSelect> {
-	const db = await getTestDb();
+) {
+	const prisma = await getTestPrisma();
 
 	return pollDatabase(
 		async () => {
-			const alert = await db
-				.select()
-				.from(alerts)
-				.where(and(eq(alerts.id, alertId), eq(alerts.state, expectedState)));
+			const alert = await prisma.alert.findFirst({
+				where: {
+					id: alertId,
+					state: expectedState,
+				},
+			});
 
-			return alert[0] ?? null;
+			return alert ?? null;
 		},
 		{
 			...options,
