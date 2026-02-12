@@ -35,7 +35,10 @@ const DEFAULT_MAX_RE_ESCALATION_CYCLES = 3;
 // ============================================================================
 
 // Re-export job data types from shared schemas
-export type { EscalationJobData, ReEscalationJobData } from "@/lib/schemas/jobs";
+export type {
+	EscalationJobData,
+	ReEscalationJobData,
+} from "@/lib/schemas/jobs";
 
 export interface NotificationTarget {
 	userId: string;

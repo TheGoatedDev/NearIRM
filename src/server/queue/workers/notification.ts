@@ -70,14 +70,10 @@ async function processNotificationJob(job: Job): Promise<void> {
 }
 
 export function startNotificationWorker(): Worker {
-	const worker = new Worker(
-		"notifications",
-		processNotificationJob,
-		{
-			connection: workerConnection,
-			concurrency: 10,
-		},
-	);
+	const worker = new Worker("notifications", processNotificationJob, {
+		connection: workerConnection,
+		concurrency: 10,
+	});
 
 	worker.on("completed", (job) => {
 		console.log(`Notification job ${job.id} completed`);

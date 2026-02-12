@@ -13,6 +13,7 @@ type TransactionClient = Omit<
 	typeof prisma,
 	"$connect" | "$disconnect" | "$on" | "$transaction" | "$use" | "$extends"
 >;
+
 import { computeIncidentKey } from "./fingerprint";
 import {
 	extractGrafanaSeverity,
@@ -22,8 +23,8 @@ import {
 } from "./normalize";
 import { cancelAutoResolution, resolveAlert } from "./resolve";
 import {
-	alertJobDataSchema,
 	type AlertJobData,
+	alertJobDataSchema,
 	type GenericWebhookPayload,
 	type GrafanaWebhookPayload,
 	type SignozWebhookPayload,

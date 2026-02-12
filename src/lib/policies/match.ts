@@ -46,7 +46,7 @@ export async function findMatchingPolicy(
 			isActive: true,
 			isDefault: false, // Exclude default from ordered eval
 		},
-		orderBy: { position: 'asc' },
+		orderBy: { position: "asc" },
 	});
 
 	// Evaluate each policy in order
@@ -57,7 +57,7 @@ export async function findMatchingPolicy(
 			// Load escalation steps for matched policy
 			const steps = await prisma.policyEscalationStep.findMany({
 				where: { policyId: policy.id },
-				orderBy: { stepNumber: 'asc' },
+				orderBy: { stepNumber: "asc" },
 			});
 
 			return {
@@ -83,7 +83,7 @@ export async function findMatchingPolicy(
 	// Load escalation steps for default policy
 	const defaultSteps = await prisma.policyEscalationStep.findMany({
 		where: { policyId: defaultPolicy.id },
-		orderBy: { stepNumber: 'asc' },
+		orderBy: { stepNumber: "asc" },
 	});
 
 	return {
