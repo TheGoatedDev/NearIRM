@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
 import { createId } from "@paralleldrive/cuid2";
-import { generateOrgData, generateUserData } from "../factories";
+import { generateOrgData } from "../factories";
 import { getTestPrisma } from "../utils/db-helpers";
 import { test as authenticatedTest, expect } from "./authenticated";
 
