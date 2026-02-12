@@ -542,7 +542,7 @@ Plans:
 - [x] **Phase 26: Client Infrastructure & Dual-ORM Context** - Prisma Client singleton, connection pooling, tRPC dual-ORM bridge
 - [x] **Phase 27: Router Migration** - All tRPC routers from Drizzle to Prisma with relation queries
 - [x] **Phase 28: Worker Migration** - BullMQ workers using Prisma with ESM compatibility
-- [ ] **Phase 29: Auth Migration** - Better Auth Prisma adapter with schema regeneration
+- [x] **Phase 29: Auth Migration** - Better Auth Prisma adapter with schema regeneration
 - [ ] **Phase 30: Test Migration** - E2E fixtures and helpers using Prisma client
 - [ ] **Phase 31: Cleanup & Enhancements** - Drizzle removal, Zod auto-generation, nested writes
 
@@ -633,8 +633,8 @@ Plans:
 **Plans**: 2 plans
 
 Plans:
-- [ ] 29-01-PLAN.md — Swap Better Auth adapter from Drizzle to Prisma, migrate inline queries, update auth:generate script
-- [ ] 29-02-PLAN.md — Migrate E2E auth helpers (auth-helpers.ts, db-helpers.ts) from Drizzle to Prisma
+- [x] 29-01-PLAN.md — Swap Better Auth adapter from Drizzle to Prisma, migrate inline queries, update auth:generate script
+- [x] 29-02-PLAN.md — Migrate E2E auth helpers (auth-helpers.ts, db-helpers.ts) from Drizzle to Prisma
 
 ### Phase 30: Test Migration
 **Goal**: E2E test helpers, fixtures, and cleanup utilities use Prisma client, and all existing E2E tests pass
@@ -709,6 +709,6 @@ Plans:
 | 26. Client Infrastructure & Dual-ORM Context | v1.4 | 2/2 | Complete | 2026-02-11 |
 | 27. Router Migration | v1.4 | 4/4 | Complete | 2026-02-11 |
 | 28. Worker Migration | v1.4 | 3/3 | Complete | 2026-02-12 |
-| 29. Auth Migration | v1.4 | 0/TBD | Not started | - |
+| 29. Auth Migration | v1.4 | 2/2 | Complete | 2026-02-12 |
 | 30. Test Migration | v1.4 | 0/TBD | Not started | - |
 | 31. Cleanup & Enhancements | v1.4 | 0/TBD | Not started | - |

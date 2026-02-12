@@ -5,7 +5,7 @@
 See: .planning/PROJECT.md (updated 2026-02-11)
 
 **Core value:** Alerts reach the right person, reliably, every time.
-**Current focus:** Phase 29 - Auth Migration
+**Current focus:** Phase 30 - Test Migration
 
 ## Current Position
 
@@ -117,4 +117,4 @@ Last session: 2026-02-12
 Stopped at: Completed Phase 29 (Auth Migration)
 Resume file: None
 
-**Next up:** Phase 30 (Test Migration) - Migrate E2E test infrastructure from Drizzle to Prisma
+**Next up:** `/gsd:plan-phase 30`
