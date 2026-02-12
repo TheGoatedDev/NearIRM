@@ -4,7 +4,7 @@
 	"private": true,
 	"type": "module",
 	"scripts": {
-		"auth:generate": "pnpm dlx @better-auth/cli generate --config src/server/better-auth/config.ts --output src/server/db/schema/better-auth.ts",
+		"auth:generate": "pnpm dlx @better-auth/cli generate --config src/server/better-auth/config.ts --output prisma/schema-auth.prisma",
 		"build": "next build",
 		"check": "biome check .",
 		"check:unsafe": "biome check --write --unsafe .",
