@@ -9,14 +9,7 @@
  * Uses idempotent pattern per RESEARCH.md Pitfall 5.
  */
 
-import { createId } from "@paralleldrive/cuid2";
-import { and, eq, ne } from "drizzle-orm";
-import { db } from "@/server/db";
-import { alertAuditLog, alerts } from "@/server/db/schema/alerts";
-import {
-	alertEscalations,
-	notificationPolicies,
-} from "@/server/db/schema/policies";
+import { prisma } from "@/server/db";
 import { resolutionQueue } from "@/server/queue/queues";
 
 type ResolutionSource = "auto" | "manual" | "external";
@@ -47,55 +40,54 @@ export async function resolveAlert(
 		comment?: string;
 	},
 ): Promise<ResolveResult> {
-	return db
-		.transaction(async (tx) => {
+	return prisma
+		.$transaction(async (tx: typeof prisma) => {
 			// Idempotent update - only if NOT already resolved (Pitfall 5)
-			const result = await tx
-				.update(alerts)
-				.set({
+			const result = await tx.alert.updateMany({
+				where: {
+					id: alertId,
+					state: { not: "resolved" },
+				},
+				data: {
 					state: "resolved",
 					resolvedAt: new Date(),
-				})
-				.where(and(eq(alerts.id, alertId), ne(alerts.state, "resolved")));
+				},
+			});
 
 			// Check if any rows were updated
-			// Drizzle returns rowsAffected in MySQL
-			const rowsAffected =
-				(result as unknown as { rowsAffected: number }).rowsAffected ?? 0;
-
-			if (rowsAffected === 0) {
+			// Prisma updateMany returns { count: number } cleanly typed
+			if (result.count === 0) {
 				// Already resolved - return success but flag it
 				return { success: true, alreadyResolved: true };
 			}
 
 			// Update any active escalation
-			await tx
-				.update(alertEscalations)
-				.set({
+			await tx.alertEscalation.updateMany({
+				where: {
+					alertId,
+					escalationStatus: { not: "acknowledged" },
+				},
+				data: {
 					escalationStatus: "acknowledged", // Resolved alerts are implicitly acknowledged
-				})
-				.where(
-					and(
-						eq(alertEscalations.alertId, alertId),
-						ne(alertEscalations.escalationStatus, "acknowledged"),
-					),
-				);
+				},
+			});
 
 			// Audit log with source tracking
-			await tx.insert(alertAuditLog).values({
-				id: createId(),
-				alertId,
-				action: `resolved_${source}`,
-				actorId: options?.userId ?? null, // null for auto/external
-				metadata: JSON.stringify({
-					source,
-					...(options?.comment && { comment: options.comment }),
-				}),
+			await tx.alertAuditLog.create({
+				data: {
+					alertId,
+					action: `resolved_${source}`,
+					actorId: options?.userId ?? null, // null for auto/external
+					metadata: JSON.stringify({
+						source,
+						...(options?.comment && { comment: options.comment }),
+					}),
+				},
 			});
 
 			return { success: true, alreadyResolved: false };
 		})
-		.then(async (result) => {
+		.then(async (result: ResolveResult) => {
 			// Cancel any pending auto-resolution job (idempotent)
 			if (result.success && !result.alreadyResolved) {
 				await cancelAutoResolution(alertId);
@@ -121,8 +113,8 @@ export async function scheduleAutoResolution(
 	let timeoutMinutes = 60; // Default: 1 hour per RESEARCH.md
 
 	if (policyId) {
-		const policy = await db.query.notificationPolicies.findFirst({
-			where: eq(notificationPolicies.id, policyId),
+		const policy = await prisma.notificationPolicy.findFirst({
+			where: { id: policyId },
 		});
 
 		if (policy?.autoResolveTimeoutMinutes) {

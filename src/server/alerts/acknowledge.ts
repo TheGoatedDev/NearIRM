@@ -5,15 +5,8 @@
  * Uses transactions for atomic state changes per RESEARCH.md Pitfall 3.
  */
 
-import { createId } from "@paralleldrive/cuid2";
-import { and, eq, ne } from "drizzle-orm";
 import { stopEscalation } from "@/lib/policies/escalation";
-import { db } from "@/server/db";
-import { alertAuditLog, alerts } from "@/server/db/schema/alerts";
-import {
-	alertEscalations,
-	notificationPolicies,
-} from "@/server/db/schema/policies";
+import { prisma } from "@/server/db";
 import { escalationQueue } from "@/server/queue/queues";
 import { consumeAckToken, validateAckToken } from "./tokens";
 
@@ -99,8 +92,8 @@ export async function scheduleReEscalation(
 	let timeoutMinutes = DEFAULT_RE_ESCALATION_TIMEOUT_MINUTES;
 
 	if (policyId) {
-		const policy = await db.query.notificationPolicies.findFirst({
-			where: eq(notificationPolicies.id, policyId),
+		const policy = await prisma.notificationPolicy.findFirst({
+			where: { id: policyId },
 		});
 
 		// Use autoResolveTimeoutMinutes as re-escalation timeout (same concept)
@@ -139,11 +132,11 @@ export async function acknowledgeAlert(
 	alertId: string,
 	userId: string,
 ): Promise<AcknowledgeResult> {
-	return db
-		.transaction(async (tx): Promise<TransactionResult> => {
+	return prisma
+		.$transaction(async (tx: typeof prisma): Promise<TransactionResult> => {
 			// Check alert exists and is not already resolved
-			const alert = await tx.query.alerts.findFirst({
-				where: eq(alerts.id, alertId),
+			const alert = await tx.alert.findFirst({
+				where: { id: alertId },
 			});
 
 			if (!alert) {
@@ -160,54 +153,55 @@ export async function acknowledgeAlert(
 			}
 
 			// Update alert state
-			await tx
-				.update(alerts)
-				.set({
+			await tx.alert.update({
+				where: { id: alertId },
+				data: {
 					state: "acknowledged",
 					acknowledgedAt: new Date(),
 					acknowledgedBy: userId,
-				})
-				.where(eq(alerts.id, alertId));
+				},
+			});
 
 			// Update escalation status
-			const escalation = await tx.query.alertEscalations.findFirst({
-				where: and(
-					eq(alertEscalations.alertId, alertId),
-					ne(alertEscalations.escalationStatus, "acknowledged"),
-				),
+			const escalation = await tx.alertEscalation.findFirst({
+				where: {
+					alertId,
+					escalationStatus: { not: "acknowledged" },
+				},
 			});
 
 			if (escalation) {
-				await tx
-					.update(alertEscalations)
-					.set({
+				await tx.alertEscalation.update({
+					where: { id: escalation.id },
+					data: {
 						escalationStatus: "acknowledged",
 						acknowledgedAt: new Date(),
 						acknowledgedBy: userId,
-					})
-					.where(eq(alertEscalations.id, escalation.id));
+					},
+				});
 			}
 
 			// Audit log
-			await tx.insert(alertAuditLog).values({
-				id: createId(),
-				alertId,
-				action: "acknowledged",
-				actorId: userId,
-				metadata: JSON.stringify({ method: "user_action" }),
+			await tx.alertAuditLog.create({
+				data: {
+					alertId,
+					action: "acknowledged",
+					actorId: userId,
+					metadata: JSON.stringify({ method: "user_action" }),
+				},
 			});
 
 			return { success: true, escalationId: escalation?.id };
 		})
-		.then(async (result) => {
+		.then(async (result: TransactionResult) => {
 			// Stop escalation AFTER transaction commits (per RESEARCH.md)
 			if (result.success && result.escalationId) {
 				await stopEscalation(result.escalationId);
 
 				// Schedule auto-resolution (business logic belongs here, not in API layer)
-				const escalation = await db.query.alertEscalations.findFirst({
-					where: eq(alertEscalations.id, result.escalationId),
-					with: { alert: true },
+				const escalation = await prisma.alertEscalation.findFirst({
+					where: { id: result.escalationId },
+					include: { alert: true },
 				});
 
 				if (escalation?.policyId && escalation.alert) {
@@ -252,9 +246,9 @@ export async function acknowledgeAlertByToken(
 	await consumeAckToken(validation.tokenId);
 
 	// Get escalation to find policy context
-	const escalation = await db.query.alertEscalations.findFirst({
-		where: eq(alertEscalations.alertId, alertId),
-		with: {
+	const escalation = await prisma.alertEscalation.findFirst({
+		where: { alertId },
+		include: {
 			alert: true,
 		},
 	});
@@ -264,10 +258,10 @@ export async function acknowledgeAlertByToken(
 	}
 
 	// Use transaction for state change
-	return db
-		.transaction(async (tx): Promise<TransactionResult> => {
-			const alert = await tx.query.alerts.findFirst({
-				where: eq(alerts.id, alertId),
+	return prisma
+		.$transaction(async (tx: typeof prisma): Promise<TransactionResult> => {
+			const alert = await tx.alert.findFirst({
+				where: { id: alertId },
 			});
 
 			if (!alert || alert.state === "resolved") {
@@ -282,42 +276,43 @@ export async function acknowledgeAlertByToken(
 			}
 
 			// Update alert - no acknowledgedBy since token-based (could be any notified user)
-			await tx
-				.update(alerts)
-				.set({
+			await tx.alert.update({
+				where: { id: alertId },
+				data: {
 					state: "acknowledged",
 					acknowledgedAt: new Date(),
-				})
-				.where(eq(alerts.id, alertId));
+				},
+			});
 
 			// Update escalation
-			await tx
-				.update(alertEscalations)
-				.set({
+			await tx.alertEscalation.update({
+				where: { id: escalation.id },
+				data: {
 					escalationStatus: "acknowledged",
 					acknowledgedAt: new Date(),
-				})
-				.where(eq(alertEscalations.id, escalation.id));
+				},
+			});
 
 			// Audit log
-			await tx.insert(alertAuditLog).values({
-				id: createId(),
-				alertId,
-				action: "acknowledged",
-				actorId: null, // Token-based acknowledgment (no user context)
-				metadata: JSON.stringify({ method: "deep_link_token" }),
+			await tx.alertAuditLog.create({
+				data: {
+					alertId,
+					action: "acknowledged",
+					actorId: null, // Token-based acknowledgment (no user context)
+					metadata: JSON.stringify({ method: "deep_link_token" }),
+				},
 			});
 
 			return { success: true, escalationId: escalation.id };
 		})
-		.then(async (result) => {
+		.then(async (result: TransactionResult) => {
 			if (result.success && result.escalationId) {
 				await stopEscalation(result.escalationId);
 
 				// Schedule auto-resolution (business logic belongs here, not in API layer)
 				// Get alert for organizationId
-				const alert = await db.query.alerts.findFirst({
-					where: eq(alerts.id, alertId),
+				const alert = await prisma.alert.findFirst({
+					where: { id: alertId },
 				});
 
 				if (escalation?.policyId && alert) {
