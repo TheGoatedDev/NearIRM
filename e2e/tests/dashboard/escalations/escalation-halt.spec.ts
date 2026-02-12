@@ -5,10 +5,8 @@
  * Tests that no further escalation steps execute after acknowledgment.
  */
 
-import { eq } from "drizzle-orm";
-import { alerts } from "../../../../src/server/db/schema/alerts";
 import { expect, test } from "../../../fixtures/org-context";
-import { getTestDb } from "../../../utils/db-helpers";
+import { getTestPrisma } from "../../../utils/db-helpers";
 import {
 	countNotificationDeliveries,
 	createEscalationPolicy,
@@ -54,15 +52,13 @@ test.describe("Escalation Halt on Acknowledgment", () => {
 		expect(response.status).toBe(202);
 
 		// Poll for alert creation
-		const db = await getTestDb();
+		const prisma = await getTestPrisma();
 		const alert = await pollDatabase(
 			async () => {
-				const foundAlerts = await db
-					.select()
-					.from(alerts)
-					.where(eq(alerts.alertname, `escalation-halt-ack-${testId}`))
-					.limit(1);
-				return foundAlerts[0] ?? null;
+				const foundAlert = await prisma.alert.findFirst({
+					where: { alertname: `escalation-halt-ack-${testId}` },
+				});
+				return foundAlert ?? null;
 			},
 			{ timeout: 15000, label: `alert creation for ${testId}` },
 		);
@@ -126,15 +122,13 @@ test.describe("Escalation Halt on Acknowledgment", () => {
 		expect(response.status).toBe(202);
 
 		// Poll for alert creation
-		const db = await getTestDb();
+		const prisma = await getTestPrisma();
 		const alert = await pollDatabase(
 			async () => {
-				const foundAlerts = await db
-					.select()
-					.from(alerts)
-					.where(eq(alerts.alertname, `escalation-halt-no-step2-${testId}`))
-					.limit(1);
-				return foundAlerts[0] ?? null;
+				const foundAlert = await prisma.alert.findFirst({
+					where: { alertname: `escalation-halt-no-step2-${testId}` },
+				});
+				return foundAlert ?? null;
 			},
 			{ timeout: 15000, label: `alert creation for ${testId}` },
 		);
@@ -171,28 +165,12 @@ test.describe("Escalation Halt on Acknowledgment", () => {
 		expect(countAfterWait).toBe(countAfterAck);
 
 		// Verify escalation is still on step 1 (did not progress to step 2)
-		const escalationAfterWait = await db
-			.select()
-			.from(
-				await import("../../../../src/server/db/schema/policies").then(
-					(m) => m.alertEscalations,
-				),
-			)
-			.where(
-				eq(
-					(
-						await import("../../../../src/server/db/schema/policies").then(
-							(m) => m.alertEscalations,
-						)
-					).alertId,
-					alert.id,
-				),
-			)
-			.limit(1);
+		const finalEscalation = await prisma.alertEscalation.findFirst({
+			where: { alertId: alert.id },
+		});
 
-		const finalEscalation = escalationAfterWait[0];
 		expect(finalEscalation).toBeTruthy();
-		expect(finalEscalation.currentStepNumber).toBe(1); // Still on step 1, did not progress
-		expect(finalEscalation.escalationStatus).toBe("acknowledged");
+		expect(finalEscalation?.currentStepNumber).toBe(1); // Still on step 1, did not progress
+		expect(finalEscalation?.escalationStatus).toBe("acknowledged");
 	});
 });

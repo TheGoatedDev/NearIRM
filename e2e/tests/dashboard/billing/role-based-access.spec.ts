@@ -1,36 +1,30 @@
-import { and, eq } from "drizzle-orm";
-import { member as memberTable } from "../../../../src/server/db/schema/better-auth";
 import { expect, test } from "../../../fixtures/org-context";
-import { getTestDb } from "../../../utils/db-helpers";
+import { getTestPrisma } from "../../../utils/db-helpers";
 import { setupTrpcMocks } from "../../../utils/route-helpers";
 
 test.describe("Role-based Billing Access", () => {
 	// Change user role to "member" before each test to simulate non-owner view
 	test.beforeEach(async ({ orgContext }) => {
-		const db = await getTestDb();
-		await db
-			.update(memberTable)
-			.set({ role: "member" })
-			.where(
-				and(
-					eq(memberTable.organizationId, orgContext.orgId),
-					eq(memberTable.userId, orgContext.userId),
-				),
-			);
+		const prisma = await getTestPrisma();
+		await prisma.member.updateMany({
+			where: {
+				organizationId: orgContext.orgId,
+				userId: orgContext.userId,
+			},
+			data: { role: "member" },
+		});
 	});
 
 	// Restore owner role after each test for cleanup
 	test.afterEach(async ({ orgContext }) => {
-		const db = await getTestDb();
-		await db
-			.update(memberTable)
-			.set({ role: "owner" })
-			.where(
-				and(
-					eq(memberTable.organizationId, orgContext.orgId),
-					eq(memberTable.userId, orgContext.userId),
-				),
-			);
+		const prisma = await getTestPrisma();
+		await prisma.member.updateMany({
+			where: {
+				organizationId: orgContext.orgId,
+				userId: orgContext.userId,
+			},
+			data: { role: "owner" },
+		});
 	});
 
 	test("non-owner sees plan name and trial status", async ({ page }) => {

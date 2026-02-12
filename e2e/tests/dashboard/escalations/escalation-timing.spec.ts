@@ -5,11 +5,8 @@
  * Tests the full async pipeline: webhook -> alert worker -> policy match -> escalation worker -> notification worker.
  */
 
-import { eq } from "drizzle-orm";
-import { alerts } from "../../../../src/server/db/schema/alerts";
-import { notificationPolicies } from "../../../../src/server/db/schema/policies";
 import { expect, test } from "../../../fixtures/org-context";
-import { getTestDb } from "../../../utils/db-helpers";
+import { getTestPrisma } from "../../../utils/db-helpers";
 import {
 	countNotificationDeliveries,
 	createEscalationPolicy,
@@ -42,14 +39,12 @@ test.describe("Escalation Timing", () => {
 		);
 
 		// Verify policy was created
-		const db = await getTestDb();
-		const policyCheck = await db
-			.select()
-			.from(notificationPolicies)
-			.where(eq(notificationPolicies.id, policyId))
-			.limit(1);
-		expect(policyCheck[0]).toBeTruthy();
-		expect(policyCheck[0].organizationId).toBe(orgContext.orgId);
+		const prisma = await getTestPrisma();
+		const policyCheck = await prisma.notificationPolicy.findFirst({
+			where: { id: policyId },
+		});
+		expect(policyCheck).toBeTruthy();
+		expect(policyCheck?.organizationId).toBe(orgContext.orgId);
 
 		// Create integration and send critical webhook (matches policy)
 		const { webhookUrl, apiKey } = await createTestIntegration(
@@ -70,12 +65,10 @@ test.describe("Escalation Timing", () => {
 		// Poll for alert creation
 		const alert = await pollDatabase(
 			async () => {
-				const foundAlerts = await db
-					.select()
-					.from(alerts)
-					.where(eq(alerts.alertname, `escalation-test-${testId}`))
-					.limit(1);
-				return foundAlerts[0] ?? null;
+				const foundAlert = await prisma.alert.findFirst({
+					where: { alertname: `escalation-test-${testId}` },
+				});
+				return foundAlert ?? null;
 			},
 			{ timeout: 15000, label: `alert creation for ${testId}` },
 		);
@@ -132,15 +125,13 @@ test.describe("Escalation Timing", () => {
 		expect(response.status).toBe(202);
 
 		// Poll for alert creation
-		const db = await getTestDb();
+		const prisma = await getTestPrisma();
 		const alert = await pollDatabase(
 			async () => {
-				const foundAlerts = await db
-					.select()
-					.from(alerts)
-					.where(eq(alerts.alertname, `escalation-step2-${testId}`))
-					.limit(1);
-				return foundAlerts[0] ?? null;
+				const foundAlert = await prisma.alert.findFirst({
+					where: { alertname: `escalation-step2-${testId}` },
+				});
+				return foundAlert ?? null;
 			},
 			{ timeout: 15000, label: `alert creation for ${testId}` },
 		);
