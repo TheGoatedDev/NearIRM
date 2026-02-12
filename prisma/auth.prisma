@@ -1,0 +1,157 @@
+// Better Auth models -- managed by Better Auth plugins
+// User and Organization have relation fields to NEAR IRM models (cross-file references work in multi-file schemas)
+
+model Account {
+  id                    String    @id @db.VarChar(36)
+  accountId             String    @map("account_id") @db.Text
+  providerId            String    @map("provider_id") @db.Text
+  userId                String    @map("user_id") @db.VarChar(36)
+  accessToken           String?   @map("access_token") @db.Text
+  refreshToken          String?   @map("refresh_token") @db.Text
+  idToken               String?   @map("id_token") @db.Text
+  accessTokenExpiresAt  DateTime? @map("access_token_expires_at") @db.Timestamp(3)
+  refreshTokenExpiresAt DateTime? @map("refresh_token_expires_at") @db.Timestamp(3)
+  scope                 String?   @db.Text
+  password              String?   @db.Text
+  createdAt             DateTime  @default(dbgenerated("(now())")) @map("created_at") @db.Timestamp(3)
+  updatedAt             DateTime  @map("updated_at") @db.Timestamp(3)
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "account_user_id_user_id_fk")
+
+  @@index([userId], map: "account_userId_idx")
+  @@map("account")
+}
+
+model Session {
+  id                   String   @id @db.VarChar(36)
+  expiresAt            DateTime @map("expires_at") @db.Timestamp(3)
+  token                String   @unique(map: "session_token_unique") @db.VarChar(255)
+  createdAt            DateTime @default(dbgenerated("(now())")) @map("created_at") @db.Timestamp(3)
+  updatedAt            DateTime @map("updated_at") @db.Timestamp(3)
+  ipAddress            String?  @map("ip_address") @db.Text
+  userAgent            String?  @map("user_agent") @db.Text
+  userId               String   @map("user_id") @db.VarChar(36)
+  activeOrganizationId String?  @map("active_organization_id") @db.Text
+  user                 User     @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "session_user_id_user_id_fk")
+
+  @@index([userId], map: "session_userId_idx")
+  @@map("session")
+}
+
+model User {
+  id                         String                       @id @db.VarChar(36)
+  name                       String                       @db.VarChar(255)
+  email                      String                       @unique(map: "user_email_unique") @db.VarChar(255)
+  emailVerified              Boolean                      @default(false) @map("email_verified")
+  image                      String?                      @db.Text
+  createdAt                  DateTime                     @default(dbgenerated("(now())")) @map("created_at") @db.Timestamp(3)
+  updatedAt                  DateTime                     @default(dbgenerated("(now())")) @map("updated_at") @db.Timestamp(3)
+  stripeCustomerId           String?                      @map("stripe_customer_id") @db.Text
+  accounts                   Account[]
+  acknowledgedAlerts         Alert[]                      @relation("AlertAcknowledgedBy")
+  alertAuditLogs             AlertAuditLog[]              @relation("AlertAuditLogActor")
+  acknowledgedEscalations    AlertEscalation[]            @relation("AlertEscalationAcknowledgedBy")
+  invitations                Invitation[]                 @relation("InvitationInviter")
+  members                    Member[]
+  notificationDeliveries     NotificationDelivery[]       @relation("NotificationDeliveryUser")
+  createdTargets             NotificationTarget[]         @relation("NotificationTargetCreatedBy")
+  targetedEscalationSteps    PolicyEscalationStep[]       @relation("PolicyEscalationStepTargetUser")
+  approvedOverrides          ScheduleOverride[]           @relation("ScheduleOverrideApprovedBy")
+  requestedOverrides         ScheduleOverride[]           @relation("ScheduleOverrideRequestedBy")
+  sessions                   Session[]
+  createdSuppressionWindows  SuppressionWindow[]          @relation("SuppressionWindowCreatedBy")
+  teamAuditActions           TeamAuditLog[]               @relation("TeamAuditLogActor")
+  teamAuditTargets           TeamAuditLog[]               @relation("TeamAuditLogTargetUser")
+  addedTeamMembers           TeamMember[]                 @relation("TeamMemberAddedBy")
+  teamMemberships            TeamMember[]                 @relation("TeamMemberUser")
+  userNotificationPreference UserNotificationPreference[]
+  whatsappVerificationCodes  WhatsappVerificationCode[]
+
+  @@map("user")
+}
+
+model Verification {
+  id         String   @id @db.VarChar(36)
+  identifier String   @db.VarChar(255)
+  value      String   @db.Text
+  expiresAt  DateTime @map("expires_at") @db.Timestamp(3)
+  createdAt  DateTime @default(dbgenerated("(now())")) @map("created_at") @db.Timestamp(3)
+  updatedAt  DateTime @default(dbgenerated("(now())")) @map("updated_at") @db.Timestamp(3)
+
+  @@index([identifier])
+  @@map("verification")
+}
+
+model Organization {
+  id                         String                       @id @db.VarChar(36)
+  name                       String                       @db.VarChar(255)
+  slug                       String                       @unique(map: "organization_slug_uidx") @db.VarChar(255)
+  logo                       String?                      @db.Text
+  createdAt                  DateTime                     @map("created_at") @db.Timestamp(3)
+  metadata                   String?                      @db.Text
+  alerts                     Alert[]
+  alertDeliveries            AlertDelivery[]
+  integrations               Integration[]
+  invitations                Invitation[]
+  members                    Member[]
+  notificationPolicies       NotificationPolicy[]
+  notificationTargets        NotificationTarget[]
+  schedules                  Schedule[]
+  suppressionWindows         SuppressionWindow[]
+  teams                      Team[]
+  userNotificationPreference UserNotificationPreference[]
+  whatsappVerificationCodes  WhatsappVerificationCode[]
+
+  @@map("organization")
+}
+
+model Member {
+  id             String       @id @db.VarChar(36)
+  organizationId String       @map("organization_id") @db.VarChar(36)
+  userId         String       @map("user_id") @db.VarChar(36)
+  role           String       @default("member") @db.VarChar(255)
+  createdAt      DateTime     @map("created_at") @db.Timestamp(3)
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "member_organization_id_organization_id_fk")
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "member_user_id_user_id_fk")
+
+  @@index([organizationId], map: "member_organizationId_idx")
+  @@index([userId], map: "member_userId_idx")
+  @@map("member")
+}
+
+model Invitation {
+  id             String       @id @db.VarChar(36)
+  organizationId String       @map("organization_id") @db.VarChar(36)
+  email          String       @db.VarChar(255)
+  role           String?      @db.VarChar(255)
+  status         String       @default("pending") @db.VarChar(255)
+  expiresAt      DateTime     @map("expires_at") @db.Timestamp(3)
+  createdAt      DateTime     @default(dbgenerated("(now())")) @map("created_at") @db.Timestamp(3)
+  inviterId      String       @map("inviter_id") @db.VarChar(36)
+  inviter        User         @relation("InvitationInviter", fields: [inviterId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "invitation_inviter_id_user_id_fk")
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "invitation_organization_id_organization_id_fk")
+
+  @@index([email])
+  @@index([inviterId], map: "invitation_inviter_id_user_id_fk")
+  @@index([organizationId], map: "invitation_organizationId_idx")
+  @@map("invitation")
+}
+
+model Subscription {
+  id                   String    @id @db.VarChar(36)
+  plan                 String    @db.Text
+  referenceId          String    @map("reference_id") @db.Text
+  stripeCustomerId     String?   @map("stripe_customer_id") @db.Text
+  stripeSubscriptionId String?   @map("stripe_subscription_id") @db.Text
+  status               String?   @default(dbgenerated("(_utf8mb4\\'incomplete\\')")) @db.Text
+  periodStart          DateTime? @map("period_start") @db.Timestamp(3)
+  periodEnd            DateTime? @map("period_end") @db.Timestamp(3)
+  trialStart           DateTime? @map("trial_start") @db.Timestamp(3)
+  trialEnd             DateTime? @map("trial_end") @db.Timestamp(3)
+  cancelAtPeriodEnd    Boolean?  @default(false) @map("cancel_at_period_end")
+  cancelAt             DateTime? @map("cancel_at") @db.Timestamp(3)
+  canceledAt           DateTime? @map("canceled_at") @db.Timestamp(3)
+  endedAt              DateTime? @map("ended_at") @db.Timestamp(3)
+  seats                Int?
+
+  @@map("subscription")
+}
