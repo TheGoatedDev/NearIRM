@@ -1,4 +1,4 @@
-import { z } from "zod";
+import type { z } from "zod";
 
 // ============================================================================
 // Alert Domain
@@ -32,7 +32,9 @@ export type IntegrationType = z.infer<typeof IntegrationTypeSchema>;
 import { NotificationTargetTypeSchema } from "@/lib/schemas/generated/schemas/enums/NotificationTargetType.schema";
 export { NotificationTargetTypeSchema };
 export const NOTIFICATION_TARGET_TYPES = NotificationTargetTypeSchema.options;
-export type NotificationTargetType = z.infer<typeof NotificationTargetTypeSchema>;
+export type NotificationTargetType = z.infer<
+	typeof NotificationTargetTypeSchema
+>;
 
 // ============================================================================
 // Policy Domain
