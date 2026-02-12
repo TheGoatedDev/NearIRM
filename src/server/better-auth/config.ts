@@ -93,7 +93,9 @@ export const auth = betterAuth({
 				}
 
 				// Additional orgs: require active subscription
-				const orgIds = ownedOrgs.map((m: { organizationId: string }) => m.organizationId);
+				const orgIds = ownedOrgs.map(
+					(m: { organizationId: string }) => m.organizationId,
+				);
 				const subscriptions = await prisma.subscription.findMany({
 					where: {
 						referenceId: {
@@ -103,7 +105,8 @@ export const auth = betterAuth({
 				});
 
 				const hasActiveSubscription = subscriptions.some(
-					(sub: { status: string }) => sub.status === "active" || sub.status === "trialing",
+					(sub: { status: string }) =>
+						sub.status === "active" || sub.status === "trialing",
 				);
 
 				if (!hasActiveSubscription) {
