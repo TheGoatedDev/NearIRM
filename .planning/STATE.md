@@ -5,14 +5,14 @@
 See: .planning/PROJECT.md (updated 2026-02-11)
 
 **Core value:** Alerts reach the right person, reliably, every time.
-**Current focus:** Phase 31 - Cleanup & Enhancements
+**Current focus:** Milestone v1.4 complete — all phases shipped
 
 ## Current Position
 
 Phase: 31 of 31 (Cleanup & Enhancements)
 Plan: 3 of 3 in current phase
-Status: Complete
-Last activity: 2026-02-12 — Phase 31 Plan 03 complete (Enhanced Zod Schema Layer)
+Status: Milestone v1.4 complete
+Last activity: 2026-02-12 — Phase 31 complete, v1.4 Prisma Migration shipped
 
 Progress: [█████████████████████████████] 100% (31/31 phases complete)
 
@@ -139,4 +139,4 @@ Last session: 2026-02-12
 Stopped at: Completed Phase 31 Plan 03 (Enhanced Zod Schema Layer)
 Resume file: None
 
-**Next up:** Phase 31 complete. Milestone v1.4 (Prisma Migration) complete. All 31 phases finished.
+**Next up:** Milestone v1.4 shipped. Run `/gsd:complete-milestone` to archive.
