@@ -6,6 +6,11 @@ generator json {
   provider = "prisma-json-types-generator"
 }
 
+generator zod {
+  provider = "prisma-zod-generator"
+  output   = "../src/lib/schemas/generated"
+}
+
 datasource db {
   provider = "mysql"
 }
