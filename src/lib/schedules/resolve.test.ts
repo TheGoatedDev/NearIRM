@@ -1,15 +1,6 @@
 import { createId } from "@paralleldrive/cuid2";
-import { eq } from "drizzle-orm";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
-import { db } from "@/server/db";
-import { organization, user } from "@/server/db/schema/better-auth";
-import {
-	scheduleLayers,
-	scheduleLayerTeams,
-	scheduleOverrides,
-	schedules,
-} from "@/server/db/schema/schedules";
-import { teams } from "@/server/db/schema/teams";
+import { prisma } from "@/server/db";
 import { getCurrentOnCallTeam, getScheduleResolution } from "./resolve";
 
 describe("Schedule Resolution", () => {
@@ -25,70 +16,84 @@ describe("Schedule Resolution", () => {
 		// Create test organization
 		const timestamp = Date.now();
 		const orgId = `test-org-${timestamp}`;
-		await db
-			.insert(organization)
-			.values({
+		const org = await prisma.organization.create({
+			data: {
 				id: orgId,
 				name: "Test Org",
 				slug: `test-org-${timestamp}`,
 				createdAt: new Date(),
-			})
-			.execute();
-		testOrgId = orgId;
+			},
+		});
+		testOrgId = org.id;
 
 		// Create test user for overrides
 		testUserId = createId();
-		await db
-			.insert(user)
-			.values({
+		await prisma.user.create({
+			data: {
 				id: testUserId,
 				name: "Test User",
 				email: `test-${timestamp}@example.com`,
 				emailVerified: false,
 				createdAt: new Date(),
 				updatedAt: new Date(),
-			})
-			.execute();
+			},
+		});
 
 		// Create test teams
 		teamAId = createId();
-		await db
-			.insert(teams)
-			.values({
+		await prisma.team.create({
+			data: {
 				id: teamAId,
 				organizationId: testOrgId,
 				name: "Team A",
-			})
-			.execute();
+			},
+		});
 
 		teamBId = createId();
-		await db
-			.insert(teams)
-			.values({
+		await prisma.team.create({
+			data: {
 				id: teamBId,
 				organizationId: testOrgId,
 				name: "Team B",
-			})
-			.execute();
+			},
+		});
 
 		teamCId = createId();
-		await db
-			.insert(teams)
-			.values({
+		await prisma.team.create({
+			data: {
 				id: teamCId,
 				organizationId: testOrgId,
 				name: "Team C",
-			})
-			.execute();
+			},
+		});
 	});
 
 	afterEach(async () => {
-		// Clean up test data
+		// Clean up test data in FK-safe order (children before parents)
 		if (testOrgId) {
-			await db
-				.delete(organization)
-				.where(eq(organization.id, testOrgId))
-				.execute();
+			await prisma.scheduleOverride.deleteMany({
+				where: { schedule: { organizationId: testOrgId } },
+			});
+			await prisma.scheduleLayerTeam.deleteMany({
+				where: { scheduleLayer: { schedule: { organizationId: testOrgId } } },
+			});
+			await prisma.scheduleLayer.deleteMany({
+				where: { schedule: { organizationId: testOrgId } },
+			});
+			await prisma.schedule.deleteMany({
+				where: { organizationId: testOrgId },
+			});
+			await prisma.team.deleteMany({
+				where: { organizationId: testOrgId },
+			});
+			if (testUserId) {
+				await prisma.user.deleteMany({
+					where: { id: testUserId },
+				});
+			}
+			await prisma.organization.deleteMany({
+				where: { id: testOrgId },
+			});
 		}
 	});
 
@@ -96,16 +101,15 @@ describe("Schedule Resolution", () => {
 		test("returns null for inactive schedule", async () => {
 			// Create inactive schedule
 			testScheduleId = createId();
-			await db
-				.insert(schedules)
-				.values({
+			await prisma.schedule.create({
+				data: {
 					id: testScheduleId,
 					organizationId: testOrgId,
 					name: "Inactive Schedule",
 					timezone: "America/New_York",
 					isActive: false,
-				})
-				.execute();
+				},
+			});
 
 			const result = await getCurrentOnCallTeam(testScheduleId);
 			expect(result).toBeNull();
@@ -113,16 +117,15 @@ describe("Schedule Resolution", () => {
 
 		test("returns null for schedule with no layers", async () => {
 			testScheduleId = createId();
-			await db
-				.insert(schedules)
-				.values({
+			await prisma.schedule.create({
+				data: {
 					id: testScheduleId,
 					organizationId: testOrgId,
 					name: "Empty Schedule",
 					timezone: "America/New_York",
 					isActive: true,
-				})
-				.execute();
+				},
+			});
 
 			const result = await getCurrentOnCallTeam(testScheduleId);
 			expect(result).toBeNull();
@@ -130,21 +133,19 @@ describe("Schedule Resolution", () => {
 
 		test("returns null for schedule with no teams", async () => {
 			testScheduleId = createId();
-			await db
-				.insert(schedules)
-				.values({
+			await prisma.schedule.create({
+				data: {
 					id: testScheduleId,
 					organizationId: testOrgId,
 					name: "No Teams Schedule",
 					timezone: "America/New_York",
 					isActive: true,
-				})
-				.execute();
+				},
+			});
 
 			testLayerId = createId();
-			await db
-				.insert(scheduleLayers)
-				.values({
+			await prisma.scheduleLayer.create({
+				data: {
 					id: testLayerId,
 					scheduleId: testScheduleId,
 					name: "Primary Layer",
@@ -152,8 +153,8 @@ describe("Schedule Resolution", () => {
 					rotationStartDate: new Date("2026-01-01T09:00:00Z"),
 					rotationLengthSeconds: 7 * 24 * 60 * 60, // 1 week
 					handoffTime: "09:00:00",
-				})
-				.execute();
+				},
+			});
 
 			const result = await getCurrentOnCallTeam(testScheduleId);
 			expect(result).toBeNull();
@@ -163,21 +164,19 @@ describe("Schedule Resolution", () => {
 			const rotationStart = new Date("2026-02-01T09:00:00Z");
 
 			testScheduleId = createId();
-			await db
-				.insert(schedules)
-				.values({
+			await prisma.schedule.create({
+				data: {
 					id: testScheduleId,
 					organizationId: testOrgId,
 					name: "Future Schedule",
 					timezone: "America/New_York",
 					isActive: true,
-				})
-				.execute();
+				},
+			});
 
 			testLayerId = createId();
-			await db
-				.insert(scheduleLayers)
-				.values({
+			await prisma.scheduleLayer.create({
+				data: {
 					id: testLayerId,
 					scheduleId: testScheduleId,
 					name: "Primary Layer",
@@ -185,16 +184,15 @@ describe("Schedule Resolution", () => {
 					rotationStartDate: rotationStart,
 					rotationLengthSeconds: 7 * 24 * 60 * 60,
 					handoffTime: "09:00:00",
-				})
-				.execute();
+				},
+			});
 
-			await db
-				.insert(scheduleLayerTeams)
-				.values([
+			await prisma.scheduleLayerTeam.createMany({
+				data: [
 					{ layerId: testLayerId, teamId: teamAId, orderIndex: 0 },
 					{ layerId: testLayerId, teamId: teamBId, orderIndex: 1 },
-				])
-				.execute();
+				],
+			});
 
 			// Query before rotation starts
 			const queryTime = new Date("2026-01-15T12:00:00Z");
@@ -208,21 +206,19 @@ describe("Schedule Resolution", () => {
 			const rotationStart = new Date("2026-01-06T14:00:00Z");
 
 			testScheduleId = createId();
-			await db
-				.insert(schedules)
-				.values({
+			await prisma.schedule.create({
+				data: {
 					id: testScheduleId,
 					organizationId: testOrgId,
 					name: "Weekly Rotation",
 					timezone: "America/New_York",
 					isActive: true,
-				})
-				.execute();
+				},
+			});
 
 			testLayerId = createId();
-			await db
-				.insert(scheduleLayers)
-				.values({
+			await prisma.scheduleLayer.create({
+				data: {
 					id: testLayerId,
 					scheduleId: testScheduleId,
 					name: "Primary Layer",
@@ -230,17 +226,16 @@ describe("Schedule Resolution", () => {
 					rotationStartDate: rotationStart,
 					rotationLengthSeconds: 7 * 24 * 60 * 60, // 1 week
 					handoffTime: "09:00:00",
-				})
-				.execute();
+				},
+			});
 
-			await db
-				.insert(scheduleLayerTeams)
-				.values([
+			await prisma.scheduleLayerTeam.createMany({
+				data: [
 					{ layerId: testLayerId, teamId: teamAId, orderIndex: 0 },
 					{ layerId: testLayerId, teamId: teamBId, orderIndex: 1 },
 					{ layerId: testLayerId, teamId: teamCId, orderIndex: 2 },
-				])
-				.execute();
+				],
+			});
 
 			// Week 1 (Jan 6-12): Team A
 			// Week 2 (Jan 13-19): Team B
@@ -256,21 +251,19 @@ describe("Schedule Resolution", () => {
 			const rotationStart = new Date("2026-01-06T14:00:00Z");
 
 			testScheduleId = createId();
-			await db
-				.insert(schedules)
-				.values({
+			await prisma.schedule.create({
+				data: {
 					id: testScheduleId,
 					organizationId: testOrgId,
 					name: "Boundary Test",
 					timezone: "America/New_York",
 					isActive: true,
-				})
-				.execute();
+				},
+			});
 
 			testLayerId = createId();
-			await db
-				.insert(scheduleLayers)
-				.values({
+			await prisma.scheduleLayer.create({
+				data: {
 					id: testLayerId,
 					scheduleId: testScheduleId,
 					name: "Primary Layer",
@@ -278,16 +271,15 @@ describe("Schedule Resolution", () => {
 					rotationStartDate: rotationStart,
 					rotationLengthSeconds: 7 * 24 * 60 * 60,
 					handoffTime: "09:00:00",
-				})
-				.execute();
+				},
+			});
 
-			await db
-				.insert(scheduleLayerTeams)
-				.values([
+			await prisma.scheduleLayerTeam.createMany({
+				data: [
 					{ layerId: testLayerId, teamId: teamAId, orderIndex: 0 },
 					{ layerId: testLayerId, teamId: teamBId, orderIndex: 1 },
-				])
-				.execute();
+				],
+			});
 
 			// Query exactly at handoff time for week 2: Monday Jan 13 at 9:00 AM ET
 			const handoffTime = new Date("2026-01-13T14:00:00Z");
@@ -303,21 +295,19 @@ describe("Schedule Resolution", () => {
 			const rotationStart = new Date("2026-03-02T14:00:00Z");
 
 			testScheduleId = createId();
-			await db
-				.insert(schedules)
-				.values({
+			await prisma.schedule.create({
+				data: {
 					id: testScheduleId,
 					organizationId: testOrgId,
 					name: "DST Spring Test",
 					timezone: "America/New_York",
 					isActive: true,
-				})
-				.execute();
+				},
+			});
 
 			testLayerId = createId();
-			await db
-				.insert(scheduleLayers)
-				.values({
+			await prisma.scheduleLayer.create({
+				data: {
 					id: testLayerId,
 					scheduleId: testScheduleId,
 					name: "Primary Layer",
@@ -325,16 +315,15 @@ describe("Schedule Resolution", () => {
 					rotationStartDate: rotationStart,
 					rotationLengthSeconds: 7 * 24 * 60 * 60,
 					handoffTime: "09:00:00",
-				})
-				.execute();
+				},
+			});
 
-			await db
-				.insert(scheduleLayerTeams)
-				.values([
+			await prisma.scheduleLayerTeam.createMany({
+				data: [
 					{ layerId: testLayerId, teamId: teamAId, orderIndex: 0 },
 					{ layerId: testLayerId, teamId: teamBId, orderIndex: 1 },
-				])
-				.execute();
+				],
+			});
 
 			// Week 1 (Mar 2-8): Team A
 			// Week 2 starts Monday March 9 at 9:00 AM EDT (13:00 UTC - note 1 hour difference!)
@@ -351,21 +340,19 @@ describe("Schedule Resolution", () => {
 			const rotationStart = new Date("2026-01-06T14:00:00Z");
 
 			testScheduleId = createId();
-			await db
-				.insert(schedules)
-				.values({
+			await prisma.schedule.create({
+				data: {
 					id: testScheduleId,
 					organizationId: testOrgId,
 					name: "Full Resolution Test",
 					timezone: "America/New_York",
 					isActive: true,
-				})
-				.execute();
+				},
+			});
 
 			testLayerId = createId();
-			await db
-				.insert(scheduleLayers)
-				.values({
+			await prisma.scheduleLayer.create({
+				data: {
 					id: testLayerId,
 					scheduleId: testScheduleId,
 					name: "Primary Layer",
@@ -373,16 +360,15 @@ describe("Schedule Resolution", () => {
 					rotationStartDate: rotationStart,
 					rotationLengthSeconds: 7 * 24 * 60 * 60,
 					handoffTime: "09:00:00",
-				})
-				.execute();
+				},
+			});
 
-			await db
-				.insert(scheduleLayerTeams)
-				.values([
+			await prisma.scheduleLayerTeam.createMany({
+				data: [
 					{ layerId: testLayerId, teamId: teamAId, orderIndex: 0 },
 					{ layerId: testLayerId, teamId: teamBId, orderIndex: 1 },
-				])
-				.execute();
+				],
+			});
 
 			// Query during week 1: Wednesday Jan 8
 			const queryTime = new Date("2026-01-08T17:00:00Z");
@@ -403,16 +389,15 @@ describe("Schedule Resolution", () => {
 
 		test("returns null for inactive schedule", async () => {
 			testScheduleId = createId();
-			await db
-				.insert(schedules)
-				.values({
+			await prisma.schedule.create({
+				data: {
 					id: testScheduleId,
 					organizationId: testOrgId,
 					name: "Inactive",
 					timezone: "America/New_York",
 					isActive: false,
-				})
-				.execute();
+				},
+			});
 
 			const result = await getScheduleResolution(testScheduleId);
 			expect(result).toBeNull();
@@ -424,21 +409,19 @@ describe("Schedule Resolution", () => {
 			const rotationStart = new Date("2026-01-06T14:00:00Z");
 
 			testScheduleId = createId();
-			await db
-				.insert(schedules)
-				.values({
+			await prisma.schedule.create({
+				data: {
 					id: testScheduleId,
 					organizationId: testOrgId,
 					name: "Override Test",
 					timezone: "America/New_York",
 					isActive: true,
-				})
-				.execute();
+				},
+			});
 
 			testLayerId = createId();
-			await db
-				.insert(scheduleLayers)
-				.values({
+			await prisma.scheduleLayer.create({
+				data: {
 					id: testLayerId,
 					scheduleId: testScheduleId,
 					name: "Primary Layer",
@@ -446,23 +429,21 @@ describe("Schedule Resolution", () => {
 					rotationStartDate: rotationStart,
 					rotationLengthSeconds: 7 * 24 * 60 * 60,
 					handoffTime: "09:00:00",
-				})
-				.execute();
+				},
+			});
 
-			await db
-				.insert(scheduleLayerTeams)
-				.values([
+			await prisma.scheduleLayerTeam.createMany({
+				data: [
 					{ layerId: testLayerId, teamId: teamAId, orderIndex: 0 },
 					{ layerId: testLayerId, teamId: teamBId, orderIndex: 1 },
-				])
-				.execute();
+				],
+			});
 
 			// Create approved override for Team A -> Team C during Jan 7-9
 			// Fake user ID for test
 
-			await db
-				.insert(scheduleOverrides)
-				.values({
+			await prisma.scheduleOverride.create({
+				data: {
 					scheduleId: testScheduleId,
 					originalTeamId: teamAId,
 					replacementTeamId: teamCId,
@@ -471,9 +452,9 @@ describe("Schedule Resolution", () => {
 					reason: "Coverage swap",
 					requestedBy: testUserId,
 					approvedBy: testUserId,
-					status: "approved",
-				})
-				.execute();
+					overrideStatus: "approved",
+				},
+			});
 
 			// Query during override period: Wednesday Jan 8
 			const queryTime = new Date("2026-01-08T17:00:00Z");
@@ -487,21 +468,19 @@ describe("Schedule Resolution", () => {
 			const rotationStart = new Date("2026-01-06T14:00:00Z");
 
 			testScheduleId = createId();
-			await db
-				.insert(schedules)
-				.values({
+			await prisma.schedule.create({
+				data: {
 					id: testScheduleId,
 					organizationId: testOrgId,
 					name: "Pending Override Test",
 					timezone: "America/New_York",
 					isActive: true,
-				})
-				.execute();
+				},
+			});
 
 			testLayerId = createId();
-			await db
-				.insert(scheduleLayers)
-				.values({
+			await prisma.scheduleLayer.create({
+				data: {
 					id: testLayerId,
 					scheduleId: testScheduleId,
 					name: "Primary Layer",
@@ -509,22 +488,20 @@ describe("Schedule Resolution", () => {
 					rotationStartDate: rotationStart,
 					rotationLengthSeconds: 7 * 24 * 60 * 60,
 					handoffTime: "09:00:00",
-				})
-				.execute();
+				},
+			});
 
-			await db
-				.insert(scheduleLayerTeams)
-				.values([
+			await prisma.scheduleLayerTeam.createMany({
+				data: [
 					{ layerId: testLayerId, teamId: teamAId, orderIndex: 0 },
 					{ layerId: testLayerId, teamId: teamBId, orderIndex: 1 },
-				])
-				.execute();
+				],
+			});
 
 			// Create pending override
 
-			await db
-				.insert(scheduleOverrides)
-				.values({
+			await prisma.scheduleOverride.create({
+				data: {
 					scheduleId: testScheduleId,
 					originalTeamId: teamAId,
 					replacementTeamId: teamCId,
@@ -532,9 +509,9 @@ describe("Schedule Resolution", () => {
 					endTime: new Date("2026-01-09T05:00:00Z"),
 					reason: "Coverage swap",
 					requestedBy: testUserId,
-					status: "pending", // Not approved
-				})
-				.execute();
+					overrideStatus: "pending", // Not approved
+				},
+			});
 
 			// Query during would-be override period
 			const queryTime = new Date("2026-01-08T17:00:00Z");
@@ -548,21 +525,19 @@ describe("Schedule Resolution", () => {
 			const rotationStart = new Date("2026-01-06T14:00:00Z");
 
 			testScheduleId = createId();
-			await db
-				.insert(schedules)
-				.values({
+			await prisma.schedule.create({
+				data: {
 					id: testScheduleId,
 					organizationId: testOrgId,
 					name: "Rejected Override Test",
 					timezone: "America/New_York",
 					isActive: true,
-				})
-				.execute();
+				},
+			});
 
 			testLayerId = createId();
-			await db
-				.insert(scheduleLayers)
-				.values({
+			await prisma.scheduleLayer.create({
+				data: {
 					id: testLayerId,
 					scheduleId: testScheduleId,
 					name: "Primary Layer",
@@ -570,22 +545,20 @@ describe("Schedule Resolution", () => {
 					rotationStartDate: rotationStart,
 					rotationLengthSeconds: 7 * 24 * 60 * 60,
 					handoffTime: "09:00:00",
-				})
-				.execute();
+				},
+			});
 
-			await db
-				.insert(scheduleLayerTeams)
-				.values([
+			await prisma.scheduleLayerTeam.createMany({
+				data: [
 					{ layerId: testLayerId, teamId: teamAId, orderIndex: 0 },
 					{ layerId: testLayerId, teamId: teamBId, orderIndex: 1 },
-				])
-				.execute();
+				],
+			});
 
 			// Create rejected override
 
-			await db
-				.insert(scheduleOverrides)
-				.values({
+			await prisma.scheduleOverride.create({
+				data: {
 					scheduleId: testScheduleId,
 					originalTeamId: teamAId,
 					replacementTeamId: teamCId,
@@ -594,9 +567,9 @@ describe("Schedule Resolution", () => {
 					reason: "Coverage swap",
 					requestedBy: testUserId,
 					approvedBy: testUserId,
-					status: "rejected",
-				})
-				.execute();
+					overrideStatus: "rejected",
+				},
+			});
 
 			// Query during would-be override period
 			const queryTime = new Date("2026-01-08T17:00:00Z");

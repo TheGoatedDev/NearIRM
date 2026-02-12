@@ -5,13 +5,7 @@
  * Validates time ranges, team membership, and detects conflicting overrides.
  */
 
-import { createId } from "@paralleldrive/cuid2";
-import { and, eq, gte, lte } from "drizzle-orm";
-import { db } from "@/server/db";
-import {
-	scheduleLayers,
-	scheduleOverrides,
-} from "@/server/db/schema/schedules";
+import { prisma } from "@/server/db";
 
 export interface ShiftSwapRequest {
 	scheduleId: string;
@@ -52,9 +46,9 @@ export async function validateShiftSwap(
 	}
 
 	// 2. Validate teams are in schedule rotation
-	const layer = await db.query.scheduleLayers.findFirst({
-		where: eq(scheduleLayers.scheduleId, request.scheduleId),
-		with: {
+	const layer = await prisma.scheduleLayer.findFirst({
+		where: { scheduleId: request.scheduleId },
+		include: {
 			scheduleLayerTeams: true,
 		},
 	});
@@ -73,14 +67,14 @@ export async function validateShiftSwap(
 	}
 
 	// 3. Check for conflicting approved overrides
-	const conflictingOverride = await db.query.scheduleOverrides.findFirst({
-		where: and(
-			eq(scheduleOverrides.scheduleId, request.scheduleId),
-			eq(scheduleOverrides.status, "approved"),
+	const conflictingOverride = await prisma.scheduleOverride.findFirst({
+		where: {
+			scheduleId: request.scheduleId,
+			overrideStatus: "approved",
 			// Time ranges overlap: existing.start < new.end AND existing.end > new.start
-			lte(scheduleOverrides.startTime, request.endTime),
-			gte(scheduleOverrides.endTime, request.startTime),
-		),
+			startTime: { lte: request.endTime },
+			endTime: { gte: request.startTime },
+		},
 	});
 
 	if (conflictingOverride) {
@@ -121,23 +115,23 @@ export async function createShiftSwap(
 	}
 
 	// Create override
-	const overrideId = createId();
 	const status = autoApprove ? "approved" : "pending";
 
-	await db.insert(scheduleOverrides).values({
-		id: overrideId,
-		scheduleId: request.scheduleId,
-		originalTeamId: request.originalTeamId,
-		replacementTeamId: request.replacementTeamId,
-		startTime: request.startTime,
-		endTime: request.endTime,
-		reason: request.reason,
-		requestedBy: request.requestedBy,
-		approvedBy: autoApprove ? request.requestedBy : null,
-		status,
+	const override = await prisma.scheduleOverride.create({
+		data: {
+			scheduleId: request.scheduleId,
+			originalTeamId: request.originalTeamId,
+			replacementTeamId: request.replacementTeamId,
+			startTime: request.startTime,
+			endTime: request.endTime,
+			reason: request.reason,
+			requestedBy: request.requestedBy,
+			approvedBy: autoApprove ? request.requestedBy : null,
+			overrideStatus: status,
+		},
 	});
 
-	return { overrideId, status };
+	return { overrideId: override.id, status };
 }
 
 /**
@@ -154,8 +148,8 @@ export async function cancelShiftSwap(
 	overrideId: string,
 	_cancelledBy: string,
 ): Promise<void> {
-	const override = await db.query.scheduleOverrides.findFirst({
-		where: eq(scheduleOverrides.id, overrideId),
+	const override = await prisma.scheduleOverride.findFirst({
+		where: { id: overrideId },
 	});
 
 	if (!override) {
@@ -163,16 +157,16 @@ export async function cancelShiftSwap(
 	}
 
 	// Only pending or future approved overrides can be cancelled
-	if (override.status === "rejected") {
+	if (override.overrideStatus === "rejected") {
 		throw new Error("Cannot cancel rejected override");
 	}
 
-	if (override.startTime < new Date() && override.status === "approved") {
+	if (override.startTime < new Date() && override.overrideStatus === "approved") {
 		throw new Error("Cannot cancel override that has already started");
 	}
 
-	await db
-		.update(scheduleOverrides)
-		.set({ status: "rejected" })
-		.where(eq(scheduleOverrides.id, overrideId));
+	await prisma.scheduleOverride.update({
+		where: { id: overrideId },
+		data: { overrideStatus: "rejected" },
+	});
 }

@@ -124,7 +124,7 @@ export async function getScheduleResolution(
 	const activeOverrides = await prisma.scheduleOverride.findMany({
 		where: {
 			scheduleId,
-			status: "approved",
+			overrideStatus: "approved",
 			startTime: { lte: queryTime },
 			endTime: { gte: queryTime },
 		},
