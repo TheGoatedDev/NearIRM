@@ -10,17 +10,17 @@ See: .planning/PROJECT.md (updated 2026-02-11)
 ## Current Position
 
 Phase: 29 of 31 (Auth Migration)
-Plan: 0 of TBD in current phase
-Status: Ready to plan
-Last activity: 2026-02-12 — Phase 28 verified and complete
+Plan: 1 of 2 in current phase
+Status: In progress
+Last activity: 2026-02-12 — Phase 29 Plan 01 complete
 
 Progress: [████████████████████████████░] 90% (28/31 phases complete)
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 119 plans (through Phase 28 Plan 03)
-- Average duration: ~5.1 minutes (Phase 28 avg: 305s)
+- Total plans completed: 120 plans (through Phase 29 Plan 01)
+- Average duration: ~5.0 minutes (Phase 29 Plan 01: 204s)
 - Total execution time: 17 days (2026-01-24 to 2026-02-12)
 
 **By Milestone:**
@@ -31,19 +31,20 @@ Progress: [███████████████████████
 | v1.1 Frontend | 6-9 | 2 days | 19 plans |
 | v1.2 Marketing | 10-17 | 8 days | 31 plans |
 | v1.3 E2E Tests | 18-24 | 2 days | 25 plans |
-| v1.4 Prisma Migration | 25-31 | 0 days | 12 plans |
+| v1.4 Prisma Migration | 25-31 | 0 days | 13 plans |
 
 **Recent Executions:**
 
 | Phase | Plan | Duration | Tasks | Files | Date |
 |-------|------|----------|-------|-------|------|
+| 29-01 | Auth Config Migration | 204s (3m 24s) | 2 | 2 | 2026-02-12 |
 | 28-03 | Worker Entry Points Migration | 304s (5m 4s) | 2 | 3 | 2026-02-12 |
 | 28-02 | Core Alert Pipeline Migration | 326s (5m 26s) | 2 | 4 | 2026-02-12 |
 | 28-01 | Worker Helpers Migration | 284s (4m 44s) | 2 | 7 | 2026-02-12 |
-| 27-04 | Alert & Org Guards Migration | 308s (5m 8s) | 2 | 4 | 2026-02-11 |
 
 **Recent Trend:**
-- Phase 28 complete: All 3 plans finished (Worker migration complete)
+- Phase 29 in progress: 1 of 2 plans complete (Auth migration started)
+- 29-01: 204s (3m 24s) - Better Auth migrated from Drizzle to Prisma adapter
 - 28-03: 304s (5m 4s) - 3 worker entry points with transaction refactoring
 - 28-02: 326s (5m 26s) - 4 core pipeline files with complex transactions
 - 28-01: 284s (4m 44s) - 7 leaf helper files migrated to Prisma
@@ -59,6 +60,9 @@ Progress: [███████████████████████
 Decisions are logged in PROJECT.md Key Decisions table.
 Recent decisions affecting current work:
 
+- [29-01]: Better Auth migrated to prismaAdapter - all inline queries now use Prisma client
+- [29-01]: Added explicit type annotations for map/some callbacks in auth config (strict mode requirement)
+- [29-01]: Updated auth:generate script to output Prisma schema (not executed - existing schema sufficient)
 - [28-03]: Used local TransactionClient type in worker.ts (not exported from db/index.ts)
 - [28-03]: Changed alert creation to capture ID from create() return instead of manual createId()
 - [28-03]: Maintained transaction structure for deduplication (update + audit in single tx)
@@ -92,13 +96,21 @@ None yet.
 
 ### Blockers/Concerns
 
+**Pre-existing TypeScript errors (discovered in Phase 29-01):**
+- 40+ TypeScript errors in frontend components and teams router prevent production build
+- Existed before Phase 29 (verified by checking out commit 130397b)
+- Root cause: Implicit any types in callbacks, missing properties in Prisma creates
+- Files: on-call-widget.tsx, alerts-page-content.tsx, teams.ts, etc.
+- Does not block Phase 29-02 or Phase 30 - auth migration complete and correct
+- Recommend: Create separate fix task (likely quick - add type annotations, add missing fields)
+
 **Phase 30 (Test Migration):**
 - MySQL 8 JSON filtering support in Prisma needs E2E validation (PostgreSQL has better JSON query support)
 
 ## Session Continuity
 
 Last session: 2026-02-12
-Stopped at: Phase 28 verified and complete, ready for Phase 29 planning
+Stopped at: Completed Phase 29 Plan 01 (Auth Config Migration)
 Resume file: None
 
-**Next up:** `/gsd:plan-phase 29`
+**Next up:** `/gsd:execute-plan 29-02` (Middleware migration)
