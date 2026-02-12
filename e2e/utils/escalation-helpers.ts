@@ -51,7 +51,7 @@ export async function createEscalationPolicy(
 				id: createId(),
 				policyId,
 				stepNumber: step.stepNumber,
-				targetType: "team",
+				escalationTargetType: "team",
 				targetTeamId: teamId,
 				timeoutMinutes: step.timeoutMinutes,
 				notificationTier: step.notificationTier,
