@@ -2,10 +2,9 @@ import { createId } from "@paralleldrive/cuid2";
 import { checkout, polar, portal, webhooks } from "@polar-sh/better-auth";
 import { Polar } from "@polar-sh/sdk";
 import { betterAuth } from "better-auth";
-import { drizzleAdapter } from "better-auth/adapters/drizzle";
+import { prismaAdapter } from "better-auth/adapters/prisma";
 import { APIError } from "better-auth/api";
 import { magicLink, organization } from "better-auth/plugins";
-import { and, eq, inArray } from "drizzle-orm";
 import { InvitationEmail } from "@/emails/invitation-email";
 import { MagicLinkEmail } from "@/emails/magic-link-email";
 import { PasswordResetEmail } from "@/emails/password-reset-email";
@@ -13,11 +12,9 @@ import { VerifyEmailEmail } from "@/emails/verify-email-email";
 import { env } from "@/env";
 import { BILLING_CONFIG } from "@/lib/billing-config";
 import { syncPolarSubscriptionToDb } from "@/server/api/utils/subscription-helpers";
-import { db } from "@/server/db";
+import { prisma } from "@/server/db";
 import { sendEmailTemplate } from "@/server/notifications/senders";
 import { hashPassword, verifyPassword } from "@/server/utils/password";
-import { schema } from "../db";
-import { member, subscription } from "../db/schema/better-auth";
 
 // Use placeholder during build when env vars are not available (SKIP_ENV_VALIDATION=1)
 export const polarClient = new Polar({
@@ -35,9 +32,8 @@ export const auth = betterAuth({
 	secret: env.BETTER_AUTH_SECRET,
 	baseURL: env.BETTER_AUTH_URL,
 
-	database: drizzleAdapter(db, {
-		provider: "mysql", // or "pg" or "mysql"
-		schema: schema,
+	database: prismaAdapter(prisma, {
+		provider: "mysql",
 	}),
 
 	advanced: {
@@ -84,8 +80,11 @@ export const auth = betterAuth({
 		organization({
 			allowUserToCreateOrganization: async (user) => {
 				// Query database for organizations where user is owner
-				const ownedOrgs = await db.query.member.findMany({
-					where: and(eq(member.userId, user.id), eq(member.role, "owner")),
+				const ownedOrgs = await prisma.member.findMany({
+					where: {
+						userId: user.id,
+						role: "owner",
+					},
 				});
 
 				// First org: always allow (they'll start trial via UI)
@@ -94,15 +93,17 @@ export const auth = betterAuth({
 				}
 
 				// Additional orgs: require active subscription
-				const orgIds = ownedOrgs.map((m) => m.organizationId);
-				const subscriptions = await db
-					.select()
-					.from(subscription)
-					.where(inArray(subscription.referenceId, orgIds))
-					.execute();
+				const orgIds = ownedOrgs.map((m: { organizationId: string }) => m.organizationId);
+				const subscriptions = await prisma.subscription.findMany({
+					where: {
+						referenceId: {
+							in: orgIds,
+						},
+					},
+				});
 
 				const hasActiveSubscription = subscriptions.some(
-					(sub) => sub.status === "active" || sub.status === "trialing",
+					(sub: { status: string }) => sub.status === "active" || sub.status === "trialing",
 				);
 
 				if (!hasActiveSubscription) {
@@ -135,16 +136,18 @@ export const auth = betterAuth({
 						const trialEnd = new Date();
 						trialEnd.setDate(trialEnd.getDate() + BILLING_CONFIG.trialDays);
 
-						await db.insert(subscription).values({
-							id: createId(),
-							plan: "trial",
-							referenceId: organization.id,
-							status: "trialing",
-							trialStart: now,
-							trialEnd: trialEnd,
-							periodStart: now,
-							periodEnd: trialEnd,
-							cancelAtPeriodEnd: false,
+						await prisma.subscription.create({
+							data: {
+								id: createId(),
+								plan: "trial",
+								referenceId: organization.id,
+								status: "trialing",
+								trialStart: now,
+								trialEnd: trialEnd,
+								periodStart: now,
+								periodEnd: trialEnd,
+								cancelAtPeriodEnd: false,
+							},
 						});
 
 						console.log("Trial started for org:", organization.id);
