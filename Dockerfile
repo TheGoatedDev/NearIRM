@@ -29,6 +29,9 @@ COPY . .
 ENV SKIP_ENV_VALIDATION=1
 ENV NEXT_TELEMETRY_DISABLED=1
 
+# Generate Prisma client and Zod schemas (gitignored, must be generated in build)
+RUN pnpm db:generate
+
 # Build Next.js with standalone output
 RUN pnpm build
 
@@ -53,11 +56,9 @@ COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
 COPY --from=builder --chown=nextjs:nodejs /app/public ./public
 
-# Copy files needed for migrations
+# Copy files needed for Prisma migrations
 COPY --from=builder --chown=nextjs:nodejs /app/package.json ./package.json
-COPY --from=builder --chown=nextjs:nodejs /app/drizzle.config.ts ./drizzle.config.ts
-COPY --from=builder --chown=nextjs:nodejs /app/src/server/db ./src/server/db
-COPY --from=builder --chown=nextjs:nodejs /app/drizzle ./drizzle
+COPY --from=builder --chown=nextjs:nodejs /app/prisma ./prisma
 COPY --from=deps --chown=nextjs:nodejs /app/node_modules ./node_modules
 
 # Copy entrypoint script
@@ -79,6 +80,9 @@ ENV NODE_ENV=production
 # Copy dependencies and source code
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
+
+# Generate Prisma client (needed for DB access in workers)
+RUN pnpm db:generate
 
 # Worker needs tsx to run TypeScript
 RUN pnpm add -D tsx
