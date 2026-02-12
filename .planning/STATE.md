@@ -53,11 +53,12 @@ None — all milestones shipped.
 |---|-------------|------|--------|-----------|
 | 31 | Fix Docker deployment: copy prisma.config.ts to runner stage for migrations | 2026-02-12 | 41bad65 | [31-fix-docker-deployment-copy-prisma-config](./quick/31-fix-docker-deployment-copy-prisma-config/) |
 | 32 | Add discord to NotificationTargetType enum | 2026-02-12 | 3d0640f | [32-add-discord-to-notificationtargettype-pr](./quick/32-add-discord-to-notificationtargettype-pr/) |
+| 33 | Consolidate hand-written enums.ts to re-export from generated Prisma Zod schemas | 2026-02-12 | a693e24 | [33-consolidate-hand-written-enums-ts-to-re-](./quick/33-consolidate-hand-written-enums-ts-to-re-/) |
 
 ## Session Continuity
 
 Last session: 2026-02-12
-Stopped at: Archived v1.4 milestone
+Stopped at: Completed quick-33 (consolidate enums.ts)
 Resume file: None
 
 **Next up:** Start next milestone with `/gsd:new-milestone`
