@@ -111,7 +111,7 @@ export async function getTestPrisma(): Promise<PrismaClient> {
 	if (!testPrisma) {
 		const databaseUrl = getDatabaseUrl();
 		testPrisma = new PrismaClient({
-			datasources: { db: { url: databaseUrl } },
+			datasourceUrl: databaseUrl,
 			log: process.env.DEBUG ? ["query", "error", "warn"] : ["error"],
 		});
 	}
