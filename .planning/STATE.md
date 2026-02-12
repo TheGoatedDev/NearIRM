@@ -10,17 +10,17 @@ See: .planning/PROJECT.md (updated 2026-02-11)
 ## Current Position
 
 Phase: 31 of 31 (Cleanup & Enhancements)
-Plan: 1 of 3 in current phase
+Plan: 2 of 3 in current phase
 Status: In progress
-Last activity: 2026-02-12 — Phase 31 Plan 01 complete (Drizzle to Prisma Final Migration)
+Last activity: 2026-02-12 — Phase 31 Plan 02 complete (Remove Drizzle Dependency)
 
 Progress: [████████████████████████████░] 94% (30/31 phases complete)
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 124 plans (through Phase 30 Plan 03)
-- Average duration: ~4.7 minutes
+- Total plans completed: 126 plans (through Phase 31 Plan 02)
+- Average duration: ~4.8 minutes
 - Total execution time: 17 days (2026-01-24 to 2026-02-12)
 
 **By Milestone:**
@@ -31,17 +31,17 @@ Progress: [███████████████████████
 | v1.1 Frontend | 6-9 | 2 days | 19 plans |
 | v1.2 Marketing | 10-17 | 8 days | 31 plans |
 | v1.3 E2E Tests | 18-24 | 2 days | 25 plans |
-| v1.4 Prisma Migration | 25-31 | 0 days | 16 plans |
+| v1.4 Prisma Migration | 25-31 | 0 days | 18 plans |
 
 **Recent Executions:**
 
 | Phase | Plan | Duration | Tasks | Files | Date |
 |-------|------|----------|-------|-------|------|
+| 31-02 | Remove Drizzle Dependency | 364s (6m 4s) | 2 | 4 | 2026-02-12 |
 | 31-01 | Drizzle to Prisma Final Migration | 474s (7m 54s) | 2 | 30 | 2026-02-12 |
 | 30-03 | Remaining Helpers & E2E Validation | — | 3 | 8+ | 2026-02-12 |
 | 30-02 | E2E Fixtures and Factories Migration | 152s (2m 32s) | 2 | 4 | 2026-02-12 |
 | 30-01 | E2E Cleanup and Setup Migration | 115s (1m 55s) | 2 | 3 | 2026-02-12 |
-| 29-02 | E2E Auth Helpers Migration | 222s (3m 42s) | 2 | 3 | 2026-02-12 |
 
 **Recent Trend:**
 - Phase 29 complete: Auth migration finished in 426s total (~7 minutes for 2 plans)
@@ -62,6 +62,10 @@ Progress: [███████████████████████
 Decisions are logged in PROJECT.md Key Decisions table.
 Recent decisions affecting current work:
 
+- [31-02]: Generated Zod schemas added to .gitignore (regenerated on build like @prisma/client)
+- [31-02]: Removed mysql2 dependency - executeRawQuery in e2e/utils/db-helpers.ts was unused dead code
+- [31-02]: Migrated scripts/test-webhook.ts from Drizzle to Prisma (developer utility)
+- [31-02]: Zod schemas output to src/lib/schemas/generated (standard lib/ convention)
 - [31-01]: Renamed database export from prisma to db for single-ORM consistency
 - [31-01]: Fixed ScheduleOverride field name: status → overrideStatus (Prisma @map directive)
 - [31-01]: Added dotenv to vitest.config.ts for unit test env loading
@@ -121,12 +125,14 @@ None yet.
 
 **Phase 31 (Cleanup & Enhancements):**
 - Plan 01 complete: All Drizzle runtime usage eliminated
-- Only dead schema files remain in src/server/db/schema/ (to be removed in Plan 02)
+- Plan 02 complete: All Drizzle artifacts removed, prisma-zod-generator installed
+- Zod schemas now auto-generated from Prisma schema (28 models, 15 enums)
+- JSON fields generate as z.unknown() - Plan 03 will add custom refinements
 
 ## Session Continuity
 
 Last session: 2026-02-12
-Stopped at: Completed Phase 31 Plan 01 (Drizzle to Prisma Final Migration)
+Stopped at: Completed Phase 31 Plan 02 (Remove Drizzle Dependency)
 Resume file: None
 
-**Next up:** Phase 31 Plan 02 (Remove Drizzle Dependency)
+**Next up:** Phase 31 Plan 03 (Enhanced Zod Schema Layer)
