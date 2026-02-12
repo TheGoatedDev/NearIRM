@@ -103,14 +103,14 @@ export default async function globalSetup() {
 		Object.assign(process.env, testEnv);
 		console.log("✅ Applied test environment variables");
 
-		// Run migrations on the test database using pnpm
-		// Note: db:push loads Next.js env validation, so we need all env vars set
-		console.log("📊 Running database migrations...");
-		execFileSync("pnpm", ["db:push"], {
+		// Run Prisma migrations on the test database using pnpm
+		// Note: Prisma commands load Next.js env validation, so we need all env vars set
+		console.log("📊 Running Prisma migrations...");
+		execFileSync("pnpm", ["exec", "prisma", "migrate", "deploy"], {
 			env: testEnv,
 			stdio: "inherit",
 		});
-		console.log("✅ Database migrations complete");
+		console.log("✅ Prisma migrations complete");
 
 		// Clean up stale auth state files from previous runs
 		// These files cache worker sessions that may be expired or for deleted users
@@ -134,9 +134,9 @@ export default async function globalSetup() {
 		// This prevents FK violations from leftover data
 		try {
 			// Clean up test-created data (signup, magic-link, etc.)
-			await cleanupTestData("%@e2e-test.local");
+			await cleanupTestData("@e2e-test.local");
 			// Clean up worker auth users and their org/team data
-			await cleanupTestData("%@e2e-auth.local");
+			await cleanupTestData("@e2e-auth.local");
 			console.log("✅ Cleaned stale test data from database");
 		} catch (error) {
 			console.warn(
