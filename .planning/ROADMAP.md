@@ -613,11 +613,12 @@ Plans:
   3. Prisma 7 ESM compatibility verified for all worker entry points (workers start without module resolution errors)
   4. Worker job retry behavior works correctly with Prisma transactions (failed jobs can retry without state corruption)
   5. All existing E2E integration tests pass (Phase 24 webhook ingestion and escalation timing tests validate worker behavior)
-**Plans**: TBD
+**Plans**: 3 plans
 
 Plans:
-- [ ] 28-01: [To be planned during phase planning]
-- [ ] 28-02: [To be planned during phase planning]
+- [ ] 28-01-PLAN.md — Migrate leaf helpers (audit, tokens, auth, preferences/resolve, schedules/resolve, suppression, send) to Prisma
+- [ ] 28-02-PLAN.md — Migrate core pipeline (acknowledge, resolve, match, escalation) to Prisma with transactions
+- [ ] 28-03-PLAN.md — Migrate worker entry points (worker.ts, notification.ts, resolution.ts) to Prisma and verify ESM
 
 ### Phase 29: Auth Migration
 **Goal**: Better Auth configured with Prisma adapter, auth schema regenerated, and all authentication flows verified
@@ -707,7 +708,7 @@ Plans:
 | 25. Schema Foundation & Introspection | v1.4 | 3/3 | Complete | 2026-02-11 |
 | 26. Client Infrastructure & Dual-ORM Context | v1.4 | 2/2 | Complete | 2026-02-11 |
 | 27. Router Migration | v1.4 | 4/4 | Complete | 2026-02-11 |
-| 28. Worker Migration | v1.4 | 0/TBD | Not started | - |
+| 28. Worker Migration | v1.4 | 0/3 | Planned | - |
 | 29. Auth Migration | v1.4 | 0/TBD | Not started | - |
 | 30. Test Migration | v1.4 | 0/TBD | Not started | - |
 | 31. Cleanup & Enhancements | v1.4 | 0/TBD | Not started | - |
