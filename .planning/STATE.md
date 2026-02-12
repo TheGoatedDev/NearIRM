@@ -11,7 +11,7 @@ See: .planning/PROJECT.md (updated 2026-02-12)
 
 Phase: 31 of 31 (all milestones complete through v1.4)
 Status: Between milestones
-Last activity: 2026-02-12 - Completed quick task 35: Implement schedule editing feature with shift management
+Last activity: 2026-02-12 - Completed quick task 35: Implement schedule editing feature with proper Zod schema-based forms
 
 Progress: [█████████████████████████████] 100% (31/31 phases, 5/5 milestones)
 
@@ -55,12 +55,12 @@ None — all milestones shipped.
 | 32 | Add discord to NotificationTargetType enum | 2026-02-12 | 3d0640f | [32-add-discord-to-notificationtargettype-pr](./quick/32-add-discord-to-notificationtargettype-pr/) |
 | 33 | Consolidate hand-written enums.ts to re-export from generated Prisma Zod schemas | 2026-02-12 | a693e24 | [33-consolidate-hand-written-enums-ts-to-re-](./quick/33-consolidate-hand-written-enums-ts-to-re-/) |
 | 34 | Split Prisma schema into multi-file setup (auth.prisma, app.prisma) | 2026-02-12 | 84cd18f | [34-split-prisma-schema-into-multi-file-setu](./quick/34-split-prisma-schema-into-multi-file-setu/) |
-| 35 | Implement schedule editing feature with shift management | 2026-02-12 | 7594016 | [35-implement-schedule-editing-feature-with-](./quick/35-implement-schedule-editing-feature-with-/) |
+| 35 | Implement schedule editing feature with proper Zod schema-based forms | 2026-02-12 | 6ff0b6b | [35-implement-schedule-editing-feature-with-](./quick/35-implement-schedule-editing-feature-with-/) |
 
 ## Session Continuity
 
 Last session: 2026-02-12
-Stopped at: Completed quick-35 (implement schedule editing feature with shift management)
+Stopped at: Completed quick-35 (implement schedule editing feature with proper Zod schema-based forms)
 Resume file: None
 
 **Next up:** Start next milestone with `/gsd:new-milestone`
