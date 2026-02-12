@@ -10,6 +10,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { authClient } from "@/server/better-auth/client";
 import { api } from "@/trpc/react";
 import { usePageHeader } from "../../../../_components/page-header-context";
+import { EditScheduleDialog } from "../../_components/edit-schedule-dialog";
 import { DayDetailPanel } from "./day-detail-panel";
 import { MonthlyCalendar } from "./monthly-calendar";
 import { OverrideFormDialog } from "./override-form-dialog";
@@ -28,6 +29,7 @@ export function ScheduleDetailContent({
 	const [currentMonth, setCurrentMonth] = useState(new Date());
 	const [selectedDay, setSelectedDay] = useState<Date | null>(null);
 	const [overrideDialogOpen, setOverrideDialogOpen] = useState(false);
+	const [editDialogOpen, setEditDialogOpen] = useState(false);
 
 	// Fetch schedule data
 	const { data: schedule, isPending: isSchedulePending } =
@@ -136,10 +138,12 @@ export function ScheduleDetailContent({
 
 	// Get teams from the first layer for override form
 	const teams =
-		schedule.layers[0]?.teams.map((t: { teamId: string; teamName: string }) => ({
-			id: t.teamId,
-			name: t.teamName,
-		})) ?? [];
+		schedule.layers[0]?.teams.map(
+			(t: { teamId: string; teamName: string }) => ({
+				id: t.teamId,
+				name: t.teamName,
+			}),
+		) ?? [];
 
 	return (
 		<div className="flex flex-col gap-6">
@@ -162,7 +166,11 @@ export function ScheduleDetailContent({
 						)}
 					</div>
 				</div>
-				<Button size="sm" variant="outline">
+				<Button
+					onClick={() => setEditDialogOpen(true)}
+					size="sm"
+					variant="outline"
+				>
 					<Settings className="mr-2 size-4" />
 					Edit Settings
 				</Button>
@@ -213,6 +221,28 @@ export function ScheduleDetailContent({
 				organizationId={activeOrganization.id}
 				scheduleId={scheduleId}
 				teams={teams}
+			/>
+
+			{/* Edit schedule dialog */}
+			<EditScheduleDialog
+				layer={
+					schedule.layers[0]
+						? {
+								handoffTime: schedule.layers[0].handoffTime,
+								rotationStartDate: schedule.layers[0].rotationStartDate,
+								teams: schedule.layers[0].teams,
+							}
+						: null
+				}
+				onOpenChange={setEditDialogOpen}
+				open={editDialogOpen}
+				organizationId={activeOrganization.id}
+				schedule={{
+					id: scheduleId,
+					name: schedule.name,
+					description: schedule.description,
+					timezone: schedule.timezone,
+				}}
 			/>
 		</div>
 	);

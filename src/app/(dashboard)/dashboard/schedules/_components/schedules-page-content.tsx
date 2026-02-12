@@ -8,11 +8,16 @@ import { authClient } from "@/server/better-auth/client";
 import { api } from "@/trpc/react";
 import { useSetPageHeader } from "../../../_components/page-header-context";
 import { CreateScheduleDialog } from "./create-schedule-dialog";
+import { DeleteScheduleDialog } from "./delete-schedule-dialog";
+import { EditScheduleDialog } from "./edit-schedule-dialog";
 import { SchedulesTable } from "./schedules-table";
 
 export function SchedulesPageContent() {
 	const { data: activeOrganization } = authClient.useActiveOrganization();
 	const [dialogOpen, setDialogOpen] = useState(false);
+	const [editScheduleId, setEditScheduleId] = useState<string | null>(null);
+	const [deleteScheduleId, setDeleteScheduleId] = useState<string | null>(null);
+	const [deleteScheduleName, setDeleteScheduleName] = useState("");
 
 	// Set page header
 	useSetPageHeader({
@@ -26,6 +31,15 @@ export function SchedulesPageContent() {
 	const { data: schedules, isPending } = api.schedules.list.useQuery(
 		{ organizationId: activeOrganization?.id ?? "" },
 		{ enabled: Boolean(activeOrganization?.id) },
+	);
+
+	// Fetch full schedule data when editing
+	const { data: editScheduleData } = api.schedules.get.useQuery(
+		{
+			organizationId: activeOrganization?.id ?? "",
+			scheduleId: editScheduleId ?? "",
+		},
+		{ enabled: Boolean(activeOrganization?.id && editScheduleId) },
 	);
 
 	// No organization selected
@@ -61,7 +75,15 @@ export function SchedulesPageContent() {
 					<Skeleton className="h-16 w-full" />
 				</div>
 			) : schedules && schedules.length > 0 ? (
-				<SchedulesTable data={schedules} />
+				<SchedulesTable
+					data={schedules}
+					onDelete={(id, name) => {
+						setDeleteScheduleId(id);
+						setDeleteScheduleName(name);
+					}}
+					onEdit={(id) => setEditScheduleId(id)}
+					organizationId={activeOrganization.id}
+				/>
 			) : (
 				<div className="flex flex-1 items-center justify-center rounded-lg border border-dashed p-12">
 					<div className="text-center">
@@ -83,6 +105,49 @@ export function SchedulesPageContent() {
 				open={dialogOpen}
 				organizationId={activeOrganization.id}
 			/>
+
+			{/* Edit schedule dialog */}
+			{editScheduleId && editScheduleData && (
+				<EditScheduleDialog
+					layer={
+						editScheduleData.layers[0]
+							? {
+									handoffTime: editScheduleData.layers[0].handoffTime,
+									rotationStartDate:
+										editScheduleData.layers[0].rotationStartDate,
+									teams: editScheduleData.layers[0].teams,
+								}
+							: null
+					}
+					onOpenChange={(open) => {
+						if (!open) setEditScheduleId(null);
+					}}
+					open={true}
+					organizationId={activeOrganization.id}
+					schedule={{
+						id: editScheduleData.id,
+						name: editScheduleData.name,
+						description: editScheduleData.description,
+						timezone: editScheduleData.timezone,
+					}}
+				/>
+			)}
+
+			{/* Delete schedule dialog */}
+			{deleteScheduleId && (
+				<DeleteScheduleDialog
+					onOpenChange={(open) => {
+						if (!open) {
+							setDeleteScheduleId(null);
+							setDeleteScheduleName("");
+						}
+					}}
+					open={true}
+					organizationId={activeOrganization.id}
+					scheduleId={deleteScheduleId}
+					scheduleName={deleteScheduleName}
+				/>
+			)}
 		</div>
 	);
 }
