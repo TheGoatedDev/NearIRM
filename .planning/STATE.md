@@ -10,17 +10,17 @@ See: .planning/PROJECT.md (updated 2026-02-11)
 ## Current Position
 
 Phase: 30 of 31 (Test Migration)
-Plan: 2 of 3 in current phase
-Status: In progress
-Last activity: 2026-02-12 — Phase 30 Plan 02 complete (E2E Fixtures and Factories Migration)
+Plan: 3 of 3 in current phase
+Status: Phase 30 complete
+Last activity: 2026-02-12 — Phase 30 Plan 03 complete (Remaining Helpers, Cross-Tenant Spec & E2E Validation)
 
 Progress: [████████████████████████████░] 93% (29/31 phases complete)
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 123 plans (through Phase 30 Plan 02)
-- Average duration: ~4.7 minutes (Phase 30 Plan 02: 152s)
+- Total plans completed: 124 plans (through Phase 30 Plan 03)
+- Average duration: ~4.7 minutes
 - Total execution time: 17 days (2026-01-24 to 2026-02-12)
 
 **By Milestone:**
@@ -37,6 +37,7 @@ Progress: [███████████████████████
 
 | Phase | Plan | Duration | Tasks | Files | Date |
 |-------|------|----------|-------|-------|------|
+| 30-03 | Remaining Helpers & E2E Validation | — | 3 | 8+ | 2026-02-12 |
 | 30-02 | E2E Fixtures and Factories Migration | 152s (2m 32s) | 2 | 4 | 2026-02-12 |
 | 30-01 | E2E Cleanup and Setup Migration | 115s (1m 55s) | 2 | 3 | 2026-02-12 |
 | 29-02 | E2E Auth Helpers Migration | 222s (3m 42s) | 2 | 3 | 2026-02-12 |
@@ -61,7 +62,8 @@ Progress: [███████████████████████
 Decisions are logged in PROJECT.md Key Decisions table.
 Recent decisions affecting current work:
 
-- [29-02]: E2E Prisma client uses direct mysql2 URL (not MariaDB adapter) - standard PrismaClient sufficient for tests
+- [30-03]: E2E Prisma client uses PrismaMariaDb adapter (matching app pattern) - Prisma 7 rejects datasourceUrl with driver adapters
+- [30-03]: escalationTargetType is the correct Prisma field name (Drizzle schema used targetType)
 - [29-02]: Used deleteMany for all cleanup operations - idempotent and supports OR conditions
 - [29-02]: Used ?? false fallback for isUserVerified - cleaner than length check
 - [29-01]: Better Auth migrated to prismaAdapter - all inline queries now use Prisma client
@@ -107,13 +109,8 @@ None yet.
 
 ### Blockers/Concerns
 
-**Pre-existing TypeScript errors (discovered in Phase 29-01, still present after 29-02):**
-- 40+ TypeScript errors in frontend components and teams router prevent production build
-- Existed before Phase 29 (verified by checking out commit 130397b)
-- Root cause: Implicit any types in callbacks, missing properties in Prisma creates
-- Files: on-call-widget.tsx, alerts-page-content.tsx, teams.ts, etc.
-- Does not block Phase 30 - auth migration complete, E2E utils have zero TypeScript errors
-- Recommend: Create separate fix task (likely quick - add type annotations, add missing fields)
+**Pre-existing TypeScript errors: RESOLVED in Phase 30**
+- Fixed 41 implicit any type errors across 15 frontend/router files (commit 806edc4)
 
 **Phase 30 (Test Migration):**
 - MySQL 8 JSON filtering support in Prisma needs E2E validation (PostgreSQL has better JSON query support)
@@ -121,7 +118,7 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-02-12
-Stopped at: Completed Phase 30 Plan 02 (E2E Fixtures and Factories Migration)
+Stopped at: Completed Phase 30 (Test Migration) — all 3 plans done
 Resume file: None
 
-**Next up:** Phase 30 Plan 03
+**Next up:** Phase 31 (Drizzle Removal / Final Cleanup)
