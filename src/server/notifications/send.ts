@@ -5,15 +5,11 @@
  * Creates delivery records and embeds acknowledgment deep links.
  */
 
-import { eq } from "drizzle-orm";
 import { env } from "@/env";
 import { isChannelDisabled } from "@/lib/notifications";
 import { webpushConfigSchema } from "@/lib/schemas/targets";
 import { generateAckToken } from "@/server/alerts/tokens";
-import { db } from "@/server/db";
-import { alerts } from "@/server/db/schema/alerts";
-import { user } from "@/server/db/schema/better-auth";
-import { notificationDeliveries } from "@/server/db/schema/notifications";
+import { prisma } from "@/server/db";
 import {
 	sendDiscordEmbed,
 	sendEmailSMTP,
@@ -80,28 +76,31 @@ export async function sendNotification(
 
 	// Block globally disabled channels
 	if (isChannelDisabled(channel)) {
-		const [delivery] = await db.insert(notificationDeliveries).values({
-			alertId,
-			escalationId,
-			userId,
-			channel,
-			destination,
-			tier,
-			status: "failed",
-			error: "Channel disabled by administrator",
-			attemptNumber,
+		const delivery = await prisma.notificationDelivery.create({
+			data: {
+				alertId,
+				escalationId,
+				userId,
+				channel,
+				destination,
+				tier,
+				status: "failed",
+				error: "Channel disabled by administrator",
+				attemptNumber,
+				createdAt: new Date(),
+			},
 		});
 
 		return {
 			success: false,
-			deliveryId: delivery.insertId.toString(),
+			deliveryId: delivery.id,
 			error: "Channel disabled by administrator",
 		};
 	}
 
 	// Load alert details
-	const alert = await db.query.alerts.findFirst({
-		where: eq(alerts.id, alertId),
+	const alert = await prisma.alert.findFirst({
+		where: { id: alertId },
 	});
 
 	if (!alert) {
@@ -109,8 +108,8 @@ export async function sendNotification(
 	}
 
 	// Load user details
-	const targetUser = await db.query.user.findFirst({
-		where: eq(user.id, userId),
+	const targetUser = await prisma.user.findFirst({
+		where: { id: userId },
 	});
 
 	if (!targetUser) {
@@ -118,24 +117,27 @@ export async function sendNotification(
 	}
 
 	// Create delivery record with pending status
-	const [delivery] = await db.insert(notificationDeliveries).values({
-		alertId,
-		escalationId,
-		userId,
-		channel,
-		destination,
-		tier,
-		status: "pending",
-		attemptNumber,
+	const delivery = await prisma.notificationDelivery.create({
+		data: {
+			alertId,
+			escalationId,
+			userId,
+			channel,
+			destination,
+			tier,
+			status: "pending",
+			attemptNumber,
+			createdAt: new Date(),
+		},
 	});
 
-	const deliveryId = delivery.insertId.toString();
+	const deliveryId = delivery.id;
 
 	// Update to sending status
-	await db
-		.update(notificationDeliveries)
-		.set({ status: "sending" })
-		.where(eq(notificationDeliveries.id, deliveryId));
+	await prisma.notificationDelivery.update({
+		where: { id: deliveryId },
+		data: { status: "sending" },
+	});
 
 	try {
 		// Generate acknowledgment token and URL
@@ -253,14 +255,14 @@ export async function sendNotification(
 		}
 
 		// Update delivery status to sent
-		await db
-			.update(notificationDeliveries)
-			.set({
+		await prisma.notificationDelivery.update({
+			where: { id: deliveryId },
+			data: {
 				status: "sent",
 				sentAt: new Date(),
 				providerMessageId,
-			})
-			.where(eq(notificationDeliveries.id, deliveryId));
+			},
+		});
 
 		return {
 			success: true,
@@ -272,13 +274,13 @@ export async function sendNotification(
 		const errorMessage =
 			error instanceof Error ? error.message : "Unknown error";
 
-		await db
-			.update(notificationDeliveries)
-			.set({
+		await prisma.notificationDelivery.update({
+			where: { id: deliveryId },
+			data: {
 				status: "failed",
 				error: errorMessage,
-			})
-			.where(eq(notificationDeliveries.id, deliveryId));
+			},
+		});
 
 		return {
 			success: false,

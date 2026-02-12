@@ -1,8 +1,6 @@
-import { and, eq } from "drizzle-orm";
 import { isChannelDisabled } from "@/lib/notifications";
 import { isWhatsAppConfigured } from "@/lib/whatsapp";
-import { db } from "@/server/db";
-import { userNotificationPreferences } from "@/server/db/schema/preferences";
+import { prisma } from "@/server/db";
 
 type NotificationChannel = "push" | "whatsapp_message" | "whatsapp_call";
 type NotificationSeverity = "standard" | "important" | "critical";
@@ -25,11 +23,11 @@ export async function resolveNotificationChannel(
 	organizationId: string,
 	severity: NotificationSeverity,
 ): Promise<ChannelResolution> {
-	const pref = await db.query.userNotificationPreferences.findFirst({
-		where: and(
-			eq(userNotificationPreferences.userId, userId),
-			eq(userNotificationPreferences.organizationId, organizationId),
-		),
+	const pref = await prisma.userNotificationPreference.findFirst({
+		where: {
+			userId,
+			organizationId,
+		},
 	});
 
 	// No preferences set - use defaults

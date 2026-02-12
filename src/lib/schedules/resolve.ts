@@ -6,9 +6,8 @@
  */
 
 import { addSeconds, differenceInSeconds } from "date-fns";
-import { and, eq, gte, lte } from "drizzle-orm";
-import { db } from "@/server/db";
-import { scheduleOverrides, schedules } from "@/server/db/schema/schedules";
+import type { ScheduleOverride } from "@prisma/client";
+import { prisma } from "@/server/db";
 
 export interface ScheduleResolution {
 	scheduleId: string;
@@ -47,16 +46,16 @@ export async function getScheduleResolution(
 	const queryTime = atTime ?? new Date();
 
 	// 1. Get schedule with layers in one query
-	const schedule = await db.query.schedules.findFirst({
-		where: eq(schedules.id, scheduleId),
-		with: {
+	const schedule = await prisma.schedule.findFirst({
+		where: { id: scheduleId },
+		include: {
 			scheduleLayers: {
-				with: {
+				include: {
 					scheduleLayerTeams: {
-						with: {
+						include: {
 							team: true,
 						},
-						orderBy: (teams, { asc }) => [asc(teams.orderIndex)],
+						orderBy: { orderIndex: "asc" },
 					},
 				},
 			},
@@ -122,18 +121,18 @@ export async function getScheduleResolution(
 	let finalTeamId = baseTeam.teamId;
 
 	// 3. Check for approved overrides
-	const activeOverrides = await db.query.scheduleOverrides.findMany({
-		where: and(
-			eq(scheduleOverrides.scheduleId, scheduleId),
-			eq(scheduleOverrides.status, "approved"),
-			lte(scheduleOverrides.startTime, queryTime),
-			gte(scheduleOverrides.endTime, queryTime),
-		),
+	const activeOverrides = await prisma.scheduleOverride.findMany({
+		where: {
+			scheduleId,
+			status: "approved",
+			startTime: { lte: queryTime },
+			endTime: { gte: queryTime },
+		},
 	});
 
 	// Apply override if one exists for the current base team
 	const matchingOverride = activeOverrides.find(
-		(override) => override.originalTeamId === finalTeamId,
+		(override: ScheduleOverride) => override.originalTeamId === finalTeamId,
 	);
 	if (matchingOverride) {
 		finalTeamId = matchingOverride.replacementTeamId;
