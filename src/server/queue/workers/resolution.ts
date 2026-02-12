@@ -6,11 +6,9 @@
  */
 
 import { type Job, Worker } from "bullmq";
-import { eq } from "drizzle-orm";
 import { resolutionJobDataSchema } from "@/lib/schemas/jobs";
 import { resolveAlert } from "@/server/alerts/resolve";
-import { db } from "@/server/db";
-import { alerts } from "@/server/db/schema/alerts";
+import { prisma } from "@/server/db";
 import { workerConnection } from "@/server/queue/connection";
 
 /**
@@ -23,8 +21,8 @@ async function processResolutionJob(job: Job): Promise<void> {
 	const { alertId } = resolutionJobDataSchema.parse(job.data);
 
 	// Check alert state first (race condition defense)
-	const alert = await db.query.alerts.findFirst({
-		where: eq(alerts.id, alertId),
+	const alert = await prisma.alert.findFirst({
+		where: { id: alertId },
 	});
 
 	if (!alert) {

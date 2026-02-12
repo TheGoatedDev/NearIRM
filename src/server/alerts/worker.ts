@@ -1,21 +1,18 @@
-import { createId } from "@paralleldrive/cuid2";
 import { type Job, Worker } from "bullmq";
-import { and, eq, gt } from "drizzle-orm";
 import {
 	findMatchingPolicy,
 	isAlertSuppressed,
 	startEscalation,
 } from "@/lib/policies";
 import { severityMappingSchema } from "@/lib/schemas/integrations";
-import { db } from "@/server/db";
-import { alertAuditLog, alerts } from "@/server/db/schema/alerts";
-import { integrations } from "@/server/db/schema/integrations";
-import {
-	alertEscalations,
-	notificationPolicies,
-} from "@/server/db/schema/policies";
+import { prisma } from "@/server/db";
 import { workerConnection } from "@/server/queue/connection";
 import { createAlertAuditEntry } from "./audit";
+
+type TransactionClient = Omit<
+	typeof prisma,
+	"$connect" | "$disconnect" | "$on" | "$transaction" | "$use" | "$extends"
+>;
 import { computeIncidentKey } from "./fingerprint";
 import {
 	extractGrafanaSeverity,
@@ -51,8 +48,8 @@ export async function processAlertJob(
 	const { integrationId, source, payload, receivedAt } = jobData;
 
 	// Load integration for severity mapping and dedup window
-	const integration = await db.query.integrations.findFirst({
-		where: eq(integrations.id, integrationId),
+	const integration = await prisma.integration.findFirst({
+		where: { id: integrationId },
 	});
 
 	if (!integration) {
@@ -261,26 +258,26 @@ async function deduplicateAndInsert(data: AlertData): Promise<ProcessedAlert> {
 	cutoff.setHours(cutoff.getHours() - data.dedupWindowHours);
 
 	// Check for existing alert within dedup window
-	const existingAlert = await db.query.alerts.findFirst({
-		where: and(
-			eq(alerts.incidentKey, data.incidentKey),
-			eq(alerts.integrationId, data.integrationId),
-			gt(alerts.lastSeenAt, cutoff),
-		),
+	const existingAlert = await prisma.alert.findFirst({
+		where: {
+			incidentKey: data.incidentKey,
+			integrationId: data.integrationId,
+			lastSeenAt: { gt: cutoff },
+		},
 	});
 
 	if (existingAlert) {
 		// Duplicate - update lastSeenAt and increment counter
 		const newCount = existingAlert.occurrenceCount + 1;
 
-		await db.transaction(async (tx) => {
-			await tx
-				.update(alerts)
-				.set({
+		await prisma.$transaction(async (tx: TransactionClient) => {
+			await tx.alert.update({
+				where: { id: existingAlert.id },
+				data: {
 					lastSeenAt: new Date(),
 					occurrenceCount: newCount,
-				})
-				.where(eq(alerts.id, existingAlert.id));
+				},
+			});
 
 			await createAlertAuditEntry(tx, existingAlert.id, "alert_deduplicated", {
 				occurrenceCount: newCount,
@@ -308,42 +305,43 @@ async function deduplicateAndInsert(data: AlertData): Promise<ProcessedAlert> {
 	}
 
 	// New alert - create with full data
-	const alertId = createId();
-
-	await db.transaction(async (tx) => {
-		await tx.insert(alerts).values({
-			id: alertId,
-			organizationId: data.organizationId,
-			integrationId: data.integrationId,
-			incidentKey: data.incidentKey,
-			alertname: data.alertname,
-			severity: data.severity,
-			state: data.state,
-			labels: data.labels,
-			annotations: data.annotations,
-			source: data.source,
-			rawPayload: data.rawPayload as Record<string, unknown>,
-			occurrenceCount: 1,
-			firstSeenAt: new Date(),
-			lastSeenAt: new Date(),
-			...(data.state === "resolved" ? { resolvedAt: new Date() } : {}),
+	const alert = await prisma.$transaction(async (tx: TransactionClient) => {
+		const createdAlert = await tx.alert.create({
+			data: {
+				organizationId: data.organizationId,
+				integrationId: data.integrationId,
+				incidentKey: data.incidentKey,
+				alertname: data.alertname,
+				severity: data.severity,
+				state: data.state,
+				labels: data.labels,
+				annotations: data.annotations,
+				source: data.source,
+				rawPayload: data.rawPayload as Record<string, unknown>,
+				occurrenceCount: 1,
+				firstSeenAt: new Date(),
+				lastSeenAt: new Date(),
+				...(data.state === "resolved" ? { resolvedAt: new Date() } : {}),
+			},
 		});
 
-		await createAlertAuditEntry(tx, alertId, "alert_created", {
+		await createAlertAuditEntry(tx, createdAlert.id, "alert_created", {
 			source: data.source,
 			severity: data.severity,
 			state: data.state,
 			incidentKey: data.incidentKey,
 		});
+
+		return createdAlert;
 	});
 
 	// Only route firing alerts (not resolved alerts)
 	if (data.state === "firing") {
-		await routeAlertToPolicy(alertId, data.organizationId);
+		await routeAlertToPolicy(alert.id, data.organizationId);
 	}
 
 	return {
-		id: alertId,
+		id: alert.id,
 		incidentKey: data.incidentKey,
 		deduplicated: false,
 		occurrenceCount: 1,
@@ -364,8 +362,8 @@ async function handleAlertRefire(
 	organizationId: string,
 ): Promise<void> {
 	// Get escalation for this alert
-	const escalation = await db.query.alertEscalations.findFirst({
-		where: eq(alertEscalations.alertId, alertId),
+	const escalation = await prisma.alertEscalation.findFirst({
+		where: { alertId },
 	});
 
 	if (!escalation) {
@@ -378,8 +376,8 @@ async function handleAlertRefire(
 
 	// Get policy for reAckBehavior
 	const policy = escalation.policyId
-		? await db.query.notificationPolicies.findFirst({
-				where: eq(notificationPolicies.id, escalation.policyId),
+		? await prisma.notificationPolicy.findFirst({
+				where: { id: escalation.policyId },
 			})
 		: null;
 
@@ -387,8 +385,8 @@ async function handleAlertRefire(
 
 	if (reAckBehavior === "clear_on_fire") {
 		// Get alert data for escalation restart
-		const alert = await db.query.alerts.findFirst({
-			where: eq(alerts.id, alertId),
+		const alert = await prisma.alert.findFirst({
+			where: { id: alertId },
 		});
 
 		if (!alert) {
@@ -396,38 +394,39 @@ async function handleAlertRefire(
 		}
 
 		// Clear acknowledgment and restart escalation
-		await db.transaction(async (tx) => {
+		await prisma.$transaction(async (tx: TransactionClient) => {
 			// Reset alert state to firing
-			await tx
-				.update(alerts)
-				.set({
+			await tx.alert.update({
+				where: { id: alertId },
+				data: {
 					state: "firing",
 					acknowledgedAt: null,
 					acknowledgedBy: null,
-				})
-				.where(eq(alerts.id, alertId));
+				},
+			});
 
 			// Reset escalation
-			await tx
-				.update(alertEscalations)
-				.set({
+			await tx.alertEscalation.update({
+				where: { id: escalation.id },
+				data: {
 					escalationStatus: "active",
 					currentStepNumber: 0,
 					acknowledgedAt: null,
 					acknowledgedBy: null,
-				})
-				.where(eq(alertEscalations.id, escalation.id));
+				},
+			});
 
 			// Log the re-fire
-			await tx.insert(alertAuditLog).values({
-				id: createId(),
-				alertId,
-				action: "alert_refired_cleared",
-				actorId: null,
-				metadata: JSON.stringify({
-					reAckBehavior,
-					previousAcknowledgedBy: escalation.acknowledgedBy,
-				}),
+			await tx.alertAuditLog.create({
+				data: {
+					alertId,
+					action: "alert_refired_cleared",
+					actorId: null,
+					metadata: JSON.stringify({
+						reAckBehavior,
+						previousAcknowledgedBy: escalation.acknowledgedBy,
+					}),
+				},
 			});
 		});
 
@@ -467,14 +466,14 @@ async function routeAlertToPolicy(
 
 		if (suppressed) {
 			// Create suppressed escalation record
-			const escalationId = createId();
-			await db.insert(alertEscalations).values({
-				id: escalationId,
-				alertId,
-				policyId: null,
-				currentStepNumber: 0,
-				escalationStatus: "suppressed",
-				startedAt: new Date(),
+			await prisma.alertEscalation.create({
+				data: {
+					alertId,
+					policyId: null,
+					currentStepNumber: 0,
+					escalationStatus: "suppressed",
+					startedAt: new Date(),
+				},
 			});
 
 			await logAlertAudit(alertId, "alert_suppressed", {
@@ -485,8 +484,8 @@ async function routeAlertToPolicy(
 		}
 
 		// Load alert for matching
-		const alert = await db.query.alerts.findFirst({
-			where: eq(alerts.id, alertId),
+		const alert = await prisma.alert.findFirst({
+			where: { id: alertId },
 		});
 
 		if (!alert) {
@@ -548,11 +547,12 @@ async function logAlertAudit(
 	action: string,
 	metadata: Record<string, unknown>,
 ): Promise<void> {
-	await db.insert(alertAuditLog).values({
-		id: createId(),
-		alertId,
-		action,
-		metadata: JSON.stringify(metadata),
+	await prisma.alertAuditLog.create({
+		data: {
+			alertId,
+			action,
+			metadata: JSON.stringify(metadata),
+		},
 	});
 }
 

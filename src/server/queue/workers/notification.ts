@@ -6,15 +6,12 @@
  */
 
 import { type Job, Worker } from "bullmq";
-import { eq } from "drizzle-orm";
 import { isChannelDisabled } from "@/lib/notifications";
 import {
 	type NotificationJobData,
 	notificationJobDataSchema,
 } from "@/lib/schemas/jobs";
-import { db } from "@/server/db";
-import { alerts } from "@/server/db/schema/alerts";
-import { alertEscalations } from "@/server/db/schema/policies";
+import { prisma } from "@/server/db";
 import { sendNotification } from "@/server/notifications/send";
 import { workerConnection } from "@/server/queue/connection";
 
@@ -31,8 +28,8 @@ async function processNotificationJob(job: Job): Promise<void> {
 	}
 
 	// Race condition defense: Check alert state
-	const alert = await db.query.alerts.findFirst({
-		where: eq(alerts.id, alertId),
+	const alert = await prisma.alert.findFirst({
+		where: { id: alertId },
 	});
 
 	if (!alert || alert.state !== "firing") {
@@ -44,8 +41,8 @@ async function processNotificationJob(job: Job): Promise<void> {
 
 	// Check escalation state if provided
 	if (escalationId) {
-		const escalation = await db.query.alertEscalations.findFirst({
-			where: eq(alertEscalations.id, escalationId),
+		const escalation = await prisma.alertEscalation.findFirst({
+			where: { id: escalationId },
 		});
 
 		if (escalation && escalation.escalationStatus !== "active") {
