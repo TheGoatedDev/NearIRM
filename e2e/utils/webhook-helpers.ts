@@ -13,8 +13,7 @@ import type {
 	GenericWebhookPayload,
 	GrafanaWebhookPayload,
 } from "../../src/server/alerts/schemas";
-import { integrations } from "../../src/server/db/schema/integrations";
-import { getTestDb } from "./db-helpers";
+import { getTestPrisma } from "./db-helpers";
 
 /**
  * Generate API key using the same logic as generateApiKey in auth.ts
@@ -40,19 +39,21 @@ export async function createTestIntegration(
 	apiKey: string;
 	webhookUrl: string;
 }> {
-	const db = await getTestDb();
+	const prisma = await getTestPrisma();
 	const { key, hash, prefix } = generateApiKey();
 
 	const integrationId = createId();
 
-	await db.insert(integrations).values({
-		id: integrationId,
-		organizationId: orgId,
-		name: `Test ${type} Integration`,
-		type,
-		apiKeyHash: hash,
-		apiKeyPrefix: prefix,
-		isEnabled: true,
+	await prisma.integration.create({
+		data: {
+			id: integrationId,
+			organizationId: orgId,
+			name: `Test ${type} Integration`,
+			type,
+			apiKeyHash: hash,
+			apiKeyPrefix: prefix,
+			isEnabled: true,
+		},
 	});
 
 	const webhookUrl = `http://localhost:3000/api/webhooks/${type}/${integrationId}`;
