@@ -84,23 +84,18 @@ Alerts reach the right person, reliably, every time. The notification routing an
 - ✓ Integration and cross-tenant security tests — Phase 24
 - ✓ GitHub Actions CI pipeline — Phase 18
 
+**v1.4 Drizzle to Prisma Migration -- Complete:**
+- ✓ Prisma schema from MySQL introspection (29 models, 13 enums, typed JSON) -- Phase 25
+- ✓ Prisma Client singleton with MariaDB adapter and cuid2 auto-ID -- Phase 26
+- ✓ All 11 tRPC routers migrated with type-safe relations and transactions -- Phase 27
+- ✓ Alert pipeline and BullMQ workers migrated to Prisma -- Phase 28
+- ✓ Better Auth with Prisma adapter -- Phase 29
+- ✓ E2E test infrastructure migrated, 155 tests passing -- Phase 30
+- ✓ Drizzle removed, prisma-zod-generator (420 schemas), nested writes -- Phase 31
+
 ### Active
 
-<!-- Current scope. Building toward these for v1.4. -->
-
-## Current Milestone: v1.4 Drizzle to Prisma Migration
-
-**Goal:** Replace Drizzle ORM with Prisma across the entire codebase, cleaning up schema inconsistencies and leveraging Prisma's generated client for type-safe relation queries and built-in validation.
-
-**Target features:**
-- Prisma schema definition replacing all Drizzle schema files
-- Schema cleanup: consistent naming conventions, proper relation modeling, dead table removal
-- Full migration of all tRPC routers from Drizzle queries to Prisma client
-- Migration of alert processing pipeline (worker, escalation, notification queues)
-- Migration of auth integration (Better Auth with Prisma adapter)
-- Migration of E2E test helpers, fixtures, and cleanup utilities to Prisma
-- All existing E2E tests pass against the new Prisma-backed data layer
-- Drizzle fully removed (zero Drizzle dependencies in production)
+<!-- Current scope. Next milestone TBD. -->
 
 ### Out of Scope
 
@@ -122,33 +117,28 @@ Alerts reach the right person, reliably, every time. The notification routing an
 **Technical environment:**
 - Next.js 16 + React 19 frontend with App Router
 - tRPC API layer with React Query
-- MySQL database with Drizzle ORM (migrating to Prisma in v1.4)
-- Better Auth for authentication/authorization
-- Four notification channels (email, push, Slack, WhatsApp)
+- MySQL 8 database with Prisma ORM (driver adapter via @prisma/adapter-mariadb)
+- Better Auth for authentication/authorization (Prisma adapter)
+- Five notification channels (email, push, Slack, WhatsApp, Discord)
 - PWA with Serwist service workers
 - shadcn/ui component library with Tailwind CSS v4
-- Playwright E2E test suite with GitHub Actions CI
+- Playwright E2E test suite (155+ tests) with GitHub Actions CI
+- 161,455 LOC TypeScript
 
-**Prior work:**
-- v1.0 backend complete: full alerting loop (ingest → route → notify → escalate → acknowledge)
-- v1.1 frontend complete: all management UIs (teams, policies, schedules, alerts, settings)
-- v1.2 marketing complete: marketing site, docs, blog, Polar billing, org plan management
-- v1.3 E2E tests complete: full Playwright suite, CI pipeline, cross-tenant validation
-
-**Key gaps to address (v1.4):**
-- Drizzle-Zod schema integration is fragile (required manual consolidation in quick-30)
-- Relation queries lose type information, need manual typing
-- Inconsistent naming conventions across schema files
-- Dead tables/columns from iterative development
-- No Prisma-native relation modeling (explicit FK constraints, cascade behavior)
+**Shipped milestones:**
+- v1.0 backend: full alerting loop (ingest → route → notify → escalate → acknowledge)
+- v1.1 frontend: all management UIs (teams, policies, schedules, alerts, settings)
+- v1.2 marketing: marketing site, docs, blog, Polar billing, org plan management
+- v1.3 E2E tests: full Playwright suite, CI pipeline, cross-tenant validation
+- v1.4 Prisma migration: Drizzle fully replaced, type-safe relations, auto-generated Zod schemas
 
 ## Constraints
 
-- **Tech stack**: Continue with Next.js/tRPC/MySQL — replacing Drizzle with Prisma as ORM
-- **Multi-tenancy**: All new features must be organization-scoped
-- **Subscription**: Write operations should respect existing subscription guard pattern
-- **Notification channels**: Build on existing sender implementations, don't replace
-- **Compatibility**: External webhook format should follow Grafana Alert Manager conventions where possible
+- **Tech stack**: Next.js 16 / tRPC 11 / MySQL 8 / Prisma ORM
+- **Multi-tenancy**: All features must be organization-scoped
+- **Subscription**: Write operations respect subscription guard pattern
+- **Notification channels**: Build on existing sender implementations (email, push, Slack, WhatsApp, Discord)
+- **Compatibility**: External webhook format follows Grafana Alert Manager conventions where possible
 
 ## Key Decisions
 
@@ -165,7 +155,7 @@ Alerts reach the right person, reliably, every time. The notification routing an
 
 | Playwright for E2E testing | Cross-browser, excellent Next.js support, best DX | ✓ Good |
 | Testcontainers for test infra | Self-contained, reproducible, no shared test databases | ✓ Good |
-| Drizzle → Prisma ORM migration | Type-safe relations, built-in validation, eliminates Drizzle-Zod fragility | — Pending |
+| Drizzle → Prisma ORM migration | Type-safe relations, built-in validation, eliminates Drizzle-Zod fragility | ✓ Good |
 
 ---
-*Last updated: 2026-02-11 after v1.4 milestone start*
+*Last updated: 2026-02-12 after v1.4 milestone*
