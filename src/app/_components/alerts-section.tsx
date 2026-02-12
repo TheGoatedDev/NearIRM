@@ -130,7 +130,7 @@ export function AlertsSection({
 										</TableRow>
 									</TableHeader>
 									<TableBody>
-										{displayedAlerts.map((alert) => (
+										{displayedAlerts.map((alert: typeof displayedAlerts[number]) => (
 											<TableRow key={alert.id}>
 												<TableCell className="font-medium">
 													{alert.alertname}
@@ -139,14 +139,14 @@ export function AlertsSection({
 													<Tooltip>
 														<TooltipTrigger asChild>
 															<Badge
-																className={severityColors[alert.severity]}
+																className={severityColors[alert.severity as keyof typeof severityColors]}
 																variant="outline"
 															>
 																{alert.severity}
 															</Badge>
 														</TooltipTrigger>
 														<TooltipContent>
-															{severityDescriptions[alert.severity]}
+															{severityDescriptions[alert.severity as keyof typeof severityDescriptions]}
 														</TooltipContent>
 													</Tooltip>
 												</TableCell>

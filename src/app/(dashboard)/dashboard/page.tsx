@@ -36,11 +36,11 @@ export default function DashboardPage() {
 	);
 
 	const alertsCount = alertsQuery.data?.length ?? 0;
-	const targetsCount = targetsQuery.data?.filter((t) => t.enabled).length ?? 0;
+	const targetsCount = targetsQuery.data?.filter((t: { enabled: boolean }) => t.enabled).length ?? 0;
 	const sentCount =
-		deliveriesQuery.data?.filter((d) => d.status === "sent").length ?? 0;
+		deliveriesQuery.data?.filter((d: { status: string }) => d.status === "sent").length ?? 0;
 	const failedCount =
-		deliveriesQuery.data?.filter((d) => d.status === "failed").length ?? 0;
+		deliveriesQuery.data?.filter((d: { status: string }) => d.status === "failed").length ?? 0;
 
 	const isLoading =
 		alertsQuery.isPending ||

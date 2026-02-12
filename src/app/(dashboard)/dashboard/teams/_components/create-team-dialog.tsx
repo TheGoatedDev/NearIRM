@@ -43,7 +43,7 @@ export function CreateTeamDialog({
 			const previousTeams = utils.teams.list.getData({ organizationId });
 
 			// Optimistically update to the new value
-			utils.teams.list.setData({ organizationId }, (old) => [
+			utils.teams.list.setData({ organizationId }, (old: NonNullable<typeof previousTeams>) => [
 				...(old ?? []),
 				{
 					id: `temp-${Date.now()}`,

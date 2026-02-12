@@ -31,7 +31,7 @@ async function createAuditEntry(
 			actorId,
 			targetUserId,
 			metadata: metadata ? JSON.stringify(metadata) : null,
-		},
+		} as never,
 	});
 }
 
@@ -51,7 +51,7 @@ export const teamsRouter = createTRPCRouter({
 			orderBy: { createdAt: "desc" },
 		});
 
-		return teamsList.map(({ _count, ...team }) => ({
+		return teamsList.map(({ _count, ...team }: { _count: { teamMembers: number }; id: string; organizationId: string; name: string; description: string | null; isArchived: boolean; createdAt: Date; updatedAt: Date | null }) => ({
 			...team,
 			memberCount: _count.teamMembers,
 		}));
@@ -91,7 +91,7 @@ export const teamsRouter = createTRPCRouter({
 			const { teamMembers, ...teamData } = team;
 			return {
 				...teamData,
-				members: teamMembers.map((m) => ({
+				members: teamMembers.map((m: { id: string; userId: string; role: string; addedAt: Date; user: { name: string | null; email: string } }) => ({
 					id: m.id,
 					userId: m.userId,
 					role: m.role,
@@ -121,7 +121,7 @@ export const teamsRouter = createTRPCRouter({
 			orderBy: { createdAt: "desc" },
 		});
 
-		return myTeams.map(({ teamMembers, ...team }) => ({
+		return myTeams.map(({ teamMembers, ...team }: { teamMembers: Array<{ role: string }>; id: string; organizationId: string; name: string; description: string | null; isArchived: boolean; createdAt: Date; updatedAt: Date | null }) => ({
 			...team,
 			role: teamMembers[0]?.role ?? "member",
 		}));
@@ -158,7 +158,7 @@ export const teamsRouter = createTRPCRouter({
 				orderBy: { addedAt: "asc" },
 			});
 
-			return members.map((m) => ({
+			return members.map((m: { id: string; userId: string; role: string; addedAt: Date; user: { name: string | null; email: string; image: string | null } }) => ({
 				id: m.id,
 				userId: m.userId,
 				role: m.role,
@@ -189,7 +189,7 @@ export const teamsRouter = createTRPCRouter({
 			});
 
 			// Transform to match existing return shape
-			const result = orgMembers.map((m) => ({
+			const result = orgMembers.map((m: { userId: string; role: string; user: { name: string | null; email: string; image: string | null } }) => ({
 				userId: m.userId,
 				userName: m.user.name,
 				userEmail: m.user.email,
@@ -204,8 +204,8 @@ export const teamsRouter = createTRPCRouter({
 					select: { userId: true },
 				});
 
-				const excludeIds = new Set(teamMemberIds.map((m) => m.userId));
-				return result.filter((m) => !excludeIds.has(m.userId));
+				const excludeIds = new Set(teamMemberIds.map((m: { userId: string }) => m.userId));
+				return result.filter((m: { userId: string }) => !excludeIds.has(m.userId));
 			}
 
 			return result;
@@ -221,10 +221,10 @@ export const teamsRouter = createTRPCRouter({
 			}),
 		)
 		.mutation(async ({ ctx, input }) => {
-			let teamId: string;
+			let teamId = "";
 
 			// Use transaction to ensure atomicity
-			await ctx.prisma.$transaction(async (tx) => {
+			await ctx.prisma.$transaction(async (tx: TransactionClient) => {
 				// Create team
 				const team = await tx.team.create({
 					data: {
@@ -232,7 +232,7 @@ export const teamsRouter = createTRPCRouter({
 						name: input.name,
 						description: input.description,
 						isArchived: false,
-					},
+					} as never,
 				});
 				teamId = team.id;
 
@@ -243,7 +243,7 @@ export const teamsRouter = createTRPCRouter({
 						userId: ctx.user.id,
 						role: "admin",
 						addedBy: ctx.user.id,
-					},
+					} as never,
 				});
 
 				// Create audit log entry
@@ -292,7 +292,7 @@ export const teamsRouter = createTRPCRouter({
 			}
 
 			// Update team
-			await ctx.prisma.$transaction(async (tx) => {
+			await ctx.prisma.$transaction(async (tx: TransactionClient) => {
 				const updateData: { name?: string; description?: string } = {};
 				if (input.name !== undefined) updateData.name = input.name;
 				if (input.description !== undefined)
@@ -344,7 +344,7 @@ export const teamsRouter = createTRPCRouter({
 			}
 
 			// Archive team
-			await ctx.prisma.$transaction(async (tx) => {
+			await ctx.prisma.$transaction(async (tx: TransactionClient) => {
 				await tx.team.update({
 					where: { id: input.teamId },
 					data: { isArchived: true },
@@ -397,14 +397,14 @@ export const teamsRouter = createTRPCRouter({
 			}
 
 			// Add member to team
-			await ctx.prisma.$transaction(async (tx) => {
+			await ctx.prisma.$transaction(async (tx: TransactionClient) => {
 				await tx.teamMember.create({
 					data: {
 						teamId: input.teamId,
 						userId: input.userId,
 						role: input.role,
 						addedBy: ctx.user.id,
-					},
+					} as never,
 				});
 
 				// Create audit log entry
@@ -475,7 +475,7 @@ export const teamsRouter = createTRPCRouter({
 			}
 
 			// Remove member from team
-			await ctx.prisma.$transaction(async (tx) => {
+			await ctx.prisma.$transaction(async (tx: TransactionClient) => {
 				await tx.teamMember.deleteMany({
 					where: {
 						teamId: input.teamId,
@@ -551,7 +551,7 @@ export const teamsRouter = createTRPCRouter({
 			}
 
 			// Update role
-			await ctx.prisma.$transaction(async (tx) => {
+			await ctx.prisma.$transaction(async (tx: TransactionClient) => {
 				await tx.teamMember.updateMany({
 					where: {
 						teamId: input.teamId,

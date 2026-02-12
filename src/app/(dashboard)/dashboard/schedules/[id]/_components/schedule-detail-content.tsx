@@ -136,7 +136,7 @@ export function ScheduleDetailContent({
 
 	// Get teams from the first layer for override form
 	const teams =
-		schedule.layers[0]?.teams.map((t) => ({
+		schedule.layers[0]?.teams.map((t: { teamId: string; teamName: string }) => ({
 			id: t.teamId,
 			name: t.teamName,
 		})) ?? [];

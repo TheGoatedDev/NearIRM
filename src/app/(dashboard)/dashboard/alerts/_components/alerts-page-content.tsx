@@ -69,7 +69,7 @@ export function AlertsPageContent() {
 	// Transform data to match AlertListItem type
 	const alertsData: AlertListItem[] = useMemo(() => {
 		if (!alerts) return [];
-		return alerts.map((alert) => ({
+		return alerts.map((alert: NonNullable<typeof alerts>[number]) => ({
 			id: alert.id,
 			state: alert.state,
 			severity: alert.severity,

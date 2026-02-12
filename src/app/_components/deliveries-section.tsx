@@ -77,8 +77,8 @@ export function DeliveriesSection({
 	const displayedDeliveries = deliveryRows.slice(0, 5);
 	const alertRows = alertsQuery.data ?? [];
 
-	const sentCount = deliveryRows.filter((d) => d.status === "sent").length;
-	const failedCount = deliveryRows.filter((d) => d.status === "failed").length;
+	const sentCount = deliveryRows.filter((d: { status: string }) => d.status === "sent").length;
+	const failedCount = deliveryRows.filter((d: { status: string }) => d.status === "failed").length;
 
 	return (
 		<Card className="flex min-h-0 flex-1 flex-col" id="deliveries">
@@ -102,7 +102,7 @@ export function DeliveriesSection({
 					</SelectTrigger>
 					<SelectContent>
 						<SelectItem value="all">All alerts</SelectItem>
-						{alertRows.map((alert) => (
+						{alertRows.map((alert: typeof alertRows[number]) => (
 							<SelectItem key={alert.id} value={alert.id}>
 								{alert.alertname}
 							</SelectItem>
@@ -141,7 +141,7 @@ export function DeliveriesSection({
 								</TableRow>
 							</TableHeader>
 							<TableBody>
-								{displayedDeliveries.map((delivery) => {
+								{displayedDeliveries.map((delivery: typeof displayedDeliveries[number]) => {
 									const status =
 										statusConfig[delivery.status as keyof typeof statusConfig];
 									const StatusIcon = status?.icon ?? Clock;

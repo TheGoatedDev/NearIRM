@@ -372,7 +372,7 @@ export function TargetsSection({ organizationId }: TargetsSectionProps) {
 									</TableRow>
 								</TableHeader>
 								<TableBody>
-									{displayedTargets.map((target) => {
+									{displayedTargets.map((target: typeof displayedTargets[number]) => {
 										const Icon =
 											targetTypeIcons[target.type as TargetType] ?? Mail;
 										return (
