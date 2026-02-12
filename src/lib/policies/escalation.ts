@@ -5,8 +5,7 @@
  * Uses BullMQ delayed jobs for step timeouts.
  */
 
-import { createId } from "@paralleldrive/cuid2";
-import { and, eq } from "drizzle-orm";
+import type { PolicyEscalationStep } from "@prisma/client";
 import { resolveNotificationChannel } from "@/lib/preferences";
 import { getCurrentOnCallTeam } from "@/lib/schedules";
 import type {
@@ -20,15 +19,7 @@ import {
 	webhookConfigSchema,
 	webpushConfigSchema,
 } from "@/lib/schemas/targets";
-import { db } from "@/server/db";
-import { alertAuditLog, alerts } from "@/server/db/schema/alerts";
-import { notificationTargets } from "@/server/db/schema/notifications";
-import {
-	alertEscalations,
-	notificationPolicies,
-	policyEscalationSteps,
-} from "@/server/db/schema/policies";
-import { teamMembers } from "@/server/db/schema/teams";
+import { prisma } from "@/server/db";
 import { escalationQueue, notificationQueue } from "@/server/queue/queues";
 import type { MatchedPolicy } from "./match";
 
@@ -75,27 +66,26 @@ export async function startEscalation(
 	policy: MatchedPolicy,
 ): Promise<string> {
 	// Create escalation record
-	const escalationId = createId();
-
-	await db.insert(alertEscalations).values({
-		id: escalationId,
-		alertId,
-		policyId: policy.policy.id,
-		currentStepNumber: 1,
-		escalationStatus: "active",
-		startedAt: new Date(),
+	const escalation = await prisma.alertEscalation.create({
+		data: {
+			alertId,
+			policyId: policy.policy.id,
+			currentStepNumber: 1,
+			escalationStatus: "active",
+			startedAt: new Date(),
+		},
 	});
 
 	// Execute first step immediately
 	await executeEscalationStep({
 		alertId,
-		escalationId,
+		escalationId: escalation.id,
 		policyId: policy.policy.id,
 		stepNumber: 1,
 		organizationId,
 	});
 
-	return escalationId;
+	return escalation.id;
 }
 
 /**
@@ -118,8 +108,8 @@ export async function executeEscalationStep(
 	const { alertId, escalationId, policyId, stepNumber, organizationId } = data;
 
 	// 1. Check escalation status - return early if not active
-	const escalation = await db.query.alertEscalations.findFirst({
-		where: eq(alertEscalations.id, escalationId),
+	const escalation = await prisma.alertEscalation.findFirst({
+		where: { id: escalationId },
 	});
 
 	if (!escalation || escalation.escalationStatus !== "active") {
@@ -128,21 +118,21 @@ export async function executeEscalationStep(
 	}
 
 	// 2. Load current step
-	const step = await db.query.policyEscalationSteps.findFirst({
-		where: and(
-			eq(policyEscalationSteps.policyId, policyId),
-			eq(policyEscalationSteps.stepNumber, stepNumber),
-		),
+	const step = await prisma.policyEscalationStep.findFirst({
+		where: {
+			policyId,
+			stepNumber,
+		},
 	});
 
 	// 3. If step doesn't exist, mark as exhausted
 	if (!step) {
-		await db
-			.update(alertEscalations)
-			.set({
+		await prisma.alertEscalation.update({
+			where: { id: escalationId },
+			data: {
 				escalationStatus: "exhausted",
-			})
-			.where(eq(alertEscalations.id, escalationId));
+			},
+		});
 		return;
 	}
 
@@ -161,20 +151,20 @@ export async function executeEscalationStep(
 	}
 
 	// 6. Update escalation record
-	await db
-		.update(alertEscalations)
-		.set({
+	await prisma.alertEscalation.update({
+		where: { id: escalationId },
+		data: {
 			currentStepNumber: stepNumber,
 			lastEscalatedAt: new Date(),
-		})
-		.where(eq(alertEscalations.id, escalationId));
+		},
+	});
 
 	// 7. Check if next step exists
-	const nextStep = await db.query.policyEscalationSteps.findFirst({
-		where: and(
-			eq(policyEscalationSteps.policyId, policyId),
-			eq(policyEscalationSteps.stepNumber, stepNumber + 1),
-		),
+	const nextStep = await prisma.policyEscalationStep.findFirst({
+		where: {
+			policyId,
+			stepNumber: stepNumber + 1,
+		},
 	});
 
 	if (nextStep) {
@@ -196,12 +186,12 @@ export async function executeEscalationStep(
 		);
 	} else {
 		// No more steps - mark as exhausted
-		await db
-			.update(alertEscalations)
-			.set({
+		await prisma.alertEscalation.update({
+			where: { id: escalationId },
+			data: {
 				escalationStatus: "exhausted",
-			})
-			.where(eq(alertEscalations.id, escalationId));
+			},
+		});
 	}
 }
 
@@ -219,12 +209,12 @@ export async function executeEscalationStep(
  * @returns Array of notification targets with channels and destinations
  */
 export async function resolveEscalationTarget(
-	step: typeof policyEscalationSteps.$inferSelect,
+	step: PolicyEscalationStep,
 	organizationId: string,
 ): Promise<NotificationTarget[]> {
 	const targets: NotificationTarget[] = [];
 
-	if (step.targetType === "user") {
+	if (step.escalationTargetType === "user") {
 		// Direct user targeting
 		if (!step.targetUserId) {
 			throw new Error(
@@ -249,7 +239,7 @@ export async function resolveEscalationTarget(
 		];
 	}
 
-	if (step.targetType === "team") {
+	if (step.escalationTargetType === "team") {
 		// Get all team members
 		if (!step.targetTeamId) {
 			throw new Error(
@@ -257,8 +247,8 @@ export async function resolveEscalationTarget(
 			);
 		}
 
-		const members = await db.query.teamMembers.findMany({
-			where: eq(teamMembers.teamId, step.targetTeamId),
+		const members = await prisma.teamMember.findMany({
+			where: { teamId: step.targetTeamId },
 		});
 
 		// Resolve preferences for each member
@@ -281,7 +271,7 @@ export async function resolveEscalationTarget(
 		return targets;
 	}
 
-	if (step.targetType === "schedule") {
+	if (step.escalationTargetType === "schedule") {
 		// Resolve current on-call team from schedule
 		if (!step.targetScheduleId) {
 			throw new Error(
@@ -297,8 +287,8 @@ export async function resolveEscalationTarget(
 		}
 
 		// Get team members from resolved team
-		const members = await db.query.teamMembers.findMany({
-			where: eq(teamMembers.teamId, onCallTeamId),
+		const members = await prisma.teamMember.findMany({
+			where: { teamId: onCallTeamId },
 		});
 
 		// Resolve preferences for each member
@@ -321,7 +311,7 @@ export async function resolveEscalationTarget(
 		return targets;
 	}
 
-	if (step.targetType === "target") {
+	if (step.escalationTargetType === "target") {
 		// Direct notification target
 		if (!step.targetNotificationTargetId) {
 			throw new Error(
@@ -329,8 +319,8 @@ export async function resolveEscalationTarget(
 			);
 		}
 
-		const target = await db.query.notificationTargets.findFirst({
-			where: eq(notificationTargets.id, step.targetNotificationTargetId),
+		const target = await prisma.notificationTarget.findFirst({
+			where: { id: step.targetNotificationTargetId },
 		});
 
 		if (!target || !target.enabled) {
@@ -394,7 +384,7 @@ export async function resolveEscalationTarget(
 	}
 
 	// Should never reach here - TypeScript exhaustiveness check
-	throw new Error(`Unknown targetType: ${step.targetType}`);
+	throw new Error(`Unknown targetType: ${step.escalationTargetType}`);
 }
 
 /**
@@ -405,8 +395,8 @@ export async function resolveEscalationTarget(
  */
 export async function stopEscalation(escalationId: string): Promise<void> {
 	// Get escalation to find current step
-	const escalation = await db.query.alertEscalations.findFirst({
-		where: eq(alertEscalations.id, escalationId),
+	const escalation = await prisma.alertEscalation.findFirst({
+		where: { id: escalationId },
 	});
 
 	if (!escalation) return;
@@ -447,8 +437,8 @@ export async function executeReEscalation(
 	const { alertId, escalationId, acknowledgedBy, policyId, cycle } = data;
 
 	// 1. Check alert is still acknowledged
-	const alert = await db.query.alerts.findFirst({
-		where: eq(alerts.id, alertId),
+	const alert = await prisma.alert.findFirst({
+		where: { id: alertId },
 	});
 
 	if (!alert || alert.state !== "acknowledged") {
@@ -456,8 +446,8 @@ export async function executeReEscalation(
 		return;
 	}
 
-	const escalation = await db.query.alertEscalations.findFirst({
-		where: eq(alertEscalations.id, escalationId),
+	const escalation = await prisma.alertEscalation.findFirst({
+		where: { id: escalationId },
 	});
 
 	if (!escalation || escalation.escalationStatus !== "acknowledged") {
@@ -482,15 +472,16 @@ export async function executeReEscalation(
 		});
 
 		// Log re-escalation notification
-		await db.insert(alertAuditLog).values({
-			id: createId(),
-			alertId,
-			action: "re_escalation_notified",
-			actorId: null,
-			metadata: JSON.stringify({
-				cycle,
-				notifiedUser: acknowledgedBy,
-			}),
+		await prisma.alertAuditLog.create({
+			data: {
+				alertId,
+				action: "re_escalation_notified",
+				actorId: null,
+				metadata: JSON.stringify({
+					cycle,
+					notifiedUser: acknowledgedBy,
+				}),
+			},
 		});
 	}
 
@@ -500,8 +491,8 @@ export async function executeReEscalation(
 		let timeoutMinutes = DEFAULT_RE_ESCALATION_TIMEOUT_MINUTES;
 
 		if (policyId) {
-			const policy = await db.query.notificationPolicies.findFirst({
-				where: eq(notificationPolicies.id, policyId),
+			const policy = await prisma.notificationPolicy.findFirst({
+				where: { id: policyId },
 			});
 
 			if (policy?.autoResolveTimeoutMinutes) {
@@ -528,34 +519,36 @@ export async function executeReEscalation(
 		);
 
 		// Log cycle schedule
-		await db.insert(alertAuditLog).values({
-			id: createId(),
-			alertId,
-			action: "re_escalation_scheduled",
-			actorId: null,
-			metadata: JSON.stringify({
-				nextCycle,
-				timeoutMinutes,
-			}),
+		await prisma.alertAuditLog.create({
+			data: {
+				alertId,
+				action: "re_escalation_scheduled",
+				actorId: null,
+				metadata: JSON.stringify({
+					nextCycle,
+					timeoutMinutes,
+				}),
+			},
 		});
 	} else {
 		// 4. Max cycles reached - mark escalation as exhausted
-		await db
-			.update(alertEscalations)
-			.set({
+		await prisma.alertEscalation.update({
+			where: { id: escalationId },
+			data: {
 				escalationStatus: "exhausted",
-			})
-			.where(eq(alertEscalations.id, escalationId));
+			},
+		});
 
 		// Log exhaustion
-		await db.insert(alertAuditLog).values({
-			id: createId(),
-			alertId,
-			action: "re_escalation_exhausted",
-			actorId: null,
-			metadata: JSON.stringify({
-				maxCycles: DEFAULT_MAX_RE_ESCALATION_CYCLES,
-			}),
+		await prisma.alertAuditLog.create({
+			data: {
+				alertId,
+				action: "re_escalation_exhausted",
+				actorId: null,
+				metadata: JSON.stringify({
+					maxCycles: DEFAULT_MAX_RE_ESCALATION_CYCLES,
+				}),
+			},
 		});
 	}
 }
