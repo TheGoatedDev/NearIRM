@@ -1,7 +1,5 @@
 import { createId } from "@paralleldrive/cuid2";
-import { alertAuditLog, alerts } from "../../src/server/db/schema/alerts";
-import { integrations } from "../../src/server/db/schema/integrations";
-import { getTestDb } from "../utils/db-helpers";
+import { getTestPrisma } from "../utils/db-helpers";
 
 export interface AlertData {
 	id: string;
@@ -21,7 +19,7 @@ export function generateAlertData(
 	orgId: string,
 	integrationId: string,
 	overrides?: Partial<AlertData>,
-): typeof alerts.$inferInsert {
+) {
 	return {
 		id: createId(),
 		organizationId: orgId,
@@ -41,18 +39,20 @@ export function generateAlertData(
 }
 
 export async function seedAlertTestData(orgId: string, testId: string) {
-	const db = await getTestDb();
+	const prisma = await getTestPrisma();
 
 	// Create an integration for the alerts
 	const integrationId = createId();
-	await db.insert(integrations).values({
-		id: integrationId,
-		organizationId: orgId,
-		name: `Test Integration ${testId}`,
-		type: "generic",
-		apiKeyHash: createId(),
-		apiKeyPrefix: createId().slice(0, 8),
-		isEnabled: true,
+	await prisma.integration.create({
+		data: {
+			id: integrationId,
+			organizationId: orgId,
+			name: `Test Integration ${testId}`,
+			type: "generic",
+			apiKeyHash: createId(),
+			apiKeyPrefix: createId().slice(0, 8),
+			isEnabled: true,
+		},
 	});
 
 	// Create three alerts with different states
@@ -75,29 +75,33 @@ export async function seedAlertTestData(orgId: string, testId: string) {
 	});
 
 	// Insert all three alerts
-	await db.insert(alerts).values([firingAlert, ackedAlert, resolvedAlert]);
+	await prisma.alert.createMany({
+		data: [firingAlert, ackedAlert, resolvedAlert],
+	});
 
 	// Create audit log entries for each alert
-	await db.insert(alertAuditLog).values([
-		{
-			id: createId(),
-			alertId: firingAlert.id,
-			action: "alert.created",
-			createdAt: new Date(),
-		},
-		{
-			id: createId(),
-			alertId: ackedAlert.id,
-			action: "alert.created",
-			createdAt: new Date(),
-		},
-		{
-			id: createId(),
-			alertId: resolvedAlert.id,
-			action: "alert.created",
-			createdAt: new Date(),
-		},
-	]);
+	await prisma.alertAuditLog.createMany({
+		data: [
+			{
+				id: createId(),
+				alertId: firingAlert.id,
+				action: "alert.created",
+				createdAt: new Date(),
+			},
+			{
+				id: createId(),
+				alertId: ackedAlert.id,
+				action: "alert.created",
+				createdAt: new Date(),
+			},
+			{
+				id: createId(),
+				alertId: resolvedAlert.id,
+				action: "alert.created",
+				createdAt: new Date(),
+			},
+		],
+	});
 
 	return {
 		integrationId,
