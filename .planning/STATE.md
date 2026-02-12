@@ -11,7 +11,7 @@ See: .planning/PROJECT.md (updated 2026-02-12)
 
 Phase: 31 of 31 (all milestones complete through v1.4)
 Status: Between milestones
-Last activity: 2026-02-12 - Archived v1.4 Drizzle to Prisma Migration milestone
+Last activity: 2026-02-12 - Completed quick task 33: Consolidate hand-written enums.ts to re-export from generated Prisma Zod schemas
 
 Progress: [█████████████████████████████] 100% (31/31 phases, 5/5 milestones)
 
