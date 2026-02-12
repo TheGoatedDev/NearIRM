@@ -6,20 +6,7 @@
  * for testing auth flows without actual email infrastructure.
  */
 
-import { and, desc, eq, gt, or } from "drizzle-orm";
-import { alertAuditLog } from "../../src/server/db/schema/alerts";
-import {
-	account,
-	member,
-	session,
-	user,
-	verification,
-} from "../../src/server/db/schema/better-auth";
-import { notificationDeliveries } from "../../src/server/db/schema/notifications";
-import { suppressionWindows } from "../../src/server/db/schema/policies";
-import { scheduleOverrides } from "../../src/server/db/schema/schedules";
-import { teamAuditLog, teamMembers } from "../../src/server/db/schema/teams";
-import { getTestDb } from "./db-helpers";
+import { getTestPrisma } from "./db-helpers";
 
 /**
  * Token types stored in the verification table.
@@ -38,79 +25,73 @@ export async function getVerificationToken(
 	email: string,
 	type?: TokenType,
 ): Promise<string | null> {
-	const db = await getTestDb();
+	const prisma = await getTestPrisma();
 
 	// Different token types have different storage patterns
 	// - email-verification: identifier = "email-verification:" + email, value = token
 	// - password-reset: identifier = "reset-password:" + token, value = userId
 	// - magic-link: identifier = token, value = JSON with email
 
-	let records: { identifier: string; value: string }[];
-
 	switch (type) {
-		case "email-verification":
+		case "email-verification": {
 			// Email verification: identifier = "email-verification:" + token, value = email
 			// Search by value (email) and extract token from identifier
-			records = await db
-				.select({
-					identifier: verification.identifier,
-					value: verification.value,
-				})
-				.from(verification)
-				.where(
-					and(
-						eq(verification.value, email),
-						gt(verification.expiresAt, new Date()),
-					),
-				)
-				.orderBy(desc(verification.createdAt))
-				.limit(1);
+			const record = await prisma.verification.findFirst({
+				where: {
+					value: email,
+					expiresAt: { gt: new Date() },
+				},
+				select: {
+					identifier: true,
+					value: true,
+				},
+				orderBy: { createdAt: "desc" },
+			});
 			// Token is in identifier field after "email-verification:" prefix
-			if (records.length === 0) return null;
-			return records[0].identifier.replace("email-verification:", "");
+			if (!record) return null;
+			return record.identifier.replace("email-verification:", "");
+		}
 
 		case "password-reset": {
 			// Password reset: identifier starts with "reset-password:", value is user ID
 			// We need to find by userId which matches email
-			const users = await db
-				.select({ id: user.id })
-				.from(user)
-				.where(eq(user.email, email))
-				.limit(1);
+			const user = await prisma.user.findFirst({
+				where: { email },
+				select: { id: true },
+			});
 
-			if (users.length === 0) return null;
+			if (!user) return null;
 
-			records = await db
-				.select({
-					identifier: verification.identifier,
-					value: verification.value,
-				})
-				.from(verification)
-				.where(
-					and(
-						eq(verification.value, users[0].id),
-						gt(verification.expiresAt, new Date()),
-					),
-				)
-				.orderBy(desc(verification.createdAt))
-				.limit(1);
+			const record = await prisma.verification.findFirst({
+				where: {
+					value: user.id,
+					expiresAt: { gt: new Date() },
+				},
+				select: {
+					identifier: true,
+					value: true,
+				},
+				orderBy: { createdAt: "desc" },
+			});
 			// Token is in identifier field after "reset-password:" prefix
-			if (records.length === 0) return null;
-			return records[0].identifier.replace("reset-password:", "");
+			if (!record) return null;
+			return record.identifier.replace("reset-password:", "");
 		}
 
 		case "magic-link": {
 			// Magic link: identifier is the token, value is JSON with email
 			// We need to find records where value contains the email
-			const allRecords = await db
-				.select({
-					identifier: verification.identifier,
-					value: verification.value,
-				})
-				.from(verification)
-				.where(gt(verification.expiresAt, new Date()))
-				.orderBy(desc(verification.createdAt))
-				.limit(50);
+			const allRecords = await prisma.verification.findMany({
+				where: {
+					expiresAt: { gt: new Date() },
+				},
+				select: {
+					identifier: true,
+					value: true,
+				},
+				orderBy: { createdAt: "desc" },
+				take: 50,
+			});
 
 			// Find record where value JSON contains this email
 			for (const record of allRecords) {
@@ -126,30 +107,28 @@ export async function getVerificationToken(
 			return null;
 		}
 
-		default:
+		default: {
 			// Fallback: try value = email pattern
-			records = await db
-				.select({
-					identifier: verification.identifier,
-					value: verification.value,
-				})
-				.from(verification)
-				.where(
-					and(
-						eq(verification.value, email),
-						gt(verification.expiresAt, new Date()),
-					),
-				)
-				.limit(1);
-			if (records.length > 0) {
+			const record = await prisma.verification.findFirst({
+				where: {
+					value: email,
+					expiresAt: { gt: new Date() },
+				},
+				select: {
+					identifier: true,
+					value: true,
+				},
+			});
+			if (record) {
 				// Extract token from identifier (remove prefix if present)
-				const id = records[0].identifier;
+				const id = record.identifier;
 				if (id.includes(":")) {
 					return id.split(":")[1];
 				}
 				return id;
 			}
 			return null;
+		}
 	}
 }
 
@@ -228,73 +207,81 @@ export async function createTestUser(
 	name: string,
 	verified = false,
 ): Promise<{ userId: string }> {
-	const db = await getTestDb();
+	const prisma = await getTestPrisma();
 
 	// Generate user ID
 	const userId = `test-${Date.now()}-${Math.random().toString(36).substring(2, 8)}`;
 
 	// Clean up any stale user with same email from a previous test run
-	const existingUsers = await db
-		.select({ id: user.id })
-		.from(user)
-		.where(eq(user.email, email));
+	const existingUsers = await prisma.user.findMany({
+		where: { email },
+		select: { id: true },
+	});
 	if (existingUsers.length > 0) {
 		for (const existing of existingUsers) {
 			// Delete non-cascade FK references (leaves first)
-			await db
-				.delete(notificationDeliveries)
-				.where(eq(notificationDeliveries.userId, existing.id));
-			await db
-				.delete(alertAuditLog)
-				.where(eq(alertAuditLog.actorId, existing.id));
-			await db
-				.delete(teamAuditLog)
-				.where(
-					or(
-						eq(teamAuditLog.actorId, existing.id),
-						eq(teamAuditLog.targetUserId, existing.id),
-					),
-				);
-			await db
-				.delete(scheduleOverrides)
-				.where(eq(scheduleOverrides.requestedBy, existing.id));
-			await db
-				.delete(suppressionWindows)
-				.where(eq(suppressionWindows.createdBy, existing.id));
+			await prisma.notificationDelivery.deleteMany({
+				where: { userId: existing.id },
+			});
+			await prisma.alertAuditLog.deleteMany({
+				where: { actorId: existing.id },
+			});
+			await prisma.teamAuditLog.deleteMany({
+				where: {
+					OR: [{ actorId: existing.id }, { targetUserId: existing.id }],
+				},
+			});
+			await prisma.scheduleOverride.deleteMany({
+				where: { requestedBy: existing.id },
+			});
+			await prisma.suppressionWindow.deleteMany({
+				where: { createdBy: existing.id },
+			});
 
 			// Delete team_member records that reference this user (userId or addedBy)
-			await db
-				.delete(teamMembers)
-				.where(
-					or(
-						eq(teamMembers.userId, existing.id),
-						eq(teamMembers.addedBy, existing.id),
-					),
-				);
+			await prisma.teamMember.deleteMany({
+				where: {
+					OR: [{ userId: existing.id }, { addedBy: existing.id }],
+				},
+			});
 
 			// Delete organization member records
-			await db.delete(member).where(eq(member.userId, existing.id));
+			await prisma.member.deleteMany({
+				where: { userId: existing.id },
+			});
 
 			// Delete auth records
-			await db.delete(account).where(eq(account.userId, existing.id));
-			await db.delete(session).where(eq(session.userId, existing.id));
+			await prisma.account.deleteMany({
+				where: { userId: existing.id },
+			});
+			await prisma.session.deleteMany({
+				where: { userId: existing.id },
+			});
 
 			// Delete verification tokens
-			await db.delete(verification).where(eq(verification.value, email));
-			await db.delete(verification).where(eq(verification.value, existing.id));
+			await prisma.verification.deleteMany({
+				where: { value: email },
+			});
+			await prisma.verification.deleteMany({
+				where: { value: existing.id },
+			});
 		}
 		// Finally delete user
-		await db.delete(user).where(eq(user.email, email));
+		await prisma.user.deleteMany({
+			where: { email },
+		});
 	}
 
 	// Create user record
-	await db.insert(user).values({
-		id: userId,
-		email,
-		name,
-		emailVerified: verified,
-		createdAt: new Date(),
-		updatedAt: new Date(),
+	await prisma.user.create({
+		data: {
+			id: userId,
+			email,
+			name,
+			emailVerified: verified,
+			createdAt: new Date(),
+			updatedAt: new Date(),
+		},
 	});
 
 	// Create credential account with hashed password
@@ -306,14 +293,16 @@ export async function createTestUser(
 	const { hashPassword } = await import("./password-utils");
 	const hashedPassword = await hashPassword(password);
 
-	await db.insert(account).values({
-		id: accountId,
-		userId,
-		accountId: userId, // Same as user ID for credential accounts
-		providerId: "credential",
-		password: hashedPassword,
-		createdAt: new Date(),
-		updatedAt: new Date(),
+	await prisma.account.create({
+		data: {
+			id: accountId,
+			userId,
+			accountId: userId, // Same as user ID for credential accounts
+			providerId: "credential",
+			password: hashedPassword,
+			createdAt: new Date(),
+			updatedAt: new Date(),
+		},
 	});
 
 	return { userId };
@@ -325,12 +314,12 @@ export async function createTestUser(
  * @param email - The email address to verify
  */
 export async function verifyUserEmail(email: string): Promise<void> {
-	const db = await getTestDb();
+	const prisma = await getTestPrisma();
 
-	await db
-		.update(user)
-		.set({ emailVerified: true, updatedAt: new Date() })
-		.where(eq(user.email, email));
+	await prisma.user.updateMany({
+		where: { email },
+		data: { emailVerified: true, updatedAt: new Date() },
+	});
 }
 
 /**
@@ -340,66 +329,78 @@ export async function verifyUserEmail(email: string): Promise<void> {
  * @param email - The email of the user to delete
  */
 export async function cleanupTestUser(email: string): Promise<void> {
-	const db = await getTestDb();
+	const prisma = await getTestPrisma();
 
 	// Find the user first
-	const users = await db
-		.select({ id: user.id })
-		.from(user)
-		.where(eq(user.email, email))
-		.limit(1);
+	const user = await prisma.user.findFirst({
+		where: { email },
+		select: { id: true },
+	});
 
-	if (users.length === 0) {
+	if (!user) {
 		return; // User doesn't exist, nothing to clean up
 	}
 
-	const userId = users[0].id;
+	const userId = user.id;
 
 	// Delete in order respecting foreign key constraints
 	// Non-cascade FK references (leaves first)
-	await db
-		.delete(notificationDeliveries)
-		.where(eq(notificationDeliveries.userId, userId));
-	await db.delete(alertAuditLog).where(eq(alertAuditLog.actorId, userId));
-	await db
-		.delete(teamAuditLog)
-		.where(
-			or(
-				eq(teamAuditLog.actorId, userId),
-				eq(teamAuditLog.targetUserId, userId),
-			),
-		);
-	await db
-		.delete(scheduleOverrides)
-		.where(eq(scheduleOverrides.requestedBy, userId));
-	await db
-		.delete(suppressionWindows)
-		.where(eq(suppressionWindows.createdBy, userId));
+	await prisma.notificationDelivery.deleteMany({
+		where: { userId },
+	});
+	await prisma.alertAuditLog.deleteMany({
+		where: { actorId: userId },
+	});
+	await prisma.teamAuditLog.deleteMany({
+		where: {
+			OR: [{ actorId: userId }, { targetUserId: userId }],
+		},
+	});
+	await prisma.scheduleOverride.deleteMany({
+		where: { requestedBy: userId },
+	});
+	await prisma.suppressionWindow.deleteMany({
+		where: { createdBy: userId },
+	});
 
 	// Delete team members referencing this user
-	await db
-		.delete(teamMembers)
-		.where(or(eq(teamMembers.userId, userId), eq(teamMembers.addedBy, userId)));
+	await prisma.teamMember.deleteMany({
+		where: {
+			OR: [{ userId }, { addedBy: userId }],
+		},
+	});
 
 	// Delete organization member records
-	await db.delete(member).where(eq(member.userId, userId));
+	await prisma.member.deleteMany({
+		where: { userId },
+	});
 
 	// Delete sessions
-	await db.delete(session).where(eq(session.userId, userId));
+	await prisma.session.deleteMany({
+		where: { userId },
+	});
 
 	// Accounts have FK to user
-	await db.delete(account).where(eq(account.userId, userId));
+	await prisma.account.deleteMany({
+		where: { userId },
+	});
 
 	// Delete verification tokens for this email
 	// Handle different storage patterns:
 	// - email-verification: value = email
 	// - magic-link: value contains JSON with email (handled by like pattern)
 	// - password-reset: value = userId
-	await db.delete(verification).where(eq(verification.value, email));
-	await db.delete(verification).where(eq(verification.value, userId));
+	await prisma.verification.deleteMany({
+		where: { value: email },
+	});
+	await prisma.verification.deleteMany({
+		where: { value: userId },
+	});
 
 	// Finally delete the user
-	await db.delete(user).where(eq(user.id, userId));
+	await prisma.user.deleteMany({
+		where: { id: userId },
+	});
 }
 
 /**
@@ -408,15 +409,14 @@ export async function cleanupTestUser(email: string): Promise<void> {
  * @param email - The email to check
  */
 export async function isUserVerified(email: string): Promise<boolean> {
-	const db = await getTestDb();
+	const prisma = await getTestPrisma();
 
-	const users = await db
-		.select({ emailVerified: user.emailVerified })
-		.from(user)
-		.where(eq(user.email, email))
-		.limit(1);
+	const user = await prisma.user.findFirst({
+		where: { email },
+		select: { emailVerified: true },
+	});
 
-	return users.length > 0 && users[0].emailVerified;
+	return user?.emailVerified ?? false;
 }
 
 /**
@@ -437,7 +437,7 @@ export async function createVerificationToken(
 	type: TokenType,
 	expiresInSeconds = 600,
 ): Promise<string> {
-	const db = await getTestDb();
+	const prisma = await getTestPrisma();
 
 	// Generate a random token
 	const token = `test-token-${Date.now()}-${Math.random().toString(36).substring(2, 15)}`;
@@ -448,12 +448,11 @@ export async function createVerificationToken(
 	// Get user ID if needed
 	let userId: string | undefined;
 	if (type === "password-reset") {
-		const users = await db
-			.select({ id: user.id })
-			.from(user)
-			.where(eq(user.email, email))
-			.limit(1);
-		userId = users[0]?.id;
+		const user = await prisma.user.findFirst({
+			where: { email },
+			select: { id: true },
+		});
+		userId = user?.id;
 	}
 
 	// Different storage patterns for different token types
@@ -484,13 +483,15 @@ export async function createVerificationToken(
 			throw new Error(`Unknown token type: ${type}`);
 	}
 
-	await db.insert(verification).values({
-		id: tokenId,
-		identifier,
-		value,
-		expiresAt,
-		createdAt: new Date(),
-		updatedAt: new Date(),
+	await prisma.verification.create({
+		data: {
+			id: tokenId,
+			identifier,
+			value,
+			expiresAt,
+			createdAt: new Date(),
+			updatedAt: new Date(),
+		},
 	});
 
 	return token;
