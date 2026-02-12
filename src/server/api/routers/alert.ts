@@ -7,7 +7,7 @@ import { createTRPCRouter, protectedProcedure } from "@/server/api/trpc";
 
 export const alertRouter = createTRPCRouter({
 	list: orgGuard.query(async ({ ctx, input }) => {
-		return ctx.prisma.alert.findMany({
+		return ctx.db.alert.findMany({
 			where: { organizationId: input.organizationId },
 			orderBy: { createdAt: "desc" },
 		});
@@ -21,7 +21,7 @@ export const alertRouter = createTRPCRouter({
 			}),
 		)
 		.query(async ({ ctx, input }) => {
-			return ctx.prisma.alert.findFirst({
+			return ctx.db.alert.findFirst({
 				where: {
 					id: input.id,
 					organizationId: input.organizationId,
@@ -58,7 +58,7 @@ export const alertRouter = createTRPCRouter({
 			const { alertId } = input;
 
 			// Verify user has access to this alert's organization
-			const alert = await ctx.prisma.alert.findFirst({
+			const alert = await ctx.db.alert.findFirst({
 				where: { id: alertId },
 			});
 
@@ -70,7 +70,7 @@ export const alertRouter = createTRPCRouter({
 			}
 
 			// Check organization membership
-			const membership = await ctx.prisma.member.findFirst({
+			const membership = await ctx.db.member.findFirst({
 				where: {
 					organizationId: alert.organizationId,
 					userId: ctx.session.user.id,
@@ -112,7 +112,7 @@ export const alertRouter = createTRPCRouter({
 			const { alertId, comment } = input;
 
 			// Verify user has access to this alert's organization
-			const alert = await ctx.prisma.alert.findFirst({
+			const alert = await ctx.db.alert.findFirst({
 				where: { id: alertId },
 			});
 
@@ -124,7 +124,7 @@ export const alertRouter = createTRPCRouter({
 			}
 
 			// Check organization membership
-			const membership = await ctx.prisma.member.findFirst({
+			const membership = await ctx.db.member.findFirst({
 				where: {
 					organizationId: alert.organizationId,
 					userId: ctx.session.user.id,
@@ -166,7 +166,7 @@ export const alertRouter = createTRPCRouter({
 		)
 		.query(async ({ ctx, input }) => {
 			// First verify alert belongs to organization
-			const alert = await ctx.prisma.alert.findFirst({
+			const alert = await ctx.db.alert.findFirst({
 				where: {
 					id: input.alertId,
 					organizationId: input.organizationId,
@@ -181,7 +181,7 @@ export const alertRouter = createTRPCRouter({
 			}
 
 			// Fetch audit log entries with actor info
-			return ctx.prisma.alertAuditLog.findMany({
+			return ctx.db.alertAuditLog.findMany({
 				where: { alertId: input.alertId },
 				orderBy: { createdAt: "desc" },
 				include: {
@@ -209,7 +209,7 @@ export const alertRouter = createTRPCRouter({
 			const results = await Promise.allSettled(
 				input.alertIds.map(async (alertId) => {
 					// Verify user has access to this alert's organization
-					const alert = await ctx.prisma.alert.findFirst({
+					const alert = await ctx.db.alert.findFirst({
 						where: { id: alertId },
 					});
 
@@ -218,7 +218,7 @@ export const alertRouter = createTRPCRouter({
 					}
 
 					// Check organization membership
-					const membership = await ctx.prisma.member.findFirst({
+					const membership = await ctx.db.member.findFirst({
 						where: {
 							organizationId: alert.organizationId,
 							userId: ctx.session.user.id,
@@ -264,7 +264,7 @@ export const alertRouter = createTRPCRouter({
 			const results = await Promise.allSettled(
 				input.alertIds.map(async (alertId) => {
 					// Verify user has access to this alert's organization
-					const alert = await ctx.prisma.alert.findFirst({
+					const alert = await ctx.db.alert.findFirst({
 						where: { id: alertId },
 					});
 
@@ -273,7 +273,7 @@ export const alertRouter = createTRPCRouter({
 					}
 
 					// Check organization membership
-					const membership = await ctx.prisma.member.findFirst({
+					const membership = await ctx.db.member.findFirst({
 						where: {
 							organizationId: alert.organizationId,
 							userId: ctx.session.user.id,

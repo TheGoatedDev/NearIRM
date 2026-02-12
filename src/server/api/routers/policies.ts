@@ -14,7 +14,7 @@ import { createTRPCRouter } from "@/server/api/trpc";
 export const policiesRouter = createTRPCRouter({
 	// Query: List all policies in organization
 	list: orgGuard.query(async ({ ctx, input }) => {
-		const policiesList = await ctx.prisma.$queryRaw<
+		const policiesList = await ctx.db.$queryRaw<
 			Array<{
 				id: string;
 				name: string;
@@ -65,7 +65,7 @@ export const policiesRouter = createTRPCRouter({
 		)
 		.query(async ({ ctx, input }) => {
 			// Verify policy belongs to organization
-			const policy = await ctx.prisma.notificationPolicy.findFirst({
+			const policy = await ctx.db.notificationPolicy.findFirst({
 				where: {
 					id: input.policyId,
 					organizationId: input.organizationId,
@@ -77,7 +77,7 @@ export const policiesRouter = createTRPCRouter({
 			}
 
 			// Get escalation steps
-			const steps = await ctx.prisma.policyEscalationStep.findMany({
+			const steps = await ctx.db.policyEscalationStep.findMany({
 				where: { policyId: input.policyId },
 				orderBy: { stepNumber: "asc" },
 			});
@@ -100,8 +100,8 @@ export const policiesRouter = createTRPCRouter({
 			}),
 		)
 		.mutation(async ({ ctx, input }) => {
-			const createdPolicy = await ctx.prisma.$transaction(
-				async (tx: typeof ctx.prisma) => {
+			const createdPolicy = await ctx.db.$transaction(
+				async (tx: typeof ctx.db) => {
 					// Get max position using raw query
 					const maxResult = await tx.$queryRaw<
 						Array<{ maxPosition: number | null }>
@@ -145,7 +145,7 @@ export const policiesRouter = createTRPCRouter({
 			);
 
 			// Return created policy with steps
-			return ctx.prisma.notificationPolicy.findFirst({
+			return ctx.db.notificationPolicy.findFirst({
 				where: { id: createdPolicy.id },
 				include: { escalationSteps: { orderBy: { stepNumber: "asc" } } },
 			});
@@ -164,7 +164,7 @@ export const policiesRouter = createTRPCRouter({
 		)
 		.mutation(async ({ ctx, input }) => {
 			// Verify policy belongs to org
-			const policy = await ctx.prisma.notificationPolicy.findFirst({
+			const policy = await ctx.db.notificationPolicy.findFirst({
 				where: {
 					id: input.policyId,
 					organizationId: input.organizationId,
@@ -195,13 +195,13 @@ export const policiesRouter = createTRPCRouter({
 			}
 
 			// Update policy
-			await ctx.prisma.notificationPolicy.update({
+			await ctx.db.notificationPolicy.update({
 				where: { id: input.policyId },
 				data: updateData,
 			});
 
 			// Return updated policy
-			return ctx.prisma.notificationPolicy.findFirst({
+			return ctx.db.notificationPolicy.findFirst({
 				where: { id: input.policyId },
 			});
 		}),
@@ -216,7 +216,7 @@ export const policiesRouter = createTRPCRouter({
 		)
 		.mutation(async ({ ctx, input }) => {
 			// Verify policy belongs to org
-			const policy = await ctx.prisma.notificationPolicy.findFirst({
+			const policy = await ctx.db.notificationPolicy.findFirst({
 				where: {
 					id: input.policyId,
 					organizationId: input.organizationId,
@@ -235,7 +235,7 @@ export const policiesRouter = createTRPCRouter({
 				});
 			}
 
-			await ctx.prisma.$transaction(async (tx: typeof ctx.prisma) => {
+			await ctx.db.$transaction(async (tx: typeof ctx.db) => {
 				// Delete policy (cascade deletes steps)
 				await tx.notificationPolicy.delete({
 					where: { id: input.policyId },
@@ -273,7 +273,7 @@ export const policiesRouter = createTRPCRouter({
 		)
 		.mutation(async ({ ctx, input }) => {
 			// Verify policy belongs to org
-			const policy = await ctx.prisma.notificationPolicy.findFirst({
+			const policy = await ctx.db.notificationPolicy.findFirst({
 				where: {
 					id: input.policyId,
 					organizationId: input.organizationId,
@@ -292,7 +292,7 @@ export const policiesRouter = createTRPCRouter({
 				});
 			}
 
-			await ctx.prisma.$transaction(async (tx: typeof ctx.prisma) => {
+			await ctx.db.$transaction(async (tx: typeof ctx.db) => {
 				// Load all org policies ordered by position
 				const allPolicies = await tx.notificationPolicy.findMany({
 					where: { organizationId: input.organizationId },
@@ -343,7 +343,7 @@ export const policiesRouter = createTRPCRouter({
 		)
 		.mutation(async ({ ctx, input }) => {
 			// Verify policy belongs to org
-			const policy = await ctx.prisma.notificationPolicy.findFirst({
+			const policy = await ctx.db.notificationPolicy.findFirst({
 				where: {
 					id: input.policyId,
 					organizationId: input.organizationId,
@@ -363,7 +363,7 @@ export const policiesRouter = createTRPCRouter({
 			}
 
 			// Update isActive flag
-			await ctx.prisma.notificationPolicy.update({
+			await ctx.db.notificationPolicy.update({
 				where: { id: input.policyId },
 				data: { isActive: input.isActive },
 			});
@@ -380,7 +380,7 @@ export const policiesRouter = createTRPCRouter({
 		)
 		.mutation(async ({ ctx, input }) => {
 			// Check if default policy already exists
-			const existingDefault = await ctx.prisma.notificationPolicy.findFirst({
+			const existingDefault = await ctx.db.notificationPolicy.findFirst({
 				where: {
 					organizationId: input.organizationId,
 					isDefault: true,
@@ -394,8 +394,8 @@ export const policiesRouter = createTRPCRouter({
 				});
 			}
 
-			const policyResult = await ctx.prisma.$transaction(
-				async (tx: typeof ctx.prisma) => {
+			const policyResult = await ctx.db.$transaction(
+				async (tx: typeof ctx.db) => {
 					const policy = await tx.notificationPolicy.create({
 						data: {
 							organizationId: input.organizationId,
@@ -427,7 +427,7 @@ export const policiesRouter = createTRPCRouter({
 			);
 
 			// Return created policy
-			return ctx.prisma.notificationPolicy.findFirst({
+			return ctx.db.notificationPolicy.findFirst({
 				where: { id: policyResult.id },
 				include: { escalationSteps: true },
 			});
@@ -444,7 +444,7 @@ export const policiesRouter = createTRPCRouter({
 		)
 		.mutation(async ({ ctx, input }) => {
 			// Verify policy exists and belongs to org
-			const policy = await ctx.prisma.notificationPolicy.findFirst({
+			const policy = await ctx.db.notificationPolicy.findFirst({
 				where: {
 					id: input.policyId,
 					organizationId: input.organizationId,
@@ -458,7 +458,7 @@ export const policiesRouter = createTRPCRouter({
 			// Validate target references
 			for (const step of input.escalationSteps) {
 				if (step.targetType === "team" && step.targetTeamId) {
-					const team = await ctx.prisma.team.findFirst({
+					const team = await ctx.db.team.findFirst({
 						where: {
 							id: step.targetTeamId,
 							organizationId: input.organizationId,
@@ -473,7 +473,7 @@ export const policiesRouter = createTRPCRouter({
 				}
 
 				if (step.targetType === "schedule" && step.targetScheduleId) {
-					const schedule = await ctx.prisma.schedule.findFirst({
+					const schedule = await ctx.db.schedule.findFirst({
 						where: {
 							id: step.targetScheduleId,
 							organizationId: input.organizationId,
@@ -488,7 +488,7 @@ export const policiesRouter = createTRPCRouter({
 				}
 
 				if (step.targetType === "user" && step.targetUserId) {
-					const membership = await ctx.prisma.member.findFirst({
+					const membership = await ctx.db.member.findFirst({
 						where: {
 							userId: step.targetUserId,
 							organizationId: input.organizationId,
@@ -503,7 +503,7 @@ export const policiesRouter = createTRPCRouter({
 				}
 
 				if (step.targetType === "target" && step.targetNotificationTargetId) {
-					const target = await ctx.prisma.notificationTarget.findFirst({
+					const target = await ctx.db.notificationTarget.findFirst({
 						where: {
 							id: step.targetNotificationTargetId,
 							organizationId: input.organizationId,
@@ -518,7 +518,7 @@ export const policiesRouter = createTRPCRouter({
 				}
 			}
 
-			await ctx.prisma.$transaction(async (tx: typeof ctx.prisma) => {
+			await ctx.db.$transaction(async (tx: typeof ctx.db) => {
 				// Delete existing steps
 				await tx.policyEscalationStep.deleteMany({
 					where: { policyId: input.policyId },
@@ -543,7 +543,7 @@ export const policiesRouter = createTRPCRouter({
 			});
 
 			// Return updated steps
-			return ctx.prisma.policyEscalationStep.findMany({
+			return ctx.db.policyEscalationStep.findMany({
 				where: { policyId: input.policyId },
 				orderBy: { stepNumber: "asc" },
 			});
@@ -569,7 +569,7 @@ export const policiesRouter = createTRPCRouter({
 				where.endTime = { gte: now };
 			}
 
-			return ctx.prisma.suppressionWindow.findMany({
+			return ctx.db.suppressionWindow.findMany({
 				where,
 				orderBy: { startTime: "desc" },
 			});
@@ -604,7 +604,7 @@ export const policiesRouter = createTRPCRouter({
 			}
 
 			// Create suppression window
-			return ctx.prisma.suppressionWindow.create({
+			return ctx.db.suppressionWindow.create({
 				data: {
 					organizationId: input.organizationId,
 					name: input.name,
@@ -626,7 +626,7 @@ export const policiesRouter = createTRPCRouter({
 		)
 		.mutation(async ({ ctx, input }) => {
 			// Verify window belongs to org
-			const window = await ctx.prisma.suppressionWindow.findFirst({
+			const window = await ctx.db.suppressionWindow.findFirst({
 				where: {
 					id: input.windowId,
 					organizationId: input.organizationId,
@@ -638,7 +638,7 @@ export const policiesRouter = createTRPCRouter({
 			}
 
 			// Delete window
-			await ctx.prisma.suppressionWindow.delete({
+			await ctx.db.suppressionWindow.delete({
 				where: { id: input.windowId },
 			});
 

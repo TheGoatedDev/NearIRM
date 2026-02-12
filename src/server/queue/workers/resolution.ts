@@ -8,7 +8,7 @@
 import { type Job, Worker } from "bullmq";
 import { resolutionJobDataSchema } from "@/lib/schemas/jobs";
 import { resolveAlert } from "@/server/alerts/resolve";
-import { prisma } from "@/server/db";
+import { db } from "@/server/db";
 import { workerConnection } from "@/server/queue/connection";
 
 /**
@@ -21,7 +21,7 @@ async function processResolutionJob(job: Job): Promise<void> {
 	const { alertId } = resolutionJobDataSchema.parse(job.data);
 
 	// Check alert state first (race condition defense)
-	const alert = await prisma.alert.findFirst({
+	const alert = await db.alert.findFirst({
 		where: { id: alertId },
 	});
 

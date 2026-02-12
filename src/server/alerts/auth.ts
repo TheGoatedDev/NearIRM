@@ -1,7 +1,7 @@
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import type { Integration } from "@prisma/client";
 import { env } from "@/env";
-import { prisma } from "@/server/db";
+import { db } from "@/server/db";
 
 /**
  * Hash API key for secure storage.
@@ -54,7 +54,7 @@ export async function verifyApiKey(
 	if (!providedKey) return null;
 
 	// Fetch integration
-	const integration = await prisma.integration.findFirst({
+	const integration = await db.integration.findFirst({
 		where: {
 			id: integrationId,
 			isEnabled: true,

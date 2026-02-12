@@ -12,7 +12,7 @@ import { VerifyEmailEmail } from "@/emails/verify-email-email";
 import { env } from "@/env";
 import { BILLING_CONFIG } from "@/lib/billing-config";
 import { syncPolarSubscriptionToDb } from "@/server/api/utils/subscription-helpers";
-import { prisma } from "@/server/db";
+import { db } from "@/server/db";
 import { sendEmailTemplate } from "@/server/notifications/senders";
 import { hashPassword, verifyPassword } from "@/server/utils/password";
 
@@ -32,7 +32,7 @@ export const auth = betterAuth({
 	secret: env.BETTER_AUTH_SECRET,
 	baseURL: env.BETTER_AUTH_URL,
 
-	database: prismaAdapter(prisma, {
+	database: prismaAdapter(db, {
 		provider: "mysql",
 	}),
 
@@ -80,7 +80,7 @@ export const auth = betterAuth({
 		organization({
 			allowUserToCreateOrganization: async (user) => {
 				// Query database for organizations where user is owner
-				const ownedOrgs = await prisma.member.findMany({
+				const ownedOrgs = await db.member.findMany({
 					where: {
 						userId: user.id,
 						role: "owner",
@@ -96,7 +96,7 @@ export const auth = betterAuth({
 				const orgIds = ownedOrgs.map(
 					(m: { organizationId: string }) => m.organizationId,
 				);
-				const subscriptions = await prisma.subscription.findMany({
+				const subscriptions = await db.subscription.findMany({
 					where: {
 						referenceId: {
 							in: orgIds,
@@ -139,7 +139,7 @@ export const auth = betterAuth({
 						const trialEnd = new Date();
 						trialEnd.setDate(trialEnd.getDate() + BILLING_CONFIG.trialDays);
 
-						await prisma.subscription.create({
+						await db.subscription.create({
 							data: {
 								id: createId(),
 								plan: "trial",

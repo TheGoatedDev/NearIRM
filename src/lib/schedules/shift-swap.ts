@@ -5,7 +5,7 @@
  * Validates time ranges, team membership, and detects conflicting overrides.
  */
 
-import { prisma } from "@/server/db";
+import { db } from "@/server/db";
 
 export interface ShiftSwapRequest {
 	scheduleId: string;
@@ -46,7 +46,7 @@ export async function validateShiftSwap(
 	}
 
 	// 2. Validate teams are in schedule rotation
-	const layer = await prisma.scheduleLayer.findFirst({
+	const layer = await db.scheduleLayer.findFirst({
 		where: { scheduleId: request.scheduleId },
 		include: {
 			scheduleLayerTeams: true,
@@ -58,7 +58,7 @@ export async function validateShiftSwap(
 		return { valid: false, errors };
 	}
 
-	const teamIds = layer.scheduleLayerTeams.map((t) => t.teamId);
+	const teamIds = layer.scheduleLayerTeams.map((t: { teamId: string }) => t.teamId);
 	if (!teamIds.includes(request.originalTeamId)) {
 		errors.push("Original team is not in schedule rotation");
 	}
@@ -67,7 +67,7 @@ export async function validateShiftSwap(
 	}
 
 	// 3. Check for conflicting approved overrides
-	const conflictingOverride = await prisma.scheduleOverride.findFirst({
+	const conflictingOverride = await db.scheduleOverride.findFirst({
 		where: {
 			scheduleId: request.scheduleId,
 			overrideStatus: "approved",
@@ -117,7 +117,7 @@ export async function createShiftSwap(
 	// Create override
 	const status = autoApprove ? "approved" : "pending";
 
-	const override = await prisma.scheduleOverride.create({
+	const override = await db.scheduleOverride.create({
 		data: {
 			scheduleId: request.scheduleId,
 			originalTeamId: request.originalTeamId,
@@ -148,7 +148,7 @@ export async function cancelShiftSwap(
 	overrideId: string,
 	_cancelledBy: string,
 ): Promise<void> {
-	const override = await prisma.scheduleOverride.findFirst({
+	const override = await db.scheduleOverride.findFirst({
 		where: { id: overrideId },
 	});
 
@@ -165,7 +165,7 @@ export async function cancelShiftSwap(
 		throw new Error("Cannot cancel override that has already started");
 	}
 
-	await prisma.scheduleOverride.update({
+	await db.scheduleOverride.update({
 		where: { id: overrideId },
 		data: { overrideStatus: "rejected" },
 	});

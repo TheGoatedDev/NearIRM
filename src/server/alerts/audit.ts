@@ -1,7 +1,7 @@
-import { prisma } from "@/server/db";
+import { db } from "@/server/db";
 
 type TransactionClient = Omit<
-	typeof prisma,
+	typeof db,
 	"$connect" | "$disconnect" | "$on" | "$transaction" | "$use" | "$extends"
 >;
 
@@ -53,7 +53,7 @@ export async function logAlertAudit(
 	metadata?: Record<string, unknown>,
 	actorId?: string | null,
 ): Promise<void> {
-	await prisma.alertAuditLog.create({
+	await db.alertAuditLog.create({
 		data: {
 			alertId,
 			action,

@@ -6,7 +6,7 @@
  */
 
 import { stopEscalation } from "@/lib/policies/escalation";
-import { prisma } from "@/server/db";
+import { db } from "@/server/db";
 import { escalationQueue } from "@/server/queue/queues";
 import { consumeAckToken, validateAckToken } from "./tokens";
 
@@ -92,7 +92,7 @@ export async function scheduleReEscalation(
 	let timeoutMinutes = DEFAULT_RE_ESCALATION_TIMEOUT_MINUTES;
 
 	if (policyId) {
-		const policy = await prisma.notificationPolicy.findFirst({
+		const policy = await db.notificationPolicy.findFirst({
 			where: { id: policyId },
 		});
 
@@ -132,8 +132,8 @@ export async function acknowledgeAlert(
 	alertId: string,
 	userId: string,
 ): Promise<AcknowledgeResult> {
-	return prisma
-		.$transaction(async (tx: typeof prisma): Promise<TransactionResult> => {
+	return db
+		.$transaction(async (tx: typeof db): Promise<TransactionResult> => {
 			// Check alert exists and is not already resolved
 			const alert = await tx.alert.findFirst({
 				where: { id: alertId },
@@ -199,7 +199,7 @@ export async function acknowledgeAlert(
 				await stopEscalation(result.escalationId);
 
 				// Schedule auto-resolution (business logic belongs here, not in API layer)
-				const escalation = await prisma.alertEscalation.findFirst({
+				const escalation = await db.alertEscalation.findFirst({
 					where: { id: result.escalationId },
 					include: { alert: true },
 				});
@@ -246,7 +246,7 @@ export async function acknowledgeAlertByToken(
 	await consumeAckToken(validation.tokenId);
 
 	// Get escalation to find policy context
-	const escalation = await prisma.alertEscalation.findFirst({
+	const escalation = await db.alertEscalation.findFirst({
 		where: { alertId },
 		include: {
 			alert: true,
@@ -258,8 +258,8 @@ export async function acknowledgeAlertByToken(
 	}
 
 	// Use transaction for state change
-	return prisma
-		.$transaction(async (tx: typeof prisma): Promise<TransactionResult> => {
+	return db
+		.$transaction(async (tx: typeof db): Promise<TransactionResult> => {
 			const alert = await tx.alert.findFirst({
 				where: { id: alertId },
 			});
@@ -311,7 +311,7 @@ export async function acknowledgeAlertByToken(
 
 				// Schedule auto-resolution (business logic belongs here, not in API layer)
 				// Get alert for organizationId
-				const alert = await prisma.alert.findFirst({
+				const alert = await db.alert.findFirst({
 					where: { id: alertId },
 				});
 

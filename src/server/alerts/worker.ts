@@ -5,12 +5,12 @@ import {
 	startEscalation,
 } from "@/lib/policies";
 import { severityMappingSchema } from "@/lib/schemas/integrations";
-import { prisma } from "@/server/db";
+import { db } from "@/server/db";
 import { workerConnection } from "@/server/queue/connection";
 import { createAlertAuditEntry } from "./audit";
 
 type TransactionClient = Omit<
-	typeof prisma,
+	typeof db,
 	"$connect" | "$disconnect" | "$on" | "$transaction" | "$use" | "$extends"
 >;
 
@@ -49,7 +49,7 @@ export async function processAlertJob(
 	const { integrationId, source, payload, receivedAt } = jobData;
 
 	// Load integration for severity mapping and dedup window
-	const integration = await prisma.integration.findFirst({
+	const integration = await db.integration.findFirst({
 		where: { id: integrationId },
 	});
 
@@ -259,7 +259,7 @@ async function deduplicateAndInsert(data: AlertData): Promise<ProcessedAlert> {
 	cutoff.setHours(cutoff.getHours() - data.dedupWindowHours);
 
 	// Check for existing alert within dedup window
-	const existingAlert = await prisma.alert.findFirst({
+	const existingAlert = await db.alert.findFirst({
 		where: {
 			incidentKey: data.incidentKey,
 			integrationId: data.integrationId,
@@ -271,7 +271,7 @@ async function deduplicateAndInsert(data: AlertData): Promise<ProcessedAlert> {
 		// Duplicate - update lastSeenAt and increment counter
 		const newCount = existingAlert.occurrenceCount + 1;
 
-		await prisma.$transaction(async (tx: TransactionClient) => {
+		await db.$transaction(async (tx: TransactionClient) => {
 			await tx.alert.update({
 				where: { id: existingAlert.id },
 				data: {
@@ -306,7 +306,7 @@ async function deduplicateAndInsert(data: AlertData): Promise<ProcessedAlert> {
 	}
 
 	// New alert - create with full data
-	const alert = await prisma.$transaction(async (tx: TransactionClient) => {
+	const alert = await db.$transaction(async (tx: TransactionClient) => {
 		const createdAlert = await tx.alert.create({
 			data: {
 				organizationId: data.organizationId,
@@ -363,7 +363,7 @@ async function handleAlertRefire(
 	organizationId: string,
 ): Promise<void> {
 	// Get escalation for this alert
-	const escalation = await prisma.alertEscalation.findFirst({
+	const escalation = await db.alertEscalation.findFirst({
 		where: { alertId },
 	});
 
@@ -377,7 +377,7 @@ async function handleAlertRefire(
 
 	// Get policy for reAckBehavior
 	const policy = escalation.policyId
-		? await prisma.notificationPolicy.findFirst({
+		? await db.notificationPolicy.findFirst({
 				where: { id: escalation.policyId },
 			})
 		: null;
@@ -386,7 +386,7 @@ async function handleAlertRefire(
 
 	if (reAckBehavior === "clear_on_fire") {
 		// Get alert data for escalation restart
-		const alert = await prisma.alert.findFirst({
+		const alert = await db.alert.findFirst({
 			where: { id: alertId },
 		});
 
@@ -395,7 +395,7 @@ async function handleAlertRefire(
 		}
 
 		// Clear acknowledgment and restart escalation
-		await prisma.$transaction(async (tx: TransactionClient) => {
+		await db.$transaction(async (tx: TransactionClient) => {
 			// Reset alert state to firing
 			await tx.alert.update({
 				where: { id: alertId },
@@ -467,7 +467,7 @@ async function routeAlertToPolicy(
 
 		if (suppressed) {
 			// Create suppressed escalation record
-			await prisma.alertEscalation.create({
+			await db.alertEscalation.create({
 				data: {
 					alertId,
 					policyId: null,
@@ -485,7 +485,7 @@ async function routeAlertToPolicy(
 		}
 
 		// Load alert for matching
-		const alert = await prisma.alert.findFirst({
+		const alert = await db.alert.findFirst({
 			where: { id: alertId },
 		});
 
@@ -548,7 +548,7 @@ async function logAlertAudit(
 	action: string,
 	metadata: Record<string, unknown>,
 ): Promise<void> {
-	await prisma.alertAuditLog.create({
+	await db.alertAuditLog.create({
 		data: {
 			alertId,
 			action,

@@ -9,7 +9,7 @@
  * Uses idempotent pattern per RESEARCH.md Pitfall 5.
  */
 
-import { prisma } from "@/server/db";
+import { db } from "@/server/db";
 import { resolutionQueue } from "@/server/queue/queues";
 
 type ResolutionSource = "auto" | "manual" | "external";
@@ -40,8 +40,8 @@ export async function resolveAlert(
 		comment?: string;
 	},
 ): Promise<ResolveResult> {
-	return prisma
-		.$transaction(async (tx: typeof prisma) => {
+	return db
+		.$transaction(async (tx: typeof db) => {
 			// Idempotent update - only if NOT already resolved (Pitfall 5)
 			const result = await tx.alert.updateMany({
 				where: {
@@ -113,7 +113,7 @@ export async function scheduleAutoResolution(
 	let timeoutMinutes = 60; // Default: 1 hour per RESEARCH.md
 
 	if (policyId) {
-		const policy = await prisma.notificationPolicy.findFirst({
+		const policy = await db.notificationPolicy.findFirst({
 			where: { id: policyId },
 		});
 

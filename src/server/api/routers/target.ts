@@ -31,7 +31,7 @@ const createTargetSchema = z
 
 export const targetRouter = createTRPCRouter({
 	list: orgGuard.query(async ({ ctx, input }) => {
-		return ctx.prisma.notificationTarget.findMany({
+		return ctx.db.notificationTarget.findMany({
 			where: { organizationId: input.organizationId },
 		});
 	}),
@@ -44,7 +44,7 @@ export const targetRouter = createTRPCRouter({
 			}),
 		)
 		.query(async ({ ctx, input }) => {
-			const target = await ctx.prisma.notificationTarget.findFirst({
+			const target = await ctx.db.notificationTarget.findFirst({
 				where: {
 					id: input.id,
 					organizationId: input.organizationId,
@@ -66,7 +66,7 @@ export const targetRouter = createTRPCRouter({
 				});
 			}
 
-			await ctx.prisma.notificationTarget.create({
+			await ctx.db.notificationTarget.create({
 				data: {
 					organizationId: input.organizationId,
 					name: input.name,
@@ -90,7 +90,7 @@ export const targetRouter = createTRPCRouter({
 		)
 		.mutation(async ({ ctx, input }) => {
 			// Verify target belongs to org
-			const existing = await ctx.prisma.notificationTarget.findFirst({
+			const existing = await ctx.db.notificationTarget.findFirst({
 				where: {
 					id: input.id,
 					organizationId: input.organizationId,
@@ -111,7 +111,7 @@ export const targetRouter = createTRPCRouter({
 				});
 			}
 
-			await ctx.prisma.notificationTarget.update({
+			await ctx.db.notificationTarget.update({
 				where: { id: input.id },
 				data: updateData,
 			});
@@ -127,7 +127,7 @@ export const targetRouter = createTRPCRouter({
 			}),
 		)
 		.mutation(async ({ ctx, input }) => {
-			await ctx.prisma.notificationTarget.deleteMany({
+			await ctx.db.notificationTarget.deleteMany({
 				where: {
 					id: input.id,
 					organizationId: input.organizationId,
@@ -144,7 +144,7 @@ export const targetRouter = createTRPCRouter({
 		)
 		.mutation(async ({ ctx, input }) => {
 			// Fetch the target
-			const target = await ctx.prisma.notificationTarget.findFirst({
+			const target = await ctx.db.notificationTarget.findFirst({
 				where: {
 					id: input.id,
 					organizationId: input.organizationId,

@@ -8,7 +8,7 @@
 
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { env } from "@/env";
-import { prisma } from "@/server/db";
+import { db } from "@/server/db";
 
 // ============================================================================
 // Types
@@ -57,7 +57,7 @@ export async function generateAckToken(
 	const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000); // 24h
 
 	// Store hash in database
-	await prisma.acknowledgmentToken.create({
+	await db.acknowledgmentToken.create({
 		data: {
 			alertId,
 			tokenHash,
@@ -82,7 +82,7 @@ export async function validateAckToken(
 	providedToken: string,
 ): Promise<{ valid: boolean; tokenId?: string }> {
 	// Find unexpired, unused token for this alert
-	const record = await prisma.acknowledgmentToken.findFirst({
+	const record = await db.acknowledgmentToken.findFirst({
 		where: {
 			alertId,
 			usedAt: null,
@@ -116,7 +116,7 @@ export async function validateAckToken(
  * @param tokenId - Token ID to mark as consumed
  */
 export async function consumeAckToken(tokenId: string): Promise<void> {
-	await prisma.acknowledgmentToken.update({
+	await db.acknowledgmentToken.update({
 		where: { id: tokenId },
 		data: { usedAt: new Date() },
 	});

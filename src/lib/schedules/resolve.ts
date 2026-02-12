@@ -7,7 +7,7 @@
 
 import type { ScheduleOverride } from "@prisma/client";
 import { addSeconds, differenceInSeconds } from "date-fns";
-import { prisma } from "@/server/db";
+import { db } from "@/server/db";
 
 export interface ScheduleResolution {
 	scheduleId: string;
@@ -46,7 +46,7 @@ export async function getScheduleResolution(
 	const queryTime = atTime ?? new Date();
 
 	// 1. Get schedule with layers in one query
-	const schedule = await prisma.schedule.findFirst({
+	const schedule = await db.schedule.findFirst({
 		where: { id: scheduleId },
 		include: {
 			scheduleLayers: {
@@ -121,7 +121,7 @@ export async function getScheduleResolution(
 	let finalTeamId = baseTeam.teamId;
 
 	// 3. Check for approved overrides
-	const activeOverrides = await prisma.scheduleOverride.findMany({
+	const activeOverrides = await db.scheduleOverride.findMany({
 		where: {
 			scheduleId,
 			overrideStatus: "approved",

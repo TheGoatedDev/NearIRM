@@ -15,7 +15,7 @@ import { createTRPCRouter } from "@/server/api/trpc";
 export const schedulesRouter = createTRPCRouter({
 	// Query: List all active schedules in organization
 	list: orgGuard.query(async ({ ctx, input }) => {
-		const schedulesList = await ctx.prisma.$queryRaw<
+		const schedulesList = await ctx.db.$queryRaw<
 			Array<{
 				id: string;
 				name: string;
@@ -73,7 +73,7 @@ export const schedulesRouter = createTRPCRouter({
 			}),
 		)
 		.query(async ({ ctx, input }) => {
-			const schedule = await ctx.prisma.schedule.findFirst({
+			const schedule = await ctx.db.schedule.findFirst({
 				where: {
 					id: input.scheduleId,
 					organizationId: input.organizationId,
@@ -134,7 +134,7 @@ export const schedulesRouter = createTRPCRouter({
 		)
 		.query(async ({ ctx, input }) => {
 			// Verify schedule belongs to organization
-			const schedule = await ctx.prisma.schedule.findFirst({
+			const schedule = await ctx.db.schedule.findFirst({
 				where: {
 					id: input.scheduleId,
 					organizationId: input.organizationId,
@@ -178,7 +178,7 @@ export const schedulesRouter = createTRPCRouter({
 		)
 		.mutation(async ({ ctx, input }) => {
 			// Verify all teams exist and belong to organization
-			const teamRecords = await ctx.prisma.team.findMany({
+			const teamRecords = await ctx.db.team.findMany({
 				where: {
 					organizationId: input.organizationId,
 					isArchived: false,
@@ -198,8 +198,8 @@ export const schedulesRouter = createTRPCRouter({
 			}
 
 			// Use transaction to ensure atomicity
-			const { scheduleId, layerId } = await ctx.prisma.$transaction(
-				async (tx: typeof ctx.prisma) => {
+			const { scheduleId, layerId } = await ctx.db.$transaction(
+				async (tx: typeof ctx.db) => {
 					const createdSchedule = await tx.schedule.create({
 						data: {
 							organizationId: input.organizationId,
@@ -234,7 +234,7 @@ export const schedulesRouter = createTRPCRouter({
 			);
 
 			// Return the created schedule
-			return ctx.prisma.schedule.findFirst({
+			return ctx.db.schedule.findFirst({
 				where: { id: scheduleId },
 			});
 		}),
@@ -252,7 +252,7 @@ export const schedulesRouter = createTRPCRouter({
 		)
 		.mutation(async ({ ctx, input }) => {
 			// Verify schedule belongs to org
-			const schedule = await ctx.prisma.schedule.findFirst({
+			const schedule = await ctx.db.schedule.findFirst({
 				where: {
 					id: input.scheduleId,
 					organizationId: input.organizationId,
@@ -282,13 +282,13 @@ export const schedulesRouter = createTRPCRouter({
 			}
 
 			// Update schedule
-			await ctx.prisma.schedule.update({
+			await ctx.db.schedule.update({
 				where: { id: input.scheduleId },
 				data: updateData,
 			});
 
 			// Return updated schedule
-			return ctx.prisma.schedule.findFirst({
+			return ctx.db.schedule.findFirst({
 				where: { id: input.scheduleId },
 			});
 		}),
@@ -306,7 +306,7 @@ export const schedulesRouter = createTRPCRouter({
 		)
 		.mutation(async ({ ctx, input }) => {
 			// Verify schedule belongs to org
-			const schedule = await ctx.prisma.schedule.findFirst({
+			const schedule = await ctx.db.schedule.findFirst({
 				where: {
 					id: input.scheduleId,
 					organizationId: input.organizationId,
@@ -318,7 +318,7 @@ export const schedulesRouter = createTRPCRouter({
 			}
 
 			// Get the schedule's layer
-			const layer = await ctx.prisma.scheduleLayer.findFirst({
+			const layer = await ctx.db.scheduleLayer.findFirst({
 				where: { scheduleId: input.scheduleId },
 			});
 
@@ -330,7 +330,7 @@ export const schedulesRouter = createTRPCRouter({
 			}
 
 			// Verify all teams exist and belong to organization
-			const teamRecords = await ctx.prisma.team.findMany({
+			const teamRecords = await ctx.db.team.findMany({
 				where: {
 					organizationId: input.organizationId,
 					isArchived: false,
@@ -350,7 +350,7 @@ export const schedulesRouter = createTRPCRouter({
 			}
 
 			// Use transaction to replace team assignments
-			await ctx.prisma.$transaction(async (tx: typeof ctx.prisma) => {
+			await ctx.db.$transaction(async (tx: typeof ctx.db) => {
 				// Delete existing team assignments
 				await tx.scheduleLayerTeam.deleteMany({
 					where: { layerId: layer.id },
@@ -384,7 +384,7 @@ export const schedulesRouter = createTRPCRouter({
 			});
 
 			// Return updated schedule
-			return ctx.prisma.schedule.findFirst({
+			return ctx.db.schedule.findFirst({
 				where: { id: input.scheduleId },
 			});
 		}),
@@ -400,7 +400,7 @@ export const schedulesRouter = createTRPCRouter({
 		)
 		.mutation(async ({ ctx, input }) => {
 			// Verify schedule belongs to org
-			const schedule = await ctx.prisma.schedule.findFirst({
+			const schedule = await ctx.db.schedule.findFirst({
 				where: {
 					id: input.scheduleId,
 					organizationId: input.organizationId,
@@ -412,7 +412,7 @@ export const schedulesRouter = createTRPCRouter({
 			}
 
 			// Update isActive flag
-			await ctx.prisma.schedule.update({
+			await ctx.db.schedule.update({
 				where: { id: input.scheduleId },
 				data: { isActive: input.isActive },
 			});
@@ -430,7 +430,7 @@ export const schedulesRouter = createTRPCRouter({
 		)
 		.mutation(async ({ ctx, input }) => {
 			// Verify schedule belongs to org
-			const schedule = await ctx.prisma.schedule.findFirst({
+			const schedule = await ctx.db.schedule.findFirst({
 				where: {
 					id: input.scheduleId,
 					organizationId: input.organizationId,
@@ -442,7 +442,7 @@ export const schedulesRouter = createTRPCRouter({
 			}
 
 			// Delete schedule (cascade will handle layers, teams, overrides)
-			await ctx.prisma.schedule.delete({
+			await ctx.db.schedule.delete({
 				where: { id: input.scheduleId },
 			});
 
@@ -464,7 +464,7 @@ export const schedulesRouter = createTRPCRouter({
 		)
 		.mutation(async ({ ctx, input }) => {
 			// Verify schedule belongs to org
-			const schedule = await ctx.prisma.schedule.findFirst({
+			const schedule = await ctx.db.schedule.findFirst({
 				where: {
 					id: input.scheduleId,
 					organizationId: input.organizationId,
@@ -476,7 +476,7 @@ export const schedulesRouter = createTRPCRouter({
 			}
 
 			// Verify both teams belong to org
-			const teamRecords = await ctx.prisma.team.findMany({
+			const teamRecords = await ctx.db.team.findMany({
 				where: { organizationId: input.organizationId },
 			});
 
@@ -511,7 +511,7 @@ export const schedulesRouter = createTRPCRouter({
 			);
 
 			// Return created override
-			return ctx.prisma.scheduleOverride.findFirst({
+			return ctx.db.scheduleOverride.findFirst({
 				where: { id: result.overrideId },
 			});
 		}),
@@ -527,7 +527,7 @@ export const schedulesRouter = createTRPCRouter({
 		)
 		.query(async ({ ctx, input }) => {
 			// Verify schedule belongs to org
-			const schedule = await ctx.prisma.schedule.findFirst({
+			const schedule = await ctx.db.schedule.findFirst({
 				where: {
 					id: input.scheduleId,
 					organizationId: input.organizationId,
@@ -546,7 +546,7 @@ export const schedulesRouter = createTRPCRouter({
 				whereClause.overrideStatus = input.status;
 			}
 
-			const overrides = await ctx.prisma.scheduleOverride.findMany({
+			const overrides = await ctx.db.scheduleOverride.findMany({
 				where: whereClause,
 				orderBy: { startTime: "desc" },
 			});
@@ -558,7 +558,7 @@ export const schedulesRouter = createTRPCRouter({
 				teamIds.add(o.replacementTeamId);
 			});
 
-			const teamsData = await ctx.prisma.team.findMany({
+			const teamsData = await ctx.db.team.findMany({
 				where: { organizationId: input.organizationId },
 			});
 
@@ -595,7 +595,7 @@ export const schedulesRouter = createTRPCRouter({
 		)
 		.mutation(async ({ ctx, input }) => {
 			// Verify schedule belongs to org
-			const schedule = await ctx.prisma.schedule.findFirst({
+			const schedule = await ctx.db.schedule.findFirst({
 				where: {
 					id: input.scheduleId,
 					organizationId: input.organizationId,
@@ -607,7 +607,7 @@ export const schedulesRouter = createTRPCRouter({
 			}
 
 			// Verify override belongs to schedule
-			const override = await ctx.prisma.scheduleOverride.findFirst({
+			const override = await ctx.db.scheduleOverride.findFirst({
 				where: { id: input.overrideId },
 			});
 

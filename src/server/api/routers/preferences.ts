@@ -27,7 +27,7 @@ function generateVerificationCode(): string {
 export const preferencesRouter = createTRPCRouter({
 	// Query: Get current user's notification preferences for org
 	get: orgGuard.query(async ({ ctx, input }) => {
-		const preferences = await ctx.prisma.userNotificationPreference.findFirst({
+		const preferences = await ctx.db.userNotificationPreference.findFirst({
 			where: {
 				userId: ctx.user.id,
 				organizationId: input.organizationId,
@@ -76,7 +76,7 @@ export const preferencesRouter = createTRPCRouter({
 		)
 		.mutation(async ({ ctx, input }) => {
 			// Get existing preferences
-			const existing = await ctx.prisma.userNotificationPreference.findFirst({
+			const existing = await ctx.db.userNotificationPreference.findFirst({
 				where: {
 					userId: ctx.user.id,
 					organizationId: input.organizationId,
@@ -171,7 +171,7 @@ export const preferencesRouter = createTRPCRouter({
 
 			if (existing) {
 				// Update existing preferences
-				const updated = await ctx.prisma.userNotificationPreference.update({
+				const updated = await ctx.db.userNotificationPreference.update({
 					where: { id: existing.id },
 					data: updateData,
 				});
@@ -179,7 +179,7 @@ export const preferencesRouter = createTRPCRouter({
 				return updated;
 			} else {
 				// Create new preferences
-				const created = await ctx.prisma.userNotificationPreference.create({
+				const created = await ctx.db.userNotificationPreference.create({
 					data: {
 						userId: ctx.user.id,
 						organizationId: input.organizationId,
@@ -207,7 +207,7 @@ export const preferencesRouter = createTRPCRouter({
 			}
 
 			// Get user's preferences to find their phone number
-			const prefs = await ctx.prisma.userNotificationPreference.findFirst({
+			const prefs = await ctx.db.userNotificationPreference.findFirst({
 				where: {
 					userId: ctx.user.id,
 					organizationId: input.organizationId,
@@ -227,7 +227,7 @@ export const preferencesRouter = createTRPCRouter({
 			const expiresAt = new Date(Date.now() + 10 * 60 * 1000);
 
 			// Delete any existing code for this user/org
-			await ctx.prisma.whatsappVerificationCode.deleteMany({
+			await ctx.db.whatsappVerificationCode.deleteMany({
 				where: {
 					userId: ctx.user.id,
 					organizationId: input.organizationId,
@@ -235,7 +235,7 @@ export const preferencesRouter = createTRPCRouter({
 			});
 
 			// Store new code (WhatsappVerificationCode uses VarChar(30) ID - needs createId)
-			await ctx.prisma.whatsappVerificationCode.create({
+			await ctx.db.whatsappVerificationCode.create({
 				data: {
 					id: createId(),
 					userId: ctx.user.id,
@@ -277,7 +277,7 @@ export const preferencesRouter = createTRPCRouter({
 		)
 		.mutation(async ({ ctx, input }) => {
 			// Find pending verification code
-			const pending = await ctx.prisma.whatsappVerificationCode.findFirst({
+			const pending = await ctx.db.whatsappVerificationCode.findFirst({
 				where: {
 					userId: ctx.user.id,
 					organizationId: input.organizationId,
@@ -294,7 +294,7 @@ export const preferencesRouter = createTRPCRouter({
 			// Check if code expired
 			if (new Date() > pending.expiresAt) {
 				// Delete expired code
-				await ctx.prisma.whatsappVerificationCode.delete({
+				await ctx.db.whatsappVerificationCode.delete({
 					where: { id: pending.id },
 				});
 
@@ -313,7 +313,7 @@ export const preferencesRouter = createTRPCRouter({
 			}
 
 			// Code is valid - update preferences to mark as verified
-			await ctx.prisma.userNotificationPreference.updateMany({
+			await ctx.db.userNotificationPreference.updateMany({
 				where: {
 					userId: ctx.user.id,
 					organizationId: input.organizationId,
@@ -322,7 +322,7 @@ export const preferencesRouter = createTRPCRouter({
 			});
 
 			// Delete used verification code
-			await ctx.prisma.whatsappVerificationCode.delete({
+			await ctx.db.whatsappVerificationCode.delete({
 				where: { id: pending.id },
 			});
 

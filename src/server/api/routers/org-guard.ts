@@ -36,7 +36,7 @@ export const orgGuard = publicProcedure
 		}
 
 		await requireOrgMember(
-			ctx.prisma,
+			ctx.db,
 			ctx.session.user.id,
 			input.organizationId,
 		);
@@ -53,7 +53,7 @@ export const orgGuard = publicProcedure
 // New: owner-only guard for billing management
 export const orgOwnerGuard = orgGuard.use(async ({ input, next, ctx }) => {
 	// Query membership for role check
-	const membership = await ctx.prisma.member.findFirst({
+	const membership = await ctx.db.member.findFirst({
 		where: {
 			organizationId: input.organizationId,
 			userId: ctx.user.id,
@@ -93,7 +93,7 @@ export const orgGuardWithSubscription = orgGuard.use(
 		}
 
 		// Check subscription status
-		const sub = await ctx.prisma.subscription.findFirst({
+		const sub = await ctx.db.subscription.findFirst({
 			where: { referenceId: orgId },
 		});
 

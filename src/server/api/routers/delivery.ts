@@ -22,7 +22,7 @@ const deliveryListInput = z.object({
 export const deliveryRouter = createTRPCRouter({
 	// Read-only: allow even without active subscription
 	list: orgGuard.input(deliveryListInput).query(async ({ ctx, input }) => {
-		return ctx.prisma.alertDelivery.findMany({
+		return ctx.db.alertDelivery.findMany({
 			where: {
 				organizationId: input.organizationId,
 				...(input.alertId ? { alertId: input.alertId } : {}),
@@ -48,7 +48,7 @@ export const deliveryRouter = createTRPCRouter({
 			}),
 		)
 		.mutation(async ({ ctx, input }) => {
-			const alert = await ctx.prisma.alert.findFirst({
+			const alert = await ctx.db.alert.findFirst({
 				where: {
 					id: input.alertId,
 					organizationId: input.organizationId,
@@ -59,7 +59,7 @@ export const deliveryRouter = createTRPCRouter({
 				return;
 			}
 
-			const targets = await ctx.prisma.notificationTarget.findMany({
+			const targets = await ctx.db.notificationTarget.findMany({
 				where: {
 					organizationId: input.organizationId,
 					enabled: true,
@@ -113,7 +113,7 @@ export const deliveryRouter = createTRPCRouter({
 						await sendGenericWebhook(parsed.config.url, payload);
 					}
 
-					await ctx.prisma.alertDelivery.create({
+					await ctx.db.alertDelivery.create({
 						data: {
 							organizationId: input.organizationId,
 							alertId: alert.id,
@@ -126,7 +126,7 @@ export const deliveryRouter = createTRPCRouter({
 				} catch (error) {
 					const message =
 						error instanceof Error ? error.message : "Delivery failed";
-					await ctx.prisma.alertDelivery.create({
+					await ctx.db.alertDelivery.create({
 						data: {
 							organizationId: input.organizationId,
 							alertId: alert.id,
