@@ -3,7 +3,7 @@ import { AUTHORS } from "@/config/authors";
 import { env } from "@/env";
 import { getAllPosts } from "@/lib/blog/get-posts";
 
-export async function GET(): Promise<Response> {
+export function GET(): Response {
 	const siteUrl = env.NEXT_PUBLIC_APP_URL;
 
 	const feed = new Feed({
@@ -25,8 +25,11 @@ export async function GET(): Promise<Response> {
 
 	// Add each post to the feed
 	for (const post of posts) {
-		// Get raw text content for RSS (MDX source)
-		const rawContent = await post.getRawText();
+		// Extract text content from structured data for RSS
+		const content = [
+			...post.structuredData.headings.map((h) => h.content),
+			...post.structuredData.contents.map((c) => c.content),
+		].join("\n\n");
 
 		const authorName =
 			AUTHORS[post.author as keyof typeof AUTHORS]?.name ?? post.author;
@@ -36,7 +39,7 @@ export async function GET(): Promise<Response> {
 			id: `${siteUrl}/blog/${post.slug}`,
 			link: `${siteUrl}/blog/${post.slug}`,
 			description: post.description,
-			content: rawContent,
+			content,
 			author: [{ name: authorName }],
 			date: post.date,
 			category: post.categories.map((cat) => ({ name: cat })),

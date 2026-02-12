@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { BlogPosting, WithContext } from "schema-dts";
+import type { StructuredData } from "fumadocs-core/mdx-plugins/remark-structure";
 import { getAuthor } from "@/config/authors";
 import { getCategoryConfig } from "@/config/blog-categories";
 import { getRelatedPosts } from "@/lib/blog/calculate-related";
@@ -83,15 +84,16 @@ function formatDate(date: Date): string {
 }
 
 /**
- * Calculate reading time from raw text.
+ * Calculate reading time from structured data.
  * Assumes 200 words per minute average reading speed.
  */
-async function calculateReadingTime(
-	getRawText: () => Promise<string>,
-): Promise<string> {
-	const text = await getRawText();
-	const wordCount = text.split(/\s+/).length;
-	const minutes = Math.ceil(wordCount / 200);
+function calculateReadingTime(structuredData: StructuredData): string {
+	const allText = [
+		...structuredData.headings.map((h) => h.content),
+		...structuredData.contents.map((c) => c.content),
+	].join(" ");
+	const wordCount = allText.split(/\s+/).filter(Boolean).length;
+	const minutes = Math.max(1, Math.ceil(wordCount / 200));
 	return `${minutes} min read`;
 }
 
@@ -113,7 +115,7 @@ export default async function BlogPostPage({ params }: PageProps) {
 	const allPosts = getAllPosts();
 	const relatedPosts = getRelatedPosts(slug, allPosts, 3);
 	const author = getAuthor(post.author);
-	const readingTime = await calculateReadingTime(post.getRawText);
+	const readingTime = calculateReadingTime(post.structuredData);
 
 	const siteUrl = "https://irm.nearlunar.com";
 
