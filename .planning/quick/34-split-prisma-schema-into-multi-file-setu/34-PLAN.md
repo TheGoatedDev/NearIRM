@@ -8,18 +8,14 @@ files_modified:
   - prisma.config.ts
   - prisma/schema.prisma
   - prisma/auth.prisma
-  - prisma/alerts.prisma
-  - prisma/notifications.prisma
-  - prisma/schedules.prisma
-  - prisma/teams.prisma
-  - prisma/enums.prisma
+  - prisma/app.prisma
 autonomous: true
 
 must_haves:
   truths:
-    - "Prisma schema is split into logical domain files under prisma/"
-    - "Better Auth models are isolated in their own file"
-    - "NEAR IRM models are grouped by domain"
+    - "Prisma schema is split into two model files: auth.prisma and app.prisma"
+    - "Better Auth models are isolated in auth.prisma"
+    - "NEAR IRM models and all enums are in app.prisma"
     - "All generators, datasource, and config remain functional"
     - "No database migration is produced (schema is identical)"
   artifacts:
@@ -29,21 +25,9 @@ must_haves:
     - path: "prisma/auth.prisma"
       provides: "Better Auth models (Account, Session, User, Verification, Organization, Member, Invitation, Subscription)"
       contains: "model User"
-    - path: "prisma/alerts.prisma"
-      provides: "Alert domain models (Alert, AlertAuditLog, AlertDelivery, AlertEscalation, AcknowledgmentToken, Integration, SuppressionWindow)"
+    - path: "prisma/app.prisma"
+      provides: "All NEAR IRM models and all enums"
       contains: "model Alert"
-    - path: "prisma/notifications.prisma"
-      provides: "Notification domain models (NotificationDelivery, NotificationPolicy, NotificationTarget, PolicyEscalationStep, UserNotificationPreference, WhatsappVerificationCode)"
-      contains: "model NotificationPolicy"
-    - path: "prisma/schedules.prisma"
-      provides: "Schedule domain models (Schedule, ScheduleLayer, ScheduleLayerTeam, ScheduleOverride)"
-      contains: "model Schedule"
-    - path: "prisma/teams.prisma"
-      provides: "Team domain models (Team, TeamAuditLog, TeamMember)"
-      contains: "model Team"
-    - path: "prisma/enums.prisma"
-      provides: "All enum definitions"
-      contains: "enum AlertSeverity"
   key_links:
     - from: "prisma.config.ts"
       to: "prisma/"
@@ -52,10 +36,10 @@ must_haves:
 ---
 
 <objective>
-Split the monolithic `prisma/schema.prisma` into multiple domain-organized `.prisma` files using Prisma's multi-file schema support.
+Split the monolithic `prisma/schema.prisma` into two model files using Prisma's multi-file schema support: one for Better Auth models, one for NEAR IRM models + enums.
 
 Purpose: Improve schema maintainability by separating Better Auth models from NEAR IRM domain models, making it clear which models are auth-managed vs application-managed.
-Output: 7 `.prisma` files in `prisma/` directory, updated `prisma.config.ts`.
+Output: 2 new `.prisma` files in `prisma/` directory (auth.prisma, app.prisma), trimmed schema.prisma, updated `prisma.config.ts`.
 </objective>
 
 <execution_context>
@@ -71,16 +55,12 @@ Output: 7 `.prisma` files in `prisma/` directory, updated `prisma.config.ts`.
 <tasks>
 
 <task type="auto">
-  <name>Task 1: Update prisma.config.ts and create multi-file schema</name>
+  <name>Task 1: Update prisma.config.ts and split schema into two model files</name>
   <files>
     prisma.config.ts
     prisma/schema.prisma
     prisma/auth.prisma
-    prisma/alerts.prisma
-    prisma/notifications.prisma
-    prisma/schedules.prisma
-    prisma/teams.prisma
-    prisma/enums.prisma
+    prisma/app.prisma
   </files>
   <action>
 1. Update `prisma.config.ts`: change `schema: "prisma/schema.prisma"` to `schema: "prisma/"` so Prisma discovers all `.prisma` files in the directory.
@@ -91,7 +71,7 @@ Output: 7 `.prisma` files in `prisma/` directory, updated `prisma.config.ts`.
    - The migration notes comment block (lines 18-25)
    - Nothing else (no models, no enums)
 
-3. Create `prisma/auth.prisma` with Better Auth models:
+3. Create `prisma/auth.prisma` with ALL Better Auth models:
    - Account
    - Session
    - User (keep ALL relation fields to NEAR IRM models -- cross-file references work automatically)
@@ -103,41 +83,33 @@ Output: 7 `.prisma` files in `prisma/` directory, updated `prisma.config.ts`.
    Add a header comment: `// Better Auth models -- managed by Better Auth plugins`
    Add a second comment: `// User and Organization have relation fields to NEAR IRM models (cross-file references work in multi-file schemas)`
 
-4. Create `prisma/alerts.prisma` with alert domain models:
+4. Create `prisma/app.prisma` with ALL NEAR IRM models AND all enums:
+   Models:
+   - AcknowledgmentToken
    - Alert
    - AlertAuditLog
    - AlertDelivery
    - AlertEscalation
-   - AcknowledgmentToken
    - Integration
-   - SuppressionWindow
-   Add header comment: `// Alert domain models`
-
-5. Create `prisma/notifications.prisma` with notification domain models:
    - NotificationDelivery
    - NotificationPolicy
    - NotificationTarget
    - PolicyEscalationStep
-   - UserNotificationPreference
-   - WhatsappVerificationCode
-   Add header comment: `// Notification domain models`
-
-6. Create `prisma/schedules.prisma` with schedule domain models:
    - Schedule
    - ScheduleLayer
    - ScheduleLayerTeam
    - ScheduleOverride
-   Add header comment: `// Schedule domain models`
-
-7. Create `prisma/teams.prisma` with team domain models:
+   - SuppressionWindow
    - Team
    - TeamAuditLog
    - TeamMember
-   Add header comment: `// Team domain models`
+   - UserNotificationPreference
+   - WhatsappVerificationCode
 
-8. Create `prisma/enums.prisma` with ALL enum definitions:
+   Enums (all 13):
    - AlertSeverity, AlertState, IntegrationType, NotificationTargetType, EscalationTargetType, NotificationTier, EscalationStatus, ReAckBehavior, NotificationChannel, RotationType, OverrideStatus, DeliveryStatus, AlertDeliveryStatus
-   Add header comment: `// Shared enums`
+
+   Add a header comment: `// NEAR IRM application models and enums`
 
 CRITICAL: Every model and enum must be copied EXACTLY as-is from the original schema. Do not change any field, attribute, index, map, or relation. The split must be purely structural with zero semantic changes. After creating all files, the original schema content should be fully represented across all new files with no duplication and no omissions.
   </action>
@@ -149,7 +121,8 @@ Run `npx prisma migrate diff --from-schema-datasource prisma/ --to-schema-datamo
   <done>
 - `prisma.config.ts` points to `prisma/` directory
 - `prisma/schema.prisma` contains only generators, datasource, and migration notes
-- 6 new `.prisma` files exist with all models and enums distributed by domain
+- `prisma/auth.prisma` contains 8 Better Auth models
+- `prisma/app.prisma` contains 20 NEAR IRM models and 13 enums
 - `pnpm db:generate` succeeds
 - `pnpm typecheck` passes
 - No migration drift detected (schema is semantically identical)
@@ -167,7 +140,7 @@ Run `npx prisma migrate diff --from-schema-datasource prisma/ --to-schema-datamo
 </verification>
 
 <success_criteria>
-- Schema split into 7 files by domain with clear separation of Better Auth vs NEAR IRM models
+- Schema split into 2 model files: auth.prisma (Better Auth) and app.prisma (NEAR IRM + enums)
 - All Prisma tooling works: generate, typecheck, no migration drift
 - Zero functional changes to the application
 </success_criteria>
