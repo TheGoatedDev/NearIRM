@@ -18,15 +18,8 @@ import {
 	expect,
 	type Page,
 } from "@playwright/test";
-import { eq } from "drizzle-orm";
-import {
-	member,
-	organization,
-	session,
-} from "../../src/server/db/schema/better-auth";
-import { teamMembers, teams } from "../../src/server/db/schema/teams";
 import { createTestUser } from "../utils/auth-helpers";
-import { getTestDb } from "../utils/db-helpers";
+import { getTestPrisma } from "../utils/db-helpers";
 
 export interface OrgFixture {
 	context: BrowserContext;
@@ -79,50 +72,58 @@ export const test = base.extend<MultiOrgFixtures>({
 		await page.waitForURL("**/dashboard**", { timeout: 15000 });
 
 		// Create organization (varchar(36) - use UUID)
-		const db = await getTestDb();
+		const prisma = await getTestPrisma();
 		const orgId = randomUUID();
 		const orgName = `Organization A ${testId}`;
-		await db.insert(organization).values({
-			id: orgId,
-			name: orgName,
-			slug: `org-a-${testId}`,
-			createdAt: new Date(),
+		await prisma.organization.create({
+			data: {
+				id: orgId,
+				name: orgName,
+				slug: `org-a-${testId}`,
+				createdAt: new Date(),
+			},
 		});
 
 		// Create member record (owner role, varchar(36) - use UUID)
 		const memberId = randomUUID();
-		await db.insert(member).values({
-			id: memberId,
-			organizationId: orgId,
-			userId: userId,
-			role: "owner",
-			createdAt: new Date(),
+		await prisma.member.create({
+			data: {
+				id: memberId,
+				organizationId: orgId,
+				userId: userId,
+				role: "owner",
+				createdAt: new Date(),
+			},
 		});
 
 		// Create team (varchar(24) - use CUID2)
 		const teamId = createId();
 		const teamName = `Team A ${testId}`;
-		await db.insert(teams).values({
-			id: teamId,
-			organizationId: orgId,
-			name: teamName,
+		await prisma.team.create({
+			data: {
+				id: teamId,
+				organizationId: orgId,
+				name: teamName,
+			},
 		});
 
 		// Add user as team member (varchar(24) - use CUID2)
 		const teamMemberId = createId();
-		await db.insert(teamMembers).values({
-			id: teamMemberId,
-			teamId: teamId,
-			userId: userId,
-			role: "admin",
-			addedBy: userId,
+		await prisma.teamMember.create({
+			data: {
+				id: teamMemberId,
+				teamId: teamId,
+				userId: userId,
+				role: "admin",
+				addedBy: userId,
+			},
 		});
 
 		// Set activeOrganizationId on user's session
-		await db
-			.update(session)
-			.set({ activeOrganizationId: orgId })
-			.where(eq(session.userId, userId));
+		await prisma.session.updateMany({
+			where: { userId },
+			data: { activeOrganizationId: orgId },
+		});
 
 		// Provide fixture data
 		await use({
@@ -165,50 +166,58 @@ export const test = base.extend<MultiOrgFixtures>({
 		await page.waitForURL("**/dashboard**", { timeout: 15000 });
 
 		// Create organization (varchar(36) - use UUID)
-		const db = await getTestDb();
+		const prisma = await getTestPrisma();
 		const orgId = randomUUID();
 		const orgName = `Organization B ${testId}`;
-		await db.insert(organization).values({
-			id: orgId,
-			name: orgName,
-			slug: `org-b-${testId}`,
-			createdAt: new Date(),
+		await prisma.organization.create({
+			data: {
+				id: orgId,
+				name: orgName,
+				slug: `org-b-${testId}`,
+				createdAt: new Date(),
+			},
 		});
 
 		// Create member record (owner role, varchar(36) - use UUID)
 		const memberId = randomUUID();
-		await db.insert(member).values({
-			id: memberId,
-			organizationId: orgId,
-			userId: userId,
-			role: "owner",
-			createdAt: new Date(),
+		await prisma.member.create({
+			data: {
+				id: memberId,
+				organizationId: orgId,
+				userId: userId,
+				role: "owner",
+				createdAt: new Date(),
+			},
 		});
 
 		// Create team (varchar(24) - use CUID2)
 		const teamId = createId();
 		const teamName = `Team B ${testId}`;
-		await db.insert(teams).values({
-			id: teamId,
-			organizationId: orgId,
-			name: teamName,
+		await prisma.team.create({
+			data: {
+				id: teamId,
+				organizationId: orgId,
+				name: teamName,
+			},
 		});
 
 		// Add user as team member (varchar(24) - use CUID2)
 		const teamMemberId = createId();
-		await db.insert(teamMembers).values({
-			id: teamMemberId,
-			teamId: teamId,
-			userId: userId,
-			role: "admin",
-			addedBy: userId,
+		await prisma.teamMember.create({
+			data: {
+				id: teamMemberId,
+				teamId: teamId,
+				userId: userId,
+				role: "admin",
+				addedBy: userId,
+			},
 		});
 
 		// Set activeOrganizationId on user's session
-		await db
-			.update(session)
-			.set({ activeOrganizationId: orgId })
-			.where(eq(session.userId, userId));
+		await prisma.session.updateMany({
+			where: { userId },
+			data: { activeOrganizationId: orgId },
+		});
 
 		// Provide fixture data
 		await use({
