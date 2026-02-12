@@ -9,6 +9,7 @@
 
 import fs from "node:fs";
 import path from "node:path";
+import { PrismaMariaDb } from "@prisma/adapter-mariadb";
 import { PrismaClient } from "@prisma/client";
 import { drizzle } from "drizzle-orm/mysql2";
 import { createPool, type Pool } from "mysql2/promise";
@@ -109,9 +110,17 @@ export async function closeTestDb() {
  */
 export async function getTestPrisma(): Promise<PrismaClient> {
 	if (!testPrisma) {
-		const databaseUrl = getDatabaseUrl();
+		const dbUrl = new URL(getDatabaseUrl());
+		const adapter = new PrismaMariaDb({
+			host: dbUrl.hostname,
+			port: Number(dbUrl.port) || 3306,
+			user: decodeURIComponent(dbUrl.username),
+			password: decodeURIComponent(dbUrl.password),
+			database: dbUrl.pathname.replace("/", ""),
+			connectionLimit: 5,
+		});
 		testPrisma = new PrismaClient({
-			datasourceUrl: databaseUrl,
+			adapter,
 			log: process.env.DEBUG ? ["query", "error", "warn"] : ["error"],
 		});
 	}
