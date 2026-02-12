@@ -11,7 +11,7 @@ import {
 	type NotificationJobData,
 	notificationJobDataSchema,
 } from "@/lib/schemas/jobs";
-import { prisma } from "@/server/db";
+import { db } from "@/server/db";
 import { sendNotification } from "@/server/notifications/send";
 import { workerConnection } from "@/server/queue/connection";
 
@@ -28,7 +28,7 @@ async function processNotificationJob(job: Job): Promise<void> {
 	}
 
 	// Race condition defense: Check alert state
-	const alert = await prisma.alert.findFirst({
+	const alert = await db.alert.findFirst({
 		where: { id: alertId },
 	});
 
@@ -41,7 +41,7 @@ async function processNotificationJob(job: Job): Promise<void> {
 
 	// Check escalation state if provided
 	if (escalationId) {
-		const escalation = await prisma.alertEscalation.findFirst({
+		const escalation = await db.alertEscalation.findFirst({
 			where: { id: escalationId },
 		});
 

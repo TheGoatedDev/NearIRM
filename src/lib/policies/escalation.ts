@@ -19,7 +19,7 @@ import {
 	webhookConfigSchema,
 	webpushConfigSchema,
 } from "@/lib/schemas/targets";
-import { prisma } from "@/server/db";
+import { db } from "@/server/db";
 import { escalationQueue, notificationQueue } from "@/server/queue/queues";
 import type { MatchedPolicy } from "./match";
 
@@ -69,7 +69,7 @@ export async function startEscalation(
 	policy: MatchedPolicy,
 ): Promise<string> {
 	// Create escalation record
-	const escalation = await prisma.alertEscalation.create({
+	const escalation = await db.alertEscalation.create({
 		data: {
 			alertId,
 			policyId: policy.policy.id,
@@ -111,7 +111,7 @@ export async function executeEscalationStep(
 	const { alertId, escalationId, policyId, stepNumber, organizationId } = data;
 
 	// 1. Check escalation status - return early if not active
-	const escalation = await prisma.alertEscalation.findFirst({
+	const escalation = await db.alertEscalation.findFirst({
 		where: { id: escalationId },
 	});
 
@@ -121,7 +121,7 @@ export async function executeEscalationStep(
 	}
 
 	// 2. Load current step
-	const step = await prisma.policyEscalationStep.findFirst({
+	const step = await db.policyEscalationStep.findFirst({
 		where: {
 			policyId,
 			stepNumber,
@@ -130,7 +130,7 @@ export async function executeEscalationStep(
 
 	// 3. If step doesn't exist, mark as exhausted
 	if (!step) {
-		await prisma.alertEscalation.update({
+		await db.alertEscalation.update({
 			where: { id: escalationId },
 			data: {
 				escalationStatus: "exhausted",
@@ -154,7 +154,7 @@ export async function executeEscalationStep(
 	}
 
 	// 6. Update escalation record
-	await prisma.alertEscalation.update({
+	await db.alertEscalation.update({
 		where: { id: escalationId },
 		data: {
 			currentStepNumber: stepNumber,
@@ -163,7 +163,7 @@ export async function executeEscalationStep(
 	});
 
 	// 7. Check if next step exists
-	const nextStep = await prisma.policyEscalationStep.findFirst({
+	const nextStep = await db.policyEscalationStep.findFirst({
 		where: {
 			policyId,
 			stepNumber: stepNumber + 1,
@@ -189,7 +189,7 @@ export async function executeEscalationStep(
 		);
 	} else {
 		// No more steps - mark as exhausted
-		await prisma.alertEscalation.update({
+		await db.alertEscalation.update({
 			where: { id: escalationId },
 			data: {
 				escalationStatus: "exhausted",
@@ -250,7 +250,7 @@ export async function resolveEscalationTarget(
 			);
 		}
 
-		const members = await prisma.teamMember.findMany({
+		const members = await db.teamMember.findMany({
 			where: { teamId: step.targetTeamId },
 		});
 
@@ -290,7 +290,7 @@ export async function resolveEscalationTarget(
 		}
 
 		// Get team members from resolved team
-		const members = await prisma.teamMember.findMany({
+		const members = await db.teamMember.findMany({
 			where: { teamId: onCallTeamId },
 		});
 
@@ -322,7 +322,7 @@ export async function resolveEscalationTarget(
 			);
 		}
 
-		const target = await prisma.notificationTarget.findFirst({
+		const target = await db.notificationTarget.findFirst({
 			where: { id: step.targetNotificationTargetId },
 		});
 
@@ -398,7 +398,7 @@ export async function resolveEscalationTarget(
  */
 export async function stopEscalation(escalationId: string): Promise<void> {
 	// Get escalation to find current step
-	const escalation = await prisma.alertEscalation.findFirst({
+	const escalation = await db.alertEscalation.findFirst({
 		where: { id: escalationId },
 	});
 
@@ -440,7 +440,7 @@ export async function executeReEscalation(
 	const { alertId, escalationId, acknowledgedBy, policyId, cycle } = data;
 
 	// 1. Check alert is still acknowledged
-	const alert = await prisma.alert.findFirst({
+	const alert = await db.alert.findFirst({
 		where: { id: alertId },
 	});
 
@@ -449,7 +449,7 @@ export async function executeReEscalation(
 		return;
 	}
 
-	const escalation = await prisma.alertEscalation.findFirst({
+	const escalation = await db.alertEscalation.findFirst({
 		where: { id: escalationId },
 	});
 
@@ -475,7 +475,7 @@ export async function executeReEscalation(
 		});
 
 		// Log re-escalation notification
-		await prisma.alertAuditLog.create({
+		await db.alertAuditLog.create({
 			data: {
 				alertId,
 				action: "re_escalation_notified",
@@ -494,7 +494,7 @@ export async function executeReEscalation(
 		let timeoutMinutes = DEFAULT_RE_ESCALATION_TIMEOUT_MINUTES;
 
 		if (policyId) {
-			const policy = await prisma.notificationPolicy.findFirst({
+			const policy = await db.notificationPolicy.findFirst({
 				where: { id: policyId },
 			});
 
@@ -522,7 +522,7 @@ export async function executeReEscalation(
 		);
 
 		// Log cycle schedule
-		await prisma.alertAuditLog.create({
+		await db.alertAuditLog.create({
 			data: {
 				alertId,
 				action: "re_escalation_scheduled",
@@ -535,7 +535,7 @@ export async function executeReEscalation(
 		});
 	} else {
 		// 4. Max cycles reached - mark escalation as exhausted
-		await prisma.alertEscalation.update({
+		await db.alertEscalation.update({
 			where: { id: escalationId },
 			data: {
 				escalationStatus: "exhausted",
@@ -543,7 +543,7 @@ export async function executeReEscalation(
 		});
 
 		// Log exhaustion
-		await prisma.alertAuditLog.create({
+		await db.alertAuditLog.create({
 			data: {
 				alertId,
 				action: "re_escalation_exhausted",

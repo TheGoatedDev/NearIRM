@@ -6,7 +6,7 @@
  */
 
 import type { SuppressionWindow } from "@prisma/client";
-import { prisma } from "@/server/db";
+import { db } from "@/server/db";
 
 /**
  * Check if alerts should be suppressed at a given time.
@@ -21,7 +21,7 @@ export async function isAlertSuppressed(
 	organizationId: string,
 	atTime: Date = new Date(),
 ): Promise<boolean> {
-	const activeWindow = await prisma.suppressionWindow.findFirst({
+	const activeWindow = await db.suppressionWindow.findFirst({
 		where: {
 			organizationId,
 			startTime: { lte: atTime },
@@ -45,7 +45,7 @@ export async function getActiveSuppressionWindows(
 	organizationId: string,
 	atTime: Date = new Date(),
 ): Promise<SuppressionWindow[]> {
-	return prisma.suppressionWindow.findMany({
+	return db.suppressionWindow.findMany({
 		where: {
 			organizationId,
 			startTime: { lte: atTime },

@@ -8,7 +8,7 @@
 import type { NotificationPolicy, PolicyEscalationStep } from "@prisma/client";
 import type { MatchingRules } from "@/lib/schemas/policies";
 import { matchingRulesSchema } from "@/lib/schemas/policies";
-import { prisma } from "@/server/db";
+import { db } from "@/server/db";
 
 export interface AlertForMatching {
 	severity: "critical" | "high" | "medium" | "low" | "info";
@@ -40,7 +40,7 @@ export async function findMatchingPolicy(
 	alert: AlertForMatching,
 ): Promise<MatchedPolicy | null> {
 	// Query active, non-default policies ordered by position
-	const policies = await prisma.notificationPolicy.findMany({
+	const policies = await db.notificationPolicy.findMany({
 		where: {
 			organizationId,
 			isActive: true,
@@ -55,7 +55,7 @@ export async function findMatchingPolicy(
 
 		if (evaluateMatchingRules(rules, alert)) {
 			// Load escalation steps for matched policy
-			const steps = await prisma.policyEscalationStep.findMany({
+			const steps = await db.policyEscalationStep.findMany({
 				where: { policyId: policy.id },
 				orderBy: { stepNumber: "asc" },
 			});
@@ -68,7 +68,7 @@ export async function findMatchingPolicy(
 	}
 
 	// No match found - try default policy
-	const defaultPolicy = await prisma.notificationPolicy.findFirst({
+	const defaultPolicy = await db.notificationPolicy.findFirst({
 		where: {
 			organizationId,
 			isActive: true,
@@ -81,7 +81,7 @@ export async function findMatchingPolicy(
 	}
 
 	// Load escalation steps for default policy
-	const defaultSteps = await prisma.policyEscalationStep.findMany({
+	const defaultSteps = await db.policyEscalationStep.findMany({
 		where: { policyId: defaultPolicy.id },
 		orderBy: { stepNumber: "asc" },
 	});

@@ -1,6 +1,6 @@
 import { createId } from "@paralleldrive/cuid2";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
-import { prisma } from "@/server/db";
+import { db } from "@/server/db";
 import { getCurrentOnCallTeam, getScheduleResolution } from "./resolve";
 
 describe("Schedule Resolution", () => {
@@ -16,7 +16,7 @@ describe("Schedule Resolution", () => {
 		// Create test organization
 		const timestamp = Date.now();
 		const orgId = `test-org-${timestamp}`;
-		const org = await prisma.organization.create({
+		const org = await db.organization.create({
 			data: {
 				id: orgId,
 				name: "Test Org",
@@ -28,7 +28,7 @@ describe("Schedule Resolution", () => {
 
 		// Create test user for overrides
 		testUserId = createId();
-		await prisma.user.create({
+		await db.user.create({
 			data: {
 				id: testUserId,
 				name: "Test User",
@@ -41,7 +41,7 @@ describe("Schedule Resolution", () => {
 
 		// Create test teams
 		teamAId = createId();
-		await prisma.team.create({
+		await db.team.create({
 			data: {
 				id: teamAId,
 				organizationId: testOrgId,
@@ -50,7 +50,7 @@ describe("Schedule Resolution", () => {
 		});
 
 		teamBId = createId();
-		await prisma.team.create({
+		await db.team.create({
 			data: {
 				id: teamBId,
 				organizationId: testOrgId,
@@ -59,7 +59,7 @@ describe("Schedule Resolution", () => {
 		});
 
 		teamCId = createId();
-		await prisma.team.create({
+		await db.team.create({
 			data: {
 				id: teamCId,
 				organizationId: testOrgId,
@@ -71,27 +71,27 @@ describe("Schedule Resolution", () => {
 	afterEach(async () => {
 		// Clean up test data in FK-safe order (children before parents)
 		if (testOrgId) {
-			await prisma.scheduleOverride.deleteMany({
+			await db.scheduleOverride.deleteMany({
 				where: { schedule: { organizationId: testOrgId } },
 			});
-			await prisma.scheduleLayerTeam.deleteMany({
+			await db.scheduleLayerTeam.deleteMany({
 				where: { scheduleLayer: { schedule: { organizationId: testOrgId } } },
 			});
-			await prisma.scheduleLayer.deleteMany({
+			await db.scheduleLayer.deleteMany({
 				where: { schedule: { organizationId: testOrgId } },
 			});
-			await prisma.schedule.deleteMany({
+			await db.schedule.deleteMany({
 				where: { organizationId: testOrgId },
 			});
-			await prisma.team.deleteMany({
+			await db.team.deleteMany({
 				where: { organizationId: testOrgId },
 			});
 			if (testUserId) {
-				await prisma.user.deleteMany({
+				await db.user.deleteMany({
 					where: { id: testUserId },
 				});
 			}
-			await prisma.organization.deleteMany({
+			await db.organization.deleteMany({
 				where: { id: testOrgId },
 			});
 		}
@@ -101,7 +101,7 @@ describe("Schedule Resolution", () => {
 		test("returns null for inactive schedule", async () => {
 			// Create inactive schedule
 			testScheduleId = createId();
-			await prisma.schedule.create({
+			await db.schedule.create({
 				data: {
 					id: testScheduleId,
 					organizationId: testOrgId,
@@ -117,7 +117,7 @@ describe("Schedule Resolution", () => {
 
 		test("returns null for schedule with no layers", async () => {
 			testScheduleId = createId();
-			await prisma.schedule.create({
+			await db.schedule.create({
 				data: {
 					id: testScheduleId,
 					organizationId: testOrgId,
@@ -133,7 +133,7 @@ describe("Schedule Resolution", () => {
 
 		test("returns null for schedule with no teams", async () => {
 			testScheduleId = createId();
-			await prisma.schedule.create({
+			await db.schedule.create({
 				data: {
 					id: testScheduleId,
 					organizationId: testOrgId,
@@ -144,7 +144,7 @@ describe("Schedule Resolution", () => {
 			});
 
 			testLayerId = createId();
-			await prisma.scheduleLayer.create({
+			await db.scheduleLayer.create({
 				data: {
 					id: testLayerId,
 					scheduleId: testScheduleId,
@@ -164,7 +164,7 @@ describe("Schedule Resolution", () => {
 			const rotationStart = new Date("2026-02-01T09:00:00Z");
 
 			testScheduleId = createId();
-			await prisma.schedule.create({
+			await db.schedule.create({
 				data: {
 					id: testScheduleId,
 					organizationId: testOrgId,
@@ -175,7 +175,7 @@ describe("Schedule Resolution", () => {
 			});
 
 			testLayerId = createId();
-			await prisma.scheduleLayer.create({
+			await db.scheduleLayer.create({
 				data: {
 					id: testLayerId,
 					scheduleId: testScheduleId,
@@ -187,7 +187,7 @@ describe("Schedule Resolution", () => {
 				},
 			});
 
-			await prisma.scheduleLayerTeam.createMany({
+			await db.scheduleLayerTeam.createMany({
 				data: [
 					{ layerId: testLayerId, teamId: teamAId, orderIndex: 0 },
 					{ layerId: testLayerId, teamId: teamBId, orderIndex: 1 },
@@ -206,7 +206,7 @@ describe("Schedule Resolution", () => {
 			const rotationStart = new Date("2026-01-06T14:00:00Z");
 
 			testScheduleId = createId();
-			await prisma.schedule.create({
+			await db.schedule.create({
 				data: {
 					id: testScheduleId,
 					organizationId: testOrgId,
@@ -217,7 +217,7 @@ describe("Schedule Resolution", () => {
 			});
 
 			testLayerId = createId();
-			await prisma.scheduleLayer.create({
+			await db.scheduleLayer.create({
 				data: {
 					id: testLayerId,
 					scheduleId: testScheduleId,
@@ -229,7 +229,7 @@ describe("Schedule Resolution", () => {
 				},
 			});
 
-			await prisma.scheduleLayerTeam.createMany({
+			await db.scheduleLayerTeam.createMany({
 				data: [
 					{ layerId: testLayerId, teamId: teamAId, orderIndex: 0 },
 					{ layerId: testLayerId, teamId: teamBId, orderIndex: 1 },
@@ -251,7 +251,7 @@ describe("Schedule Resolution", () => {
 			const rotationStart = new Date("2026-01-06T14:00:00Z");
 
 			testScheduleId = createId();
-			await prisma.schedule.create({
+			await db.schedule.create({
 				data: {
 					id: testScheduleId,
 					organizationId: testOrgId,
@@ -262,7 +262,7 @@ describe("Schedule Resolution", () => {
 			});
 
 			testLayerId = createId();
-			await prisma.scheduleLayer.create({
+			await db.scheduleLayer.create({
 				data: {
 					id: testLayerId,
 					scheduleId: testScheduleId,
@@ -274,7 +274,7 @@ describe("Schedule Resolution", () => {
 				},
 			});
 
-			await prisma.scheduleLayerTeam.createMany({
+			await db.scheduleLayerTeam.createMany({
 				data: [
 					{ layerId: testLayerId, teamId: teamAId, orderIndex: 0 },
 					{ layerId: testLayerId, teamId: teamBId, orderIndex: 1 },
@@ -295,7 +295,7 @@ describe("Schedule Resolution", () => {
 			const rotationStart = new Date("2026-03-02T14:00:00Z");
 
 			testScheduleId = createId();
-			await prisma.schedule.create({
+			await db.schedule.create({
 				data: {
 					id: testScheduleId,
 					organizationId: testOrgId,
@@ -306,7 +306,7 @@ describe("Schedule Resolution", () => {
 			});
 
 			testLayerId = createId();
-			await prisma.scheduleLayer.create({
+			await db.scheduleLayer.create({
 				data: {
 					id: testLayerId,
 					scheduleId: testScheduleId,
@@ -318,7 +318,7 @@ describe("Schedule Resolution", () => {
 				},
 			});
 
-			await prisma.scheduleLayerTeam.createMany({
+			await db.scheduleLayerTeam.createMany({
 				data: [
 					{ layerId: testLayerId, teamId: teamAId, orderIndex: 0 },
 					{ layerId: testLayerId, teamId: teamBId, orderIndex: 1 },
@@ -340,7 +340,7 @@ describe("Schedule Resolution", () => {
 			const rotationStart = new Date("2026-01-06T14:00:00Z");
 
 			testScheduleId = createId();
-			await prisma.schedule.create({
+			await db.schedule.create({
 				data: {
 					id: testScheduleId,
 					organizationId: testOrgId,
@@ -351,7 +351,7 @@ describe("Schedule Resolution", () => {
 			});
 
 			testLayerId = createId();
-			await prisma.scheduleLayer.create({
+			await db.scheduleLayer.create({
 				data: {
 					id: testLayerId,
 					scheduleId: testScheduleId,
@@ -363,7 +363,7 @@ describe("Schedule Resolution", () => {
 				},
 			});
 
-			await prisma.scheduleLayerTeam.createMany({
+			await db.scheduleLayerTeam.createMany({
 				data: [
 					{ layerId: testLayerId, teamId: teamAId, orderIndex: 0 },
 					{ layerId: testLayerId, teamId: teamBId, orderIndex: 1 },
@@ -389,7 +389,7 @@ describe("Schedule Resolution", () => {
 
 		test("returns null for inactive schedule", async () => {
 			testScheduleId = createId();
-			await prisma.schedule.create({
+			await db.schedule.create({
 				data: {
 					id: testScheduleId,
 					organizationId: testOrgId,
@@ -409,7 +409,7 @@ describe("Schedule Resolution", () => {
 			const rotationStart = new Date("2026-01-06T14:00:00Z");
 
 			testScheduleId = createId();
-			await prisma.schedule.create({
+			await db.schedule.create({
 				data: {
 					id: testScheduleId,
 					organizationId: testOrgId,
@@ -420,7 +420,7 @@ describe("Schedule Resolution", () => {
 			});
 
 			testLayerId = createId();
-			await prisma.scheduleLayer.create({
+			await db.scheduleLayer.create({
 				data: {
 					id: testLayerId,
 					scheduleId: testScheduleId,
@@ -432,7 +432,7 @@ describe("Schedule Resolution", () => {
 				},
 			});
 
-			await prisma.scheduleLayerTeam.createMany({
+			await db.scheduleLayerTeam.createMany({
 				data: [
 					{ layerId: testLayerId, teamId: teamAId, orderIndex: 0 },
 					{ layerId: testLayerId, teamId: teamBId, orderIndex: 1 },
@@ -442,7 +442,7 @@ describe("Schedule Resolution", () => {
 			// Create approved override for Team A -> Team C during Jan 7-9
 			// Fake user ID for test
 
-			await prisma.scheduleOverride.create({
+			await db.scheduleOverride.create({
 				data: {
 					scheduleId: testScheduleId,
 					originalTeamId: teamAId,
@@ -468,7 +468,7 @@ describe("Schedule Resolution", () => {
 			const rotationStart = new Date("2026-01-06T14:00:00Z");
 
 			testScheduleId = createId();
-			await prisma.schedule.create({
+			await db.schedule.create({
 				data: {
 					id: testScheduleId,
 					organizationId: testOrgId,
@@ -479,7 +479,7 @@ describe("Schedule Resolution", () => {
 			});
 
 			testLayerId = createId();
-			await prisma.scheduleLayer.create({
+			await db.scheduleLayer.create({
 				data: {
 					id: testLayerId,
 					scheduleId: testScheduleId,
@@ -491,7 +491,7 @@ describe("Schedule Resolution", () => {
 				},
 			});
 
-			await prisma.scheduleLayerTeam.createMany({
+			await db.scheduleLayerTeam.createMany({
 				data: [
 					{ layerId: testLayerId, teamId: teamAId, orderIndex: 0 },
 					{ layerId: testLayerId, teamId: teamBId, orderIndex: 1 },
@@ -500,7 +500,7 @@ describe("Schedule Resolution", () => {
 
 			// Create pending override
 
-			await prisma.scheduleOverride.create({
+			await db.scheduleOverride.create({
 				data: {
 					scheduleId: testScheduleId,
 					originalTeamId: teamAId,
@@ -525,7 +525,7 @@ describe("Schedule Resolution", () => {
 			const rotationStart = new Date("2026-01-06T14:00:00Z");
 
 			testScheduleId = createId();
-			await prisma.schedule.create({
+			await db.schedule.create({
 				data: {
 					id: testScheduleId,
 					organizationId: testOrgId,
@@ -536,7 +536,7 @@ describe("Schedule Resolution", () => {
 			});
 
 			testLayerId = createId();
-			await prisma.scheduleLayer.create({
+			await db.scheduleLayer.create({
 				data: {
 					id: testLayerId,
 					scheduleId: testScheduleId,
@@ -548,7 +548,7 @@ describe("Schedule Resolution", () => {
 				},
 			});
 
-			await prisma.scheduleLayerTeam.createMany({
+			await db.scheduleLayerTeam.createMany({
 				data: [
 					{ layerId: testLayerId, teamId: teamAId, orderIndex: 0 },
 					{ layerId: testLayerId, teamId: teamBId, orderIndex: 1 },
@@ -557,7 +557,7 @@ describe("Schedule Resolution", () => {
 
 			// Create rejected override
 
-			await prisma.scheduleOverride.create({
+			await db.scheduleOverride.create({
 				data: {
 					scheduleId: testScheduleId,
 					originalTeamId: teamAId,

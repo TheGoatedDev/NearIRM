@@ -9,7 +9,7 @@ import { env } from "@/env";
 import { isChannelDisabled } from "@/lib/notifications";
 import { webpushConfigSchema } from "@/lib/schemas/targets";
 import { generateAckToken } from "@/server/alerts/tokens";
-import { prisma } from "@/server/db";
+import { db } from "@/server/db";
 import {
 	sendDiscordEmbed,
 	sendEmailSMTP,
@@ -76,7 +76,7 @@ export async function sendNotification(
 
 	// Block globally disabled channels
 	if (isChannelDisabled(channel)) {
-		const delivery = await prisma.notificationDelivery.create({
+		const delivery = await db.notificationDelivery.create({
 			data: {
 				alertId,
 				escalationId,
@@ -99,7 +99,7 @@ export async function sendNotification(
 	}
 
 	// Load alert details
-	const alert = await prisma.alert.findFirst({
+	const alert = await db.alert.findFirst({
 		where: { id: alertId },
 	});
 
@@ -108,7 +108,7 @@ export async function sendNotification(
 	}
 
 	// Load user details
-	const targetUser = await prisma.user.findFirst({
+	const targetUser = await db.user.findFirst({
 		where: { id: userId },
 	});
 
@@ -117,7 +117,7 @@ export async function sendNotification(
 	}
 
 	// Create delivery record with pending status
-	const delivery = await prisma.notificationDelivery.create({
+	const delivery = await db.notificationDelivery.create({
 		data: {
 			alertId,
 			escalationId,
@@ -134,7 +134,7 @@ export async function sendNotification(
 	const deliveryId = delivery.id;
 
 	// Update to sending status
-	await prisma.notificationDelivery.update({
+	await db.notificationDelivery.update({
 		where: { id: deliveryId },
 		data: { status: "sending" },
 	});
@@ -255,7 +255,7 @@ export async function sendNotification(
 		}
 
 		// Update delivery status to sent
-		await prisma.notificationDelivery.update({
+		await db.notificationDelivery.update({
 			where: { id: deliveryId },
 			data: {
 				status: "sent",
@@ -274,7 +274,7 @@ export async function sendNotification(
 		const errorMessage =
 			error instanceof Error ? error.message : "Unknown error";
 
-		await prisma.notificationDelivery.update({
+		await db.notificationDelivery.update({
 			where: { id: deliveryId },
 			data: {
 				status: "failed",

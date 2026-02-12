@@ -1,6 +1,6 @@
 import { isChannelDisabled } from "@/lib/notifications";
 import { isWhatsAppConfigured } from "@/lib/whatsapp";
-import { prisma } from "@/server/db";
+import { db } from "@/server/db";
 
 type NotificationChannel = "push" | "whatsapp_message" | "whatsapp_call";
 type NotificationSeverity = "standard" | "important" | "critical";
@@ -23,7 +23,7 @@ export async function resolveNotificationChannel(
 	organizationId: string,
 	severity: NotificationSeverity,
 ): Promise<ChannelResolution> {
-	const pref = await prisma.userNotificationPreference.findFirst({
+	const pref = await db.userNotificationPreference.findFirst({
 		where: {
 			userId,
 			organizationId,

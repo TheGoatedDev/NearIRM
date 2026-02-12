@@ -16,7 +16,7 @@ export const integrationsRouter = createTRPCRouter({
 	 * Returns integration metadata but NOT the API key (that's only shown on creation).
 	 */
 	list: orgGuard.query(async ({ ctx, input }) => {
-		const results = await ctx.prisma.integration.findMany({
+		const results = await ctx.db.integration.findMany({
 			where: { organizationId: input.organizationId },
 			orderBy: { createdAt: "desc" },
 		});
@@ -29,7 +29,7 @@ export const integrationsRouter = createTRPCRouter({
 		const monthAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
 
 		// Query alert counts per integration using raw SQL (conditional sums)
-		const alertCounts = await ctx.prisma.$queryRaw<
+		const alertCounts = await ctx.db.$queryRaw<
 			Array<{
 				integrationId: string;
 				total: bigint;
@@ -97,7 +97,7 @@ export const integrationsRouter = createTRPCRouter({
 			}),
 		)
 		.query(async ({ ctx, input }) => {
-			const result = await ctx.prisma.integration.findFirst({
+			const result = await ctx.db.integration.findFirst({
 				where: {
 					id: input.id,
 					organizationId: input.organizationId,
@@ -137,7 +137,7 @@ export const integrationsRouter = createTRPCRouter({
 			const { key, hash, prefix } = generateApiKey();
 
 			// Insert integration and get created record
-			const created = await ctx.prisma.integration.create({
+			const created = await ctx.db.integration.create({
 				data: {
 					organizationId: input.organizationId,
 					name: input.name,
@@ -183,7 +183,7 @@ export const integrationsRouter = createTRPCRouter({
 		)
 		.mutation(async ({ ctx, input }) => {
 			// Verify ownership
-			const existing = await ctx.prisma.integration.findFirst({
+			const existing = await ctx.db.integration.findFirst({
 				where: {
 					id: input.id,
 					organizationId: input.organizationId,
@@ -211,7 +211,7 @@ export const integrationsRouter = createTRPCRouter({
 				});
 			}
 
-			await ctx.prisma.integration.update({
+			await ctx.db.integration.update({
 				where: { id },
 				data: cleanUpdates,
 			});
@@ -232,7 +232,7 @@ export const integrationsRouter = createTRPCRouter({
 		)
 		.mutation(async ({ ctx, input }) => {
 			// Verify ownership
-			const existing = await ctx.prisma.integration.findFirst({
+			const existing = await ctx.db.integration.findFirst({
 				where: {
 					id: input.id,
 					organizationId: input.organizationId,
@@ -249,7 +249,7 @@ export const integrationsRouter = createTRPCRouter({
 			// Generate new key
 			const { key, hash, prefix } = generateApiKey();
 
-			await ctx.prisma.integration.update({
+			await ctx.db.integration.update({
 				where: { id: input.id },
 				data: {
 					apiKeyHash: hash,
@@ -278,7 +278,7 @@ export const integrationsRouter = createTRPCRouter({
 		)
 		.mutation(async ({ ctx, input }) => {
 			// Verify ownership
-			const existing = await ctx.prisma.integration.findFirst({
+			const existing = await ctx.db.integration.findFirst({
 				where: {
 					id: input.id,
 					organizationId: input.organizationId,
@@ -292,7 +292,7 @@ export const integrationsRouter = createTRPCRouter({
 				});
 			}
 
-			await ctx.prisma.integration.delete({
+			await ctx.db.integration.delete({
 				where: { id: input.id },
 			});
 
@@ -313,7 +313,7 @@ export const integrationsRouter = createTRPCRouter({
 		)
 		.mutation(async ({ ctx, input }) => {
 			// Verify ownership
-			const integration = await ctx.prisma.integration.findFirst({
+			const integration = await ctx.db.integration.findFirst({
 				where: {
 					id: input.id,
 					organizationId: input.organizationId,
