@@ -19,58 +19,7 @@
  * - Tokens (1): acknowledgmentTokens
  */
 
-import { eq, inArray, like } from "drizzle-orm";
-// Alert schema
-import { alertAuditLog, alerts } from "../../src/server/db/schema/alerts";
-
-// BetterAuth schema
-import {
-	account,
-	invitation,
-	member,
-	organization,
-	session,
-	subscription,
-	user,
-	verification,
-} from "../../src/server/db/schema/better-auth";
-// Integration schema
-import { integrations } from "../../src/server/db/schema/integrations";
-// Notification schema
-import {
-	alertDeliveries,
-	notificationDeliveries,
-	notificationTargets,
-} from "../../src/server/db/schema/notifications";
-
-// Policy schema
-import {
-	alertEscalations,
-	notificationPolicies,
-	policyEscalationSteps,
-	suppressionWindows,
-} from "../../src/server/db/schema/policies";
-// Preference schema
-import {
-	userNotificationPreferences,
-	whatsappVerificationCodes,
-} from "../../src/server/db/schema/preferences";
-// Schedule schema
-import {
-	scheduleLayers,
-	scheduleLayerTeams,
-	scheduleOverrides,
-	schedules,
-} from "../../src/server/db/schema/schedules";
-// Team schema
-import {
-	teamAuditLog,
-	teamMembers,
-	teams,
-} from "../../src/server/db/schema/teams";
-// Token schema
-import { acknowledgmentTokens } from "../../src/server/db/schema/tokens";
-import { getTestDb } from "./db-helpers";
+import { getTestPrisma } from "./db-helpers";
 
 /**
  * Clean up ALL test data created by E2E tests.
@@ -78,19 +27,19 @@ import { getTestDb } from "./db-helpers";
  * Deletes in FK-safe order (leaves first, roots last) to prevent
  * constraint violations. Handles empty arrays gracefully.
  *
- * @param testEmailPattern - SQL LIKE pattern to match test user emails (default: '%@e2e-test.local')
+ * @param testEmailPattern - Domain suffix to match test user emails (default: '@e2e-test.local')
  */
 export async function cleanupTestData(
-	testEmailPattern = "%@e2e-test.local",
+	testEmailPattern = "@e2e-test.local",
 ): Promise<void> {
-	const db = await getTestDb();
+	const prisma = await getTestPrisma();
 
 	try {
 		// === STEP 1: Find test users ===
-		const testUsers = await db
-			.select({ id: user.id })
-			.from(user)
-			.where(like(user.email, testEmailPattern));
+		const testUsers = await prisma.user.findMany({
+			where: { email: { endsWith: testEmailPattern } },
+			select: { id: true },
+		});
 
 		if (testUsers.length === 0) {
 			// No test data to clean up
@@ -100,232 +49,246 @@ export async function cleanupTestData(
 		const userIds = testUsers.map((u) => u.id);
 
 		// === STEP 2: Find test organizations ===
-		const testOrgRecords = await db
-			.select({ id: member.organizationId })
-			.from(member)
-			.where(inArray(member.userId, userIds));
+		const testOrgRecords = await prisma.member.findMany({
+			where: { userId: { in: userIds } },
+			select: { organizationId: true },
+		});
 
-		const orgIds = [...new Set(testOrgRecords.map((o) => o.id))];
+		const orgIds = [...new Set(testOrgRecords.map((o) => o.organizationId))];
 
 		// === TIER 1: Deepest leaves (no children reference them) ===
 
 		if (orgIds.length > 0) {
 			// Get alert IDs for acknowledgment tokens and deliveries
-			const testAlerts = await db
-				.select({ id: alerts.id })
-				.from(alerts)
-				.where(inArray(alerts.organizationId, orgIds));
+			const testAlerts = await prisma.alert.findMany({
+				where: { organizationId: { in: orgIds } },
+				select: { id: true },
+			});
 			const alertIds = testAlerts.map((a) => a.id);
 
 			if (alertIds.length > 0) {
 				// Delete acknowledgment tokens (FK: alerts)
-				await db
-					.delete(acknowledgmentTokens)
-					.where(inArray(acknowledgmentTokens.alertId, alertIds));
+				await prisma.acknowledgmentToken.deleteMany({
+					where: { alertId: { in: alertIds } },
+				});
 
 				// Delete notification deliveries (FK: alerts, alertEscalations, user)
-				await db
-					.delete(notificationDeliveries)
-					.where(inArray(notificationDeliveries.alertId, alertIds));
+				await prisma.notificationDelivery.deleteMany({
+					where: { alertId: { in: alertIds } },
+				});
 
 				// Delete alert deliveries (FK: alerts, notificationTargets, organization)
-				await db
-					.delete(alertDeliveries)
-					.where(inArray(alertDeliveries.alertId, alertIds));
+				await prisma.alertDelivery.deleteMany({
+					where: { alertId: { in: alertIds } },
+				});
 
 				// Delete alert audit log (FK: alerts, user)
-				await db
-					.delete(alertAuditLog)
-					.where(inArray(alertAuditLog.alertId, alertIds));
+				await prisma.alertAuditLog.deleteMany({
+					where: { alertId: { in: alertIds } },
+				});
 			}
 
 			// Get team IDs for team audit log
-			const testTeams = await db
-				.select({ id: teams.id })
-				.from(teams)
-				.where(inArray(teams.organizationId, orgIds));
+			const testTeams = await prisma.team.findMany({
+				where: { organizationId: { in: orgIds } },
+				select: { id: true },
+			});
 			const teamIds = testTeams.map((t) => t.id);
 
 			if (teamIds.length > 0) {
 				// Delete team audit log (FK: teams, user)
-				await db
-					.delete(teamAuditLog)
-					.where(inArray(teamAuditLog.teamId, teamIds));
+				await prisma.teamAuditLog.deleteMany({
+					where: { teamId: { in: teamIds } },
+				});
 
 				// Get schedule layer IDs for scheduleLayerTeams
-				const testSchedules = await db
-					.select({ id: schedules.id })
-					.from(schedules)
-					.where(inArray(schedules.organizationId, orgIds));
+				const testSchedules = await prisma.schedule.findMany({
+					where: { organizationId: { in: orgIds } },
+					select: { id: true },
+				});
 				const scheduleIds = testSchedules.map((s) => s.id);
 
 				if (scheduleIds.length > 0) {
-					const testLayers = await db
-						.select({ id: scheduleLayers.id })
-						.from(scheduleLayers)
-						.where(inArray(scheduleLayers.scheduleId, scheduleIds));
+					const testLayers = await prisma.scheduleLayer.findMany({
+						where: { scheduleId: { in: scheduleIds } },
+						select: { id: true },
+					});
 					const layerIds = testLayers.map((l) => l.id);
 
 					if (layerIds.length > 0) {
 						// Delete scheduleLayerTeams (FK: scheduleLayers, teams)
-						await db
-							.delete(scheduleLayerTeams)
-							.where(inArray(scheduleLayerTeams.layerId, layerIds));
+						await prisma.scheduleLayerTeam.deleteMany({
+							where: { layerId: { in: layerIds } },
+						});
 					}
 				}
 			}
 
 			// Delete whatsapp verification codes (FK: user, organization)
-			await db
-				.delete(whatsappVerificationCodes)
-				.where(inArray(whatsappVerificationCodes.userId, userIds));
+			await prisma.whatsappVerificationCode.deleteMany({
+				where: { userId: { in: userIds } },
+			});
 		}
 
 		// === TIER 2: Mid-level (children from Tier 1 already deleted) ===
 
 		if (orgIds.length > 0) {
 			// Get alert IDs again for escalations
-			const testAlerts = await db
-				.select({ id: alerts.id })
-				.from(alerts)
-				.where(inArray(alerts.organizationId, orgIds));
+			const testAlerts = await prisma.alert.findMany({
+				where: { organizationId: { in: orgIds } },
+				select: { id: true },
+			});
 			const alertIds = testAlerts.map((a) => a.id);
 
 			if (alertIds.length > 0) {
 				// Delete alert escalations (FK: alerts, notificationPolicies, user)
-				await db
-					.delete(alertEscalations)
-					.where(inArray(alertEscalations.alertId, alertIds));
+				await prisma.alertEscalation.deleteMany({
+					where: { alertId: { in: alertIds } },
+				});
 			}
 
 			// Get schedule IDs for overrides and layers
-			const testSchedules = await db
-				.select({ id: schedules.id })
-				.from(schedules)
-				.where(inArray(schedules.organizationId, orgIds));
+			const testSchedules = await prisma.schedule.findMany({
+				where: { organizationId: { in: orgIds } },
+				select: { id: true },
+			});
 			const scheduleIds = testSchedules.map((s) => s.id);
 
 			if (scheduleIds.length > 0) {
 				// Delete schedule overrides (FK: schedules, teams, user)
-				await db
-					.delete(scheduleOverrides)
-					.where(inArray(scheduleOverrides.scheduleId, scheduleIds));
+				await prisma.scheduleOverride.deleteMany({
+					where: { scheduleId: { in: scheduleIds } },
+				});
 
 				// Delete schedule layers (FK: schedules)
-				await db
-					.delete(scheduleLayers)
-					.where(inArray(scheduleLayers.scheduleId, scheduleIds));
+				await prisma.scheduleLayer.deleteMany({
+					where: { scheduleId: { in: scheduleIds } },
+				});
 			}
 
 			// Get policy IDs for escalation steps
-			const testPolicies = await db
-				.select({ id: notificationPolicies.id })
-				.from(notificationPolicies)
-				.where(inArray(notificationPolicies.organizationId, orgIds));
+			const testPolicies = await prisma.notificationPolicy.findMany({
+				where: { organizationId: { in: orgIds } },
+				select: { id: true },
+			});
 			const policyIds = testPolicies.map((p) => p.id);
 
 			if (policyIds.length > 0) {
 				// Delete policy escalation steps (FK: notificationPolicies, teams, schedules, user)
-				await db
-					.delete(policyEscalationSteps)
-					.where(inArray(policyEscalationSteps.policyId, policyIds));
+				await prisma.policyEscalationStep.deleteMany({
+					where: { policyId: { in: policyIds } },
+				});
 			}
 
 			// Delete notification targets (FK: organization, user)
-			await db
-				.delete(notificationTargets)
-				.where(inArray(notificationTargets.organizationId, orgIds));
+			await prisma.notificationTarget.deleteMany({
+				where: { organizationId: { in: orgIds } },
+			});
 
 			// Delete user notification preferences (FK: user, organization)
-			await db
-				.delete(userNotificationPreferences)
-				.where(inArray(userNotificationPreferences.organizationId, orgIds));
+			await prisma.userNotificationPreference.deleteMany({
+				where: { organizationId: { in: orgIds } },
+			});
 		}
 
 		// === TIER 3: Domain parents ===
 
 		if (orgIds.length > 0) {
 			// Delete alerts (FK: organization, integrations, user)
-			await db.delete(alerts).where(inArray(alerts.organizationId, orgIds));
+			await prisma.alert.deleteMany({
+				where: { organizationId: { in: orgIds } },
+			});
 
 			// Delete notification policies (FK: organization)
-			await db
-				.delete(notificationPolicies)
-				.where(inArray(notificationPolicies.organizationId, orgIds));
+			await prisma.notificationPolicy.deleteMany({
+				where: { organizationId: { in: orgIds } },
+			});
 
 			// Delete suppression windows (FK: organization, user)
-			await db
-				.delete(suppressionWindows)
-				.where(inArray(suppressionWindows.organizationId, orgIds));
+			await prisma.suppressionWindow.deleteMany({
+				where: { organizationId: { in: orgIds } },
+			});
 
 			// Delete schedules (FK: organization)
-			await db
-				.delete(schedules)
-				.where(inArray(schedules.organizationId, orgIds));
+			await prisma.schedule.deleteMany({
+				where: { organizationId: { in: orgIds } },
+			});
 
 			// Delete team members (FK: teams, user)
-			const testTeams = await db
-				.select({ id: teams.id })
-				.from(teams)
-				.where(inArray(teams.organizationId, orgIds));
+			const testTeams = await prisma.team.findMany({
+				where: { organizationId: { in: orgIds } },
+				select: { id: true },
+			});
 			const teamIds = testTeams.map((t) => t.id);
 
 			if (teamIds.length > 0) {
-				await db
-					.delete(teamMembers)
-					.where(inArray(teamMembers.teamId, teamIds));
+				await prisma.teamMember.deleteMany({
+					where: { teamId: { in: teamIds } },
+				});
 			}
 
 			// Delete teams (FK: organization)
-			await db.delete(teams).where(inArray(teams.organizationId, orgIds));
+			await prisma.team.deleteMany({
+				where: { organizationId: { in: orgIds } },
+			});
 
 			// Delete integrations (FK: organization)
-			await db
-				.delete(integrations)
-				.where(inArray(integrations.organizationId, orgIds));
+			await prisma.integration.deleteMany({
+				where: { organizationId: { in: orgIds } },
+			});
 		}
 
 		// === TIER 4: BetterAuth tables ===
 
 		if (orgIds.length > 0) {
 			// Delete invitations (FK: organization, user)
-			await db
-				.delete(invitation)
-				.where(inArray(invitation.organizationId, orgIds));
+			await prisma.invitation.deleteMany({
+				where: { organizationId: { in: orgIds } },
+			});
 
 			// Delete members (FK: organization, user)
-			await db.delete(member).where(inArray(member.organizationId, orgIds));
+			await prisma.member.deleteMany({
+				where: { organizationId: { in: orgIds } },
+			});
 
 			// Delete subscriptions (no FK constraint, but references organization.id via referenceId)
-			await db
-				.delete(subscription)
-				.where(inArray(subscription.referenceId, orgIds));
+			await prisma.subscription.deleteMany({
+				where: { referenceId: { in: orgIds } },
+			});
 		}
 
 		// Delete verification tokens for test users
 		// Multiple patterns: email-based, userId-based
-		await db
-			.delete(verification)
-			.where(like(verification.value, testEmailPattern));
-		for (const uid of userIds) {
-			await db.delete(verification).where(eq(verification.value, uid));
-		}
+		await prisma.verification.deleteMany({
+			where: { value: { endsWith: testEmailPattern } },
+		});
+		await prisma.verification.deleteMany({
+			where: { value: { in: userIds } },
+		});
 
 		// Delete sessions (FK: user)
-		await db.delete(session).where(inArray(session.userId, userIds));
+		await prisma.session.deleteMany({
+			where: { userId: { in: userIds } },
+		});
 
 		// Delete accounts (FK: user)
-		await db.delete(account).where(inArray(account.userId, userIds));
+		await prisma.account.deleteMany({
+			where: { userId: { in: userIds } },
+		});
 
 		// === TIER 5: Roots ===
 
 		if (orgIds.length > 0) {
 			// Delete organizations
-			await db.delete(organization).where(inArray(organization.id, orgIds));
+			await prisma.organization.deleteMany({
+				where: { id: { in: orgIds } },
+			});
 		}
 
 		// Delete users (final step)
-		await db.delete(user).where(inArray(user.id, userIds));
+		await prisma.user.deleteMany({
+			where: { id: { in: userIds } },
+		});
 	} catch (error) {
 		console.error("Error during test data cleanup:", error);
 		// Re-throw to ensure cleanup failures are visible
