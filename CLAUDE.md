@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-NEAR IRM is a multi-tenant incident response management system with real-time alerting, escalation policies, on-call scheduling, and multi-channel notification delivery. Built with the T3 stack (Next.js + tRPC + Drizzle).
+NEAR IRM is a multi-tenant incident response management system with real-time alerting, escalation policies, on-call scheduling, and multi-channel notification delivery. Built with the T3 stack (Next.js + tRPC + Prisma).
 
 ## Commands
 
@@ -19,10 +19,10 @@ pnpm test                 # Vitest (run once)
 pnpm test:watch           # Vitest (watch mode)
 pnpm test:e2e             # Playwright E2E tests (builds app first)
 pnpm test:e2e:ui          # Playwright interactive UI mode
-pnpm db:push              # Sync Drizzle schema to database
-pnpm db:generate          # Generate Drizzle migrations
-pnpm db:migrate           # Run Drizzle migrations
-pnpm db:studio            # Open Drizzle Studio GUI
+pnpm db:push              # Sync Prisma schema to database (dev only)
+pnpm db:generate          # Generate Prisma client and Zod schemas
+pnpm db:migrate           # Run Prisma migrations
+pnpm db:studio            # Open Prisma Studio GUI
 pnpm auth:generate        # Regenerate Better Auth schema
 ```
 
@@ -34,7 +34,7 @@ Run a single Playwright test: `pnpm playwright test path/to/file.spec.ts`
 ### Tech Stack
 - **Framework**: Next.js 16 (App Router, React 19, Turbopack)
 - **API**: tRPC 11 with SuperJSON transformer
-- **Database**: MySQL 8 + Drizzle ORM
+- **Database**: MySQL 8 + Prisma ORM
 - **Auth**: Better Auth (email/password, magic link, org plugin, Polar subscription plugin)
 - **Job Queue**: BullMQ + Redis (alert processing, escalation, notifications)
 - **Billing**: Polar.sh
@@ -44,6 +44,8 @@ Run a single Playwright test: `pnpm playwright test path/to/file.spec.ts`
 
 ### Path Alias
 `@/*` maps to `./src/*` (configured in tsconfig.json)
+
+Note: `src/lib/schemas/generated/` contains auto-generated Zod schemas from Prisma (regenerated on `pnpm db:generate`)
 
 ### Source Layout
 
@@ -62,8 +64,7 @@ src/
 │   ├── alerts/             # Alert processing (worker, acknowledge, resolve, fingerprint, normalize)
 │   ├── better-auth/        # Auth config (config.ts, client.ts, server.ts)
 │   ├── db/
-│   │   ├── schema/         # Drizzle table definitions (one file per domain)
-│   │   └── index.ts        # Database client
+│   │   └── index.ts        # Prisma client with extensions
 │   ├── queue/              # BullMQ queues and workers (notification, escalation, resolution)
 │   └── notifications/      # Channel senders (email, push, slack, webhook, whatsapp)
 ├── trpc/
@@ -94,12 +95,12 @@ src/
 
 **Environment Validation** — All env vars validated at build time via `src/env.js` using `@t3-oss/env-nextjs` + Zod. Skip with `SKIP_ENV_VALIDATION=true` for Docker builds.
 
-**Database Schema** — Schema files live in `src/server/db/schema/`, one per domain. `better-auth.ts` is auto-generated (run `pnpm auth:generate`). Drizzle config at `drizzle.config.ts` points to `./src/server/db/schema/**/*.ts`. **Always run `pnpm db:generate` after modifying schema files** to create a migration in `drizzle/`. Never rely on `db:push` alone for schema changes.
+**Database Schema** — Schema defined in `prisma/schema.prisma`. Zod validation schemas auto-generated via prisma-zod-generator to `src/lib/schemas/generated/`. **Always run `pnpm db:generate` after modifying the Prisma schema** to update the Prisma client and Zod schemas. Use `pnpm db:migrate dev` to create migrations in development. Better Auth schema regenerated via `pnpm auth:generate`.
 
 ### E2E Test Infrastructure
 
 E2E tests use Playwright with:
-- Global setup (`e2e/setup/global-setup.ts`): runs `db:push`, cleans stale data, starts mock servers (Polar, WAHA), starts BullMQ workers
+- Global setup (`e2e/setup/global-setup.ts`): runs `prisma migrate deploy`, cleans stale data, starts mock servers (Polar, WAHA), starts BullMQ workers
 - Auth state persisted in `e2e/.auth/user.json`
 - Factories in `e2e/factories/`, helpers in `e2e/utils/`, mocks in `e2e/mocks/`
 - Playwright builds and starts the production app via `pnpm build && pnpm start`
