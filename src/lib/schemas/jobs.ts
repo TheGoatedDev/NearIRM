@@ -1,10 +1,13 @@
 import { z } from "zod";
-import { NOTIFICATION_CHANNELS, NOTIFICATION_TIERS } from "@/lib/schemas/enums";
 
+// Import generated Prisma enum schemas
+import { NotificationTierSchema } from "@/lib/schemas/generated/schemas/enums/NotificationTier.schema";
+
+// BullMQ job payload schemas (not database models - keep manual)
 export const notificationJobDataSchema = z.object({
 	userId: z.string(),
 	alertId: z.string(),
-	tier: z.enum(NOTIFICATION_TIERS),
+	tier: NotificationTierSchema,
 	channel: z.string(),
 	destination: z.string(),
 	escalationId: z.string().optional(),
