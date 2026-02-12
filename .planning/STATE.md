@@ -10,17 +10,17 @@ See: .planning/PROJECT.md (updated 2026-02-11)
 ## Current Position
 
 Phase: 31 of 31 (Cleanup & Enhancements)
-Plan: 2 of 3 in current phase
-Status: In progress
-Last activity: 2026-02-12 — Phase 31 Plan 02 complete (Remove Drizzle Dependency)
+Plan: 3 of 3 in current phase
+Status: Complete
+Last activity: 2026-02-12 — Phase 31 Plan 03 complete (Enhanced Zod Schema Layer)
 
-Progress: [████████████████████████████░] 94% (30/31 phases complete)
+Progress: [█████████████████████████████] 100% (31/31 phases complete)
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 126 plans (through Phase 31 Plan 02)
-- Average duration: ~4.8 minutes
+- Total plans completed: 127 plans (through Phase 31 Plan 03)
+- Average duration: ~4.7 minutes
 - Total execution time: 17 days (2026-01-24 to 2026-02-12)
 
 **By Milestone:**
@@ -31,17 +31,17 @@ Progress: [███████████████████████
 | v1.1 Frontend | 6-9 | 2 days | 19 plans |
 | v1.2 Marketing | 10-17 | 8 days | 31 plans |
 | v1.3 E2E Tests | 18-24 | 2 days | 25 plans |
-| v1.4 Prisma Migration | 25-31 | 0 days | 18 plans |
+| v1.4 Prisma Migration | 25-31 | 1 day | 20 plans |
 
 **Recent Executions:**
 
 | Phase | Plan | Duration | Tasks | Files | Date |
 |-------|------|----------|-------|-------|------|
+| 31-03 | Enhanced Zod Schema Layer | 265s (4m 25s) | 2 | 8 | 2026-02-12 |
 | 31-02 | Remove Drizzle Dependency | 364s (6m 4s) | 2 | 4 | 2026-02-12 |
 | 31-01 | Drizzle to Prisma Final Migration | 474s (7m 54s) | 2 | 30 | 2026-02-12 |
 | 30-03 | Remaining Helpers & E2E Validation | — | 3 | 8+ | 2026-02-12 |
 | 30-02 | E2E Fixtures and Factories Migration | 152s (2m 32s) | 2 | 4 | 2026-02-12 |
-| 30-01 | E2E Cleanup and Setup Migration | 115s (1m 55s) | 2 | 3 | 2026-02-12 |
 
 **Recent Trend:**
 - Phase 29 complete: Auth migration finished in 426s total (~7 minutes for 2 plans)
@@ -62,6 +62,9 @@ Progress: [███████████████████████
 Decisions are logged in PROJECT.md Key Decisions table.
 Recent decisions affecting current work:
 
+- [31-03]: Manual schema files kept as re-export wrappers over generated schemas (preserves import paths, allows custom validation)
+- [31-03]: Prisma nested writes used for alert + audit atomicity (eliminates explicit transaction)
+- [31-03]: CLAUDE.md fully updated to reflect Prisma-only stack (all Drizzle references removed)
 - [31-02]: Generated Zod schemas added to .gitignore (regenerated on build like @prisma/client)
 - [31-02]: Removed mysql2 dependency - executeRawQuery in e2e/utils/db-helpers.ts was unused dead code
 - [31-02]: Migrated scripts/test-webhook.ts from Drizzle to Prisma (developer utility)
@@ -123,16 +126,17 @@ None yet.
 **Phase 30 (Test Migration):**
 - MySQL 8 JSON filtering support in Prisma needs E2E validation (PostgreSQL has better JSON query support)
 
-**Phase 31 (Cleanup & Enhancements):**
-- Plan 01 complete: All Drizzle runtime usage eliminated
-- Plan 02 complete: All Drizzle artifacts removed, prisma-zod-generator installed
-- Zod schemas now auto-generated from Prisma schema (28 models, 15 enums)
-- JSON fields generate as z.unknown() - Plan 03 will add custom refinements
+**Phase 31 (Cleanup & Enhancements): COMPLETE**
+- Plan 01: All Drizzle runtime usage eliminated ✅
+- Plan 02: All Drizzle artifacts removed, prisma-zod-generator installed ✅
+- Plan 03: Generated Zod schemas integrated, nested writes implemented, CLAUDE.md updated ✅
+- Manual schema files now re-export generated enums while preserving custom validation
+- Alert creation simplified with Prisma nested writes (alert + audit in single atomic operation)
 
 ## Session Continuity
 
 Last session: 2026-02-12
-Stopped at: Completed Phase 31 Plan 02 (Remove Drizzle Dependency)
+Stopped at: Completed Phase 31 Plan 03 (Enhanced Zod Schema Layer)
 Resume file: None
 
-**Next up:** Phase 31 Plan 03 (Enhanced Zod Schema Layer)
+**Next up:** Phase 31 complete. Milestone v1.4 (Prisma Migration) complete. All 31 phases finished.
