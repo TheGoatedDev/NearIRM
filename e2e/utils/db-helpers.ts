@@ -11,10 +11,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { PrismaMariaDb } from "@prisma/adapter-mariadb";
 import { PrismaClient } from "@prisma/client";
-import { createPool, type Pool } from "mysql2/promise";
 
 // Shared connection for test database
-let pool: Pool | null = null;
 let testPrisma: PrismaClient | null = null;
 
 /**
@@ -85,23 +83,4 @@ export async function disconnectTestPrisma(): Promise<void> {
 		await testPrisma.$disconnect();
 		testPrisma = null;
 	}
-}
-
-/**
- * Execute raw SQL query against test database.
- */
-export async function executeRawQuery<T>(
-	sql: string,
-	params?: unknown[],
-): Promise<T[]> {
-	if (!pool) {
-		const databaseUrl = getDatabaseUrl();
-		pool = createPool({
-			uri: databaseUrl,
-			waitForConnections: true,
-			connectionLimit: 5,
-		});
-	}
-	const [rows] = await pool.execute(sql, params);
-	return rows as T[];
 }

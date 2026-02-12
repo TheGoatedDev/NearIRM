@@ -19,14 +19,6 @@ datasource db {
 //   - Subscription.stripeSubscriptionIdDeprecated (stripe_subscription_id) — historical Stripe data
 // ============================================================================
 
-model DrizzleMigrations {
-  id        BigInt  @id @unique(map: "id") @default(autoincrement()) @db.UnsignedBigInt
-  hash      String  @db.Text
-  createdAt BigInt? @map("created_at")
-
-  @@map("__drizzle_migrations")
-}
-
 model Account {
   id                    String    @id @db.VarChar(36)
   accountId             String    @map("account_id") @db.Text
