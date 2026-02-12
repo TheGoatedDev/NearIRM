@@ -9,14 +9,7 @@
  */
 
 import { createId } from "@paralleldrive/cuid2";
-import { eq } from "drizzle-orm";
-import { notificationDeliveries } from "../../src/server/db/schema/notifications";
-import {
-	alertEscalations,
-	notificationPolicies,
-	policyEscalationSteps,
-} from "../../src/server/db/schema/policies";
-import { getTestDb } from "./db-helpers";
+import { getTestPrisma } from "./db-helpers";
 import { pollDatabase } from "./job-helpers";
 
 interface EscalationStep {
@@ -34,49 +27,50 @@ export async function createEscalationPolicy(
 	teamId: string,
 	steps: EscalationStep[],
 ): Promise<string> {
-	const db = await getTestDb();
+	const prisma = await getTestPrisma();
 	const policyId = createId();
 
 	// Create the notification policy with position 0 to ensure it matches first
-	await db.insert(notificationPolicies).values({
-		id: policyId,
-		organizationId: orgId,
-		name: `E2E Escalation Policy ${Date.now()}`,
-		description: null,
-		position: 0,
-		matchingRules: { severity: ["critical"] },
-		isActive: true,
-		isDefault: false,
+	await prisma.notificationPolicy.create({
+		data: {
+			id: policyId,
+			organizationId: orgId,
+			name: `E2E Escalation Policy ${Date.now()}`,
+			description: null,
+			position: 0,
+			matchingRules: { severity: ["critical"] },
+			isActive: true,
+			isDefault: false,
+		},
 	});
 
 	// Create escalation steps
 	for (const step of steps) {
-		await db.insert(policyEscalationSteps).values({
-			id: createId(),
-			policyId,
-			stepNumber: step.stepNumber,
-			targetType: "team",
-			targetTeamId: teamId,
-			timeoutMinutes: step.timeoutMinutes,
-			notificationTier: step.notificationTier,
+		await prisma.policyEscalationStep.create({
+			data: {
+				id: createId(),
+				policyId,
+				stepNumber: step.stepNumber,
+				targetType: "team",
+				targetTeamId: teamId,
+				timeoutMinutes: step.timeoutMinutes,
+				notificationTier: step.notificationTier,
+			},
 		});
 	}
 
 	// Verify policy was created with steps
-	const verifyPolicy = await db
-		.select()
-		.from(notificationPolicies)
-		.where(eq(notificationPolicies.id, policyId))
-		.limit(1);
+	const verifyPolicy = await prisma.notificationPolicy.findFirst({
+		where: { id: policyId },
+	});
 
-	if (!verifyPolicy[0]) {
+	if (!verifyPolicy) {
 		throw new Error(`Failed to create escalation policy ${policyId}`);
 	}
 
-	const verifySteps = await db
-		.select()
-		.from(policyEscalationSteps)
-		.where(eq(policyEscalationSteps.policyId, policyId));
+	const verifySteps = await prisma.policyEscalationStep.findMany({
+		where: { policyId },
+	});
 
 	if (verifySteps.length !== steps.length) {
 		throw new Error(
@@ -95,18 +89,15 @@ export async function waitForEscalationStep(
 	alertId: string,
 	expectedStepNumber: number,
 	options?: { timeout?: number; interval?: number },
-): Promise<typeof alertEscalations.$inferSelect> {
-	const db = await getTestDb();
+) {
+	const prisma = await getTestPrisma();
 
 	return pollDatabase(
 		async () => {
-			const escalations = await db
-				.select()
-				.from(alertEscalations)
-				.where(eq(alertEscalations.alertId, alertId))
-				.limit(1);
+			const escalation = await prisma.alertEscalation.findFirst({
+				where: { alertId },
+			});
 
-			const escalation = escalations[0];
 			if (!escalation) return null;
 
 			if (escalation.currentStepNumber === expectedStepNumber) {
@@ -131,18 +122,15 @@ export async function waitForEscalationStatus(
 	alertId: string,
 	expectedStatus: "active" | "acknowledged" | "exhausted" | "suppressed",
 	options?: { timeout?: number; interval?: number },
-): Promise<typeof alertEscalations.$inferSelect> {
-	const db = await getTestDb();
+) {
+	const prisma = await getTestPrisma();
 
 	return pollDatabase(
 		async () => {
-			const escalations = await db
-				.select()
-				.from(alertEscalations)
-				.where(eq(alertEscalations.alertId, alertId))
-				.limit(1);
+			const escalation = await prisma.alertEscalation.findFirst({
+				where: { alertId },
+			});
 
-			const escalation = escalations[0];
 			if (!escalation) return null;
 
 			if (escalation.escalationStatus === expectedStatus) {
@@ -166,12 +154,9 @@ export async function waitForEscalationStatus(
 export async function countNotificationDeliveries(
 	alertId: string,
 ): Promise<number> {
-	const db = await getTestDb();
+	const prisma = await getTestPrisma();
 
-	const deliveries = await db
-		.select()
-		.from(notificationDeliveries)
-		.where(eq(notificationDeliveries.alertId, alertId));
-
-	return deliveries.length;
+	return await prisma.notificationDelivery.count({
+		where: { alertId },
+	});
 }
