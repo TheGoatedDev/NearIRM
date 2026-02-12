@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { NotificationTargetType } from "@/lib/schemas/enums";
 
 export const emailConfigSchema = z.object({
 	email: z.string().email(),
@@ -41,3 +42,13 @@ export type TargetConfig =
 	| z.infer<typeof slackConfigSchema>
 	| z.infer<typeof webhookConfigSchema>
 	| z.infer<typeof discordConfigSchema>;
+
+// Type-level sync check: ensures targetConfigSchema covers all NotificationTargetTypes
+type TargetConfigTypes = TargetConfigValue["type"];
+type _AssertAllCovered = [NotificationTargetType] extends [TargetConfigTypes]
+	? [TargetConfigTypes] extends [NotificationTargetType]
+		? true
+		: never
+	: never;
+// If this errors, a NotificationTargetType was added/removed without updating targetConfigSchema
+const _syncCheck: _AssertAllCovered = true;
