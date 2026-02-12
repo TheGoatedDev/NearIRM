@@ -1,5 +1,3 @@
-import { z } from "zod";
-import { ALERT_SEVERITIES, ALERT_STATES } from "@/lib/schemas/enums";
-
-export const alertSeveritySchema = z.enum(ALERT_SEVERITIES);
-export const alertStateSchema = z.enum(ALERT_STATES);
+// Re-export Zod enum schemas from generated Prisma schemas
+export { AlertSeveritySchema as alertSeveritySchema } from "@/lib/schemas/generated/schemas/enums/AlertSeverity.schema";
+export { AlertStateSchema as alertStateSchema } from "@/lib/schemas/generated/schemas/enums/AlertState.schema";

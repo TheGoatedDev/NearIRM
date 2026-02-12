@@ -1,6 +1,8 @@
 // ============================================================================
 // Alert Domain
 // ============================================================================
+// Note: Enums derive from Prisma schema (prisma/schema.prisma)
+// Generated Zod schemas available in @/lib/schemas/generated/schemas/enums/
 
 export const ALERT_SEVERITIES = [
 	"critical",
