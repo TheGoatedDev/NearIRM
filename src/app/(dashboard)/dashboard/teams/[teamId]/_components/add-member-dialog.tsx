@@ -88,7 +88,7 @@ export function AddMemberDialog({
 	// Filter members by search query
 	const filteredMembers =
 		orgMembers?.filter(
-			(member) =>
+			(member: NonNullable<typeof orgMembers>[number]) =>
 				member.userName?.toLowerCase().includes(searchQuery.toLowerCase()) ||
 				member.userEmail?.toLowerCase().includes(searchQuery.toLowerCase()),
 		) ?? [];
@@ -134,7 +134,7 @@ export function AddMemberDialog({
 						) : (
 							<ScrollArea className="h-64 rounded-md border">
 								<div className="space-y-1 p-2">
-									{filteredMembers.map((member) => (
+									{filteredMembers.map((member: typeof filteredMembers[number]) => (
 										<button
 											className={`flex w-full items-center gap-3 rounded-md p-3 text-left transition-colors hover:bg-accent ${
 												selectedUserId === member.userId ? "bg-accent" : ""

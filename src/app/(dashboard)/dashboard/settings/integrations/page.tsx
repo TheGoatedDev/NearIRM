@@ -73,7 +73,7 @@ export default function IntegrationsPage() {
 				</div>
 			) : integrations && integrations.length > 0 ? (
 				<div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-					{integrations.map((integration) => (
+					{integrations.map((integration: NonNullable<typeof integrations>[number]) => (
 						<IntegrationCard
 							integration={integration}
 							key={integration.id}

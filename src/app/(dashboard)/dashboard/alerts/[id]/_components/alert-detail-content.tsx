@@ -236,7 +236,7 @@ export function AlertDetailContent({ alertId }: AlertDetailContentProps) {
 
 	// Find the first escalation step with a schedule target
 	const scheduleStep = matchedPolicy?.escalationSteps?.find(
-		(step) => step.targetScheduleId,
+		(step: { targetScheduleId?: string | null }) => step.targetScheduleId,
 	);
 	const scheduleId = scheduleStep?.targetScheduleId;
 

@@ -363,7 +363,7 @@ export function CreateScheduleDialog({
 							<div className="max-h-48 overflow-y-auto rounded-md border p-2">
 								{teams && teams.length > 0 ? (
 									<div className="space-y-2">
-										{teams.map((team) => {
+										{teams.map((team: NonNullable<typeof teams>[number]) => {
 											const isSelected = selectedTeamIds.includes(team.id);
 											const orderIndex = selectedTeamIds.indexOf(team.id);
 											return (

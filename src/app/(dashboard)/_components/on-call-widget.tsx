@@ -265,7 +265,7 @@ export function OnCallWidget({ organizationId }: OnCallWidgetProps) {
 				{/* Team member avatars */}
 				{teamMembers.length > 0 && (
 					<div className="mb-3 flex -space-x-2">
-						{teamMembers.slice(0, 5).map((member) => (
+						{teamMembers.slice(0, 5).map((member: typeof teamMembers[number]) => (
 							<Avatar
 								className="size-8 border-2 border-background"
 								key={member.id}
@@ -290,7 +290,7 @@ export function OnCallWidget({ organizationId }: OnCallWidgetProps) {
 				<div className="mb-3 text-muted-foreground text-sm">
 					{teamMembers
 						.slice(0, 3)
-						.map((m) => m.userName ?? m.userEmail)
+						.map((m: typeof teamMembers[number]) => m.userName ?? m.userEmail)
 						.join(", ")}
 					{teamMembers.length > 3 && ` +${teamMembers.length - 3} more`}
 				</div>

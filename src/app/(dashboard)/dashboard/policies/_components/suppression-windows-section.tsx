@@ -144,7 +144,7 @@ export function SuppressionWindowsSection({
 								</TableRow>
 							</TableHeader>
 							<TableBody>
-								{windows.map((window) => {
+								{windows.map((window: NonNullable<typeof windows>[number]) => {
 									const status = getWindowStatus(
 										window.startTime,
 										window.endTime,
