@@ -630,11 +630,11 @@ Plans:
   3. All auth flows verified: login, signup, magic link, password reset, email verification, org membership
   4. All existing E2E auth tests pass (Phase 21 auth flow tests validate Better Auth integration)
   5. Session persistence works across page navigations (verified by E2E tests)
-**Plans**: TBD
+**Plans**: 2 plans
 
 Plans:
-- [ ] 29-01: [To be planned during phase planning]
-- [ ] 29-02: [To be planned during phase planning]
+- [ ] 29-01-PLAN.md — Swap Better Auth adapter from Drizzle to Prisma, migrate inline queries, update auth:generate script
+- [ ] 29-02-PLAN.md — Migrate E2E auth helpers (auth-helpers.ts, db-helpers.ts) from Drizzle to Prisma
 
 ### Phase 30: Test Migration
 **Goal**: E2E test helpers, fixtures, and cleanup utilities use Prisma client, and all existing E2E tests pass
