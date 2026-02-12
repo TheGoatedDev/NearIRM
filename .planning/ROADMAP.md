@@ -541,7 +541,7 @@ Plans:
 - [x] **Phase 25: Schema Foundation & Introspection** - Prisma schema from MySQL, enum consolidation, JSON type preservation
 - [x] **Phase 26: Client Infrastructure & Dual-ORM Context** - Prisma Client singleton, connection pooling, tRPC dual-ORM bridge
 - [x] **Phase 27: Router Migration** - All tRPC routers from Drizzle to Prisma with relation queries
-- [ ] **Phase 28: Worker Migration** - BullMQ workers using Prisma with ESM compatibility
+- [x] **Phase 28: Worker Migration** - BullMQ workers using Prisma with ESM compatibility
 - [ ] **Phase 29: Auth Migration** - Better Auth Prisma adapter with schema regeneration
 - [ ] **Phase 30: Test Migration** - E2E fixtures and helpers using Prisma client
 - [ ] **Phase 31: Cleanup & Enhancements** - Drizzle removal, Zod auto-generation, nested writes
@@ -616,9 +616,9 @@ Plans:
 **Plans**: 3 plans
 
 Plans:
-- [ ] 28-01-PLAN.md — Migrate leaf helpers (audit, tokens, auth, preferences/resolve, schedules/resolve, suppression, send) to Prisma
-- [ ] 28-02-PLAN.md — Migrate core pipeline (acknowledge, resolve, match, escalation) to Prisma with transactions
-- [ ] 28-03-PLAN.md — Migrate worker entry points (worker.ts, notification.ts, resolution.ts) to Prisma and verify ESM
+- [x] 28-01-PLAN.md — Migrate leaf helpers (audit, tokens, auth, preferences/resolve, schedules/resolve, suppression, send) to Prisma
+- [x] 28-02-PLAN.md — Migrate core pipeline (acknowledge, resolve, match, escalation) to Prisma with transactions
+- [x] 28-03-PLAN.md — Migrate worker entry points (worker.ts, notification.ts, resolution.ts) to Prisma and verify ESM
 
 ### Phase 29: Auth Migration
 **Goal**: Better Auth configured with Prisma adapter, auth schema regenerated, and all authentication flows verified
@@ -708,7 +708,7 @@ Plans:
 | 25. Schema Foundation & Introspection | v1.4 | 3/3 | Complete | 2026-02-11 |
 | 26. Client Infrastructure & Dual-ORM Context | v1.4 | 2/2 | Complete | 2026-02-11 |
 | 27. Router Migration | v1.4 | 4/4 | Complete | 2026-02-11 |
-| 28. Worker Migration | v1.4 | 0/3 | Planned | - |
+| 28. Worker Migration | v1.4 | 3/3 | Complete | 2026-02-12 |
 | 29. Auth Migration | v1.4 | 0/TBD | Not started | - |
 | 30. Test Migration | v1.4 | 0/TBD | Not started | - |
 | 31. Cleanup & Enhancements | v1.4 | 0/TBD | Not started | - |

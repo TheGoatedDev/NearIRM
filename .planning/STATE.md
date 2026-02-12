@@ -5,14 +5,14 @@
 See: .planning/PROJECT.md (updated 2026-02-11)
 
 **Core value:** Alerts reach the right person, reliably, every time.
-**Current focus:** Phase 28 - Worker Migration
+**Current focus:** Phase 29 - Auth Migration
 
 ## Current Position
 
-Phase: 28 of 31 (Worker Migration)
-Plan: 3 of 3 in current phase
-Status: Complete
-Last activity: 2026-02-12 — Completed 28-03-PLAN.md (Worker Entry Points Migration)
+Phase: 29 of 31 (Auth Migration)
+Plan: 0 of TBD in current phase
+Status: Ready to plan
+Last activity: 2026-02-12 — Phase 28 verified and complete
 
 Progress: [████████████████████████████░] 90% (28/31 phases complete)
 
@@ -50,7 +50,7 @@ Progress: [███████████████████████
 - Trend: Worker migration completed in 914s total (~15 minutes for 14 files)
 - Pattern: Local TransactionClient type, create() return for ID capture
 
-*Updated after Phase 28 Plan 03*
+*Updated after Phase 28 verification*
 
 ## Accumulated Context
 
@@ -92,17 +92,13 @@ None yet.
 
 ### Blockers/Concerns
 
-**Phase 28 (Worker Migration):**
-- BullMQ job retry with Prisma transactions during dual-ORM transition needs testing
-- Prisma Migrate history coexistence with existing `drizzle_migrations` table needs verification
-
 **Phase 30 (Test Migration):**
 - MySQL 8 JSON filtering support in Prisma needs E2E validation (PostgreSQL has better JSON query support)
 
 ## Session Continuity
 
 Last session: 2026-02-12
-Stopped at: Completed Phase 28 Plan 03 (Worker Entry Points Migration)
+Stopped at: Phase 28 verified and complete, ready for Phase 29 planning
 Resume file: None
 
-**Next up:** Continue with Phase 29 (tRPC router migration)
+**Next up:** `/gsd:plan-phase 29`
