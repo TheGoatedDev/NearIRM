@@ -534,183 +534,29 @@ Plans:
 
 </details>
 
-### v1.4 Drizzle to Prisma Migration (Shipped 2026-02-12)
+<details>
+<summary>v1.4 Drizzle to Prisma Migration (Phases 25-31) - SHIPPED 2026-02-12</summary>
 
-**Milestone Goal:** Replace Drizzle ORM with Prisma across the entire codebase, cleaning up schema inconsistencies and leveraging Prisma's type-safe relation queries, generated Zod schemas, and built-in validation. This is a foundational data layer swap executed through an Expand-and-Contract pattern: introspect existing schema, run dual-ORM during transition, migrate incrementally, then remove Drizzle dependencies.
+**Milestone Goal:** Replace Drizzle ORM with Prisma across the entire codebase, cleaning up schema inconsistencies and leveraging Prisma's type-safe relation queries, generated Zod schemas, and built-in validation.
 
-- [x] **Phase 25: Schema Foundation & Introspection** - Prisma schema from MySQL, enum consolidation, JSON type preservation
-- [x] **Phase 26: Client Infrastructure & Dual-ORM Context** - Prisma Client singleton, connection pooling, tRPC dual-ORM bridge
-- [x] **Phase 27: Router Migration** - All tRPC routers from Drizzle to Prisma with relation queries
-- [x] **Phase 28: Worker Migration** - BullMQ workers using Prisma with ESM compatibility
-- [x] **Phase 29: Auth Migration** - Better Auth Prisma adapter with schema regeneration
-- [x] **Phase 30: Test Migration** - E2E fixtures and helpers using Prisma client
-- [x] **Phase 31: Cleanup & Enhancements** - Drizzle removal, Zod auto-generation, nested writes
+- [x] **Phase 25: Schema Foundation & Introspection** - Prisma schema from MySQL, enum consolidation, JSON type preservation (3/3 plans)
+- [x] **Phase 26: Client Infrastructure & Dual-ORM Context** - Prisma Client singleton, connection pooling, tRPC dual-ORM bridge (2/2 plans)
+- [x] **Phase 27: Router Migration** - All tRPC routers from Drizzle to Prisma with relation queries (4/4 plans)
+- [x] **Phase 28: Worker Migration** - BullMQ workers using Prisma with ESM compatibility (3/3 plans)
+- [x] **Phase 29: Auth Migration** - Better Auth Prisma adapter with schema regeneration (2/2 plans)
+- [x] **Phase 30: Test Migration** - E2E fixtures and helpers using Prisma client (3/3 plans)
+- [x] **Phase 31: Cleanup & Enhancements** - Drizzle removal, Zod auto-generation, nested writes (3/3 plans)
 
-## Phase Details
-
-### Phase 25: Schema Foundation & Introspection
-**Goal**: Prisma schema matching existing MySQL database with consolidated enums, JSON type safety, and baseline migration
-**Depends on**: Phase 24 (v1.3 complete, all E2E tests passing as baseline)
-**Requirements**: SCHEMA-01, SCHEMA-02, SCHEMA-03, SCHEMA-04, SCHEMA-05, SCHEMA-06, SCHEMA-07
-**Success Criteria** (what must be TRUE):
-  1. Running `npx prisma generate` produces Prisma Client types matching all existing database tables
-  2. All MySQL enums are consolidated into reusable Prisma enum declarations (no duplicate enum definitions like `alert_state` and `alert_audit_log_alert_state`)
-  3. All JSON columns have TypeScript type annotations via prisma-json-types-generator (discriminated unions preserved for `TargetConfig`, `MatchingRules`, alert payloads)
-  4. All relations have correct names and inverse sides matching Drizzle semantics (e.g., `acknowledgedByUser` not generic `user`)
-  5. Baseline migration created and marked as applied without executing DDL (existing data preserved, `_prisma_migrations` table initialized)
-  6. Dead tables and columns identified in migration notes (cleanup deferred to Phase 31)
-  7. Prisma schema follows consistent naming conventions (camelCase fields, PascalCase models)
-**Plans**: 3 plans
-
-Plans:
-- [x] 25-01-PLAN.md — Install Prisma, introspect MySQL, consolidate enums, apply naming conventions
-- [x] 25-02-PLAN.md — Restore semantic relation names, add JSON type annotations, document dead columns
-- [x] 25-03-PLAN.md — Generate Prisma Client, create baseline migration, mark as applied
-
-### Phase 26: Client Infrastructure & Dual-ORM Context
-**Goal**: Prisma Client singleton operational with connection pooling, and tRPC context exposes both Drizzle and Prisma for incremental migration
-**Depends on**: Phase 25 (Prisma schema must exist before client instantiation)
-**Requirements**: INFRA-01, INFRA-02, INFRA-03, INFRA-04
-**Success Criteria** (what must be TRUE):
-  1. Prisma Client singleton instantiated in `src/server/db.ts` with globalThis cache preventing multiple instances
-  2. MySQL driver adapter configured with connection pooling (mariadb driver via @prisma/adapter-mariadb)
-  3. tRPC context provides both `ctx.db` (Drizzle) and `ctx.prisma` (Prisma) simultaneously
-  4. cuid2 ID generation works via prisma-extension-cuid2 for models with `@default(cuid2())` annotations
-  5. Next.js dev server HMR does not exhaust connection pool (verified by repeated page refreshes)
-  6. All existing tRPC procedures continue working with Drizzle (`ctx.db`) unchanged
-**Plans**: 2 plans
-
-Plans:
-- [x] 26-01-PLAN.md — Install deps, create Prisma Client singleton with mariadb adapter and cuid2 extension
-- [x] 26-02-PLAN.md — Add Prisma to tRPC context, verify full application build
-
-### Phase 27: Router Migration
-**Goal**: All tRPC routers migrated from Drizzle queries to Prisma client with type-safe relation loading and transaction support
-**Depends on**: Phase 26 (dual-ORM context must exist before router migration)
-**Requirements**: ROUTER-01, ROUTER-02, ROUTER-03, ROUTER-04
-**Success Criteria** (what must be TRUE):
-  1. All 10+ tRPC routers (alert, billing, delivery, integrations, policies, preferences, schedules, target, teams) use Prisma client exclusively (no `ctx.db` references)
-  2. All relation queries use Prisma `include` or `select` with correct TypeScript inference (no manual type assertions needed)
-  3. All transaction patterns work identically with Prisma `$transaction` (atomic operations preserved)
-  4. All conditional/idempotent updates use Prisma `updateMany` with complex `where` clauses (e.g., acknowledge only if not already acknowledged)
-  5. All existing E2E dashboard CRUD tests pass without modification (Phase 22 tests validate router behavior)
-  6. tRPC context no longer references `ctx.db` (Drizzle client removed from context)
-**Plans**: 4 plans
-
-Plans:
-- [x] 27-01-PLAN.md — Migrate delivery.ts, target.ts, integrations.ts to Prisma (simple routers + SQL aggregation)
-- [x] 27-02-PLAN.md — Migrate preferences.ts, teams.ts to Prisma (upsert patterns + transactions + audit helper)
-- [x] 27-03-PLAN.md — Migrate schedules.ts, policies.ts to Prisma (nested includes + transactions + target validation)
-- [x] 27-04-PLAN.md — Migrate alert.ts, org-guard.ts, subscription-helpers.ts to Prisma (deep relations + middleware)
-
-### Phase 28: Worker Migration
-**Goal**: All BullMQ workers migrated to Prisma with alert processing pipeline working end-to-end and ESM compatibility verified
-**Depends on**: Phase 27 (routers must be stable before workers, as workers may call router logic)
-**Requirements**: WORKER-01, WORKER-02, WORKER-03
-**Success Criteria** (what must be TRUE):
-  1. All BullMQ workers (alert ingestion, notification delivery, escalation, resolution) use Prisma queries exclusively
-  2. Alert processing pipeline works end-to-end: webhook ingestion → normalization → policy matching → escalation → notification delivery
-  3. Prisma 7 ESM compatibility verified for all worker entry points (workers start without module resolution errors)
-  4. Worker job retry behavior works correctly with Prisma transactions (failed jobs can retry without state corruption)
-  5. All existing E2E integration tests pass (Phase 24 webhook ingestion and escalation timing tests validate worker behavior)
-**Plans**: 3 plans
-
-Plans:
-- [x] 28-01-PLAN.md — Migrate leaf helpers (audit, tokens, auth, preferences/resolve, schedules/resolve, suppression, send) to Prisma
-- [x] 28-02-PLAN.md — Migrate core pipeline (acknowledge, resolve, match, escalation) to Prisma with transactions
-- [x] 28-03-PLAN.md — Migrate worker entry points (worker.ts, notification.ts, resolution.ts) to Prisma and verify ESM
-
-### Phase 29: Auth Migration
-**Goal**: Better Auth configured with Prisma adapter, auth schema regenerated, and all authentication flows verified
-**Depends on**: Phase 28 (critical path workers proven stable before touching auth)
-**Requirements**: AUTH-01, AUTH-02, AUTH-03
-**Success Criteria** (what must be TRUE):
-  1. Better Auth configured with `prismaAdapter(prisma)` replacing `drizzleAdapter(db, { schema })`
-  2. Auth schema regenerated for Prisma (all Better Auth tables defined in `prisma/schema/better-auth.prisma`)
-  3. All auth flows verified: login, signup, magic link, password reset, email verification, org membership
-  4. All existing E2E auth tests pass (Phase 21 auth flow tests validate Better Auth integration)
-  5. Session persistence works across page navigations (verified by E2E tests)
-**Plans**: 2 plans
-
-Plans:
-- [x] 29-01-PLAN.md — Swap Better Auth adapter from Drizzle to Prisma, migrate inline queries, update auth:generate script
-- [x] 29-02-PLAN.md — Migrate E2E auth helpers (auth-helpers.ts, db-helpers.ts) from Drizzle to Prisma
-
-### Phase 30: Test Migration
-**Goal**: E2E test helpers, fixtures, and cleanup utilities use Prisma client, and all existing E2E tests pass
-**Depends on**: Phase 29 (application must be fully migrated before test infrastructure)
-**Requirements**: TEST-01, TEST-02, TEST-03, TEST-04
-**Success Criteria** (what must be TRUE):
-  1. E2E test helpers and factories use Prisma client API for database operations (e.g., `prisma.alert.create()` instead of `db.insert()`)
-  2. E2E cleanup utilities use FK-aware Prisma deletion patterns (cascade deletes, relation loading)
-  3. All existing E2E tests pass against Prisma-backed data layer (all 60+ tests from v1.3 green)
-  4. CI pipeline runs `prisma generate` and `prisma migrate deploy` in build step before tests
-  5. Global setup uses Prisma for data seeding and cleanup (no Drizzle references in `e2e/setup/`)
-**Plans**: 3 plans
-
-Plans:
-- [x] 30-01-PLAN.md — Cleanup utility, global setup, and CI pipeline migration to Prisma
-- [x] 30-02-PLAN.md — Fixtures (org-context, multi-org) and seeders (alert-factory, webhook-helpers) migration
-- [x] 30-03-PLAN.md — Remaining utilities (escalation, job helpers), cross-tenant spec, and final Drizzle audit
-
-### Phase 31: Cleanup & Enhancements
-**Goal**: Drizzle fully removed, Zod schemas auto-generated from Prisma models, and nested writes refactored where beneficial
-**Depends on**: Phase 30 (all code paths verified with Prisma before Drizzle removal)
-**Requirements**: CLEAN-01, CLEAN-02, CLEAN-03, CLEAN-04, ENHANCE-01, ENHANCE-02, ENHANCE-03
-**Success Criteria** (what must be TRUE):
-  1. All Drizzle dependencies removed from `package.json` (`drizzle-orm`, `drizzle-zod`, `drizzle-kit`)
-  2. All Drizzle schema files, config, and migration directory deleted (`src/server/db/schema/`, `drizzle.config.ts`, `drizzle/`)
-  3. Dual-ORM context code removed from tRPC (only `ctx.prisma` remains, renamed to `ctx.db` for consistency)
-  4. CLAUDE.md and project documentation updated for Prisma (database commands, schema patterns)
-  5. Zod schemas auto-generated from Prisma models via prisma-zod-generator (replaces manual `src/lib/schemas/`)
-  6. Manual Zod schema files replaced with generated schema imports (validation uses generated types)
-  7. Alert creation refactored to use Prisma nested writes where it simplifies code (e.g., `create({ data: { escalations: { create: {...} } } })`)
-**Plans**: 3 plans
-
-Plans:
-- [x] 31-01-PLAN.md — Migrate last Drizzle code (shift-swap, resolve test, db-helpers) and rename ctx.prisma to ctx.db
-- [x] 31-02-PLAN.md — Remove Drizzle dependencies/files/config and install prisma-zod-generator
-- [x] 31-03-PLAN.md — Replace manual schemas with generated imports, nested writes, and CLAUDE.md update
+</details>
 
 ## Progress
 
-**Execution Order:**
-- v1.0 Backend: Phases 1 → 2 → 3 → 4 → 5 (Complete)
-- v1.1 Frontend UI: Phases 6 → 7 → 8 → 9 (Complete)
-- v1.2 Marketing Site: Phases 10 → 11 → 12 → 13 → 14 → 15 → 16 → 17 (Complete)
-- v1.3 E2E Test Suite: Phases 18 → 19 → 20 → 21 → 22 → 23 → 24 (Complete)
-- v1.4 Prisma Migration: Phases 25 → 26 → 27 → 28 → 29 → 30 → 31
+| Phase | Milestone | Plans | Status | Completed |
+|-------|-----------|-------|--------|-----------|
+| 1-5 | v1.0 Backend | 32/32 | Complete | 2026-01-29 |
+| 6-9 | v1.1 Frontend | 19/19 | Complete | 2026-01-31 |
+| 10-17 | v1.2 Marketing | 30/30 | Complete | 2026-02-07 |
+| 18-24 | v1.3 E2E Tests | 25/25 | Complete | 2026-02-09 |
+| 25-31 | v1.4 Prisma Migration | 20/20 | Complete | 2026-02-12 |
 
-| Phase | Milestone | Plans Complete | Status | Completed |
-|-------|-----------|----------------|--------|-----------|
-| 1. Infrastructure & Teams | v1.0 | 4/4 | Complete | 2026-01-24 |
-| 2. Alert Ingestion | v1.0 | 6/6 | Complete | 2026-01-27 |
-| 3. Schedules & User Preferences | v1.0 | 10/10 | Complete | 2026-01-29 |
-| 4. Notification Policies | v1.0 | 5/5 | Complete | 2026-01-29 |
-| 5. Alert Lifecycle & Escalation | v1.0 | 7/7 | Complete | 2026-01-29 |
-| 6. Foundation Pages | v1.1 | 4/4 | Complete | 2026-01-31 |
-| 7. Complex Configuration | v1.1 | 6/6 | Complete | 2026-01-31 |
-| 8. Alert Management | v1.1 | 4/4 | Complete | 2026-01-31 |
-| 9. Settings Hub | v1.1 | 5/5 | Complete | 2026-01-31 |
-| 10. Route Structure Foundation | v1.2 | 3/3 | Complete | 2026-01-31 |
-| 11. Marketing Layout | v1.2 | 2/2 | Complete | 2026-02-01 |
-| 12. SEO Foundation | v1.2 | 3/3 | Complete | 2026-02-01 |
-| 13. Marketing Pages | v1.2 | 6/6 | Complete | 2026-02-01 |
-| 14. Documentation | v1.2 | 5/5 | Complete | 2026-02-01 |
-| 15. Blog | v1.2 | 4/4 | Complete | 2026-02-02 |
-| 16. Polar Payment Integration | v1.2 | 4/4 | Complete | 2026-02-05 |
-| 17. Organisation Billing & Plan Management | v1.2 | 3/3 | Complete | 2026-02-07 |
-| 18. Test Infrastructure Foundation | v1.3 | 4/4 | Complete | 2026-02-08 |
-| 19. Test Data & Fixtures | v1.3 | 2/2 | Complete | 2026-02-08 |
-| 20. External Service Mocking | v1.3 | 2/2 | Complete | 2026-02-08 |
-| 21. Auth & Marketing Tests | v1.3 | 3/3 | Complete | 2026-02-08 |
-| 22. Dashboard CRUD Tests | v1.3 | 5/5 | Complete | 2026-02-09 |
-| 23. Billing Flow Tests | v1.3 | 6/6 | Complete | 2026-02-09 |
-| 24. Integration & Advanced Tests | v1.3 | 3/3 | Complete | 2026-02-09 |
-| 25. Schema Foundation & Introspection | v1.4 | 3/3 | Complete | 2026-02-11 |
-| 26. Client Infrastructure & Dual-ORM Context | v1.4 | 2/2 | Complete | 2026-02-11 |
-| 27. Router Migration | v1.4 | 4/4 | Complete | 2026-02-11 |
-| 28. Worker Migration | v1.4 | 3/3 | Complete | 2026-02-12 |
-| 29. Auth Migration | v1.4 | 2/2 | Complete | 2026-02-12 |
-| 30. Test Migration | v1.4 | 3/3 | Complete | 2026-02-12 |
-| 31. Cleanup & Enhancements | v1.4 | 3/3 | Complete | 2026-02-12 |
+**Total: 31 phases, 126 plans, 5 milestones shipped**
