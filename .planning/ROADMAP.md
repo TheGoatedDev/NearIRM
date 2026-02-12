@@ -10,7 +10,7 @@ This roadmap delivers a complete incident response management system from infras
 - v1.1 Frontend UI - Phases 6-9 (shipped 2026-01-31)
 - v1.2 Marketing Site & Public Presence - Phases 10-17 (shipped 2026-02-07)
 - v1.3 End-to-End Test Suite - Phases 18-24 (shipped 2026-02-09)
-- v1.4 Drizzle to Prisma Migration - Phases 25-31 (in progress)
+- v1.4 Drizzle to Prisma Migration - Phases 25-31 (shipped 2026-02-12)
 
 ## Phases
 
@@ -534,7 +534,7 @@ Plans:
 
 </details>
 
-### v1.4 Drizzle to Prisma Migration (In Progress)
+### v1.4 Drizzle to Prisma Migration (Shipped 2026-02-12)
 
 **Milestone Goal:** Replace Drizzle ORM with Prisma across the entire codebase, cleaning up schema inconsistencies and leveraging Prisma's type-safe relation queries, generated Zod schemas, and built-in validation. This is a foundational data layer swap executed through an Expand-and-Contract pattern: introspect existing schema, run dual-ORM during transition, migrate incrementally, then remove Drizzle dependencies.
 
@@ -544,7 +544,7 @@ Plans:
 - [x] **Phase 28: Worker Migration** - BullMQ workers using Prisma with ESM compatibility
 - [x] **Phase 29: Auth Migration** - Better Auth Prisma adapter with schema regeneration
 - [x] **Phase 30: Test Migration** - E2E fixtures and helpers using Prisma client
-- [ ] **Phase 31: Cleanup & Enhancements** - Drizzle removal, Zod auto-generation, nested writes
+- [x] **Phase 31: Cleanup & Enhancements** - Drizzle removal, Zod auto-generation, nested writes
 
 ## Phase Details
 
@@ -649,9 +649,9 @@ Plans:
 **Plans**: 3 plans
 
 Plans:
-- [ ] 30-01-PLAN.md — Cleanup utility, global setup, and CI pipeline migration to Prisma
-- [ ] 30-02-PLAN.md — Fixtures (org-context, multi-org) and seeders (alert-factory, webhook-helpers) migration
-- [ ] 30-03-PLAN.md — Remaining utilities (escalation, job helpers), cross-tenant spec, and final Drizzle audit
+- [x] 30-01-PLAN.md — Cleanup utility, global setup, and CI pipeline migration to Prisma
+- [x] 30-02-PLAN.md — Fixtures (org-context, multi-org) and seeders (alert-factory, webhook-helpers) migration
+- [x] 30-03-PLAN.md — Remaining utilities (escalation, job helpers), cross-tenant spec, and final Drizzle audit
 
 ### Phase 31: Cleanup & Enhancements
 **Goal**: Drizzle fully removed, Zod schemas auto-generated from Prisma models, and nested writes refactored where beneficial
@@ -668,9 +668,9 @@ Plans:
 **Plans**: 3 plans
 
 Plans:
-- [ ] 31-01-PLAN.md — Migrate last Drizzle code (shift-swap, resolve test, db-helpers) and rename ctx.prisma to ctx.db
-- [ ] 31-02-PLAN.md — Remove Drizzle dependencies/files/config and install prisma-zod-generator
-- [ ] 31-03-PLAN.md — Replace manual schemas with generated imports, nested writes, and CLAUDE.md update
+- [x] 31-01-PLAN.md — Migrate last Drizzle code (shift-swap, resolve test, db-helpers) and rename ctx.prisma to ctx.db
+- [x] 31-02-PLAN.md — Remove Drizzle dependencies/files/config and install prisma-zod-generator
+- [x] 31-03-PLAN.md — Replace manual schemas with generated imports, nested writes, and CLAUDE.md update
 
 ## Progress
 
@@ -712,5 +712,5 @@ Plans:
 | 27. Router Migration | v1.4 | 4/4 | Complete | 2026-02-11 |
 | 28. Worker Migration | v1.4 | 3/3 | Complete | 2026-02-12 |
 | 29. Auth Migration | v1.4 | 2/2 | Complete | 2026-02-12 |
-| 30. Test Migration | v1.4 | 0/TBD | Not started | - |
-| 31. Cleanup & Enhancements | v1.4 | 0/TBD | Not started | - |
+| 30. Test Migration | v1.4 | 3/3 | Complete | 2026-02-12 |
+| 31. Cleanup & Enhancements | v1.4 | 3/3 | Complete | 2026-02-12 |
