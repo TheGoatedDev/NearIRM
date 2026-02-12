@@ -1,5 +1,6 @@
 import type { TOCItemType } from "fumadocs-core/toc";
 import type { MDXContent } from "mdx/types";
+import type { StructuredData } from "fumadocs-core/mdx-plugins/remark-structure";
 import { blog } from "@/.source/server";
 
 /**
@@ -23,8 +24,8 @@ export interface BlogPost {
 	body: MDXContent;
 	/** Table of contents */
 	toc: TOCItemType[];
-	/** Function to get raw text for reading time calculation */
-	getRawText: () => Promise<string>;
+	/** Structured content data for reading time calculation */
+	structuredData: StructuredData;
 }
 
 /**
@@ -42,7 +43,7 @@ function transformPost(post: BlogEntry): BlogPost {
 		published: post.published ?? true,
 		body: post.body,
 		toc: post.toc,
-		getRawText: () => post.getText("raw"),
+		structuredData: post.structuredData,
 	};
 }
 
