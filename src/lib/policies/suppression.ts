@@ -5,9 +5,8 @@
  * Supports UTC timestamp-based range checking.
  */
 
-import { and, asc, eq, gte, lte } from "drizzle-orm";
-import { db } from "@/server/db";
-import { suppressionWindows } from "@/server/db/schema/policies";
+import type { SuppressionWindow } from "@prisma/client";
+import { prisma } from "@/server/db";
 
 /**
  * Check if alerts should be suppressed at a given time.
@@ -22,12 +21,12 @@ export async function isAlertSuppressed(
 	organizationId: string,
 	atTime: Date = new Date(),
 ): Promise<boolean> {
-	const activeWindow = await db.query.suppressionWindows.findFirst({
-		where: and(
-			eq(suppressionWindows.organizationId, organizationId),
-			lte(suppressionWindows.startTime, atTime),
-			gte(suppressionWindows.endTime, atTime),
-		),
+	const activeWindow = await prisma.suppressionWindow.findFirst({
+		where: {
+			organizationId,
+			startTime: { lte: atTime },
+			endTime: { gte: atTime },
+		},
 	});
 
 	return activeWindow != null;
@@ -45,13 +44,13 @@ export async function isAlertSuppressed(
 export async function getActiveSuppressionWindows(
 	organizationId: string,
 	atTime: Date = new Date(),
-): Promise<Array<typeof suppressionWindows.$inferSelect>> {
-	return db.query.suppressionWindows.findMany({
-		where: and(
-			eq(suppressionWindows.organizationId, organizationId),
-			lte(suppressionWindows.startTime, atTime),
-			gte(suppressionWindows.endTime, atTime),
-		),
-		orderBy: asc(suppressionWindows.endTime),
+): Promise<SuppressionWindow[]> {
+	return prisma.suppressionWindow.findMany({
+		where: {
+			organizationId,
+			startTime: { lte: atTime },
+			endTime: { gte: atTime },
+		},
+		orderBy: { endTime: "asc" },
 	});
 }
