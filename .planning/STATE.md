@@ -12,7 +12,7 @@ See: .planning/PROJECT.md (updated 2026-02-11)
 Phase: 31 of 31 (Cleanup & Enhancements)
 Plan: 3 of 3 in current phase
 Status: Milestone v1.4 complete
-Last activity: 2026-02-12 — Phase 31 complete, v1.4 Prisma Migration shipped
+Last activity: 2026-02-12 - Completed quick task 31: Fix Docker deployment: copy prisma.config.ts to runner stage for migrations
 
 Progress: [█████████████████████████████] 100% (31/31 phases complete)
 
@@ -132,6 +132,12 @@ None yet.
 - Plan 03: Generated Zod schemas integrated, nested writes implemented, CLAUDE.md updated ✅
 - Manual schema files now re-export generated enums while preserving custom validation
 - Alert creation simplified with Prisma nested writes (alert + audit in single atomic operation)
+
+### Quick Tasks Completed
+
+| # | Description | Date | Commit | Directory |
+|---|-------------|------|--------|-----------|
+| 31 | Fix Docker deployment: copy prisma.config.ts to runner stage for migrations | 2026-02-12 | 41bad65 | [31-fix-docker-deployment-copy-prisma-config](./quick/31-fix-docker-deployment-copy-prisma-config/) |
 
 ## Session Continuity
 
