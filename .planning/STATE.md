@@ -9,18 +9,18 @@ See: .planning/PROJECT.md (updated 2026-02-11)
 
 ## Current Position
 
-Phase: 29 of 31 (Auth Migration)
-Plan: 2 of 2 in current phase
-Status: Phase complete
-Last activity: 2026-02-12 — Phase 29 complete (Auth migration)
+Phase: 30 of 31 (Test Migration)
+Plan: 2 of 3 in current phase
+Status: In progress
+Last activity: 2026-02-12 — Phase 30 Plan 02 complete (E2E Fixtures and Factories Migration)
 
 Progress: [████████████████████████████░] 93% (29/31 phases complete)
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 121 plans (through Phase 29 Plan 02)
-- Average duration: ~5.0 minutes (Phase 29 Plan 02: 222s)
+- Total plans completed: 123 plans (through Phase 30 Plan 02)
+- Average duration: ~4.7 minutes (Phase 30 Plan 02: 152s)
 - Total execution time: 17 days (2026-01-24 to 2026-02-12)
 
 **By Milestone:**
@@ -31,16 +31,16 @@ Progress: [███████████████████████
 | v1.1 Frontend | 6-9 | 2 days | 19 plans |
 | v1.2 Marketing | 10-17 | 8 days | 31 plans |
 | v1.3 E2E Tests | 18-24 | 2 days | 25 plans |
-| v1.4 Prisma Migration | 25-31 | 0 days | 14 plans |
+| v1.4 Prisma Migration | 25-31 | 0 days | 16 plans |
 
 **Recent Executions:**
 
 | Phase | Plan | Duration | Tasks | Files | Date |
 |-------|------|----------|-------|-------|------|
+| 30-02 | E2E Fixtures and Factories Migration | 152s (2m 32s) | 2 | 4 | 2026-02-12 |
+| 30-01 | E2E Cleanup and Setup Migration | 115s (1m 55s) | 2 | 3 | 2026-02-12 |
 | 29-02 | E2E Auth Helpers Migration | 222s (3m 42s) | 2 | 3 | 2026-02-12 |
 | 29-01 | Auth Config Migration | 204s (3m 24s) | 2 | 2 | 2026-02-12 |
-| 28-03 | Worker Entry Points Migration | 304s (5m 4s) | 2 | 3 | 2026-02-12 |
-| 28-02 | Core Alert Pipeline Migration | 326s (5m 26s) | 2 | 4 | 2026-02-12 |
 
 **Recent Trend:**
 - Phase 29 complete: Auth migration finished in 426s total (~7 minutes for 2 plans)
@@ -51,8 +51,8 @@ Progress: [███████████████████████
 - Pattern: Auth migration fastest phase yet - focused scope, clear patterns
 - Next: Phase 30 (Test Migration) - E2E test infrastructure to Prisma
 
-*Updated after Phase 29 completion*
-| Phase 29-02 PE2E Auth Helpers Migration | 222 | 2 tasks | 3 files |
+*Updated after Phase 30-02 completion*
+| Phase 30-02 | E2E Fixtures and Factories Migration | 152 | 2 tasks | 4 files |
 
 ## Accumulated Context
 
@@ -93,6 +93,9 @@ Recent decisions affecting current work:
 - [26-01]: 19 domain models get auto-cuid2 generation
 - [25-01]: PascalCase models with camelCase fields — @map/@@map for DB names
 - [v1.4]: Drizzle → Prisma ORM migration — Type-safe relations, built-in validation
+- [Phase 30-01]: Used Prisma deleteMany for all 28 tables - maintains FK-safe deletion order
+- [Phase 30-01]: Changed email pattern from SQL LIKE to Prisma endsWith for type-safe filtering
+- [Phase 30-01]: Replaced db:push with prisma migrate deploy for consistent migrations
 
 ### Pending Todos
 
