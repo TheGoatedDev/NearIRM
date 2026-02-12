@@ -268,7 +268,6 @@ CREATE TABLE `policy_escalation_step` (
     `notification_tier` ENUM('standard', 'important', 'critical') NOT NULL,
     `created_at` TIMESTAMP(3) NOT NULL DEFAULT (now()),
     `updated_at` TIMESTAMP(3) NULL,
-    `target_notification_target_id` VARCHAR(24) NULL,
     `target_notif_id` VARCHAR(24) NULL,
 
     INDEX `policy_escalation_step_target_schedule_id_schedule_id_fk`(`target_schedule_id`),
