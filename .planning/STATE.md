@@ -10,17 +10,17 @@ See: .planning/PROJECT.md (updated 2026-02-11)
 ## Current Position
 
 Phase: 28 of 31 (Worker Migration)
-Plan: 2 of 3 in current phase
-Status: In progress
-Last activity: 2026-02-12 — Completed 28-02-PLAN.md (Core Alert Pipeline Migration)
+Plan: 3 of 3 in current phase
+Status: Complete
+Last activity: 2026-02-12 — Completed 28-03-PLAN.md (Worker Entry Points Migration)
 
-Progress: [██████████████████████████░░] 87% (27/31 phases complete)
+Progress: [████████████████████████████░] 90% (28/31 phases complete)
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 118 plans (through Phase 28 Plan 02)
-- Average duration: ~5.2 minutes (Phase 28 avg: 305s)
+- Total plans completed: 119 plans (through Phase 28 Plan 03)
+- Average duration: ~5.1 minutes (Phase 28 avg: 305s)
 - Total execution time: 17 days (2026-01-24 to 2026-02-12)
 
 **By Milestone:**
@@ -31,25 +31,26 @@ Progress: [███████████████████████
 | v1.1 Frontend | 6-9 | 2 days | 19 plans |
 | v1.2 Marketing | 10-17 | 8 days | 31 plans |
 | v1.3 E2E Tests | 18-24 | 2 days | 25 plans |
-| v1.4 Prisma Migration | 25-31 | 0 days | 11 plans |
+| v1.4 Prisma Migration | 25-31 | 0 days | 12 plans |
 
 **Recent Executions:**
 
 | Phase | Plan | Duration | Tasks | Files | Date |
 |-------|------|----------|-------|-------|------|
+| 28-03 | Worker Entry Points Migration | 304s (5m 4s) | 2 | 3 | 2026-02-12 |
 | 28-02 | Core Alert Pipeline Migration | 326s (5m 26s) | 2 | 4 | 2026-02-12 |
 | 28-01 | Worker Helpers Migration | 284s (4m 44s) | 2 | 7 | 2026-02-12 |
 | 27-04 | Alert & Org Guards Migration | 308s (5m 8s) | 2 | 4 | 2026-02-11 |
-| 27-03 | Schedules & Policies Migration | 252s (4m 12s) | 2 | 2 | 2026-02-11 |
 
 **Recent Trend:**
-- Phase 28 in progress: Plans 01-02 complete (Worker pipeline migration)
+- Phase 28 complete: All 3 plans finished (Worker migration complete)
+- 28-03: 304s (5m 4s) - 3 worker entry points with transaction refactoring
 - 28-02: 326s (5m 26s) - 4 core pipeline files with complex transactions
 - 28-01: 284s (4m 44s) - 7 leaf helper files migrated to Prisma
-- Trend: Complex transaction logic takes slightly longer (326s vs 284s)
-- Pattern: Prisma updateMany for idempotent patterns, typeof prisma for tx types
+- Trend: Worker migration completed in 914s total (~15 minutes for 14 files)
+- Pattern: Local TransactionClient type, create() return for ID capture
 
-*Updated after Phase 28 Plan 01*
+*Updated after Phase 28 Plan 03*
 
 ## Accumulated Context
 
@@ -58,6 +59,9 @@ Progress: [███████████████████████
 Decisions are logged in PROJECT.md Key Decisions table.
 Recent decisions affecting current work:
 
+- [28-03]: Used local TransactionClient type in worker.ts (not exported from db/index.ts)
+- [28-03]: Changed alert creation to capture ID from create() return instead of manual createId()
+- [28-03]: Maintained transaction structure for deduplication (update + audit in single tx)
 - [28-02]: Used Prisma updateMany for idempotent resolution - returns cleanly typed { count: number }
 - [28-02]: Fixed escalationTargetType field name - Prisma schema differs from Drizzle's targetType
 - [28-02]: Maintained identical external APIs for all 4 pipeline files - no breaking changes
@@ -98,7 +102,7 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-02-12
-Stopped at: Completed Phase 28 Plan 02 (Core Alert Pipeline Migration)
+Stopped at: Completed Phase 28 Plan 03 (Worker Entry Points Migration)
 Resume file: None
 
-**Next up:** Continue Phase 28 with Plan 03 (worker.ts entry point migration)
+**Next up:** Continue with Phase 29 (tRPC router migration)
