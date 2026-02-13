@@ -7,7 +7,6 @@ import { type NextRequest, NextResponse } from "next/server";
  * sessions through better-auth. We don't duplicate that logic here.
  *
  * This middleware only handles:
- * - Redirect authenticated users away from login/signup (quick check via cookie presence)
  * - Redirect unauthenticated users from protected routes to login with redirect param
  */
 export function middleware(request: NextRequest) {
@@ -34,18 +33,13 @@ export function middleware(request: NextRequest) {
 		}
 	}
 
-	// For login/signup pages, redirect to dashboard if session cookie exists
-	// This is a quick optimization - the actual session validation happens in the page
-	if (pathname === "/login" || pathname === "/signup") {
-		if (sessionCookie?.value) {
-			// User appears to be logged in - redirect to dashboard
-			// The dashboard layout will validate the session properly
-			return NextResponse.redirect(new URL("/dashboard", request.url));
-		}
-	}
+	// Login/signup session checks are handled by the pages themselves via getSession().
+	// We intentionally do NOT redirect here based on cookie presence because the cookie
+	// may be stale/expired, causing an infinite redirect loop:
+	//   middleware: cookie exists → redirect /login → /dashboard
+	//   layout: getSession() null → redirect /dashboard → /login
+	//   (repeat)
 
-	// For all other routes, let the request through
-	// Protected routes are guarded by layout-level session checks
 	return NextResponse.next();
 }
 
