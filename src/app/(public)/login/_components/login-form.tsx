@@ -275,7 +275,14 @@ export function LoginForm() {
 
 					<p className="text-center text-muted-foreground text-sm">
 						Don't have an account?{" "}
-						<Link className="text-primary hover:underline" href="/signup">
+						<Link
+							className="text-primary hover:underline"
+							href={
+								searchParams.get("redirect")
+									? `/signup?redirect=${encodeURIComponent(searchParams.get("redirect")!)}`
+									: "/signup"
+							}
+						>
 							Sign up
 						</Link>
 					</p>

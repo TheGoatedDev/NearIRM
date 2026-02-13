@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
@@ -17,6 +17,7 @@ import { authClient } from "@/server/better-auth/client";
 
 export function SignupForm() {
 	const router = useRouter();
+	const searchParams = useSearchParams();
 	const [email, setEmail] = useState("");
 	const [password, setPassword] = useState("");
 	const [confirmPassword, setConfirmPassword] = useState("");
@@ -53,8 +54,12 @@ export function SignupForm() {
 			return;
 		}
 
-		// Redirect to verify email page
-		router.push(`/auth/verify-email?email=${encodeURIComponent(email)}`);
+		// Redirect to verify email page, preserving redirect param if present
+		const redirectParam = searchParams.get("redirect");
+		const verifyUrl = redirectParam
+			? `/auth/verify-email?email=${encodeURIComponent(email)}&redirect=${encodeURIComponent(redirectParam)}`
+			: `/auth/verify-email?email=${encodeURIComponent(email)}`;
+		router.push(verifyUrl);
 	};
 
 	return (
@@ -134,7 +139,14 @@ export function SignupForm() {
 
 					<p className="text-center text-muted-foreground text-sm">
 						Already have an account?{" "}
-						<Link className="text-primary hover:underline" href="/login">
+						<Link
+							className="text-primary hover:underline"
+							href={
+								searchParams.get("redirect")
+									? `/login?redirect=${encodeURIComponent(searchParams.get("redirect")!)}`
+									: "/login"
+							}
+						>
 							Sign in
 						</Link>
 					</p>

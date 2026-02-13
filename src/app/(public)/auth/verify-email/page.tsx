@@ -16,6 +16,7 @@ import { authClient } from "@/server/better-auth/client";
 function VerifyEmailContent() {
 	const searchParams = useSearchParams();
 	const email = searchParams.get("email") ?? "";
+	const redirect = searchParams.get("redirect");
 	const [isLoading, setIsLoading] = useState(false);
 	const [resent, setResent] = useState(false);
 	const [error, setError] = useState<string | null>(null);
@@ -29,9 +30,19 @@ function VerifyEmailContent() {
 		setIsLoading(true);
 		setError(null);
 
+		// Use redirect param as callbackURL if present and internal
+		let callbackURL = "/dashboard";
+		if (redirect) {
+			const isInternalUrl =
+				redirect.startsWith("/") && !redirect.startsWith("//");
+			if (isInternalUrl) {
+				callbackURL = redirect;
+			}
+		}
+
 		const result = await authClient.sendVerificationEmail({
 			email,
-			callbackURL: "/dashboard",
+			callbackURL,
 		});
 
 		setIsLoading(false);
@@ -86,7 +97,10 @@ function VerifyEmailContent() {
 
 				<p className="text-center text-muted-foreground text-sm">
 					Already verified?{" "}
-					<Link className="text-primary hover:underline" href="/login">
+					<Link
+						className="text-primary hover:underline"
+						href={redirect ? `/login?redirect=${encodeURIComponent(redirect)}` : "/login"}
+					>
 						Sign in
 					</Link>
 				</p>

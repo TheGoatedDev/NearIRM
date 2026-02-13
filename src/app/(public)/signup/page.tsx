@@ -25,12 +25,21 @@ export const metadata: Metadata = {
 	},
 };
 
-export default async function SignupPage() {
+export default async function SignupPage({
+	searchParams,
+}: {
+	searchParams: Promise<{ redirect?: string }>;
+}) {
 	const session = await getSession();
+	const params = await searchParams;
 
 	if (session) {
-		// Already authenticated - redirect to dashboard
-		redirect("/dashboard");
+		// Already authenticated - redirect to intended destination or dashboard
+		const redirectUrl = params.redirect || "/dashboard";
+		// Security: validate redirect URL is internal
+		const isInternalUrl =
+			redirectUrl.startsWith("/") && !redirectUrl.startsWith("//");
+		redirect(isInternalUrl ? redirectUrl : "/dashboard");
 	}
 
 	return (
