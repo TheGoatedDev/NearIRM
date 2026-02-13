@@ -8,9 +8,11 @@ import { type NextRequest, NextResponse } from "next/server";
  *
  * This middleware only handles:
  * - Redirect authenticated users away from login/signup (quick check via cookie presence)
+ * - Redirect unauthenticated users from protected routes to login with redirect param
  */
 export function middleware(request: NextRequest) {
-	const { pathname } = request.nextUrl;
+	const { pathname, search } = request.nextUrl;
+	const sessionCookie = request.cookies.get("better-auth.session_token");
 
 	// Skip API routes, static files, and auth endpoints
 	if (
@@ -22,10 +24,19 @@ export function middleware(request: NextRequest) {
 		return NextResponse.next();
 	}
 
+	// For dashboard routes, redirect to login with redirect param if no session
+	if (pathname.startsWith("/dashboard")) {
+		if (!sessionCookie?.value) {
+			const redirectUrl = pathname + search;
+			const loginUrl = new URL("/login", request.url);
+			loginUrl.searchParams.set("redirect", redirectUrl);
+			return NextResponse.redirect(loginUrl);
+		}
+	}
+
 	// For login/signup pages, redirect to dashboard if session cookie exists
 	// This is a quick optimization - the actual session validation happens in the page
 	if (pathname === "/login" || pathname === "/signup") {
-		const sessionCookie = request.cookies.get("better-auth.session_token");
 		if (sessionCookie?.value) {
 			// User appears to be logged in - redirect to dashboard
 			// The dashboard layout will validate the session properly
