@@ -130,54 +130,64 @@ export function AlertsSection({
 										</TableRow>
 									</TableHeader>
 									<TableBody>
-										{displayedAlerts.map((alert: typeof displayedAlerts[number]) => (
-											<TableRow key={alert.id}>
-												<TableCell className="font-medium">
-													{alert.alertname}
-												</TableCell>
-												<TableCell>
-													<Tooltip>
-														<TooltipTrigger asChild>
-															<Badge
-																className={severityColors[alert.severity as keyof typeof severityColors]}
-																variant="outline"
-															>
-																{alert.severity}
-															</Badge>
-														</TooltipTrigger>
-														<TooltipContent>
-															{severityDescriptions[alert.severity as keyof typeof severityDescriptions]}
-														</TooltipContent>
-													</Tooltip>
-												</TableCell>
-												<TableCell className="text-muted-foreground">
-													{new Date(alert.createdAt).toLocaleDateString()}
-												</TableCell>
-												<TableCell>
-													<DropdownMenu>
-														<DropdownMenuTrigger asChild>
-															<Button size="icon-sm" variant="ghost">
-																<MoreHorizontal className="h-4 w-4" />
-																<span className="sr-only">Actions</span>
-															</Button>
-														</DropdownMenuTrigger>
-														<DropdownMenuContent align="end">
-															<DropdownMenuItem
-																onClick={() => handleSendAlert(alert.id)}
-															>
-																<Send className="mr-2 h-4 w-4" />
-																Send alert
-															</DropdownMenuItem>
-															<DropdownMenuItem
-																onClick={() => onSelectAlert?.(alert.id)}
-															>
-																View deliveries
-															</DropdownMenuItem>
-														</DropdownMenuContent>
-													</DropdownMenu>
-												</TableCell>
-											</TableRow>
-										))}
+										{displayedAlerts.map(
+											(alert: (typeof displayedAlerts)[number]) => (
+												<TableRow key={alert.id}>
+													<TableCell className="font-medium">
+														{alert.alertname}
+													</TableCell>
+													<TableCell>
+														<Tooltip>
+															<TooltipTrigger asChild>
+																<Badge
+																	className={
+																		severityColors[
+																			alert.severity as keyof typeof severityColors
+																		]
+																	}
+																	variant="outline"
+																>
+																	{alert.severity}
+																</Badge>
+															</TooltipTrigger>
+															<TooltipContent>
+																{
+																	severityDescriptions[
+																		alert.severity as keyof typeof severityDescriptions
+																	]
+																}
+															</TooltipContent>
+														</Tooltip>
+													</TableCell>
+													<TableCell className="text-muted-foreground">
+														{new Date(alert.createdAt).toLocaleDateString()}
+													</TableCell>
+													<TableCell>
+														<DropdownMenu>
+															<DropdownMenuTrigger asChild>
+																<Button size="icon-sm" variant="ghost">
+																	<MoreHorizontal className="h-4 w-4" />
+																	<span className="sr-only">Actions</span>
+																</Button>
+															</DropdownMenuTrigger>
+															<DropdownMenuContent align="end">
+																<DropdownMenuItem
+																	onClick={() => handleSendAlert(alert.id)}
+																>
+																	<Send className="mr-2 h-4 w-4" />
+																	Send alert
+																</DropdownMenuItem>
+																<DropdownMenuItem
+																	onClick={() => onSelectAlert?.(alert.id)}
+																>
+																	View deliveries
+																</DropdownMenuItem>
+															</DropdownMenuContent>
+														</DropdownMenu>
+													</TableCell>
+												</TableRow>
+											),
+										)}
 									</TableBody>
 								</Table>
 								{alertRows.length > 5 && (

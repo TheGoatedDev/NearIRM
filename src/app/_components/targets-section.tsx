@@ -372,67 +372,69 @@ export function TargetsSection({ organizationId }: TargetsSectionProps) {
 									</TableRow>
 								</TableHeader>
 								<TableBody>
-									{displayedTargets.map((target: typeof displayedTargets[number]) => {
-										const Icon =
-											targetTypeIcons[target.type as TargetType] ?? Mail;
-										return (
-											<TableRow key={target.id}>
-												<TableCell className="font-medium">
-													{target.name}
-												</TableCell>
-												<TableCell>
-													<Tooltip>
-														<TooltipTrigger asChild>
-															<div className="flex items-center gap-2">
-																<Icon className="h-4 w-4 text-muted-foreground" />
-																{target.type}
-															</div>
-														</TooltipTrigger>
-														<TooltipContent>
-															{
-																targetTypeDescriptions[
-																	target.type as TargetType
-																]
-															}
-														</TooltipContent>
-													</Tooltip>
-												</TableCell>
-												<TableCell>
-													{target.enabled ? (
-														<Badge className="border-status-success/30 bg-status-success/20 text-status-success-foreground">
-															Active
-														</Badge>
-													) : (
-														<Badge variant="secondary">Disabled</Badge>
-													)}
-												</TableCell>
-												<TableCell>
-													<DropdownMenu>
-														<DropdownMenuTrigger asChild>
-															<Button size="icon-sm" variant="ghost">
-																<MoreHorizontal className="h-4 w-4" />
-																<span className="sr-only">Actions</span>
-															</Button>
-														</DropdownMenuTrigger>
-														<DropdownMenuContent align="end">
-															<DropdownMenuItem
-																className="text-destructive focus:text-destructive"
-																onClick={() =>
-																	handleDeleteClick({
-																		id: target.id,
-																		name: target.name,
-																	})
+									{displayedTargets.map(
+										(target: (typeof displayedTargets)[number]) => {
+											const Icon =
+												targetTypeIcons[target.type as TargetType] ?? Mail;
+											return (
+												<TableRow key={target.id}>
+													<TableCell className="font-medium">
+														{target.name}
+													</TableCell>
+													<TableCell>
+														<Tooltip>
+															<TooltipTrigger asChild>
+																<div className="flex items-center gap-2">
+																	<Icon className="h-4 w-4 text-muted-foreground" />
+																	{target.type}
+																</div>
+															</TooltipTrigger>
+															<TooltipContent>
+																{
+																	targetTypeDescriptions[
+																		target.type as TargetType
+																	]
 																}
-															>
-																<Trash2 className="mr-2 h-4 w-4" />
-																Delete
-															</DropdownMenuItem>
-														</DropdownMenuContent>
-													</DropdownMenu>
-												</TableCell>
-											</TableRow>
-										);
-									})}
+															</TooltipContent>
+														</Tooltip>
+													</TableCell>
+													<TableCell>
+														{target.enabled ? (
+															<Badge className="border-status-success/30 bg-status-success/20 text-status-success-foreground">
+																Active
+															</Badge>
+														) : (
+															<Badge variant="secondary">Disabled</Badge>
+														)}
+													</TableCell>
+													<TableCell>
+														<DropdownMenu>
+															<DropdownMenuTrigger asChild>
+																<Button size="icon-sm" variant="ghost">
+																	<MoreHorizontal className="h-4 w-4" />
+																	<span className="sr-only">Actions</span>
+																</Button>
+															</DropdownMenuTrigger>
+															<DropdownMenuContent align="end">
+																<DropdownMenuItem
+																	className="text-destructive focus:text-destructive"
+																	onClick={() =>
+																		handleDeleteClick({
+																			id: target.id,
+																			name: target.name,
+																		})
+																	}
+																>
+																	<Trash2 className="mr-2 h-4 w-4" />
+																	Delete
+																</DropdownMenuItem>
+															</DropdownMenuContent>
+														</DropdownMenu>
+													</TableCell>
+												</TableRow>
+											);
+										},
+									)}
 								</TableBody>
 							</Table>
 							{targetRows.length > 5 && (

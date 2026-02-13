@@ -99,7 +99,11 @@ function VerifyEmailContent() {
 					Already verified?{" "}
 					<Link
 						className="text-primary hover:underline"
-						href={redirect ? `/login?redirect=${encodeURIComponent(redirect)}` : "/login"}
+						href={
+							redirect
+								? `/login?redirect=${encodeURIComponent(redirect)}`
+								: "/login"
+						}
 					>
 						Sign in
 					</Link>

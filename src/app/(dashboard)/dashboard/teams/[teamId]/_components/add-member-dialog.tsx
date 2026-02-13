@@ -134,32 +134,36 @@ export function AddMemberDialog({
 						) : (
 							<ScrollArea className="h-64 rounded-md border">
 								<div className="space-y-1 p-2">
-									{filteredMembers.map((member: typeof filteredMembers[number]) => (
-										<button
-											className={`flex w-full items-center gap-3 rounded-md p-3 text-left transition-colors hover:bg-accent ${
-												selectedUserId === member.userId ? "bg-accent" : ""
-											}`}
-											key={member.userId}
-											onClick={() => setSelectedUserId(member.userId)}
-											type="button"
-										>
-											<Avatar>
-												<AvatarImage
-													alt={member.userName ?? ""}
-													src={member.userImage ?? ""}
-												/>
-												<AvatarFallback>
-													{member.userName?.charAt(0).toUpperCase() ?? "?"}
-												</AvatarFallback>
-											</Avatar>
-											<div className="flex-1">
-												<p className="font-medium text-sm">{member.userName}</p>
-												<p className="text-muted-foreground text-xs">
-													{member.userEmail}
-												</p>
-											</div>
-										</button>
-									))}
+									{filteredMembers.map(
+										(member: (typeof filteredMembers)[number]) => (
+											<button
+												className={`flex w-full items-center gap-3 rounded-md p-3 text-left transition-colors hover:bg-accent ${
+													selectedUserId === member.userId ? "bg-accent" : ""
+												}`}
+												key={member.userId}
+												onClick={() => setSelectedUserId(member.userId)}
+												type="button"
+											>
+												<Avatar>
+													<AvatarImage
+														alt={member.userName ?? ""}
+														src={member.userImage ?? ""}
+													/>
+													<AvatarFallback>
+														{member.userName?.charAt(0).toUpperCase() ?? "?"}
+													</AvatarFallback>
+												</Avatar>
+												<div className="flex-1">
+													<p className="font-medium text-sm">
+														{member.userName}
+													</p>
+													<p className="text-muted-foreground text-xs">
+														{member.userEmail}
+													</p>
+												</div>
+											</button>
+										),
+									)}
 								</div>
 							</ScrollArea>
 						)}
