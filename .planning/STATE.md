@@ -11,7 +11,7 @@ See: .planning/PROJECT.md (updated 2026-02-12)
 
 Phase: 31 of 31 (all milestones complete through v1.4)
 Status: Between milestones
-Last activity: 2026-02-12 - Completed quick task 36: Fix blog post ENOENT errors by using structuredData
+Last activity: 2026-02-13 - Completed quick task 37: Fix invitation flow auto-redirect
 
 Progress: [█████████████████████████████] 100% (31/31 phases, 5/5 milestones)
 
@@ -57,11 +57,12 @@ None — all milestones shipped.
 | 34 | Split Prisma schema into multi-file setup (auth.prisma, app.prisma) | 2026-02-12 | 84cd18f | [34-split-prisma-schema-into-multi-file-setu](./quick/34-split-prisma-schema-into-multi-file-setu/) |
 | 35 | Implement schedule editing feature with proper Zod schema-based forms | 2026-02-12 | 6ff0b6b | [35-implement-schedule-editing-feature-with-](./quick/35-implement-schedule-editing-feature-with-/) |
 | 36 | Fix blog post ENOENT errors by using structuredData instead of filesystem access | 2026-02-12 | 8d68bc8 | [36-fix-missing-blog-post-file-content-blog-](./quick/36-fix-missing-blog-post-file-content-blog-/) |
+| 37 | Fix invitation flow auto-redirect to preserve URL through auth flow | 2026-02-13 | 7c96f87 | [37-fix-invitation-flow-auto-redirect-to-inv](./quick/37-fix-invitation-flow-auto-redirect-to-inv/) |
 
 ## Session Continuity
 
-Last session: 2026-02-12
-Stopped at: Completed quick-36 (fix blog post ENOENT errors)
+Last session: 2026-02-13
+Stopped at: Completed quick-37 (fix invitation flow auto-redirect)
 Resume file: None
 
 **Next up:** Start next milestone with `/gsd:new-milestone`
