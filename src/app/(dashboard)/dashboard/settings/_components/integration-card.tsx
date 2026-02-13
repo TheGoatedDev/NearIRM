@@ -7,6 +7,7 @@ import {
 	FlaskConical,
 	MoreVertical,
 	RefreshCw,
+	ScrollText,
 	Trash2,
 	Webhook,
 } from "lucide-react";
@@ -52,6 +53,7 @@ import {
 	SelectValue,
 } from "@/components/ui/select";
 import { api } from "@/trpc/react";
+import { IntegrationEventLog } from "./integration-event-log";
 
 interface IntegrationCardProps {
 	integration: {
@@ -97,6 +99,7 @@ export function IntegrationCard({
 	const [regenerateDialogOpen, setRegenerateDialogOpen] = useState(false);
 	const [testSeverity, setTestSeverity] = useState<string>("critical");
 	const [testPopoverOpen, setTestPopoverOpen] = useState(false);
+	const [eventLogOpen, setEventLogOpen] = useState(false);
 
 	const fullUrl =
 		typeof window !== "undefined"
@@ -249,7 +252,7 @@ export function IntegrationCard({
 					</div>
 				</CardContent>
 
-				<CardFooter>
+				<CardFooter className="gap-2">
 					<Popover onOpenChange={setTestPopoverOpen} open={testPopoverOpen}>
 						<PopoverTrigger asChild>
 							<Button size="sm" variant="outline">
@@ -301,6 +304,14 @@ export function IntegrationCard({
 							</div>
 						</PopoverContent>
 					</Popover>
+					<Button
+						onClick={() => setEventLogOpen(true)}
+						size="sm"
+						variant="outline"
+					>
+						<ScrollText className="size-4" />
+						Events
+					</Button>
 				</CardFooter>
 			</Card>
 
@@ -349,6 +360,14 @@ export function IntegrationCard({
 					</AlertDialogFooter>
 				</AlertDialogContent>
 			</AlertDialog>
+
+			<IntegrationEventLog
+				integrationId={integration.id}
+				integrationName={integration.name}
+				onOpenChange={setEventLogOpen}
+				open={eventLogOpen}
+				organizationId={organizationId}
+			/>
 		</>
 	);
 }
