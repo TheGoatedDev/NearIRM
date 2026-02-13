@@ -1,6 +1,6 @@
+import type { StructuredData } from "fumadocs-core/mdx-plugins/remark-structure";
 import type { TOCItemType } from "fumadocs-core/toc";
 import type { MDXContent } from "mdx/types";
-import type { StructuredData } from "fumadocs-core/mdx-plugins/remark-structure";
 import { blog } from "@/.source/server";
 
 /**
