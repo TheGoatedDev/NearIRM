@@ -50,7 +50,6 @@ function getDatabaseUrl(): string {
 	);
 }
 
-
 /**
  * Get or create a Prisma client for tests.
  * Reads DATABASE_URL from environment or test config files.

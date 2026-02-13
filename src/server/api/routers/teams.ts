@@ -51,10 +51,24 @@ export const teamsRouter = createTRPCRouter({
 			orderBy: { createdAt: "desc" },
 		});
 
-		return teamsList.map(({ _count, ...team }: { _count: { teamMembers: number }; id: string; organizationId: string; name: string; description: string | null; isArchived: boolean; createdAt: Date; updatedAt: Date | null }) => ({
-			...team,
-			memberCount: _count.teamMembers,
-		}));
+		return teamsList.map(
+			({
+				_count,
+				...team
+			}: {
+				_count: { teamMembers: number };
+				id: string;
+				organizationId: string;
+				name: string;
+				description: string | null;
+				isArchived: boolean;
+				createdAt: Date;
+				updatedAt: Date | null;
+			}) => ({
+				...team,
+				memberCount: _count.teamMembers,
+			}),
+		);
 	}),
 
 	// Query: Get single team with members
@@ -91,14 +105,22 @@ export const teamsRouter = createTRPCRouter({
 			const { teamMembers, ...teamData } = team;
 			return {
 				...teamData,
-				members: teamMembers.map((m: { id: string; userId: string; role: string; addedAt: Date; user: { name: string | null; email: string } }) => ({
-					id: m.id,
-					userId: m.userId,
-					role: m.role,
-					addedAt: m.addedAt,
-					userName: m.user.name,
-					userEmail: m.user.email,
-				})),
+				members: teamMembers.map(
+					(m: {
+						id: string;
+						userId: string;
+						role: string;
+						addedAt: Date;
+						user: { name: string | null; email: string };
+					}) => ({
+						id: m.id,
+						userId: m.userId,
+						role: m.role,
+						addedAt: m.addedAt,
+						userName: m.user.name,
+						userEmail: m.user.email,
+					}),
+				),
 			};
 		}),
 
@@ -121,10 +143,24 @@ export const teamsRouter = createTRPCRouter({
 			orderBy: { createdAt: "desc" },
 		});
 
-		return myTeams.map(({ teamMembers, ...team }: { teamMembers: Array<{ role: string }>; id: string; organizationId: string; name: string; description: string | null; isArchived: boolean; createdAt: Date; updatedAt: Date | null }) => ({
-			...team,
-			role: teamMembers[0]?.role ?? "member",
-		}));
+		return myTeams.map(
+			({
+				teamMembers,
+				...team
+			}: {
+				teamMembers: Array<{ role: string }>;
+				id: string;
+				organizationId: string;
+				name: string;
+				description: string | null;
+				isArchived: boolean;
+				createdAt: Date;
+				updatedAt: Date | null;
+			}) => ({
+				...team,
+				role: teamMembers[0]?.role ?? "member",
+			}),
+		);
 	}),
 
 	// Query: Get members of a team
@@ -158,15 +194,23 @@ export const teamsRouter = createTRPCRouter({
 				orderBy: { addedAt: "asc" },
 			});
 
-			return members.map((m: { id: string; userId: string; role: string; addedAt: Date; user: { name: string | null; email: string; image: string | null } }) => ({
-				id: m.id,
-				userId: m.userId,
-				role: m.role,
-				addedAt: m.addedAt,
-				userName: m.user.name,
-				userEmail: m.user.email,
-				userImage: m.user.image,
-			}));
+			return members.map(
+				(m: {
+					id: string;
+					userId: string;
+					role: string;
+					addedAt: Date;
+					user: { name: string | null; email: string; image: string | null };
+				}) => ({
+					id: m.id,
+					userId: m.userId,
+					role: m.role,
+					addedAt: m.addedAt,
+					userName: m.user.name,
+					userEmail: m.user.email,
+					userImage: m.user.image,
+				}),
+			);
 		}),
 
 	// Query: List organization members (for add-member dropdown)
@@ -189,13 +233,19 @@ export const teamsRouter = createTRPCRouter({
 			});
 
 			// Transform to match existing return shape
-			const result = orgMembers.map((m: { userId: string; role: string; user: { name: string | null; email: string; image: string | null } }) => ({
-				userId: m.userId,
-				userName: m.user.name,
-				userEmail: m.user.email,
-				userImage: m.user.image,
-				role: m.role,
-			}));
+			const result = orgMembers.map(
+				(m: {
+					userId: string;
+					role: string;
+					user: { name: string | null; email: string; image: string | null };
+				}) => ({
+					userId: m.userId,
+					userName: m.user.name,
+					userEmail: m.user.email,
+					userImage: m.user.image,
+					role: m.role,
+				}),
+			);
 
 			// If excludeTeamId provided, filter out users already in that team
 			if (input.excludeTeamId) {
@@ -204,8 +254,12 @@ export const teamsRouter = createTRPCRouter({
 					select: { userId: true },
 				});
 
-				const excludeIds = new Set(teamMemberIds.map((m: { userId: string }) => m.userId));
-				return result.filter((m: { userId: string }) => !excludeIds.has(m.userId));
+				const excludeIds = new Set(
+					teamMemberIds.map((m: { userId: string }) => m.userId),
+				);
+				return result.filter(
+					(m: { userId: string }) => !excludeIds.has(m.userId),
+				);
 			}
 
 			return result;
