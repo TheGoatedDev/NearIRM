@@ -1,9 +1,9 @@
+import type { StructuredData } from "fumadocs-core/mdx-plugins/remark-structure";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { BlogPosting, WithContext } from "schema-dts";
-import type { StructuredData } from "fumadocs-core/mdx-plugins/remark-structure";
 import { getAuthor } from "@/config/authors";
 import { getCategoryConfig } from "@/config/blog-categories";
 import { getRelatedPosts } from "@/lib/blog/calculate-related";
