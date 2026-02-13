@@ -144,7 +144,7 @@ export function IntegrationEventLog({
 
 				<ScrollArea className="mt-6 h-[calc(100vh-12rem)]">
 					{isLoading ? (
-						<div className="space-y-4">
+						<div className="space-y-4 px-4">
 							{Array.from({ length: 5 }).map((_, i) => (
 								// biome-ignore lint/suspicious/noArrayIndexKey: skeleton loading state
 								<div className="flex gap-3" key={i}>
@@ -157,11 +157,11 @@ export function IntegrationEventLog({
 							))}
 						</div>
 					) : events.length === 0 ? (
-						<div className="py-8 text-center text-muted-foreground">
+						<div className="px-4 py-8 text-center text-muted-foreground">
 							No events recorded yet
 						</div>
 					) : (
-						<div className="space-y-3 pb-4">
+						<div className="space-y-3 px-4 pb-4">
 							{events.map((event) => {
 								const colorClass = getActionColor(event.action);
 								const actionName = formatActionName(event.action);
