@@ -11,7 +11,10 @@ import { type NextRequest, NextResponse } from "next/server";
  */
 export function middleware(request: NextRequest) {
 	const { pathname, search } = request.nextUrl;
-	const sessionCookie = request.cookies.get("better-auth.session_token");
+	// In production, better-auth prefixes cookies with __Secure- (useSecureCookies: true)
+	const sessionCookie =
+		request.cookies.get("__Secure-better-auth.session_token") ||
+		request.cookies.get("better-auth.session_token");
 
 	// Skip API routes, static files, and auth endpoints
 	if (
