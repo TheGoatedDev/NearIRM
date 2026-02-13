@@ -58,7 +58,9 @@ export async function validateShiftSwap(
 		return { valid: false, errors };
 	}
 
-	const teamIds = layer.scheduleLayerTeams.map((t: { teamId: string }) => t.teamId);
+	const teamIds = layer.scheduleLayerTeams.map(
+		(t: { teamId: string }) => t.teamId,
+	);
 	if (!teamIds.includes(request.originalTeamId)) {
 		errors.push("Original team is not in schedule rotation");
 	}
@@ -161,7 +163,10 @@ export async function cancelShiftSwap(
 		throw new Error("Cannot cancel rejected override");
 	}
 
-	if (override.startTime < new Date() && override.overrideStatus === "approved") {
+	if (
+		override.startTime < new Date() &&
+		override.overrideStatus === "approved"
+	) {
 		throw new Error("Cannot cancel override that has already started");
 	}
 

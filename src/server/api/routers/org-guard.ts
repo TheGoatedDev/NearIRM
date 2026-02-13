@@ -35,11 +35,7 @@ export const orgGuard = publicProcedure
 			throw new TRPCError({ code: "UNAUTHORIZED" });
 		}
 
-		await requireOrgMember(
-			ctx.db,
-			ctx.session.user.id,
-			input.organizationId,
-		);
+		await requireOrgMember(ctx.db, ctx.session.user.id, input.organizationId);
 
 		return next({
 			ctx: {
