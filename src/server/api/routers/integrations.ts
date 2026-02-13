@@ -430,4 +430,85 @@ export const integrationsRouter = createTRPCRouter({
 				});
 			}
 		}),
+
+	/**
+	 * Get paginated event log for an integration.
+	 * Shows all audit log events for alerts received through this integration.
+	 */
+	eventLog: orgGuard
+		.input(
+			z.object({
+				organizationId: z.string().min(1),
+				integrationId: z.string(),
+				cursor: z.string().optional(),
+				limit: z.number().min(1).max(100).default(50),
+			}),
+		)
+		.query(async ({ ctx, input }) => {
+			const limit = input.limit ?? 50;
+
+			// Fetch audit log entries for alerts from this integration
+			const auditLogEntries = await ctx.db.alertAuditLog.findMany({
+				where: {
+					alert: {
+						integrationId: input.integrationId,
+						organizationId: input.organizationId,
+					},
+				},
+				orderBy: { createdAt: "desc" },
+				take: limit + 1,
+				...(input.cursor
+					? { cursor: { id: input.cursor }, skip: 1 }
+					: undefined),
+				include: {
+					alert: {
+						select: {
+							id: true,
+							alertname: true,
+							severity: true,
+							state: true,
+							incidentKey: true,
+						},
+					},
+					actor: {
+						select: {
+							id: true,
+							name: true,
+						},
+					},
+				},
+			});
+
+			// Determine if there's a next page
+			const hasNextPage = auditLogEntries.length > limit;
+			const entries = hasNextPage
+				? auditLogEntries.slice(0, limit)
+				: auditLogEntries;
+
+			// Parse metadata JSON strings and prepare return shape
+			const events = entries.map((entry: (typeof entries)[number]) => {
+				let metadata: unknown = null;
+				if (entry.metadata) {
+					try {
+						metadata = JSON.parse(entry.metadata);
+					} catch {
+						metadata = null;
+					}
+				}
+
+				return {
+					id: entry.id,
+					action: entry.action,
+					metadata,
+					createdAt: entry.createdAt,
+					alert: entry.alert,
+					actor: entry.actor,
+				};
+			});
+
+			return {
+				events,
+				nextCursor: hasNextPage ? entries[entries.length - 1]?.id : undefined,
+			};
+		}),
 });
