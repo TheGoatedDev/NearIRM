@@ -265,19 +265,21 @@ export function OnCallWidget({ organizationId }: OnCallWidgetProps) {
 				{/* Team member avatars */}
 				{teamMembers.length > 0 && (
 					<div className="mb-3 flex -space-x-2">
-						{teamMembers.slice(0, 5).map((member: typeof teamMembers[number]) => (
-							<Avatar
-								className="size-8 border-2 border-background"
-								key={member.id}
-							>
-								<AvatarImage src={member.userImage ?? undefined} />
-								<AvatarFallback>
-									{(member.userName ?? member.userEmail ?? "?")
-										.slice(0, 2)
-										.toUpperCase()}
-								</AvatarFallback>
-							</Avatar>
-						))}
+						{teamMembers
+							.slice(0, 5)
+							.map((member: (typeof teamMembers)[number]) => (
+								<Avatar
+									className="size-8 border-2 border-background"
+									key={member.id}
+								>
+									<AvatarImage src={member.userImage ?? undefined} />
+									<AvatarFallback>
+										{(member.userName ?? member.userEmail ?? "?")
+											.slice(0, 2)
+											.toUpperCase()}
+									</AvatarFallback>
+								</Avatar>
+							))}
 						{teamMembers.length > 5 && (
 							<div className="flex size-8 items-center justify-center rounded-full border-2 border-background bg-muted font-medium text-xs">
 								+{teamMembers.length - 5}
@@ -290,7 +292,7 @@ export function OnCallWidget({ organizationId }: OnCallWidgetProps) {
 				<div className="mb-3 text-muted-foreground text-sm">
 					{teamMembers
 						.slice(0, 3)
-						.map((m: typeof teamMembers[number]) => m.userName ?? m.userEmail)
+						.map((m: (typeof teamMembers)[number]) => m.userName ?? m.userEmail)
 						.join(", ")}
 					{teamMembers.length > 3 && ` +${teamMembers.length - 3} more`}
 				</div>

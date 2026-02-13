@@ -77,8 +77,12 @@ export function DeliveriesSection({
 	const displayedDeliveries = deliveryRows.slice(0, 5);
 	const alertRows = alertsQuery.data ?? [];
 
-	const sentCount = deliveryRows.filter((d: { status: string }) => d.status === "sent").length;
-	const failedCount = deliveryRows.filter((d: { status: string }) => d.status === "failed").length;
+	const sentCount = deliveryRows.filter(
+		(d: { status: string }) => d.status === "sent",
+	).length;
+	const failedCount = deliveryRows.filter(
+		(d: { status: string }) => d.status === "failed",
+	).length;
 
 	return (
 		<Card className="flex min-h-0 flex-1 flex-col" id="deliveries">
@@ -102,7 +106,7 @@ export function DeliveriesSection({
 					</SelectTrigger>
 					<SelectContent>
 						<SelectItem value="all">All alerts</SelectItem>
-						{alertRows.map((alert: typeof alertRows[number]) => (
+						{alertRows.map((alert: (typeof alertRows)[number]) => (
 							<SelectItem key={alert.id} value={alert.id}>
 								{alert.alertname}
 							</SelectItem>
@@ -141,48 +145,55 @@ export function DeliveriesSection({
 								</TableRow>
 							</TableHeader>
 							<TableBody>
-								{displayedDeliveries.map((delivery: typeof displayedDeliveries[number]) => {
-									const status =
-										statusConfig[delivery.status as keyof typeof statusConfig];
-									const StatusIcon = status?.icon ?? Clock;
-									return (
-										<TableRow key={delivery.id}>
-											<TableCell className="max-w-[150px] truncate font-medium">
-												{delivery.alert?.alertname ?? delivery.alertId}
-											</TableCell>
-											<TableCell className="max-w-[150px] truncate">
-												{delivery.target?.name ?? delivery.targetId}
-											</TableCell>
-											<TableCell>
-												<Badge className={status?.className} variant="outline">
-													<StatusIcon className="mr-1 h-3 w-3" />
-													{status?.label ?? delivery.status}
-												</Badge>
-											</TableCell>
-											<TableCell className="text-muted-foreground">
-												{delivery.sentAt
-													? new Date(delivery.sentAt).toLocaleString()
-													: new Date(delivery.createdAt).toLocaleString()}
-											</TableCell>
-											<TableCell>
-												{delivery.error ? (
-													<Tooltip>
-														<TooltipTrigger asChild>
-															<span className="block max-w-[150px] cursor-help truncate text-destructive text-sm">
+								{displayedDeliveries.map(
+									(delivery: (typeof displayedDeliveries)[number]) => {
+										const status =
+											statusConfig[
+												delivery.status as keyof typeof statusConfig
+											];
+										const StatusIcon = status?.icon ?? Clock;
+										return (
+											<TableRow key={delivery.id}>
+												<TableCell className="max-w-[150px] truncate font-medium">
+													{delivery.alert?.alertname ?? delivery.alertId}
+												</TableCell>
+												<TableCell className="max-w-[150px] truncate">
+													{delivery.target?.name ?? delivery.targetId}
+												</TableCell>
+												<TableCell>
+													<Badge
+														className={status?.className}
+														variant="outline"
+													>
+														<StatusIcon className="mr-1 h-3 w-3" />
+														{status?.label ?? delivery.status}
+													</Badge>
+												</TableCell>
+												<TableCell className="text-muted-foreground">
+													{delivery.sentAt
+														? new Date(delivery.sentAt).toLocaleString()
+														: new Date(delivery.createdAt).toLocaleString()}
+												</TableCell>
+												<TableCell>
+													{delivery.error ? (
+														<Tooltip>
+															<TooltipTrigger asChild>
+																<span className="block max-w-[150px] cursor-help truncate text-destructive text-sm">
+																	{delivery.error}
+																</span>
+															</TooltipTrigger>
+															<TooltipContent className="max-w-[300px]">
 																{delivery.error}
-															</span>
-														</TooltipTrigger>
-														<TooltipContent className="max-w-[300px]">
-															{delivery.error}
-														</TooltipContent>
-													</Tooltip>
-												) : (
-													<span className="text-muted-foreground">-</span>
-												)}
-											</TableCell>
-										</TableRow>
-									);
-								})}
+															</TooltipContent>
+														</Tooltip>
+													) : (
+														<span className="text-muted-foreground">-</span>
+													)}
+												</TableCell>
+											</TableRow>
+										);
+									},
+								)}
 							</TableBody>
 						</Table>
 						{deliveryRows.length > 5 && (
