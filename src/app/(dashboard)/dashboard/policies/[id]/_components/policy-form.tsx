@@ -50,7 +50,7 @@ interface PolicyFormProps {
 		escalationSteps: Array<{
 			id: string;
 			stepNumber: number;
-			targetType: EscalationTargetType;
+			escalationTargetType: EscalationTargetType;
 			targetTeamId: string | null;
 			targetScheduleId: string | null;
 			targetUserId: string | null;
@@ -98,13 +98,13 @@ function escalationStepsToStepData(
 ): StepData[] {
 	if (!steps || steps.length === 0) return [];
 	return steps.map((step) => ({
-		targetType: step.targetType,
+		targetType: step.escalationTargetType,
 		targetId:
-			step.targetType === "team"
+			step.escalationTargetType === "team"
 				? (step.targetTeamId ?? "")
-				: step.targetType === "schedule"
+				: step.escalationTargetType === "schedule"
 					? (step.targetScheduleId ?? "")
-					: step.targetType === "user"
+					: step.escalationTargetType === "user"
 						? (step.targetUserId ?? "")
 						: (step.targetNotificationTargetId ?? ""),
 		timeoutMinutes: step.timeoutMinutes,
