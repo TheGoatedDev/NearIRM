@@ -225,7 +225,6 @@ export const sendDiscordEmbed = async (
 	const embed = {
 		author: {
 			name: payload.organizationName,
-			icon_url: iconUrl,
 		},
 		title: payload.title,
 		description,
