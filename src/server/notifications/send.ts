@@ -198,12 +198,29 @@ export async function sendNotification(
 			}
 
 			case "discord": {
+				// Fetch organization name for Discord embed
+				const org = await db.organization.findFirst({
+					where: { id: alert.organizationId },
+					select: { name: true },
+				});
+
+				// Build labels object from alert.labels (Json type)
+				const labels =
+					alert.labels &&
+					typeof alert.labels === "object" &&
+					!Array.isArray(alert.labels)
+						? (alert.labels as Record<string, string>)
+						: undefined;
+
 				await sendDiscordEmbed(destination, {
 					title,
 					body,
 					severity,
 					alertId,
-					organizationId: alert.organizationId,
+					organizationName: org?.name ?? "Unknown Organization",
+					source: alert.source,
+					labels,
+					ackUrl,
 				});
 				break;
 			}

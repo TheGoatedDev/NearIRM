@@ -13,6 +13,17 @@ type WebhookPayload = {
 	organizationId: string;
 };
 
+interface DiscordEmbedPayload {
+	title: string;
+	body: string;
+	severity: string;
+	alertId: string;
+	organizationName: string;
+	source: string;
+	labels?: Record<string, string>;
+	ackUrl: string;
+}
+
 let vapidConfigured = false;
 
 const ensureVapidConfigured = () => {
@@ -150,7 +161,7 @@ export const sendWebPush = async (params: {
 
 export const sendDiscordEmbed = async (
 	webhookUrl: string,
-	payload: WebhookPayload,
+	payload: DiscordEmbedPayload,
 ) => {
 	// Map severity to Discord embed color (hex integer)
 	const severityColors: Record<string, number> = {
@@ -164,22 +175,59 @@ export const sendDiscordEmbed = async (
 
 	const color = severityColors[payload.severity.toLowerCase()] ?? 0x6b7280; // gray default
 
+	// Map severity to emoji for visual scanning
+	const severityEmojis: Record<string, string> = {
+		critical: "🔴", // RED_CIRCLE
+		high: "🟠", // ORANGE_CIRCLE
+		warning: "🟠", // ORANGE_CIRCLE
+		medium: "🔵", // BLUE_CIRCLE
+		low: "🟢", // GREEN_CIRCLE
+		info: "🟢", // GREEN_CIRCLE
+	};
+
+	const severityEmoji = severityEmojis[payload.severity.toLowerCase()] ?? "⚪"; // WHITE_CIRCLE default
+
+	// Build description with acknowledge link
+	const description = `${payload.body}\n\n[Acknowledge Alert](${payload.ackUrl})`;
+
+	// Build fields array
+	const fields = [
+		{
+			name: "Severity",
+			value: `${severityEmoji} ${payload.severity}`,
+			inline: true,
+		},
+		{
+			name: "Source",
+			value: payload.source,
+			inline: true,
+		},
+		{
+			name: "Alert ID",
+			value: `\`${payload.alertId.slice(0, 8)}...\``,
+			inline: false,
+		},
+	];
+
+	// Add labels field if present (limit to first 5 labels to avoid embed overflow)
+	if (payload.labels && Object.keys(payload.labels).length > 0) {
+		const labelEntries = Object.entries(payload.labels).slice(0, 5);
+		const labelText = labelEntries.map(([k, v]) => `${k}=${v}`).join(", ");
+		fields.push({
+			name: "Labels",
+			value: labelText,
+			inline: false,
+		});
+	}
+
 	const embed = {
+		author: {
+			name: payload.organizationName,
+		},
 		title: payload.title,
-		description: payload.body,
+		description,
 		color,
-		fields: [
-			{
-				name: "Severity",
-				value: payload.severity,
-				inline: true,
-			},
-			{
-				name: "Alert ID",
-				value: payload.alertId,
-				inline: true,
-			},
-		],
+		fields,
 		timestamp: new Date().toISOString(),
 		footer: {
 			text: "NEAR IRM",
