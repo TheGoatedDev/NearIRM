@@ -192,6 +192,11 @@ export const sendDiscordEmbed = async (
 	// Build fields array
 	const fields = [
 		{
+			name: "Organization",
+			value: payload.organizationName,
+			inline: true,
+		},
+		{
 			name: "Severity",
 			value: `${severityEmoji} ${payload.severity}`,
 			inline: true,
@@ -223,9 +228,6 @@ export const sendDiscordEmbed = async (
 	const iconUrl = `${baseUrl}/nearlunar.png`;
 
 	const embed = {
-		author: {
-			name: payload.organizationName,
-		},
 		title: payload.title,
 		description,
 		color,
