@@ -21,7 +21,6 @@ interface DiscordEmbedPayload {
 	organizationName: string;
 	source: string;
 	labels?: Record<string, string>;
-	ackUrl: string;
 }
 
 let vapidConfigured = false;
@@ -188,7 +187,7 @@ export const sendDiscordEmbed = async (
 	const severityEmoji = severityEmojis[payload.severity.toLowerCase()] ?? "⚪"; // WHITE_CIRCLE default
 
 	// Build description with acknowledge link
-	const description = `${payload.body}\n\n[Acknowledge Alert](${payload.ackUrl})`;
+	const description = payload.body;
 
 	// Build fields array
 	const fields = [
@@ -220,9 +219,13 @@ export const sendDiscordEmbed = async (
 		});
 	}
 
+	const baseUrl = env.NEXT_PUBLIC_APP_URL;
+	const iconUrl = `${baseUrl}/nearlunar.svg`;
+
 	const embed = {
 		author: {
 			name: payload.organizationName,
+			icon_url: iconUrl,
 		},
 		title: payload.title,
 		description,
@@ -230,7 +233,8 @@ export const sendDiscordEmbed = async (
 		fields,
 		timestamp: new Date().toISOString(),
 		footer: {
-			text: "NEAR IRM",
+			text: "NearIRM",
+			icon_url: iconUrl,
 		},
 	};
 

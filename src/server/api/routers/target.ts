@@ -213,7 +213,6 @@ export const targetRouter = createTRPCRouter({
 							alertId: testPayload.alertId,
 							organizationName: org?.name ?? "Unknown Organization",
 							source: "test",
-							ackUrl: "https://example.com/test",
 						});
 						break;
 					}
