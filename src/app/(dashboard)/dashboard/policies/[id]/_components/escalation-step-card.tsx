@@ -91,7 +91,7 @@ export function EscalationStepCard({
 		}
 	};
 
-	const targetOptions = getTargetOptions();
+	const targetOptions = getTargetOptions() ?? [];
 
 	return (
 		<div
