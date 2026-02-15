@@ -9,6 +9,7 @@ const revision =
 export const { dynamic, dynamicParams, revalidate, generateStaticParams, GET } =
 	createSerwistRoute({
 		additionalPrecacheEntries: [{ url: "/~offline", revision }],
+		globIgnores: ["**/favicon.ico", "**/icon.svg", "**/nearlunar.svg"],
 		swSrc: "src/app/sw.ts",
 		nextConfig: {},
 		useNativeEsbuild: true,
