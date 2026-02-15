@@ -220,7 +220,7 @@ export const sendDiscordEmbed = async (
 	}
 
 	const baseUrl = env.NEXT_PUBLIC_APP_URL;
-	const iconUrl = `${baseUrl}/nearlunar.svg`;
+	const iconUrl = `${baseUrl}/nearlunar.png`;
 
 	const embed = {
 		author: {
