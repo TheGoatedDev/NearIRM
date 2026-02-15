@@ -171,6 +171,12 @@ export const targetRouter = createTRPCRouter({
 				});
 			}
 
+			// Fetch organization name for Discord
+			const org = await ctx.db.organization.findFirst({
+				where: { id: input.organizationId },
+				select: { name: true },
+			});
+
 			// Build test payload
 			const testPayload = {
 				title: "NEAR IRM Test Notification",
@@ -200,7 +206,15 @@ export const targetRouter = createTRPCRouter({
 					}
 					case "discord": {
 						const config = discordConfigSchema.parse(target.config);
-						await sendDiscordEmbed(config.webhookUrl, testPayload);
+						await sendDiscordEmbed(config.webhookUrl, {
+							title: testPayload.title,
+							body: testPayload.body,
+							severity: testPayload.severity,
+							alertId: testPayload.alertId,
+							organizationName: org?.name ?? "Unknown Organization",
+							source: "test",
+							ackUrl: "https://example.com/test",
+						});
 						break;
 					}
 					case "webhook": {
