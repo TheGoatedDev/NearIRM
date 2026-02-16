@@ -85,8 +85,9 @@ export async function POST(
 			},
 			{
 				// Use Grafana's groupKey as job ID for idempotency
+				// BullMQ forbids ':' in custom job IDs, so replace them
 				jobId: parsed.data.groupKey
-					? `grafana-${integrationId}-${parsed.data.groupKey}-${Date.now()}`
+					? `grafana-${integrationId}-${parsed.data.groupKey.replaceAll(":", "_")}-${Date.now()}`
 					: undefined,
 			},
 		);

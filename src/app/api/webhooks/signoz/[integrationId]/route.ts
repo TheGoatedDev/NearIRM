@@ -91,8 +91,9 @@ export async function POST(
 			},
 			{
 				// Use SigNoz's groupKey as job ID for idempotency
+				// BullMQ forbids ':' in custom job IDs, so replace them
 				jobId: parsed.data.groupKey
-					? `signoz-${integrationId}-${parsed.data.groupKey}-${Date.now()}`
+					? `signoz-${integrationId}-${parsed.data.groupKey.replaceAll(":", "_")}-${Date.now()}`
 					: undefined,
 			},
 		);
