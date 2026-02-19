@@ -13,6 +13,7 @@ import {
 	CardTitle,
 } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
+import { logger } from "@/lib/logger";
 import { authClient } from "@/server/better-auth/client";
 
 export function SubscriptionManager() {
@@ -77,7 +78,7 @@ export function SubscriptionManager() {
 
 	const handleUpgrade = async (slug: "basic" | "pro") => {
 		if (!activeOrgId) {
-			console.error("No active organization");
+			logger.error("No active organization");
 			return;
 		}
 
@@ -91,7 +92,7 @@ export function SubscriptionManager() {
 				window.location.href = result.data.url;
 			}
 		} catch (error) {
-			console.error("Checkout error:", error);
+			logger.error("Checkout error:", error);
 		}
 	};
 
@@ -107,7 +108,7 @@ export function SubscriptionManager() {
 				window.open(result.data.url, "_blank");
 			}
 		} catch (error) {
-			console.error("Portal error:", error);
+			logger.error("Portal error:", error);
 		}
 	};
 

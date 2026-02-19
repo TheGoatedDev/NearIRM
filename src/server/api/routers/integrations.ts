@@ -1,5 +1,6 @@
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
+import { logger } from "@/lib/logger";
 import {
 	dedupWindowHoursSchema,
 	integrationTypeSchema,
@@ -423,7 +424,7 @@ export const integrationsRouter = createTRPCRouter({
 
 				return { success: true, message: "Test alert enqueued" };
 			} catch (error) {
-				console.error("Failed to enqueue test alert:", error);
+				logger.error("Failed to enqueue test alert:", error);
 				throw new TRPCError({
 					code: "INTERNAL_SERVER_ERROR",
 					message: "Failed to enqueue test alert",

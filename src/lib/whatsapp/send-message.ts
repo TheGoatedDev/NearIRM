@@ -1,3 +1,4 @@
+import { logger } from "@/lib/logger";
 import { isWhatsAppConfigured, sendTextMessage } from "./client";
 
 interface AlertNotificationParams {
@@ -21,7 +22,7 @@ export async function sendAlertNotification({
 	details = "",
 }: AlertNotificationParams): Promise<{ messageId: string } | null> {
 	if (!isWhatsAppConfigured()) {
-		console.warn("WAHA not configured, skipping alert notification");
+		logger.warn("WAHA not configured, skipping alert notification");
 		return null;
 	}
 
@@ -42,7 +43,7 @@ export async function sendVerificationMessage(
 	code: string,
 ): Promise<{ messageId: string } | null> {
 	if (!isWhatsAppConfigured()) {
-		console.warn("WAHA not configured, skipping verification message");
+		logger.warn("WAHA not configured, skipping verification message");
 		return null;
 	}
 

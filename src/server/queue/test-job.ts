@@ -3,6 +3,7 @@
  * Run with: npx tsx src/server/queue/test-job.ts
  */
 import { type Job, Worker } from "bullmq";
+import { logger } from "@/lib/logger";
 import {
 	checkRedisHealth,
 	redisConnection,
@@ -11,10 +12,10 @@ import {
 import { notificationQueue } from "./queues";
 
 async function runTest() {
-	console.log("Testing queue infrastructure...\n");
+	logger.info("Testing queue infrastructure...\n");
 
 	// Test 1: Redis health
-	console.log("1. Testing Redis connection...");
+	logger.info("1. Testing Redis connection...");
 
 	// Wait for connection to be ready (enableOfflineQueue is false)
 	await new Promise<void>((resolve, reject) => {
@@ -29,19 +30,19 @@ async function runTest() {
 
 	const isHealthy = await checkRedisHealth();
 	if (!isHealthy) {
-		console.error("Redis health check failed");
+		logger.error("Redis health check failed");
 		process.exit(1);
 	}
-	console.log("Redis is healthy\n");
+	logger.info("Redis is healthy\n");
 
 	// Test 2: Enqueue a job
-	console.log("2. Enqueueing test job...");
+	logger.info("2. Enqueueing test job...");
 	const testData = { test: true, timestamp: Date.now() };
 	const job = await notificationQueue.add("test-job", testData);
-	console.log(`Job enqueued with ID: ${job.id}\n`);
+	logger.info(`Job enqueued with ID: ${job.id}\n`);
 
 	// Test 3: Process the job with a temporary worker
-	console.log("3. Processing job with test worker...");
+	logger.info("3. Processing job with test worker...");
 
 	const processedPromise = new Promise<void>((resolve, reject) => {
 		const timeout = setTimeout(() => {
@@ -51,7 +52,7 @@ async function runTest() {
 		const testWorker = new Worker(
 			"notifications",
 			async (job: Job) => {
-				console.log(`   Processing job ${job.id}:`, job.data);
+				logger.info(`   Processing job ${job.id}:`, job.data);
 				return { processed: true };
 			},
 			{ connection: workerConnection },
@@ -59,36 +60,36 @@ async function runTest() {
 
 		testWorker.on("completed", async (job) => {
 			clearTimeout(timeout);
-			console.log(`Job ${job.id} completed successfully\n`);
+			logger.info(`Job ${job.id} completed successfully\n`);
 			await testWorker.close();
 			resolve();
 		});
 
 		testWorker.on("failed", async (job, err) => {
 			clearTimeout(timeout);
-			console.error(`Job ${job?.id} failed:`, err);
+			logger.error(`Job ${job?.id} failed:`, err);
 			await testWorker.close();
 			reject(err);
 		});
 
 		testWorker.on("error", (err) => {
-			console.error("Worker error:", err);
+			logger.error("Worker error:", err);
 		});
 	});
 
 	await processedPromise;
 
 	// Cleanup
-	console.log("4. Cleaning up...");
+	logger.info("4. Cleaning up...");
 	await redisConnection.quit();
 	await workerConnection.quit();
-	console.log("Connections closed\n");
+	logger.info("Connections closed\n");
 
-	console.log("All queue tests passed!");
+	logger.info("All queue tests passed!");
 	process.exit(0);
 }
 
 runTest().catch((err) => {
-	console.error("Test failed:", err);
+	logger.error("Test failed:", err);
 	process.exit(1);
 });

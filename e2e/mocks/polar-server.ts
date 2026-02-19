@@ -1,3 +1,4 @@
+import { logger } from "../../src/lib/logger";
 /**
  * Polar API mock server for E2E tests.
  *
@@ -375,7 +376,7 @@ export function createPolarMockServer(port = 3001): PolarMockServer {
 			}
 
 			// Default: 404
-			console.warn(`⚠️  Polar mock: unhandled ${method} ${rawUrl}`);
+			logger.warn(`⚠️  Polar mock: unhandled ${method} ${rawUrl}`);
 			res.writeHead(404);
 			res.end(
 				JSON.stringify({
@@ -402,7 +403,7 @@ export function startPolarMock(mock: PolarMockServer): Promise<void> {
 	return new Promise((resolve, reject) => {
 		mock.server.once("error", reject);
 		mock.server.listen(mock.port, () => {
-			console.log(`✅ Polar mock server listening on ${mock.url}`);
+			logger.info(`✅ Polar mock server listening on ${mock.url}`);
 			resolve();
 		});
 	});
@@ -417,7 +418,7 @@ export function stopPolarMock(mock: PolarMockServer): Promise<void> {
 			if (err) {
 				reject(err);
 			} else {
-				console.log("✅ Polar mock server stopped");
+				logger.info("✅ Polar mock server stopped");
 				resolve();
 			}
 		});

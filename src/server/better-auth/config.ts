@@ -11,6 +11,7 @@ import { PasswordResetEmail } from "@/emails/password-reset-email";
 import { VerifyEmailEmail } from "@/emails/verify-email-email";
 import { env } from "@/env";
 import { BILLING_CONFIG } from "@/lib/billing-config";
+import { logger } from "@/lib/logger";
 import { syncPolarSubscriptionToDb } from "@/server/api/utils/subscription-helpers";
 import { db } from "@/server/db";
 import { sendEmailTemplate } from "@/server/notifications/senders";
@@ -153,9 +154,9 @@ export const auth = betterAuth({
 							},
 						});
 
-						console.log("Trial started for org:", organization.id);
+						logger.info("Trial started for org:", organization.id);
 					} catch (error) {
-						console.error("Failed to create trial subscription:", error);
+						logger.error("Failed to create trial subscription:", error);
 						// Don't throw - let org creation succeed
 					}
 				},
@@ -193,14 +194,14 @@ export const auth = betterAuth({
 							| string
 							| undefined;
 						if (!referenceId) {
-							console.warn(
+							logger.warn(
 								"Polar subscription created without referenceId:",
 								payload.data.id,
 							);
 							return;
 						}
 						await syncPolarSubscriptionToDb(payload.data, referenceId);
-						console.log(
+						logger.info(
 							"Polar subscription created and synced:",
 							payload.data.id,
 						);
@@ -210,14 +211,14 @@ export const auth = betterAuth({
 							| string
 							| undefined;
 						if (!referenceId) {
-							console.warn(
+							logger.warn(
 								"Polar subscription updated without referenceId:",
 								payload.data.id,
 							);
 							return;
 						}
 						await syncPolarSubscriptionToDb(payload.data, referenceId);
-						console.log(
+						logger.info(
 							"Polar subscription updated and synced:",
 							payload.data.id,
 						);
@@ -227,14 +228,14 @@ export const auth = betterAuth({
 							| string
 							| undefined;
 						if (!referenceId) {
-							console.warn(
+							logger.warn(
 								"Polar subscription active without referenceId:",
 								payload.data.id,
 							);
 							return;
 						}
 						await syncPolarSubscriptionToDb(payload.data, referenceId);
-						console.log(
+						logger.info(
 							"Polar subscription active and synced:",
 							payload.data.id,
 						);
@@ -244,14 +245,14 @@ export const auth = betterAuth({
 							| string
 							| undefined;
 						if (!referenceId) {
-							console.warn(
+							logger.warn(
 								"Polar subscription canceled without referenceId:",
 								payload.data.id,
 							);
 							return;
 						}
 						await syncPolarSubscriptionToDb(payload.data, referenceId);
-						console.log(
+						logger.info(
 							"Polar subscription canceled and synced:",
 							payload.data.id,
 						);
@@ -261,14 +262,14 @@ export const auth = betterAuth({
 							| string
 							| undefined;
 						if (!referenceId) {
-							console.warn(
+							logger.warn(
 								"Polar subscription revoked without referenceId:",
 								payload.data.id,
 							);
 							return;
 						}
 						await syncPolarSubscriptionToDb(payload.data, referenceId);
-						console.log(
+						logger.info(
 							"Polar subscription revoked and synced:",
 							payload.data.id,
 						);
@@ -278,20 +279,20 @@ export const auth = betterAuth({
 							| string
 							| undefined;
 						if (!referenceId) {
-							console.warn(
+							logger.warn(
 								"Polar subscription uncanceled without referenceId:",
 								payload.data.id,
 							);
 							return;
 						}
 						await syncPolarSubscriptionToDb(payload.data, referenceId);
-						console.log(
+						logger.info(
 							"Polar subscription uncanceled and synced:",
 							payload.data.id,
 						);
 					},
 					onOrderPaid: async (payload) => {
-						console.log("Polar order paid:", payload.data.id);
+						logger.info("Polar order paid:", payload.data.id);
 					},
 				}),
 			],

@@ -1,6 +1,7 @@
 import { createId } from "@paralleldrive/cuid2";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
+import { logger } from "@/lib/logger";
 import {
 	getEnabledEscalationChannels,
 	getEnabledTargetChannels,
@@ -164,7 +165,7 @@ export const preferencesRouter = createTRPCRouter({
 				!existing.whatsappVerified &&
 				!phoneNumberChanged
 			) {
-				console.warn(
+				logger.warn(
 					`User ${ctx.user.id} is using WhatsApp channel but phone number is not verified`,
 				);
 			}

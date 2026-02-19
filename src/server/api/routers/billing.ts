@@ -2,6 +2,7 @@ import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import { env } from "@/env";
 import { BILLING_CONFIG } from "@/lib/billing-config";
+import { logger } from "@/lib/logger";
 import {
 	getSubscriptionStatus,
 	syncPolarSubscriptionToDb,
@@ -96,7 +97,7 @@ export const billingRouter = createTRPCRouter({
 				polarSub = result.result.items[0];
 			}
 		} catch (error) {
-			console.warn("Failed to query Polar by metadata:", error);
+			logger.warn("Failed to query Polar by metadata:", error);
 		}
 
 		// Fallback: search by product IDs and check metadata manually
@@ -114,7 +115,7 @@ export const billingRouter = createTRPCRouter({
 					(sub) => sub.metadata?.referenceId === orgId,
 				);
 			} catch (error) {
-				console.warn("Failed to query Polar by product IDs:", error);
+				logger.warn("Failed to query Polar by product IDs:", error);
 			}
 		}
 

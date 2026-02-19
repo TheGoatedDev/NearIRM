@@ -1,3 +1,4 @@
+import { logger } from "../../src/lib/logger";
 /**
  * Global setup for E2E tests.
  *
@@ -90,27 +91,27 @@ function getTestEnv(databaseUrl: string): NodeJS.ProcessEnv {
 }
 
 export default async function globalSetup() {
-	console.log("\n🚀 Starting E2E test environment...\n");
+	logger.info("\n🚀 Starting E2E test environment...\n");
 
 	try {
 		// Load DATABASE_URL from environment or config files
 		const databaseUrl = loadDatabaseUrl();
-		console.log("✅ Found DATABASE_URL");
+		logger.info("✅ Found DATABASE_URL");
 
 		// Get the full test environment and apply it to process.env
 		// This ensures Playwright's webServer command inherits all required env vars
 		const testEnv = getTestEnv(databaseUrl);
 		Object.assign(process.env, testEnv);
-		console.log("✅ Applied test environment variables");
+		logger.info("✅ Applied test environment variables");
 
 		// Run Prisma migrations on the test database using pnpm
 		// Note: Prisma commands load Next.js env validation, so we need all env vars set
-		console.log("📊 Running Prisma migrations...");
+		logger.info("📊 Running Prisma migrations...");
 		execFileSync("pnpm", ["exec", "prisma", "migrate", "deploy"], {
 			env: testEnv,
 			stdio: "inherit",
 		});
-		console.log("✅ Prisma migrations complete");
+		logger.info("✅ Prisma migrations complete");
 
 		// Clean up stale auth state files from previous runs
 		// These files cache worker sessions that may be expired or for deleted users
@@ -128,7 +129,7 @@ export default async function globalSetup() {
 				}
 			}
 		}
-		console.log("✅ Cleaned stale auth state files");
+		logger.info("✅ Cleaned stale auth state files");
 
 		// Clean up stale test data from previous runs
 		// This prevents FK violations from leftover data
@@ -137,16 +138,16 @@ export default async function globalSetup() {
 			await cleanupTestData("@e2e-test.local");
 			// Clean up worker auth users and their org/team data
 			await cleanupTestData("@e2e-auth.local");
-			console.log("✅ Cleaned stale test data from database");
+			logger.info("✅ Cleaned stale test data from database");
 		} catch (error) {
-			console.warn(
+			logger.warn(
 				"⚠️  Stale test data cleanup failed (may be first run):",
 				error,
 			);
 		}
 
 		// Start mock servers for external services
-		console.log("🔧 Starting mock servers...");
+		logger.info("🔧 Starting mock servers...");
 		const polarMock = createPolarMockServer(3001);
 		const wahaMock = createWahaMockServer(3002);
 		await Promise.all([startPolarMock(polarMock), startWahaMock(wahaMock)]);
@@ -156,7 +157,7 @@ export default async function globalSetup() {
 		(globalThis as any).__WAHA_MOCK__ = wahaMock;
 
 		// Start BullMQ workers for alert processing
-		console.log("🔧 Starting BullMQ workers...");
+		logger.info("🔧 Starting BullMQ workers...");
 		const { spawn } = await import("node:child_process");
 		const workerProcess = spawn("npx", ["tsx", "scripts/start-worker.ts"], {
 			env: testEnv,
@@ -165,10 +166,10 @@ export default async function globalSetup() {
 
 		// Pipe worker output to console with prefix for debugging
 		workerProcess.stdout?.on("data", (data) => {
-			console.log(`[WORKER] ${data.toString().trim()}`);
+			logger.info(`[WORKER] ${data.toString().trim()}`);
 		});
 		workerProcess.stderr?.on("data", (data) => {
-			console.error(`[WORKER] ${data.toString().trim()}`);
+			logger.error(`[WORKER] ${data.toString().trim()}`);
 		});
 
 		// Store worker process on globalThis for teardown access
@@ -176,13 +177,13 @@ export default async function globalSetup() {
 
 		// Brief delay to let workers connect to Redis before tests begin
 		await new Promise((resolve) => setTimeout(resolve, 2000));
-		console.log(`✅ Workers started (PID: ${workerProcess.pid})`);
+		logger.info(`✅ Workers started (PID: ${workerProcess.pid})`);
 
-		console.log(
+		logger.info(
 			"\n✨ E2E environment ready! Playwright will now start the web server.\n",
 		);
 	} catch (error) {
-		console.error("❌ Failed to start E2E environment:", error);
+		logger.error("❌ Failed to start E2E environment:", error);
 		throw error;
 	}
 }

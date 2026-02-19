@@ -1,3 +1,4 @@
+import { logger } from "@/lib/logger";
 /**
  * Alert Acknowledgment Logic
  *
@@ -62,7 +63,7 @@ async function scheduleAutoResolutionIfAvailable(
 	} catch (error) {
 		// resolve.ts not available yet (parallel plan 05-03)
 		// This is expected during plan execution - auto-resolution will be added when 05-03 completes
-		console.warn(
+		logger.warn(
 			`Auto-resolution scheduling not available (resolve.ts pending from 05-03): ${error}`,
 		);
 	}

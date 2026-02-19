@@ -1,3 +1,4 @@
+import { logger } from "@/lib/logger";
 /**
  * Resolution Worker
  *
@@ -28,12 +29,12 @@ async function processResolutionJob(job: Job): Promise<void> {
 		});
 
 		if (!alert) {
-			console.log(`Alert ${alertId} not found for auto-resolution`);
+			logger.info(`Alert ${alertId} not found for auto-resolution`);
 			return;
 		}
 
 		if (alert.state === "resolved") {
-			console.log(
+			logger.info(
 				`Alert ${alertId} already resolved, skipping auto-resolution`,
 			);
 			return;
@@ -41,7 +42,7 @@ async function processResolutionJob(job: Job): Promise<void> {
 
 		// Only auto-resolve acknowledged alerts
 		if (alert.state !== "acknowledged") {
-			console.log(
+			logger.info(
 				`Alert ${alertId} not acknowledged (state=${alert.state}), skipping auto-resolution`,
 			);
 			return;
@@ -51,11 +52,11 @@ async function processResolutionJob(job: Job): Promise<void> {
 		const result = await resolveAlert(alertId, "auto");
 
 		if (result.success) {
-			console.log(`Alert ${alertId} auto-resolved successfully`);
+			logger.info(`Alert ${alertId} auto-resolved successfully`);
 		} else if (result.alreadyResolved) {
-			console.log(`Alert ${alertId} was already resolved`);
+			logger.info(`Alert ${alertId} was already resolved`);
 		} else {
-			console.error(`Failed to auto-resolve alert ${alertId}: ${result.error}`);
+			logger.error(`Failed to auto-resolve alert ${alertId}: ${result.error}`);
 		}
 	});
 }
@@ -71,19 +72,19 @@ export function startResolutionWorker(): Worker {
 	});
 
 	worker.on("completed", (job) => {
-		console.log(
+		logger.info(
 			`Resolution job ${job.id} completed for alert ${job.data.alertId}`,
 		);
 	});
 
 	worker.on("failed", (job, err) => {
-		console.error(`Resolution job ${job?.id} failed:`, err.message);
+		logger.error(`Resolution job ${job?.id} failed:`, err.message);
 	});
 
 	worker.on("error", (err) => {
-		console.error("Resolution worker error:", err);
+		logger.error("Resolution worker error:", err);
 	});
 
-	console.log("Resolution worker started");
+	logger.info("Resolution worker started");
 	return worker;
 }

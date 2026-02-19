@@ -1,4 +1,5 @@
 import { env } from "@/env";
+import { logger } from "@/lib/logger";
 
 /**
  * Check if WhatsApp (WAHA) is configured
@@ -43,7 +44,7 @@ export async function sendTextMessage(
 	text: string,
 ): Promise<{ messageId: string } | null> {
 	if (!isWhatsAppConfigured()) {
-		console.warn("WAHA not configured, skipping WhatsApp message");
+		logger.warn("WAHA not configured, skipping WhatsApp message");
 		return null;
 	}
 
@@ -76,7 +77,7 @@ export async function sendTextMessage(
 
 		return { messageId: result.id };
 	} catch (error) {
-		console.error("Failed to send WhatsApp message via WAHA:", error);
+		logger.error("Failed to send WhatsApp message via WAHA:", error);
 		throw error;
 	}
 }
@@ -104,7 +105,7 @@ export async function getWahaSessionStatus(): Promise<{ status: string }> {
 
 		return { status: result.status };
 	} catch (error) {
-		console.error("Failed to get WAHA session status:", error);
+		logger.error("Failed to get WAHA session status:", error);
 		throw error;
 	}
 }

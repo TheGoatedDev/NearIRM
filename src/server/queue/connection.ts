@@ -1,5 +1,6 @@
 import Redis from "ioredis";
 import { env } from "@/env.js";
+import { logger } from "@/lib/logger";
 
 /**
  * Redis connection for Queue instances (producers).
@@ -30,12 +31,12 @@ export const workerConnection = new Redis({
 // Error handlers to prevent crashes when Redis is unavailable
 redisConnection.on("error", (err) => {
 	// Log errors but don't crash the process
-	console.error("Redis connection error (queue):", err.message);
+	logger.error("Redis connection error (queue):", err.message);
 });
 
 workerConnection.on("error", (err) => {
 	// Log errors but don't crash the process
-	console.error("Redis connection error (worker):", err.message);
+	logger.error("Redis connection error (worker):", err.message);
 });
 
 /**

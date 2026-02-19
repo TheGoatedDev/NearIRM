@@ -1,6 +1,7 @@
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import type { Integration } from "@prisma/client";
 import { env } from "@/env";
+import { logger } from "@/lib/logger";
 import { db } from "@/server/db";
 
 /**
@@ -94,7 +95,7 @@ export async function logFailedAuth(
 	metadata?: Record<string, unknown>,
 ): Promise<void> {
 	// Log to console for now - could be extended to security audit table
-	console.warn(
+	logger.warn(
 		`[AUTH FAILED] Integration: ${integrationId}, Reason: ${reason}`,
 		metadata,
 	);

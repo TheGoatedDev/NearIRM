@@ -1,3 +1,4 @@
+import { logger } from "../src/lib/logger";
 import "dotenv/config";
 import { generateApiKey } from "../src/server/alerts/auth";
 import { db } from "../src/server/db";
@@ -9,16 +10,16 @@ async function createTestIntegration() {
 	});
 
 	if (existing) {
-		console.log("Existing integration found - regenerating key");
+		logger.info("Existing integration found - regenerating key");
 		const { key, hash, prefix } = generateApiKey();
 		await db.integration.update({
 			where: { id: existing.id },
 			data: { apiKeyHash: hash, apiKeyPrefix: prefix },
 		});
 
-		console.log("Integration ID:", existing.id);
-		console.log("API Key:", key);
-		console.log(
+		logger.info("Integration ID:", existing.id);
+		logger.info("API Key:", key);
+		logger.info(
 			"Webhook URL:",
 			`http://localhost:3000/api/webhooks/grafana/${existing.id}`,
 		);
@@ -28,9 +29,7 @@ async function createTestIntegration() {
 	// Get an organization ID from the database
 	const org = await db.organization.findFirst();
 	if (!org) {
-		console.error(
-			"No organization found. Please create one via the app first.",
-		);
+		logger.error("No organization found. Please create one via the app first.");
 		process.exit(1);
 	}
 
@@ -48,10 +47,10 @@ async function createTestIntegration() {
 		},
 	});
 
-	console.log("Integration created:");
-	console.log("  ID:", integration.id);
-	console.log("  API Key:", key);
-	console.log(
+	logger.info("Integration created:");
+	logger.info("  ID:", integration.id);
+	logger.info("  API Key:", key);
+	logger.info(
 		"  Webhook URL:",
 		`http://localhost:3000/api/webhooks/grafana/${integration.id}`,
 	);

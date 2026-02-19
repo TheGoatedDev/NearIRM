@@ -1,3 +1,4 @@
+import { logger } from "../../src/lib/logger";
 /**
  * Comprehensive database cleanup for E2E tests.
  *
@@ -290,7 +291,7 @@ export async function cleanupTestData(
 			where: { id: { in: userIds } },
 		});
 	} catch (error) {
-		console.error("Error during test data cleanup:", error);
+		logger.error("Error during test data cleanup:", error);
 		// Re-throw to ensure cleanup failures are visible
 		throw error;
 	}

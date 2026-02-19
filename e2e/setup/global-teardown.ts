@@ -1,3 +1,4 @@
+import { logger } from "../../src/lib/logger";
 /**
  * Global teardown for E2E tests.
  *
@@ -13,20 +14,20 @@ import { cleanupTestData } from "../utils/cleanup";
 import { closeTestDb } from "../utils/db-helpers";
 
 export default async function globalTeardown() {
-	console.log("\nCleaning up E2E test environment...\n");
+	logger.info("\nCleaning up E2E test environment...\n");
 
 	// Stop BullMQ workers
 	try {
 		const workerProcess = (globalThis as any).__WORKER_PROCESS__;
 		if (workerProcess) {
-			console.log("Stopping BullMQ workers...");
+			logger.info("Stopping BullMQ workers...");
 			workerProcess.kill("SIGTERM");
 
 			// Wait for graceful shutdown with 3-second timeout
 			const shutdownTimeout = new Promise<void>((resolve) => {
 				setTimeout(() => {
 					if (!workerProcess.killed) {
-						console.warn("Workers did not stop gracefully, forcing SIGKILL");
+						logger.warn("Workers did not stop gracefully, forcing SIGKILL");
 						workerProcess.kill("SIGKILL");
 					}
 					resolve();
@@ -38,10 +39,10 @@ export default async function globalTeardown() {
 			});
 
 			await Promise.race([processExit, shutdownTimeout]);
-			console.log("✅ Workers stopped");
+			logger.info("✅ Workers stopped");
 		}
 	} catch (error) {
-		console.error("Error stopping workers:", error);
+		logger.error("Error stopping workers:", error);
 	}
 
 	// Stop mock servers
@@ -55,24 +56,24 @@ export default async function globalTeardown() {
 			await stopWahaMock(wahaMock);
 		}
 	} catch (error) {
-		console.error("Error stopping mock servers:", error);
+		logger.error("Error stopping mock servers:", error);
 	}
 
 	// Clean up all test data from this run
 	try {
 		await cleanupTestData("%@e2e-test.local");
 		await cleanupTestData("%@e2e-auth.local");
-		console.log("Test data cleaned up");
+		logger.info("Test data cleaned up");
 	} catch (error) {
-		console.error("Error cleaning up test data:", error);
+		logger.error("Error cleaning up test data:", error);
 	}
 
 	// Close database connection pool
 	try {
 		await closeTestDb();
-		console.log("Database connections closed");
+		logger.info("Database connections closed");
 	} catch (error) {
-		console.error("Error closing database:", error);
+		logger.error("Error closing database:", error);
 	}
 
 	// Clean up any leftover .server-info.json from old runs
@@ -81,5 +82,5 @@ export default async function globalTeardown() {
 		fs.unlinkSync(infoPath);
 	}
 
-	console.log("Cleanup complete!\n");
+	logger.info("Cleanup complete!\n");
 }
