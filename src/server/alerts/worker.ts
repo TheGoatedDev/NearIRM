@@ -6,6 +6,7 @@ import {
 } from "@/lib/policies";
 import { severityMappingSchema } from "@/lib/schemas/integrations";
 import { db } from "@/server/db";
+import { withJobSpan } from "@/server/otel/spans";
 import { workerConnection } from "@/server/queue/connection";
 import { createAlertAuditEntry } from "./audit";
 
@@ -44,62 +45,66 @@ interface ProcessedAlert {
 export async function processAlertJob(
 	job: Job<AlertJobData>,
 ): Promise<ProcessedAlert | ProcessedAlert[]> {
-	// Parse and validate job data with discriminated union
-	const jobData = alertJobDataSchema.parse(job.data);
-	const { integrationId, source, payload, receivedAt } = jobData;
+	return withJobSpan("worker.alert.process", job, async () => {
+		// Parse and validate job data with discriminated union
+		const jobData = alertJobDataSchema.parse(job.data);
+		const { integrationId, source, payload, receivedAt } = jobData;
 
-	// Load integration for severity mapping and dedup window
-	const integration = await db.integration.findFirst({
-		where: { id: integrationId },
-	});
+		// Load integration for severity mapping and dedup window
+		const integration = await db.integration.findFirst({
+			where: { id: integrationId },
+		});
 
-	if (!integration) {
-		throw new Error(`Integration not found: ${integrationId}`);
-	}
-
-	const dedupWindowHours = integration.dedupWindowHours ?? 24;
-	const severityMapping = severityMappingSchema
-		.nullable()
-		.parse(integration.severityMapping);
-
-	// TypeScript now narrows payload based on source discriminator
-	if (source === "grafana") {
-		// Grafana sends array of alerts - process each
-		const results: ProcessedAlert[] = [];
-
-		for (const alert of payload.alerts) {
-			const result = await processGrafanaAlert(
-				integrationId,
-				integration.organizationId,
-				alert,
-				payload,
-				severityMapping,
-				dedupWindowHours,
-				receivedAt,
-			);
-			results.push(result);
+		if (!integration) {
+			throw new Error(`Integration not found: ${integrationId}`);
 		}
 
-		return results;
-	} else if (source === "signoz") {
-		// SigNoz sends array of alerts - process each
-		const results: ProcessedAlert[] = [];
+		const dedupWindowHours = integration.dedupWindowHours ?? 24;
+		const severityMapping = severityMappingSchema
+			.nullable()
+			.parse(integration.severityMapping);
 
-		for (const alert of payload.alerts) {
-			const result = await processSignozAlert(
-				integrationId,
-				integration.organizationId,
-				alert,
-				payload,
-				severityMapping,
-				dedupWindowHours,
-				receivedAt,
-			);
-			results.push(result);
+		// TypeScript now narrows payload based on source discriminator
+		if (source === "grafana") {
+			// Grafana sends array of alerts - process each
+			const results: ProcessedAlert[] = [];
+
+			for (const alert of payload.alerts) {
+				const result = await processGrafanaAlert(
+					integrationId,
+					integration.organizationId,
+					alert,
+					payload,
+					severityMapping,
+					dedupWindowHours,
+					receivedAt,
+				);
+				results.push(result);
+			}
+
+			return results;
 		}
 
-		return results;
-	} else {
+		if (source === "signoz") {
+			// SigNoz sends array of alerts - process each
+			const results: ProcessedAlert[] = [];
+
+			for (const alert of payload.alerts) {
+				const result = await processSignozAlert(
+					integrationId,
+					integration.organizationId,
+					alert,
+					payload,
+					severityMapping,
+					dedupWindowHours,
+					receivedAt,
+				);
+				results.push(result);
+			}
+
+			return results;
+		}
+
 		// Generic webhook - single alert
 		return processGenericAlert(
 			integrationId,
@@ -109,7 +114,7 @@ export async function processAlertJob(
 			dedupWindowHours,
 			receivedAt,
 		);
-	}
+	});
 }
 
 async function processGrafanaAlert(

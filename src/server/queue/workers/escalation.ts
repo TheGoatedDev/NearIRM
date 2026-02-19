@@ -14,6 +14,7 @@ import {
 	escalationJobDataSchema,
 	reEscalationJobDataSchema,
 } from "@/lib/schemas/jobs";
+import { withJobSpan } from "@/server/otel/spans";
 import { workerConnection } from "@/server/queue/connection";
 
 /**
@@ -34,16 +35,17 @@ import { workerConnection } from "@/server/queue/connection";
 export function startEscalationWorker(): Worker {
 	const worker = new Worker(
 		"escalations",
-		async (job: Job): Promise<void> => {
-			if (job.name === "re-escalation-check") {
-				const data = reEscalationJobDataSchema.parse(job.data);
-				await executeReEscalation(data);
-			} else {
-				// Default to escalation-timeout
-				const data = escalationJobDataSchema.parse(job.data);
-				await executeEscalationStep(data);
-			}
-		},
+		async (job: Job): Promise<void> =>
+			withJobSpan("worker.escalation.process", job, async () => {
+				if (job.name === "re-escalation-check") {
+					const data = reEscalationJobDataSchema.parse(job.data);
+					await executeReEscalation(data);
+				} else {
+					// Default to escalation-timeout
+					const data = escalationJobDataSchema.parse(job.data);
+					await executeEscalationStep(data);
+				}
+			}),
 		{
 			connection: workerConnection,
 			concurrency: 10, // Process 10 escalation jobs in parallel

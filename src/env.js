@@ -66,6 +66,11 @@ export const env = createEnv({
 		// e.g. "whatsapp_message,whatsapp_call"
 		DISABLED_NOTIFICATION_CHANNELS: z.string().optional(),
 
+		// OpenTelemetry (SigNoz)
+		OTEL_SERVICE_NAME: z.string().optional(),
+		OTEL_EXPORTER_OTLP_ENDPOINT: z.string().optional(),
+		OTEL_EXPORTER_OTLP_BEARER_TOKEN: z.string().optional(),
+
 		// Environment
 		NODE_ENV: z
 			.enum(["development", "test", "production"])
@@ -119,6 +124,10 @@ export const env = createEnv({
 		BYPASS_SUBSCRIPTION_CHECK: process.env.BYPASS_SUBSCRIPTION_CHECK,
 		TURNSTILE_SECRET_KEY: process.env.TURNSTILE_SECRET_KEY,
 		DISABLED_NOTIFICATION_CHANNELS: process.env.DISABLED_NOTIFICATION_CHANNELS,
+		OTEL_SERVICE_NAME: process.env.OTEL_SERVICE_NAME,
+		OTEL_EXPORTER_OTLP_ENDPOINT: process.env.OTEL_EXPORTER_OTLP_ENDPOINT,
+		OTEL_EXPORTER_OTLP_BEARER_TOKEN:
+			process.env.OTEL_EXPORTER_OTLP_BEARER_TOKEN,
 		NEXT_PUBLIC_WEB_PUSH_PUBLIC_KEY:
 			process.env.NEXT_PUBLIC_WEB_PUSH_PUBLIC_KEY,
 		NEXT_PUBLIC_TURNSTILE_SITE_KEY: process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY,

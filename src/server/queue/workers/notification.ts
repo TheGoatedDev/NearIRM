@@ -7,66 +7,66 @@
 
 import { type Job, Worker } from "bullmq";
 import { isChannelDisabled } from "@/lib/notifications";
-import {
-	type NotificationJobData,
-	notificationJobDataSchema,
-} from "@/lib/schemas/jobs";
+import { notificationJobDataSchema } from "@/lib/schemas/jobs";
 import { db } from "@/server/db";
 import { sendNotification } from "@/server/notifications/send";
+import { withJobSpan } from "@/server/otel/spans";
 import { workerConnection } from "@/server/queue/connection";
 
 async function processNotificationJob(job: Job): Promise<void> {
-	const { alertId, userId, tier, channel, destination, escalationId } =
-		notificationJobDataSchema.parse(job.data);
+	return withJobSpan("worker.notification.process", job, async () => {
+		const { alertId, userId, tier, channel, destination, escalationId } =
+			notificationJobDataSchema.parse(job.data);
 
-	// Skip globally disabled channels
-	if (isChannelDisabled(channel)) {
-		console.log(
-			`Channel ${channel} is disabled by administrator, skipping notification for alert ${alertId}`,
-		);
-		return;
-	}
-
-	// Race condition defense: Check alert state
-	const alert = await db.alert.findFirst({
-		where: { id: alertId },
-	});
-
-	if (!alert || alert.state !== "firing") {
-		console.log(
-			`Alert ${alertId} state is ${alert?.state}, skipping notification`,
-		);
-		return;
-	}
-
-	// Check escalation state if provided
-	if (escalationId) {
-		const escalation = await db.alertEscalation.findFirst({
-			where: { id: escalationId },
-		});
-
-		if (escalation && escalation.escalationStatus !== "active") {
+		// Skip globally disabled channels
+		if (isChannelDisabled(channel)) {
 			console.log(
-				`Escalation for alert ${alertId} is ${escalation.escalationStatus}, skipping`,
+				`Channel ${channel} is disabled by administrator, skipping notification for alert ${alertId}`,
 			);
 			return;
 		}
-	}
 
-	// Send notification (throws on failure for BullMQ retry)
-	const result = await sendNotification({
-		alertId,
-		userId,
-		channel,
-		destination,
-		tier,
-		escalationId,
-		attemptNumber: job.attemptsMade + 1,
+		// Race condition defense: Check alert state
+		const alert = await db.alert.findFirst({
+			where: { id: alertId },
+		});
+
+		if (!alert || alert.state !== "firing") {
+			console.log(
+				`Alert ${alertId} state is ${alert?.state}, skipping notification`,
+			);
+			return;
+		}
+
+		// Check escalation state if provided
+		if (escalationId) {
+			const escalation = await db.alertEscalation.findFirst({
+				where: { id: escalationId },
+			});
+
+			if (escalation && escalation.escalationStatus !== "active") {
+				console.log(
+					`Escalation for alert ${alertId} is ${escalation.escalationStatus}, skipping`,
+				);
+				return;
+			}
+		}
+
+		// Send notification (throws on failure for BullMQ retry)
+		const result = await sendNotification({
+			alertId,
+			userId,
+			channel,
+			destination,
+			tier,
+			escalationId,
+			attemptNumber: job.attemptsMade + 1,
+		});
+
+		if (!result.success) {
+			throw new Error(result.error ?? "Notification failed");
+		}
 	});
-
-	if (!result.success) {
-		throw new Error(result.error ?? "Notification failed");
-	}
 }
 
 export function startNotificationWorker(): Worker {
