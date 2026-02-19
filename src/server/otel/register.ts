@@ -1,4 +1,5 @@
 import { DiagConsoleLogger, DiagLogLevel, diag } from "@opentelemetry/api";
+import { getNodeAutoInstrumentations } from "@opentelemetry/auto-instrumentations-node";
 import { OTLPTraceExporter } from "@opentelemetry/exporter-trace-otlp-http";
 import { NodeSDK } from "@opentelemetry/sdk-node";
 import {
@@ -26,6 +27,7 @@ export async function registerOtel(fallbackServiceName: string): Promise<void> {
 			url: resolveOtelTracesEndpoint(process.env),
 			headers: resolveOtelHeaders(process.env),
 		}),
+		instrumentations: getNodeAutoInstrumentations(),
 	});
 
 	sdk = nodeSdk;
