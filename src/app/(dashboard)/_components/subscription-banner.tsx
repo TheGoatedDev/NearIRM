@@ -3,9 +3,9 @@
 import { AlertTriangle, Clock } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef } from "react";
-
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { logger } from "@/lib/logger";
 import { cn } from "@/lib/utils";
 import { authClient } from "@/server/better-auth/client";
 import { api } from "@/trpc/react";
@@ -35,7 +35,7 @@ export function SubscriptionBanner() {
 			void utils.billing.getStatus.invalidate();
 		},
 		onError: (error) => {
-			console.error("Auto-sync subscription failed:", error.message);
+			logger.error("Auto-sync subscription failed:", error.message);
 		},
 	});
 
@@ -50,8 +50,7 @@ export function SubscriptionBanner() {
 			lastSyncedOrgRef.current = org.id;
 			syncMutation.mutate({ organizationId: org.id });
 		}
-		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, [org?.id, isOwner, isLoading, billingStatus]);
+	}, [org?.id, isOwner, isLoading, billingStatus, syncMutation]);
 
 	// Don't render if loading or no org
 	if (isLoading || !org?.id || !billingStatus) {

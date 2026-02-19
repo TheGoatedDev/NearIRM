@@ -1,4 +1,5 @@
 import { type Job, Worker } from "bullmq";
+import { logger } from "@/lib/logger";
 import {
 	findMatchingPolicy,
 	isAlertSuppressed,
@@ -495,7 +496,7 @@ async function routeAlertToPolicy(
 		});
 
 		if (!alert) {
-			console.error(`Alert ${alertId} not found for routing`);
+			logger.error(`Alert ${alertId} not found for routing`);
 			return;
 		}
 
@@ -508,7 +509,7 @@ async function routeAlertToPolicy(
 
 		if (!matchedPolicy) {
 			// No policy matched (not even default) - log and continue
-			console.warn(
+			logger.warn(
 				`No policy found for alert ${alertId} in org ${organizationId}`,
 			);
 			await logAlertAudit(alertId, "alert_unrouted", {
@@ -538,7 +539,7 @@ async function routeAlertToPolicy(
 		});
 	} catch (error) {
 		// Log error but don't fail the alert creation
-		console.error(`Failed to route alert ${alertId}:`, error);
+		logger.error(`Failed to route alert ${alertId}:`, error);
 		await logAlertAudit(alertId, "routing_failed", {
 			error: error instanceof Error ? error.message : String(error),
 		});
@@ -573,17 +574,17 @@ export function startAlertWorker(): Worker<AlertJobData> {
 	});
 
 	worker.on("completed", (job, result) => {
-		console.log(`Alert job ${job.id} completed:`, result);
+		logger.info(`Alert job ${job.id} completed:`, result);
 	});
 
 	worker.on("failed", (job, err) => {
-		console.error(`Alert job ${job?.id} failed:`, err.message);
+		logger.error(`Alert job ${job?.id} failed:`, err.message);
 	});
 
 	worker.on("error", (err) => {
-		console.error("Alert worker error:", err);
+		logger.error("Alert worker error:", err);
 	});
 
-	console.log("Alert ingestion worker started");
+	logger.info("Alert ingestion worker started");
 	return worker;
 }

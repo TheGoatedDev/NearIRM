@@ -1,4 +1,5 @@
 import { Queue } from "bullmq";
+import { logger } from "@/lib/logger";
 import { redisConnection } from "./connection";
 
 /**
@@ -63,15 +64,15 @@ export const alertIngestionQueue = new Queue("alert-ingestion", {
 
 // Error event listeners to prevent crashes
 notificationQueue.on("error", (err) => {
-	console.error("Notification queue error:", err);
+	logger.error("Notification queue error:", err);
 });
 
 escalationQueue.on("error", (err) => {
-	console.error("Escalation queue error:", err);
+	logger.error("Escalation queue error:", err);
 });
 
 alertIngestionQueue.on("error", (err) => {
-	console.error("Alert ingestion queue error:", err);
+	logger.error("Alert ingestion queue error:", err);
 });
 
 /**
@@ -95,5 +96,5 @@ export const resolutionQueue = new Queue("resolutions", {
 });
 
 resolutionQueue.on("error", (err) => {
-	console.error("Resolution queue error:", err);
+	logger.error("Resolution queue error:", err);
 });

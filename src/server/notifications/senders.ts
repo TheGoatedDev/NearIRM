@@ -2,8 +2,8 @@ import { render } from "@react-email/components";
 import nodemailer from "nodemailer";
 import type { ReactElement } from "react";
 import webpush from "web-push";
-
 import { env } from "@/env";
+import { logger } from "@/lib/logger";
 
 type WebhookPayload = {
 	title: string;
@@ -50,9 +50,9 @@ const smtpTransporter = nodemailer.createTransport({
 void (async () => {
 	try {
 		await smtpTransporter.verify();
-		console.log("[SMTP] Connection verified successfully");
+		logger.info("[SMTP] Connection verified successfully");
 	} catch (error) {
-		console.error(
+		logger.error(
 			"[SMTP] Connection verification failed - emails will not work:",
 			error,
 		);
@@ -65,7 +65,7 @@ export const sendEmailSMTP = async (params: {
 	html?: string;
 	text?: string;
 }) => {
-	console.log(
+	logger.info(
 		`[SMTP] Sending email to=${params.to} subject="${params.subject}"`,
 	);
 
@@ -77,9 +77,9 @@ export const sendEmailSMTP = async (params: {
 			html: params.html,
 			text: params.text,
 		});
-		console.log(`[SMTP] Successfully sent email to=${params.to}`);
+		logger.info(`[SMTP] Successfully sent email to=${params.to}`);
 	} catch (error) {
-		console.error(
+		logger.error(
 			`[SMTP] Failed to send email to=${params.to} subject="${params.subject}"`,
 			error,
 		);

@@ -1,3 +1,4 @@
+import { logger } from "@/lib/logger";
 /**
  * Notification Worker
  *
@@ -20,7 +21,7 @@ async function processNotificationJob(job: Job): Promise<void> {
 
 		// Skip globally disabled channels
 		if (isChannelDisabled(channel)) {
-			console.log(
+			logger.info(
 				`Channel ${channel} is disabled by administrator, skipping notification for alert ${alertId}`,
 			);
 			return;
@@ -32,7 +33,7 @@ async function processNotificationJob(job: Job): Promise<void> {
 		});
 
 		if (!alert || alert.state !== "firing") {
-			console.log(
+			logger.info(
 				`Alert ${alertId} state is ${alert?.state}, skipping notification`,
 			);
 			return;
@@ -45,7 +46,7 @@ async function processNotificationJob(job: Job): Promise<void> {
 			});
 
 			if (escalation && escalation.escalationStatus !== "active") {
-				console.log(
+				logger.info(
 					`Escalation for alert ${alertId} is ${escalation.escalationStatus}, skipping`,
 				);
 				return;
@@ -76,17 +77,17 @@ export function startNotificationWorker(): Worker {
 	});
 
 	worker.on("completed", (job) => {
-		console.log(`Notification job ${job.id} completed`);
+		logger.info(`Notification job ${job.id} completed`);
 	});
 
 	worker.on("failed", (job, err) => {
-		console.error(`Notification job ${job?.id} failed:`, err.message);
+		logger.error(`Notification job ${job?.id} failed:`, err.message);
 	});
 
 	worker.on("error", (err) => {
-		console.error("Notification worker error:", err);
+		logger.error("Notification worker error:", err);
 	});
 
-	console.log("Notification worker started");
+	logger.info("Notification worker started");
 	return worker;
 }

@@ -1,3 +1,4 @@
+import { logger } from "@/lib/logger";
 /**
  * Escalation Worker
  *
@@ -53,19 +54,19 @@ export function startEscalationWorker(): Worker {
 	);
 
 	worker.on("completed", (job) => {
-		console.log(
+		logger.info(
 			`Escalation job ${job.id} completed for alert ${job.data.alertId}`,
 		);
 	});
 
 	worker.on("failed", (job, err) => {
-		console.error(`Escalation job ${job?.id} failed:`, err.message);
+		logger.error(`Escalation job ${job?.id} failed:`, err.message);
 	});
 
 	worker.on("error", (err) => {
-		console.error("Escalation worker error:", err);
+		logger.error("Escalation worker error:", err);
 	});
 
-	console.log("Escalation worker started");
+	logger.info("Escalation worker started");
 	return worker;
 }

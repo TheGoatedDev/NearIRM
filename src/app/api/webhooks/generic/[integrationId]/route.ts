@@ -1,4 +1,5 @@
 import { type NextRequest, NextResponse } from "next/server";
+import { logger } from "@/lib/logger";
 import { logFailedAuth, verifyApiKey } from "@/server/alerts/auth";
 import { genericWebhookSchema } from "@/server/alerts/schemas";
 import { alertIngestionQueue } from "@/server/queue/queues";
@@ -99,7 +100,7 @@ export async function POST(
 			},
 		);
 	} catch (err) {
-		console.error("Failed to enqueue alert:", err);
+		logger.error("Failed to enqueue alert:", err);
 		return NextResponse.json(
 			{ error: "Failed to process alert" },
 			{ status: 500 },

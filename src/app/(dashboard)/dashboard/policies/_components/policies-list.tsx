@@ -14,6 +14,7 @@ import {
 	verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { toast } from "sonner";
+import { logger } from "@/lib/logger";
 import { api } from "@/trpc/react";
 import { PolicyRow } from "./policy-row";
 
@@ -85,7 +86,7 @@ export function PoliciesList({ organizationId, policies }: PoliciesListProps) {
 				);
 			}
 			toast.error("Failed to reorder policy");
-			console.error("Reorder error:", err);
+			logger.error("Reorder error:", err);
 		},
 		onSettled: () => {
 			// Refetch to ensure consistency

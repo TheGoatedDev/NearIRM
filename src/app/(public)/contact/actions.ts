@@ -1,6 +1,7 @@
 "use server";
 
 import { env } from "@/env";
+import { logger } from "@/lib/logger";
 import { contactSchema } from "@/lib/validation/contact";
 import { sendEmailSMTP } from "@/server/notifications/senders";
 
@@ -88,7 +89,7 @@ export async function submitContactForm(
 			}
 		} catch {
 			// Fail closed -- reject submission when verification cannot be performed
-			console.error("[Contact] Turnstile verification error");
+			logger.error("[Contact] Turnstile verification error");
 			return {
 				success: false,
 				errors: {
@@ -121,7 +122,7 @@ export async function submitContactForm(
 			message: "Message sent successfully! We'll get back to you soon.",
 		};
 	} catch (error) {
-		console.error("[Contact] Failed to send email:", error);
+		logger.error("[Contact] Failed to send email:", error);
 		return {
 			success: false,
 			errors: { _form: ["Failed to send message. Please try again later."] },

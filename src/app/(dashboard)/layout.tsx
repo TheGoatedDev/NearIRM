@@ -1,5 +1,6 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { logger } from "@/lib/logger";
 
 import { auth } from "@/server/better-auth";
 import { getSession } from "@/server/better-auth/server";
@@ -11,15 +12,15 @@ export default async function DashboardLayout({
 }: {
 	children: React.ReactNode;
 }) {
-	console.log("[DashboardLayout] Checking session...");
+	logger.info("[DashboardLayout] Checking session...");
 	const session = await getSession();
-	console.log("[DashboardLayout] Session:", session ? "found" : "null");
+	logger.info("[DashboardLayout] Session:", session ? "found" : "null");
 
 	if (!session) {
-		console.log("[DashboardLayout] No session, redirecting to /login");
+		logger.info("[DashboardLayout] No session, redirecting to /login");
 		redirect("/login");
 	}
-	console.log("[DashboardLayout] Session valid, rendering dashboard");
+	logger.info("[DashboardLayout] Session valid, rendering dashboard");
 
 	const signOutAction = async () => {
 		"use server";

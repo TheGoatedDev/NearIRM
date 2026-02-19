@@ -1,3 +1,4 @@
+import { logger } from "../../src/lib/logger";
 /**
  * WAHA API mock server for E2E tests.
  *
@@ -131,7 +132,7 @@ export function startWahaMock(mock: WahaMockServer): Promise<void> {
 	return new Promise((resolve, reject) => {
 		mock.server.once("error", reject);
 		mock.server.listen(mock.port, () => {
-			console.log(`✅ WAHA mock server listening on ${mock.url}`);
+			logger.info(`✅ WAHA mock server listening on ${mock.url}`);
 			resolve();
 		});
 	});
@@ -146,7 +147,7 @@ export function stopWahaMock(mock: WahaMockServer): Promise<void> {
 			if (err) {
 				reject(err);
 			} else {
-				console.log("✅ WAHA mock server stopped");
+				logger.info("✅ WAHA mock server stopped");
 				resolve();
 			}
 		});
