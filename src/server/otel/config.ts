@@ -2,6 +2,7 @@ type OtelEnv = Record<string, string | undefined>;
 
 const DEFAULT_OTEL_TRACES_ENDPOINT =
 	"https://ingest.us.signoz.cloud:443/v1/traces";
+const DEFAULT_OTEL_LOGS_ENDPOINT = "https://ingest.us.signoz.cloud:443/v1/logs";
 
 function ensureProtocol(endpoint: string): string {
 	if (/^[a-z][a-z0-9+.-]*:\/\//i.test(endpoint)) {
@@ -15,16 +16,16 @@ function trimTrailingSlashes(pathname: string): string {
 	return pathname.replace(/\/+$/, "");
 }
 
-function toTracesEndpoint(endpoint: string): string {
+function toSignalEndpoint(endpoint: string, signalPath: string): string {
 	const parsed = new URL(ensureProtocol(endpoint.trim()));
 
 	const cleanedPath = trimTrailingSlashes(parsed.pathname);
-	parsed.pathname = cleanedPath.endsWith("/v1/traces")
-		? cleanedPath || "/v1/traces"
-		: `${cleanedPath}/v1/traces`.replace(/^\/\//, "/");
+	parsed.pathname = cleanedPath.endsWith(signalPath)
+		? cleanedPath || signalPath
+		: `${cleanedPath}${signalPath}`.replace(/^\/\//, "/");
 
 	if (parsed.pathname === "") {
-		parsed.pathname = "/v1/traces";
+		parsed.pathname = signalPath;
 	}
 
 	parsed.search = "";
@@ -47,10 +48,18 @@ export function resolveOtelServiceName(
 
 export function resolveOtelTracesEndpoint(env: OtelEnv): string {
 	if (env.OTEL_EXPORTER_OTLP_ENDPOINT?.trim()) {
-		return toTracesEndpoint(env.OTEL_EXPORTER_OTLP_ENDPOINT);
+		return toSignalEndpoint(env.OTEL_EXPORTER_OTLP_ENDPOINT, "/v1/traces");
 	}
 
 	return DEFAULT_OTEL_TRACES_ENDPOINT;
+}
+
+export function resolveOtelLogsEndpoint(env: OtelEnv): string {
+	if (env.OTEL_EXPORTER_OTLP_ENDPOINT?.trim()) {
+		return toSignalEndpoint(env.OTEL_EXPORTER_OTLP_ENDPOINT, "/v1/logs");
+	}
+
+	return DEFAULT_OTEL_LOGS_ENDPOINT;
 }
 
 export function resolveOtelHeaders(

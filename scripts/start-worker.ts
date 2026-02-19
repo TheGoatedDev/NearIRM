@@ -12,18 +12,16 @@
  */
 
 import "dotenv/config";
+import { logger } from "../src/server/logging/logger";
 import {
 	registerWorkerOtel,
 	shutdownWorkerOtel,
 } from "../src/server/otel/worker";
 
-console.log("Starting workers...");
-console.log(
-	"Redis:",
-	process.env.REDIS_HOST ?? "localhost",
-	":",
-	process.env.REDIS_PORT ?? "6379",
-);
+logger.info("Starting workers", {
+	redisHost: process.env.REDIS_HOST ?? "localhost",
+	redisPort: process.env.REDIS_PORT ?? "6379",
+});
 
 async function startWorkers() {
 	await registerWorkerOtel();
@@ -54,7 +52,7 @@ async function startWorkers() {
 
 	// Graceful shutdown
 	const shutdown = async () => {
-		console.log("Shutting down workers...");
+		logger.info("Shutting down workers");
 		await Promise.all([
 			alertWorker.close(),
 			escalationWorker.close(),
@@ -68,11 +66,13 @@ async function startWorkers() {
 	process.on("SIGTERM", shutdown);
 	process.on("SIGINT", shutdown);
 
-	console.log("Workers started. Press Ctrl+C to stop.");
+	logger.info("Workers started");
 }
 
 startWorkers().catch((error) => {
-	console.error("Failed to start workers:", error);
+	logger.error("Failed to start workers", {
+		error: error instanceof Error ? error.message : String(error),
+	});
 	shutdownWorkerOtel()
 		.catch(() => undefined)
 		.finally(() => process.exit(1));

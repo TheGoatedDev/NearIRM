@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
 import {
 	resolveOtelHeaders,
+	resolveOtelLogsEndpoint,
 	resolveOtelTracesEndpoint,
 } from "@/server/otel/config";
 
@@ -55,5 +56,31 @@ describe("resolveOtelHeaders", () => {
 				SIGNOZ_INGESTION_KEY: "abc123",
 			}),
 		).toBeUndefined();
+	});
+});
+
+describe("resolveOtelLogsEndpoint", () => {
+	test("builds logs endpoint from host-only base endpoint", () => {
+		expect(
+			resolveOtelLogsEndpoint({
+				OTEL_EXPORTER_OTLP_ENDPOINT: "otelhttp.thegoated.dev",
+			}),
+		).toBe("https://otelhttp.thegoated.dev/v1/logs");
+	});
+
+	test("appends logs path to base OTLP endpoint", () => {
+		expect(
+			resolveOtelLogsEndpoint({
+				OTEL_EXPORTER_OTLP_ENDPOINT: "https://otelhttp.thegoated.dev:4318",
+			}),
+		).toBe("https://otelhttp.thegoated.dev:4318/v1/logs");
+	});
+
+	test("keeps logs path if base endpoint already contains it", () => {
+		expect(
+			resolveOtelLogsEndpoint({
+				OTEL_EXPORTER_OTLP_ENDPOINT: "https://otelhttp.thegoated.dev/v1/logs",
+			}),
+		).toBe("https://otelhttp.thegoated.dev/v1/logs");
 	});
 });
