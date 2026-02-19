@@ -12,7 +12,10 @@
  */
 
 import "dotenv/config";
-import { registerWorkerOtel } from "../src/server/otel/worker";
+import {
+	registerWorkerOtel,
+	shutdownWorkerOtel,
+} from "../src/server/otel/worker";
 
 console.log("Starting workers...");
 console.log(
@@ -22,9 +25,9 @@ console.log(
 	process.env.REDIS_PORT ?? "6379",
 );
 
-registerWorkerOtel();
-
 async function startWorkers() {
+	await registerWorkerOtel();
+
 	const [
 		{ startAlertWorker },
 		{ startEscalationWorker },
@@ -58,6 +61,7 @@ async function startWorkers() {
 			resolutionWorker.close(),
 			notificationWorker.close(),
 		]);
+		await shutdownWorkerOtel();
 		process.exit(0);
 	};
 
@@ -69,5 +73,7 @@ async function startWorkers() {
 
 startWorkers().catch((error) => {
 	console.error("Failed to start workers:", error);
-	process.exit(1);
+	shutdownWorkerOtel()
+		.catch(() => undefined)
+		.finally(() => process.exit(1));
 });

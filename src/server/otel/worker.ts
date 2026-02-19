@@ -1,27 +1,9 @@
-import { DiagConsoleLogger, DiagLogLevel, diag } from "@opentelemetry/api";
-import { OTLPHttpJsonTraceExporter, registerOTel } from "@vercel/otel";
-import {
-	resolveOtelHeaders,
-	resolveOtelServiceName,
-	resolveOtelTracesEndpoint,
-} from "./config";
+import { registerOtel, shutdownOtel } from "./register";
 
-diag.setLogger(new DiagConsoleLogger(), DiagLogLevel.ERROR);
+export async function registerWorkerOtel(): Promise<void> {
+	await registerOtel("near-irm-worker");
+}
 
-let isRegistered = false;
-
-export function registerWorkerOtel(): void {
-	if (isRegistered) {
-		return;
-	}
-
-	registerOTel({
-		serviceName: resolveOtelServiceName(process.env, "near-irm-worker"),
-		traceExporter: new OTLPHttpJsonTraceExporter({
-			url: resolveOtelTracesEndpoint(process.env),
-			headers: resolveOtelHeaders(process.env),
-		}),
-	});
-
-	isRegistered = true;
+export async function shutdownWorkerOtel(): Promise<void> {
+	await shutdownOtel();
 }
