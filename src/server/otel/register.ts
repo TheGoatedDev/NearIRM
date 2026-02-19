@@ -1,9 +1,12 @@
 import { DiagConsoleLogger, DiagLogLevel, diag } from "@opentelemetry/api";
 import { getNodeAutoInstrumentations } from "@opentelemetry/auto-instrumentations-node";
+import { OTLPLogExporter } from "@opentelemetry/exporter-logs-otlp-http";
 import { OTLPTraceExporter } from "@opentelemetry/exporter-trace-otlp-http";
+import { BatchLogRecordProcessor } from "@opentelemetry/sdk-logs";
 import { NodeSDK } from "@opentelemetry/sdk-node";
 import {
 	resolveOtelHeaders,
+	resolveOtelLogsEndpoint,
 	resolveOtelServiceName,
 	resolveOtelTracesEndpoint,
 } from "./config";
@@ -27,6 +30,14 @@ export async function registerOtel(fallbackServiceName: string): Promise<void> {
 			url: resolveOtelTracesEndpoint(process.env),
 			headers: resolveOtelHeaders(process.env),
 		}),
+		logRecordProcessors: [
+			new BatchLogRecordProcessor(
+				new OTLPLogExporter({
+					url: resolveOtelLogsEndpoint(process.env),
+					headers: resolveOtelHeaders(process.env),
+				}),
+			),
+		],
 		instrumentations: getNodeAutoInstrumentations(),
 	});
 
