@@ -34,6 +34,8 @@ RUN pnpm db:generate
 
 # Build Next.js with standalone output
 RUN pnpm build
+# Next standalone output omits instrumentation assets by default; copy traced files in.
+RUN pnpm tsx scripts/ensure-standalone-instrumentation.ts
 
 # Stage 4: Runner (Next.js production server)
 FROM base AS runner
