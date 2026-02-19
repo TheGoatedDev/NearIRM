@@ -9,6 +9,7 @@ import { type Job, Worker } from "bullmq";
 import { resolutionJobDataSchema } from "@/lib/schemas/jobs";
 import { resolveAlert } from "@/server/alerts/resolve";
 import { db } from "@/server/db";
+import { withJobSpan } from "@/server/otel/spans";
 import { workerConnection } from "@/server/queue/connection";
 
 /**
@@ -18,41 +19,45 @@ import { workerConnection } from "@/server/queue/connection";
  * If already resolved, return early (idempotent).
  */
 async function processResolutionJob(job: Job): Promise<void> {
-	const { alertId } = resolutionJobDataSchema.parse(job.data);
+	return withJobSpan("worker.resolution.process", job, async () => {
+		const { alertId } = resolutionJobDataSchema.parse(job.data);
 
-	// Check alert state first (race condition defense)
-	const alert = await db.alert.findFirst({
-		where: { id: alertId },
+		// Check alert state first (race condition defense)
+		const alert = await db.alert.findFirst({
+			where: { id: alertId },
+		});
+
+		if (!alert) {
+			console.log(`Alert ${alertId} not found for auto-resolution`);
+			return;
+		}
+
+		if (alert.state === "resolved") {
+			console.log(
+				`Alert ${alertId} already resolved, skipping auto-resolution`,
+			);
+			return;
+		}
+
+		// Only auto-resolve acknowledged alerts
+		if (alert.state !== "acknowledged") {
+			console.log(
+				`Alert ${alertId} not acknowledged (state=${alert.state}), skipping auto-resolution`,
+			);
+			return;
+		}
+
+		// Resolve the alert
+		const result = await resolveAlert(alertId, "auto");
+
+		if (result.success) {
+			console.log(`Alert ${alertId} auto-resolved successfully`);
+		} else if (result.alreadyResolved) {
+			console.log(`Alert ${alertId} was already resolved`);
+		} else {
+			console.error(`Failed to auto-resolve alert ${alertId}: ${result.error}`);
+		}
 	});
-
-	if (!alert) {
-		console.log(`Alert ${alertId} not found for auto-resolution`);
-		return;
-	}
-
-	if (alert.state === "resolved") {
-		console.log(`Alert ${alertId} already resolved, skipping auto-resolution`);
-		return;
-	}
-
-	// Only auto-resolve acknowledged alerts
-	if (alert.state !== "acknowledged") {
-		console.log(
-			`Alert ${alertId} not acknowledged (state=${alert.state}), skipping auto-resolution`,
-		);
-		return;
-	}
-
-	// Resolve the alert
-	const result = await resolveAlert(alertId, "auto");
-
-	if (result.success) {
-		console.log(`Alert ${alertId} auto-resolved successfully`);
-	} else if (result.alreadyResolved) {
-		console.log(`Alert ${alertId} was already resolved`);
-	} else {
-		console.error(`Failed to auto-resolve alert ${alertId}: ${result.error}`);
-	}
 }
 
 /**
