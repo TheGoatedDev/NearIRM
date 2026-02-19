@@ -1,8 +1,6 @@
-import { logs, SeverityNumber } from "@opentelemetry/api-logs";
 import pino from "pino";
 
 type LogLevel = "debug" | "info" | "warn" | "error" | "fatal";
-type OtelAttributeValue = string | number | boolean;
 
 const pinoLogger = pino({
 	level: process.env.LOG_LEVEL ?? "info",
@@ -11,23 +9,6 @@ const pinoLogger = pino({
 	},
 	timestamp: pino.stdTimeFunctions.isoTime,
 });
-
-const otelLogger = logs.getLogger("near-irm");
-
-function toSeverityNumber(level: LogLevel): SeverityNumber {
-	switch (level) {
-		case "debug":
-			return SeverityNumber.DEBUG;
-		case "info":
-			return SeverityNumber.INFO;
-		case "warn":
-			return SeverityNumber.WARN;
-		case "error":
-			return SeverityNumber.ERROR;
-		case "fatal":
-			return SeverityNumber.FATAL;
-	}
-}
 
 function isRecord(value: unknown): value is Record<string, unknown> {
 	return (
@@ -64,40 +45,6 @@ function toMessage(args: unknown[]): string {
 		.join(" ");
 }
 
-function toOtelAttributes(args: unknown[]): Record<string, OtelAttributeValue> {
-	const attributes: Record<string, OtelAttributeValue> = {};
-
-	for (const arg of args) {
-		if (arg instanceof Error) {
-			attributes.error_message = arg.message;
-			if (arg.name) {
-				attributes.error_name = arg.name;
-			}
-			continue;
-		}
-
-		if (!isRecord(arg)) {
-			continue;
-		}
-
-		for (const [key, value] of Object.entries(arg)) {
-			if (
-				typeof value === "string" ||
-				typeof value === "number" ||
-				typeof value === "boolean"
-			) {
-				attributes[key] = value;
-			} else if (value instanceof Error) {
-				attributes[`${key}_message`] = value.message;
-			} else {
-				attributes[key] = JSON.stringify(value);
-			}
-		}
-	}
-
-	return attributes;
-}
-
 function emitToPino(level: LogLevel, args: unknown[]): void {
 	if (args.length === 0) {
 		pinoLogger[level]("");
@@ -132,16 +79,6 @@ function emitToPino(level: LogLevel, args: unknown[]): void {
 
 function writeLog(level: LogLevel, ...args: unknown[]): void {
 	emitToPino(level, args);
-
-	const message = toMessage(args);
-	const attributes = toOtelAttributes(args);
-
-	otelLogger.emit({
-		body: message,
-		severityText: level.toUpperCase(),
-		severityNumber: toSeverityNumber(level),
-		attributes: Object.keys(attributes).length > 0 ? attributes : undefined,
-	});
 }
 
 export const logger = {

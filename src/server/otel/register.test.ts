@@ -59,6 +59,7 @@ describe("registerOtel", () => {
 		await registerOtel("near-irm-test");
 
 		expect(getNodeAutoInstrumentationsMock).toHaveBeenCalledTimes(1);
+		expect(getNodeAutoInstrumentationsMock).toHaveBeenCalledWith();
 		expect(otlpLogExporterConstructorMock).toHaveBeenCalledTimes(1);
 		expect(batchLogRecordProcessorConstructorMock).toHaveBeenCalledWith(
 			otlpLogExporterInstance,
