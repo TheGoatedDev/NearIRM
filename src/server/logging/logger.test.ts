@@ -15,10 +15,7 @@ const pinoInstance = {
 };
 
 const pinoMock = vi.fn(() => pinoInstance);
-const otelEmitMock = vi.fn();
-const otelGetLoggerMock = vi.fn(() => ({
-	emit: otelEmitMock,
-}));
+const otelGetLoggerMock = vi.fn();
 
 vi.mock("pino", () => ({
 	default: Object.assign(pinoMock, {
@@ -32,13 +29,7 @@ vi.mock("@opentelemetry/api-logs", () => ({
 	logs: {
 		getLogger: otelGetLoggerMock,
 	},
-	SeverityNumber: {
-		DEBUG: 5,
-		INFO: 9,
-		WARN: 13,
-		ERROR: 17,
-		FATAL: 21,
-	},
+	SeverityNumber: {},
 }));
 
 describe("logger", () => {
@@ -47,7 +38,7 @@ describe("logger", () => {
 		vi.resetModules();
 	});
 
-	test("writes with pino and emits otel log records", async () => {
+	test("writes only to pino", async () => {
 		const { logger } = await import("./logger");
 
 		logger.info("worker started", { worker: "notification", queue: "alerts" });
@@ -56,17 +47,6 @@ describe("logger", () => {
 			{ worker: "notification", queue: "alerts" },
 			"worker started",
 		);
-		expect(otelGetLoggerMock).toHaveBeenCalledTimes(1);
-		expect(otelEmitMock).toHaveBeenCalledWith(
-			expect.objectContaining({
-				body: "worker started",
-				severityText: "INFO",
-				severityNumber: 9,
-				attributes: expect.objectContaining({
-					worker: "notification",
-					queue: "alerts",
-				}),
-			}),
-		);
+		expect(otelGetLoggerMock).not.toHaveBeenCalled();
 	});
 });
