@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { Suspense } from "react";
+import { Skeleton } from "@/components/ui/skeleton";
 import { getSession } from "@/server/better-auth/server";
 import { SignupForm } from "./_components/signup-form";
 
@@ -44,7 +46,9 @@ export default async function SignupPage({
 
 	return (
 		<main className="flex min-h-screen items-center justify-center bg-background">
-			<SignupForm />
+			<Suspense fallback={<Skeleton className="h-96 w-full max-w-md" />}>
+				<SignupForm />
+			</Suspense>
 		</main>
 	);
 }
