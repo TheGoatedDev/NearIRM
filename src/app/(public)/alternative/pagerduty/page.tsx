@@ -76,7 +76,7 @@ const costComparisons = [
 const comparisonRows = [
 	{
 		feature: "Pricing model",
-		competitor: "Per-user ($21-41/user/mo)",
+		competitor: "Per-user ($21–$41/user/mo, billed annually)",
 		nearirm: "$29/mo flat, unlimited users",
 	},
 	{

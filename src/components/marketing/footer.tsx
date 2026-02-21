@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { alternatives } from "@/lib/constants/alternatives";
 
 const footerLinks = {
 	product: [
@@ -6,14 +7,10 @@ const footerLinks = {
 		{ label: "Pricing", href: "/pricing" },
 		{ label: "Integrations", href: "/docs/integrations" },
 	],
-	alternatives: [
-		{ label: "PagerDuty Alternative", href: "/alternative/pagerduty" },
-		{ label: "Opsgenie Alternative", href: "/alternative/opsgenie" },
-		{
-			label: "Grafana OnCall Alternative",
-			href: "/alternative/grafana-oncall",
-		},
-	],
+	alternatives: alternatives.map((alt) => ({
+		label: alt.label,
+		href: alt.href,
+	})),
 	company: [
 		{ label: "About", href: "/about" },
 		{ label: "Blog", href: "/blog" },
