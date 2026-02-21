@@ -84,7 +84,7 @@ export async function sendNotification(
 				channel,
 				destination,
 				tier,
-				status: "failed",
+				deliveryStatus: "failed",
 				error: "Channel disabled by administrator",
 				attemptNumber,
 				createdAt: new Date(),
@@ -125,7 +125,7 @@ export async function sendNotification(
 			channel,
 			destination,
 			tier,
-			status: "pending",
+			deliveryStatus: "pending",
 			attemptNumber,
 			createdAt: new Date(),
 		},
@@ -136,7 +136,7 @@ export async function sendNotification(
 	// Update to sending status
 	await db.notificationDelivery.update({
 		where: { id: deliveryId },
-		data: { status: "sending" },
+		data: { deliveryStatus: "sending" },
 	});
 
 	try {
@@ -274,7 +274,7 @@ export async function sendNotification(
 		await db.notificationDelivery.update({
 			where: { id: deliveryId },
 			data: {
-				status: "sent",
+				deliveryStatus: "sent",
 				sentAt: new Date(),
 				providerMessageId,
 			},
@@ -293,7 +293,7 @@ export async function sendNotification(
 		await db.notificationDelivery.update({
 			where: { id: deliveryId },
 			data: {
-				status: "failed",
+				deliveryStatus: "failed",
 				error: errorMessage,
 			},
 		});
