@@ -1,13 +1,15 @@
 import { Check, ChevronDown } from "lucide-react";
 import type { Metadata } from "next";
+import type { FAQPage, WithContext } from "schema-dts";
 import { Card, CardContent } from "@/components/ui/card";
+import { JsonLd } from "@/lib/json-ld";
 import { PRICING } from "@/lib/pricing";
 import { PricingCTA } from "./_components/pricing-cta";
 
 export const metadata: Metadata = {
-	title: "Pricing",
+	title: "Pricing - $29/mo Flat Rate, Unlimited Users",
 	description:
-		"Simple, transparent pricing. One plan, unlimited users. Start free, upgrade when ready.",
+		"NearIRM costs $29/mo flat for unlimited users. No per-user fees. Includes all features, escalation policies, and 12 months of history. 14-day free trial.",
 	alternates: { canonical: "/pricing" },
 };
 
@@ -56,6 +58,19 @@ function FAQItem({ question, answer }: { question: string; answer: string }) {
 	);
 }
 
+const faqPageLd: WithContext<FAQPage> = {
+	"@context": "https://schema.org",
+	"@type": "FAQPage",
+	mainEntity: faqs.map((faq) => ({
+		"@type": "Question" as const,
+		name: faq.question,
+		acceptedAnswer: {
+			"@type": "Answer" as const,
+			text: faq.answer,
+		},
+	})),
+};
+
 export default function PricingPage() {
 	// Calculate comparison values
 	const teamSize = 10;
@@ -65,6 +80,7 @@ export default function PricingPage() {
 
 	return (
 		<div className="container mx-auto max-w-5xl px-4 py-16 sm:py-24">
+			<JsonLd data={faqPageLd} />
 			{/* Hero Section */}
 			<div className="mb-16 text-center">
 				<h1 className="mb-4 font-bold text-4xl tracking-tight sm:text-5xl">

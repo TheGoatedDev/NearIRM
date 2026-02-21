@@ -13,10 +13,13 @@ import {
 } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import type { SoftwareApplication, WithContext } from "schema-dts";
 import { Button } from "@/components/ui/button";
+import { JsonLd } from "@/lib/json-ld";
+import { PRICING } from "@/lib/pricing";
 
 export const metadata: Metadata = {
-	title: "Features",
+	title: "Features - Alert Routing, Schedules & Escalation Policies",
 	description:
 		"Explore NearIRM's alert routing capabilities: instant notifications, smart schedules, team routing, and more.",
 	alternates: {
@@ -140,9 +143,29 @@ const integrations = [
 	},
 ];
 
+const softwareAppLd: WithContext<SoftwareApplication> = {
+	"@context": "https://schema.org",
+	"@type": "SoftwareApplication",
+	name: "NearIRM",
+	applicationCategory: "BusinessApplication",
+	applicationSubCategory: "Incident Management",
+	description:
+		"Simple, reliable alert routing for incident response teams. Instant notifications, smart schedules, and escalation policies.",
+	operatingSystem: "Web",
+	offers: {
+		"@type": "Offer",
+		price: `${PRICING.monthly}.00`,
+		priceCurrency: "USD",
+		availability: "https://schema.org/InStock",
+	},
+	featureList: features.map((f) => f.title).join(", "),
+};
+
 export default function FeaturesPage() {
 	return (
 		<div className="flex flex-col">
+			<JsonLd data={softwareAppLd} />
+
 			{/* Hero Section */}
 			<section className="px-4 py-20 text-center">
 				<div className="mx-auto max-w-4xl space-y-6">

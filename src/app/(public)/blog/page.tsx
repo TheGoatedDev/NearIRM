@@ -3,7 +3,7 @@ import { getAllCategories, getAllPostPreviews } from "@/lib/blog/get-posts";
 import { BlogGrid } from "./_components/blog-grid";
 
 export const metadata: Metadata = {
-	title: "Blog",
+	title: "Blog - Incident Response & On-Call Best Practices",
 	description:
 		"Insights on incident response, product updates, and engineering best practices from the NearIRM team.",
 	alternates: {

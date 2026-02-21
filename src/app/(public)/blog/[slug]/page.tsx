@@ -3,11 +3,13 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import type { BlogPosting, WithContext } from "schema-dts";
+import type { BlogPosting, BreadcrumbList, WithContext } from "schema-dts";
 import { getAuthor } from "@/config/authors";
 import { getCategoryConfig } from "@/config/blog-categories";
+import { env } from "@/env";
 import { getRelatedPosts } from "@/lib/blog/calculate-related";
 import { getAllPosts, getPostBySlug } from "@/lib/blog/get-posts";
+import { JsonLd } from "@/lib/json-ld";
 import { mdxComponents } from "../_components/mdx-components";
 import { RelatedPosts } from "../_components/related-posts";
 import { TableOfContents } from "../_components/table-of-contents";
@@ -41,7 +43,7 @@ export async function generateMetadata({
 		};
 	}
 
-	const siteUrl = "https://irm.nearlunar.com";
+	const siteUrl = env.NEXT_PUBLIC_APP_URL;
 
 	return {
 		title: post.title,
@@ -117,7 +119,7 @@ export default async function BlogPostPage({ params }: PageProps) {
 	const author = getAuthor(post.author);
 	const readingTime = calculateReadingTime(post.structuredData);
 
-	const siteUrl = "https://irm.nearlunar.com";
+	const siteUrl = env.NEXT_PUBLIC_APP_URL;
 
 	// JSON-LD structured data for SEO
 	const jsonLd: WithContext<BlogPosting> = {
@@ -141,16 +143,37 @@ export default async function BlogPostPage({ params }: PageProps) {
 		},
 	};
 
+	const breadcrumbLd: WithContext<BreadcrumbList> = {
+		"@context": "https://schema.org",
+		"@type": "BreadcrumbList",
+		itemListElement: [
+			{
+				"@type": "ListItem",
+				position: 1,
+				name: "Home",
+				item: siteUrl,
+			},
+			{
+				"@type": "ListItem",
+				position: 2,
+				name: "Blog",
+				item: `${siteUrl}/blog`,
+			},
+			{
+				"@type": "ListItem",
+				position: 3,
+				name: post.title,
+				item: `${siteUrl}/blog/${slug}`,
+			},
+		],
+	};
+
 	const MDX = post.body;
 
 	return (
 		<>
-			{/* JSON-LD structured data */}
-			<script
-				// biome-ignore lint/security/noDangerouslySetInnerHtml: JSON-LD requires script injection, data is sanitized
-				dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-				type="application/ld+json"
-			/>
+			<JsonLd data={jsonLd} />
+			<JsonLd data={breadcrumbLd} />
 
 			<div className="mx-auto max-w-6xl px-4 py-12">
 				<div className="grid grid-cols-1 gap-12 lg:grid-cols-[1fr_250px]">
