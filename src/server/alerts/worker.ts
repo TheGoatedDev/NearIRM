@@ -311,35 +311,35 @@ async function deduplicateAndInsert(data: AlertData): Promise<ProcessedAlert> {
 		};
 	}
 
-	// New alert - create with nested audit entry write
-	const alert = await db.alert.create({
-		data: {
-			organizationId: data.organizationId,
-			integrationId: data.integrationId,
-			incidentKey: data.incidentKey,
-			alertname: data.alertname,
+	// New alert - use transaction so prisma-extension-cuid2 generates IDs for both top-level creates
+	const alert = await db.$transaction(async (tx: TransactionClient) => {
+		const created = await tx.alert.create({
+			data: {
+				organizationId: data.organizationId,
+				integrationId: data.integrationId,
+				incidentKey: data.incidentKey,
+				alertname: data.alertname,
+				severity: data.severity,
+				state: data.state,
+				labels: data.labels,
+				annotations: data.annotations,
+				source: data.source,
+				rawPayload: data.rawPayload as Record<string, unknown>,
+				occurrenceCount: 1,
+				firstSeenAt: new Date(),
+				lastSeenAt: new Date(),
+				...(data.state === "resolved" ? { resolvedAt: new Date() } : {}),
+			},
+		});
+
+		await createAlertAuditEntry(tx, created.id, "alert_created", {
+			source: data.source,
 			severity: data.severity,
 			state: data.state,
-			labels: data.labels,
-			annotations: data.annotations,
-			source: data.source,
-			rawPayload: data.rawPayload as Record<string, unknown>,
-			occurrenceCount: 1,
-			firstSeenAt: new Date(),
-			lastSeenAt: new Date(),
-			...(data.state === "resolved" ? { resolvedAt: new Date() } : {}),
-			auditLog: {
-				create: {
-					action: "alert_created",
-					metadata: JSON.stringify({
-						source: data.source,
-						severity: data.severity,
-						state: data.state,
-						incidentKey: data.incidentKey,
-					}),
-				},
-			},
-		},
+			incidentKey: data.incidentKey,
+		});
+
+		return created;
 	});
 
 	// Only route firing alerts (not resolved alerts)
