@@ -11,9 +11,10 @@ import {
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { alternatives } from "@/lib/constants/alternatives";
 
 export const metadata: Metadata = {
-	title: "Why NearIRM",
+	title: "Why NearIRM - The Simpler On-Call Alternative",
 	description:
 		"Tired of complex, expensive on-call tools? NearIRM is the simpler alternative that just works.",
 	alternates: {
@@ -252,22 +253,26 @@ export default function WhyNearIRMPage() {
 
 			{/* Migration Guide Teaser (COMPARE-03) */}
 			<section className="bg-muted/30 px-4 py-16 md:py-24">
-				<div className="mx-auto max-w-2xl space-y-6 text-center">
+				<div className="mx-auto max-w-4xl space-y-8 text-center">
 					<h2 className="font-bold text-3xl tracking-tight">
 						Ready to switch?
 					</h2>
 					<p className="text-lg text-muted-foreground">
-						Migrating from another tool? Our docs walk you through it step by
-						step.
+						See how NearIRM compares to the tools you already know.
 					</p>
-					<Link
-						className="inline-flex items-center gap-2 font-medium text-primary hover:underline"
-						href="/docs"
-					>
-						<FileText className="h-4 w-4" />
-						Read the migration guide
-						<ArrowRight className="h-4 w-4" />
-					</Link>
+					<div className="flex flex-col justify-center gap-4 sm:flex-row">
+						{alternatives.map((alt) => (
+							<Link
+								className="inline-flex items-center gap-2 rounded-lg border bg-card px-6 py-3 font-medium transition-colors hover:border-purple-400/50"
+								href={alt.href}
+								key={alt.slug}
+							>
+								<FileText className="h-4 w-4" />
+								{alt.label}
+								<ArrowRight className="h-4 w-4" />
+							</Link>
+						))}
+					</div>
 				</div>
 			</section>
 

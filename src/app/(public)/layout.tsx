@@ -4,10 +4,11 @@ import { MarketingHeader } from "@/components/marketing/header";
 
 export const metadata: Metadata = {
 	title: {
-		default: "NearIRM - Simple, reliable alert routing",
+		default: "NearIRM - Simple On-Call & Alert Routing Platform",
 		template: "%s | NearIRM",
 	},
-	description: "Simple, reliable alert routing for incident response teams",
+	description:
+		"NearIRM is the simpler PagerDuty alternative. Alert routing for incident response teams. Unlimited users, $29/mo flat. No per-user pricing.",
 };
 
 export default function PublicLayout({
