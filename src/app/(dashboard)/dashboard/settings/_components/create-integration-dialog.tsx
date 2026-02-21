@@ -128,7 +128,6 @@ export function CreateIntegrationDialog({
 							<div className="space-y-2">
 								<Label htmlFor="name">Name</Label>
 								<Input
-									autoFocus
 									id="name"
 									onChange={(e) => setName(e.target.value)}
 									placeholder="e.g., Production Grafana"

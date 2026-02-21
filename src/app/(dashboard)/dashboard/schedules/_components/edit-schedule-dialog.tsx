@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useReducer } from "react";
 import { toast } from "sonner";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
@@ -61,15 +61,6 @@ const commonTimezones = [
 	"UTC",
 ];
 
-// Get user's timezone
-function _getUserTimezone(): string {
-	try {
-		return Intl.DateTimeFormat().resolvedOptions().timeZone;
-	} catch {
-		return "UTC";
-	}
-}
-
 // Get all timezones
 function getAllTimezones(): string[] {
 	try {
@@ -85,6 +76,83 @@ const nameSchema = z
 	.min(3, "Name must be at least 3 characters")
 	.max(100, "Name must be at most 100 characters");
 
+interface FormState {
+	name: string;
+	nameError: string;
+	description: string;
+	timezone: string;
+	timezoneError: string;
+	handoffTime: string;
+	handoffTimeError: string;
+	rotationStartDate: string;
+	selectedTeamIds: string[];
+	teamIdsError: string;
+}
+
+type FormAction =
+	| { type: "SET_NAME"; value: string }
+	| { type: "SET_DESCRIPTION"; value: string }
+	| { type: "SET_TIMEZONE"; value: string }
+	| { type: "SET_HANDOFF_TIME"; value: string }
+	| { type: "SET_ROTATION_START_DATE"; value: string }
+	| { type: "SET_TEAM_IDS"; value: string[] }
+	| { type: "SET_ERROR"; field: "nameError" | "timezoneError" | "handoffTimeError" | "teamIdsError"; value: string }
+	| {
+			type: "POPULATE";
+			schedule: EditScheduleDialogProps["schedule"];
+			layer: EditScheduleDialogProps["layer"];
+	  };
+
+function formReducer(state: FormState, action: FormAction): FormState {
+	switch (action.type) {
+		case "SET_NAME":
+			return { ...state, name: action.value };
+		case "SET_DESCRIPTION":
+			return { ...state, description: action.value };
+		case "SET_TIMEZONE":
+			return { ...state, timezone: action.value };
+		case "SET_HANDOFF_TIME":
+			return { ...state, handoffTime: action.value };
+		case "SET_ROTATION_START_DATE":
+			return { ...state, rotationStartDate: action.value };
+		case "SET_TEAM_IDS":
+			return { ...state, selectedTeamIds: action.value };
+		case "SET_ERROR":
+			return { ...state, [action.field]: action.value };
+		case "POPULATE":
+			return {
+				name: action.schedule.name,
+				nameError: "",
+				description: action.schedule.description ?? "",
+				timezone: action.schedule.timezone,
+				timezoneError: "",
+				handoffTime: action.layer?.handoffTime ?? "09:00:00",
+				handoffTimeError: "",
+				rotationStartDate: action.layer?.rotationStartDate
+					? (new Date(action.layer.rotationStartDate).toISOString().split("T")[0] ?? "")
+					: (new Date().toISOString().split("T")[0] ?? ""),
+				selectedTeamIds:
+					action.layer?.teams
+						.sort((a, b) => a.orderIndex - b.orderIndex)
+						.map((t) => t.teamId) ?? [],
+				teamIdsError: "",
+			};
+	}
+}
+
+const initialFormState: FormState = {
+	name: "",
+	nameError: "",
+	description: "",
+	timezone: "",
+	timezoneError: "",
+	handoffTime: "09:00:00",
+	handoffTimeError: "",
+	rotationStartDate: "",
+	selectedTeamIds: [],
+	teamIdsError: "",
+};
+
 export function EditScheduleDialog({
 	open,
 	onOpenChange,
@@ -92,16 +160,7 @@ export function EditScheduleDialog({
 	schedule,
 	layer,
 }: EditScheduleDialogProps) {
-	const [name, setName] = useState("");
-	const [nameError, setNameError] = useState("");
-	const [description, setDescription] = useState("");
-	const [timezone, setTimezone] = useState("");
-	const [timezoneError, setTimezoneError] = useState("");
-	const [handoffTime, setHandoffTime] = useState("09:00:00");
-	const [handoffTimeError, setHandoffTimeError] = useState("");
-	const [rotationStartDate, setRotationStartDate] = useState("");
-	const [selectedTeamIds, setSelectedTeamIds] = useState<string[]>([]);
-	const [teamIdsError, setTeamIdsError] = useState("");
+	const [form, dispatch] = useReducer(formReducer, initialFormState);
 
 	const utils = api.useUtils();
 
@@ -120,30 +179,13 @@ export function EditScheduleDialog({
 	}, []);
 
 	// Pre-populate form when dialog opens
-	useEffect(() => {
-		if (open) {
-			setName(schedule.name);
-			setDescription(schedule.description ?? "");
-			setTimezone(schedule.timezone);
-			setHandoffTime(layer?.handoffTime ?? "09:00:00");
-			setRotationStartDate(
-				layer?.rotationStartDate
-					? (new Date(layer.rotationStartDate).toISOString().split("T")[0] ??
-							"")
-					: (new Date().toISOString().split("T")[0] ?? ""),
-			);
-			setSelectedTeamIds(
-				layer?.teams
-					.sort((a, b) => a.orderIndex - b.orderIndex)
-					.map((t) => t.teamId) ?? [],
-			);
-			// Clear errors
-			setNameError("");
-			setTimezoneError("");
-			setHandoffTimeError("");
-			setTeamIdsError("");
+	const handleOpenChange = (newOpen: boolean) => {
+		if (newOpen) {
+			dispatch({ type: "POPULATE", schedule, layer });
+		} else if (!updateSchedule.isPending && !updateRotation.isPending) {
+			onOpenChange(false);
 		}
-	}, [open, schedule, layer]);
+	};
 
 	const updateSchedule = api.schedules.update.useMutation({
 		onError: (err) => {
@@ -161,10 +203,10 @@ export function EditScheduleDialog({
 		const result = nameSchema.safeParse(value);
 		if (!result.success) {
 			const firstError = result.error.issues[0];
-			setNameError(firstError?.message ?? "Invalid name");
+			dispatch({ type: "SET_ERROR", field: "nameError", value: firstError?.message ?? "Invalid name" });
 			return false;
 		}
-		setNameError("");
+		dispatch({ type: "SET_ERROR", field: "nameError", value: "" });
 		return true;
 	};
 
@@ -172,10 +214,10 @@ export function EditScheduleDialog({
 		const result = timezoneSchema.safeParse(value);
 		if (!result.success) {
 			const firstError = result.error.issues[0];
-			setTimezoneError(firstError?.message ?? "Invalid timezone");
+			dispatch({ type: "SET_ERROR", field: "timezoneError", value: firstError?.message ?? "Invalid timezone" });
 			return false;
 		}
-		setTimezoneError("");
+		dispatch({ type: "SET_ERROR", field: "timezoneError", value: "" });
 		return true;
 	};
 
@@ -183,10 +225,10 @@ export function EditScheduleDialog({
 		const result = handoffTimeSchema.safeParse(value);
 		if (!result.success) {
 			const firstError = result.error.issues[0];
-			setHandoffTimeError(firstError?.message ?? "Invalid handoff time");
+			dispatch({ type: "SET_ERROR", field: "handoffTimeError", value: firstError?.message ?? "Invalid handoff time" });
 			return false;
 		}
-		setHandoffTimeError("");
+		dispatch({ type: "SET_ERROR", field: "handoffTimeError", value: "" });
 		return true;
 	};
 
@@ -194,18 +236,18 @@ export function EditScheduleDialog({
 		const result = teamIdsSchema.safeParse(value);
 		if (!result.success) {
 			const firstError = result.error.issues[0];
-			setTeamIdsError(firstError?.message ?? "Invalid team selection");
+			dispatch({ type: "SET_ERROR", field: "teamIdsError", value: firstError?.message ?? "Invalid team selection" });
 			return false;
 		}
-		setTeamIdsError("");
+		dispatch({ type: "SET_ERROR", field: "teamIdsError", value: "" });
 		return true;
 	};
 
 	const handleTeamToggle = (teamId: string, checked: boolean) => {
 		const newSelection = checked
-			? [...selectedTeamIds, teamId]
-			: selectedTeamIds.filter((id) => id !== teamId);
-		setSelectedTeamIds(newSelection);
+			? [...form.selectedTeamIds, teamId]
+			: form.selectedTeamIds.filter((id) => id !== teamId);
+		dispatch({ type: "SET_TEAM_IDS", value: newSelection });
 		validateTeamIds(newSelection);
 	};
 
@@ -213,10 +255,10 @@ export function EditScheduleDialog({
 		e.preventDefault();
 
 		// Validate all fields
-		const isNameValid = validateName(name);
-		const isTimezoneValid = validateTimezone(timezone);
-		const isHandoffTimeValid = validateHandoffTime(handoffTime);
-		const isTeamIdsValid = validateTeamIds(selectedTeamIds);
+		const isNameValid = validateName(form.name);
+		const isTimezoneValid = validateTimezone(form.timezone);
+		const isHandoffTimeValid = validateHandoffTime(form.handoffTime);
+		const isTeamIdsValid = validateTeamIds(form.selectedTeamIds);
 
 		if (
 			!isNameValid ||
@@ -229,17 +271,17 @@ export function EditScheduleDialog({
 
 		// Determine what changed
 		const scheduleChanged =
-			name.trim() !== schedule.name ||
-			description.trim() !== (schedule.description ?? "") ||
-			timezone !== schedule.timezone;
+			form.name.trim() !== schedule.name ||
+			form.description.trim() !== (schedule.description ?? "") ||
+			form.timezone !== schedule.timezone;
 
 		const rotationChanged =
-			handoffTime !== layer?.handoffTime ||
-			rotationStartDate !==
+			form.handoffTime !== layer?.handoffTime ||
+			form.rotationStartDate !==
 				(layer?.rotationStartDate
 					? new Date(layer.rotationStartDate).toISOString().split("T")[0]
 					: "") ||
-			JSON.stringify(selectedTeamIds) !==
+			JSON.stringify(form.selectedTeamIds) !==
 				JSON.stringify(
 					layer?.teams
 						.sort((a, b) => a.orderIndex - b.orderIndex)
@@ -252,9 +294,9 @@ export function EditScheduleDialog({
 				await updateSchedule.mutateAsync({
 					organizationId,
 					scheduleId: schedule.id,
-					name: name.trim(),
-					description: description.trim() || null,
-					timezone,
+					name: form.name.trim(),
+					description: form.description.trim() || null,
+					timezone: form.timezone,
 				});
 			}
 
@@ -263,9 +305,9 @@ export function EditScheduleDialog({
 				await updateRotation.mutateAsync({
 					organizationId,
 					scheduleId: schedule.id,
-					teamIds: selectedTeamIds,
-					handoffTime,
-					rotationStartDate: new Date(rotationStartDate),
+					teamIds: form.selectedTeamIds,
+					handoffTime: form.handoffTime,
+					rotationStartDate: new Date(form.rotationStartDate),
 				});
 			}
 
@@ -279,22 +321,16 @@ export function EditScheduleDialog({
 		}
 	};
 
-	const handleDialogOpenChange = (newOpen: boolean) => {
-		if (!newOpen && !updateSchedule.isPending && !updateRotation.isPending) {
-			onOpenChange(newOpen);
-		}
-	};
-
 	const isPending = updateSchedule.isPending || updateRotation.isPending;
 
 	const isFormValid =
-		name.trim().length >= 3 &&
-		timezone &&
-		handoffTime &&
-		selectedTeamIds.length > 0;
+		form.name.trim().length >= 3 &&
+		form.timezone &&
+		form.handoffTime &&
+		form.selectedTeamIds.length > 0;
 
 	return (
-		<Dialog onOpenChange={handleDialogOpenChange} open={open}>
+		<Dialog onOpenChange={handleOpenChange} open={open}>
 			<DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-[500px]">
 				<form onSubmit={handleSubmit}>
 					<DialogHeader>
@@ -313,13 +349,13 @@ export function EditScheduleDialog({
 							<Input
 								disabled={isPending}
 								id="schedule-name"
-								onBlur={() => name && validateName(name)}
-								onChange={(e) => setName(e.target.value)}
+								onBlur={() => form.name && validateName(form.name)}
+								onChange={(e) => dispatch({ type: "SET_NAME", value: e.target.value })}
 								placeholder="Primary On-Call"
-								value={name}
+								value={form.name}
 							/>
-							{nameError && (
-								<p className="text-destructive text-sm">{nameError}</p>
+							{form.nameError && (
+								<p className="text-destructive text-sm">{form.nameError}</p>
 							)}
 						</div>
 
@@ -329,9 +365,9 @@ export function EditScheduleDialog({
 							<Textarea
 								disabled={isPending}
 								id="schedule-description"
-								onChange={(e) => setDescription(e.target.value)}
+								onChange={(e) => dispatch({ type: "SET_DESCRIPTION", value: e.target.value })}
 								placeholder="Primary rotation for production incidents"
-								value={description}
+								value={form.description}
 							/>
 						</div>
 
@@ -343,10 +379,10 @@ export function EditScheduleDialog({
 							<Select
 								disabled={isPending}
 								onValueChange={(value) => {
-									setTimezone(value);
+									dispatch({ type: "SET_TIMEZONE", value });
 									validateTimezone(value);
 								}}
-								value={timezone}
+								value={form.timezone}
 							>
 								<SelectTrigger id="schedule-timezone">
 									<SelectValue placeholder="Select timezone" />
@@ -362,8 +398,8 @@ export function EditScheduleDialog({
 									))}
 								</SelectContent>
 							</Select>
-							{timezoneError && (
-								<p className="text-destructive text-sm">{timezoneError}</p>
+							{form.timezoneError && (
+								<p className="text-destructive text-sm">{form.timezoneError}</p>
 							)}
 						</div>
 
@@ -375,18 +411,18 @@ export function EditScheduleDialog({
 							<Input
 								disabled={isPending}
 								id="schedule-handoff-time"
-								onBlur={() => validateHandoffTime(handoffTime)}
-								onChange={(e) => setHandoffTime(e.target.value)}
+								onBlur={() => validateHandoffTime(form.handoffTime)}
+								onChange={(e) => dispatch({ type: "SET_HANDOFF_TIME", value: e.target.value })}
 								placeholder="09:00:00"
 								step="1"
 								type="time"
-								value={handoffTime}
+								value={form.handoffTime}
 							/>
 							<p className="text-muted-foreground text-xs">
 								Time when on-call responsibility transfers to the next team
 							</p>
-							{handoffTimeError && (
-								<p className="text-destructive text-sm">{handoffTimeError}</p>
+							{form.handoffTimeError && (
+								<p className="text-destructive text-sm">{form.handoffTimeError}</p>
 							)}
 						</div>
 
@@ -398,9 +434,9 @@ export function EditScheduleDialog({
 							<Input
 								disabled={isPending}
 								id="schedule-start-date"
-								onChange={(e) => setRotationStartDate(e.target.value)}
+								onChange={(e) => dispatch({ type: "SET_ROTATION_START_DATE", value: e.target.value })}
 								type="date"
-								value={rotationStartDate}
+								value={form.rotationStartDate}
 							/>
 							<p className="text-muted-foreground text-xs">
 								First day of the rotation cycle
@@ -420,8 +456,8 @@ export function EditScheduleDialog({
 								{teams && teams.length > 0 ? (
 									<div className="space-y-2">
 										{teams.map((team: NonNullable<typeof teams>[number]) => {
-											const isSelected = selectedTeamIds.includes(team.id);
-											const orderIndex = selectedTeamIds.indexOf(team.id);
+											const isSelected = form.selectedTeamIds.includes(team.id);
+											const orderIndex = form.selectedTeamIds.indexOf(team.id);
 											return (
 												<div className="flex items-center gap-3" key={team.id}>
 													<Checkbox
@@ -453,8 +489,8 @@ export function EditScheduleDialog({
 									</p>
 								)}
 							</div>
-							{teamIdsError && (
-								<p className="text-destructive text-sm">{teamIdsError}</p>
+							{form.teamIdsError && (
+								<p className="text-destructive text-sm">{form.teamIdsError}</p>
 							)}
 						</div>
 					</div>
@@ -462,7 +498,7 @@ export function EditScheduleDialog({
 					<DialogFooter>
 						<Button
 							disabled={isPending}
-							onClick={() => handleDialogOpenChange(false)}
+							onClick={() => handleOpenChange(false)}
 							type="button"
 							variant="outline"
 						>

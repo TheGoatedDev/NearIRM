@@ -186,6 +186,7 @@ export default async function BlogPostPage({ params }: PageProps) {
 									alt={author.name}
 									className="object-cover"
 									fill
+									sizes="32px"
 									src={author.avatar}
 								/>
 							</div>

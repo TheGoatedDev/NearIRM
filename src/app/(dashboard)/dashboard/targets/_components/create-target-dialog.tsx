@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useReducer } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
@@ -29,20 +29,73 @@ interface CreateTargetDialogProps {
 
 type TargetType = "email" | "slack" | "webhook" | "webpush" | "discord";
 
+interface FormState {
+	name: string;
+	type: TargetType | "";
+	email: string;
+	webhookUrl: string;
+	url: string;
+	endpoint: string;
+	p256dh: string;
+	auth: string;
+	discordWebhookUrl: string;
+}
+
+type FormAction =
+	| { type: "SET_NAME"; value: string }
+	| { type: "SET_TYPE"; value: TargetType | "" }
+	| { type: "SET_EMAIL"; value: string }
+	| { type: "SET_WEBHOOK_URL"; value: string }
+	| { type: "SET_URL"; value: string }
+	| { type: "SET_ENDPOINT"; value: string }
+	| { type: "SET_P256DH"; value: string }
+	| { type: "SET_AUTH"; value: string }
+	| { type: "SET_DISCORD_WEBHOOK_URL"; value: string }
+	| { type: "RESET" };
+
+const initialFormState: FormState = {
+	name: "",
+	type: "",
+	email: "",
+	webhookUrl: "",
+	url: "",
+	endpoint: "",
+	p256dh: "",
+	auth: "",
+	discordWebhookUrl: "",
+};
+
+function formReducer(state: FormState, action: FormAction): FormState {
+	switch (action.type) {
+		case "SET_NAME":
+			return { ...state, name: action.value };
+		case "SET_TYPE":
+			return { ...state, type: action.value };
+		case "SET_EMAIL":
+			return { ...state, email: action.value };
+		case "SET_WEBHOOK_URL":
+			return { ...state, webhookUrl: action.value };
+		case "SET_URL":
+			return { ...state, url: action.value };
+		case "SET_ENDPOINT":
+			return { ...state, endpoint: action.value };
+		case "SET_P256DH":
+			return { ...state, p256dh: action.value };
+		case "SET_AUTH":
+			return { ...state, auth: action.value };
+		case "SET_DISCORD_WEBHOOK_URL":
+			return { ...state, discordWebhookUrl: action.value };
+		case "RESET":
+			return initialFormState;
+	}
+}
+
 export function CreateTargetDialog({
 	open,
 	onOpenChange,
 	organizationId,
 }: CreateTargetDialogProps) {
-	const [name, setName] = useState("");
-	const [type, setType] = useState<TargetType | "">("");
-	const [email, setEmail] = useState("");
-	const [webhookUrl, setWebhookUrl] = useState("");
-	const [url, setUrl] = useState("");
-	const [endpoint, setEndpoint] = useState("");
-	const [p256dh, setP256dh] = useState("");
-	const [auth, setAuth] = useState("");
-	const [discordWebhookUrl, setDiscordWebhookUrl] = useState("");
+	const [form, dispatch] = useReducer(formReducer, initialFormState);
 
 	const utils = api.useUtils();
 
@@ -51,91 +104,79 @@ export function CreateTargetDialog({
 			toast.success("Target created");
 			void utils.target.list.invalidate();
 			onOpenChange(false);
-			resetForm();
+			dispatch({ type: "RESET" });
 		},
 		onError: (err) => {
 			toast.error(err.message || "Failed to create target");
 		},
 	});
 
-	const resetForm = () => {
-		setName("");
-		setType("");
-		setEmail("");
-		setWebhookUrl("");
-		setUrl("");
-		setEndpoint("");
-		setP256dh("");
-		setAuth("");
-		setDiscordWebhookUrl("");
-	};
-
 	const handleSubmit = (e: React.FormEvent) => {
 		e.preventDefault();
 
-		if (!name.trim() || !type) {
+		if (!form.name.trim() || !form.type) {
 			toast.error("Name and type are required");
 			return;
 		}
 
 		// Build the config based on type
-		if (type === "email") {
-			if (!email) {
+		if (form.type === "email") {
+			if (!form.email) {
 				toast.error("Email is required");
 				return;
 			}
 			createMutation.mutate({
 				organizationId,
-				name: name.trim(),
+				name: form.name.trim(),
 				type: "email",
-				config: { email },
+				config: { email: form.email },
 			});
-		} else if (type === "slack") {
-			if (!webhookUrl) {
+		} else if (form.type === "slack") {
+			if (!form.webhookUrl) {
 				toast.error("Webhook URL is required");
 				return;
 			}
 			createMutation.mutate({
 				organizationId,
-				name: name.trim(),
+				name: form.name.trim(),
 				type: "slack",
-				config: { webhookUrl },
+				config: { webhookUrl: form.webhookUrl },
 			});
-		} else if (type === "webhook") {
-			if (!url) {
+		} else if (form.type === "webhook") {
+			if (!form.url) {
 				toast.error("URL is required");
 				return;
 			}
 			createMutation.mutate({
 				organizationId,
-				name: name.trim(),
+				name: form.name.trim(),
 				type: "webhook",
-				config: { url },
+				config: { url: form.url },
 			});
-		} else if (type === "webpush") {
-			if (!endpoint || !p256dh || !auth) {
+		} else if (form.type === "webpush") {
+			if (!form.endpoint || !form.p256dh || !form.auth) {
 				toast.error("All Web Push fields are required");
 				return;
 			}
 			createMutation.mutate({
 				organizationId,
-				name: name.trim(),
+				name: form.name.trim(),
 				type: "webpush",
 				config: {
-					endpoint,
-					keys: { p256dh, auth },
+					endpoint: form.endpoint,
+					keys: { p256dh: form.p256dh, auth: form.auth },
 				},
 			});
-		} else if (type === "discord") {
-			if (!discordWebhookUrl) {
+		} else if (form.type === "discord") {
+			if (!form.discordWebhookUrl) {
 				toast.error("Discord Webhook URL is required");
 				return;
 			}
 			createMutation.mutate({
 				organizationId,
-				name: name.trim(),
+				name: form.name.trim(),
 				type: "discord",
-				config: { webhookUrl: discordWebhookUrl },
+				config: { webhookUrl: form.discordWebhookUrl },
 			});
 		}
 	};
@@ -156,9 +197,11 @@ export function CreateTargetDialog({
 						<Label htmlFor="name">Name</Label>
 						<Input
 							id="name"
-							onChange={(e) => setName(e.target.value)}
+							onChange={(e) =>
+								dispatch({ type: "SET_NAME", value: e.target.value })
+							}
 							placeholder="Production Slack Channel"
-							value={name}
+							value={form.name}
 						/>
 					</div>
 
@@ -166,8 +209,10 @@ export function CreateTargetDialog({
 					<div className="space-y-2">
 						<Label htmlFor="type">Type</Label>
 						<Select
-							onValueChange={(value) => setType(value as TargetType)}
-							value={type}
+							onValueChange={(value) =>
+								dispatch({ type: "SET_TYPE", value: value as TargetType })
+							}
+							value={form.type}
 						>
 							<SelectTrigger id="type">
 								<SelectValue placeholder="Select type" />
@@ -183,86 +228,103 @@ export function CreateTargetDialog({
 					</div>
 
 					{/* Conditional fields based on type */}
-					{type === "email" && (
+					{form.type === "email" && (
 						<div className="space-y-2">
 							<Label htmlFor="email">Email Address</Label>
 							<Input
 								id="email"
-								onChange={(e) => setEmail(e.target.value)}
+								onChange={(e) =>
+									dispatch({ type: "SET_EMAIL", value: e.target.value })
+								}
 								placeholder="alerts@example.com"
 								type="email"
-								value={email}
+								value={form.email}
 							/>
 						</div>
 					)}
 
-					{type === "slack" && (
+					{form.type === "slack" && (
 						<div className="space-y-2">
 							<Label htmlFor="webhookUrl">Slack Webhook URL</Label>
 							<Input
 								id="webhookUrl"
-								onChange={(e) => setWebhookUrl(e.target.value)}
+								onChange={(e) =>
+									dispatch({ type: "SET_WEBHOOK_URL", value: e.target.value })
+								}
 								placeholder="https://hooks.slack.com/services/..."
 								type="url"
-								value={webhookUrl}
+								value={form.webhookUrl}
 							/>
 						</div>
 					)}
 
-					{type === "discord" && (
+					{form.type === "discord" && (
 						<div className="space-y-2">
 							<Label htmlFor="discordWebhookUrl">Discord Webhook URL</Label>
 							<Input
 								id="discordWebhookUrl"
-								onChange={(e) => setDiscordWebhookUrl(e.target.value)}
+								onChange={(e) =>
+									dispatch({
+										type: "SET_DISCORD_WEBHOOK_URL",
+										value: e.target.value,
+									})
+								}
 								placeholder="https://discord.com/api/webhooks/..."
 								type="url"
-								value={discordWebhookUrl}
+								value={form.discordWebhookUrl}
 							/>
 						</div>
 					)}
 
-					{type === "webhook" && (
+					{form.type === "webhook" && (
 						<div className="space-y-2">
 							<Label htmlFor="url">Webhook URL</Label>
 							<Input
 								id="url"
-								onChange={(e) => setUrl(e.target.value)}
+								onChange={(e) =>
+									dispatch({ type: "SET_URL", value: e.target.value })
+								}
 								placeholder="https://api.example.com/webhook"
 								type="url"
-								value={url}
+								value={form.url}
 							/>
 						</div>
 					)}
 
-					{type === "webpush" && (
+					{form.type === "webpush" && (
 						<>
 							<div className="space-y-2">
 								<Label htmlFor="endpoint">Endpoint</Label>
 								<Input
 									id="endpoint"
-									onChange={(e) => setEndpoint(e.target.value)}
+									onChange={(e) =>
+										dispatch({ type: "SET_ENDPOINT", value: e.target.value })
+									}
 									placeholder="https://..."
 									type="url"
-									value={endpoint}
+									value={form.endpoint}
 								/>
 							</div>
 							<div className="space-y-2">
 								<Label htmlFor="p256dh">P256dh Key</Label>
 								<Input
 									id="p256dh"
-									onChange={(e) => setP256dh(e.target.value)}
+									onChange={(e) =>
+										dispatch({ type: "SET_P256DH", value: e.target.value })
+									}
 									placeholder="Base64 encoded key"
-									value={p256dh}
+									value={form.p256dh}
 								/>
 							</div>
 							<div className="space-y-2">
 								<Label htmlFor="auth">Auth Key</Label>
 								<Input
 									id="auth"
-									onChange={(e) => setAuth(e.target.value)}
+									onChange={(e) =>
+										dispatch({ type: "SET_AUTH", value: e.target.value })
+									}
 									placeholder="Base64 encoded key"
-									value={auth}
+									value={form.auth}
 								/>
 							</div>
 						</>
@@ -274,7 +336,7 @@ export function CreateTargetDialog({
 							disabled={createMutation.isPending}
 							onClick={() => {
 								onOpenChange(false);
-								resetForm();
+								dispatch({ type: "RESET" });
 							}}
 							type="button"
 							variant="outline"

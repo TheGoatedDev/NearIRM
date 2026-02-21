@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { Suspense } from "react";
+import { Skeleton } from "@/components/ui/skeleton";
 import { logger } from "@/lib/logger";
 import { getSession } from "@/server/better-auth/server";
 import { LoginForm } from "./_components/login-form";
@@ -55,7 +57,9 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
 
 	return (
 		<main className="flex min-h-screen items-center justify-center bg-background">
-			<LoginForm />
+			<Suspense fallback={<Skeleton className="h-96 w-full max-w-md" />}>
+				<LoginForm />
+			</Suspense>
 		</main>
 	);
 }

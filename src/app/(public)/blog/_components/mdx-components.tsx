@@ -287,11 +287,13 @@ function MDXImage({ src, alt, caption, className }: MDXImageProps) {
 	if (isExternal) {
 		return (
 			<figure className="my-6">
-				{/* biome-ignore lint/performance/noImgElement: external images need regular img tag */}
-				<img
+				<Image
 					alt={alt || ""}
 					className={cn("rounded-lg", className)}
+					height={450}
 					src={src}
+					unoptimized
+					width={800}
 				/>
 				{caption && (
 					<figcaption className="mt-2 text-center text-muted-foreground text-sm">

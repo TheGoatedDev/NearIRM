@@ -82,7 +82,7 @@ export function CreateScheduleDialog({
 	const [name, setName] = useState("");
 	const [nameError, setNameError] = useState("");
 	const [description, setDescription] = useState("");
-	const [timezone, setTimezone] = useState(getUserTimezone());
+	const [timezone, setTimezone] = useState(() => getUserTimezone());
 	const [timezoneError, setTimezoneError] = useState("");
 	const [handoffTime, setHandoffTime] = useState("09:00:00");
 	const [handoffTimeError, setHandoffTimeError] = useState("");

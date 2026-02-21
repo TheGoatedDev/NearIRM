@@ -1,3 +1,11 @@
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+	title: "Offline",
+	description: "You are currently offline. Please check your internet connection.",
+	robots: { index: false, follow: false },
+};
+
 export default function OfflinePage() {
 	return (
 		<div className="flex min-h-screen flex-col items-center justify-center">

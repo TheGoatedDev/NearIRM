@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { useReducer } from "react";
 import { Button } from "@/components/ui/button";
 import {
 	Card,
@@ -17,48 +17,94 @@ import { authClient } from "@/server/better-auth/client";
 
 type AuthMode = "signin" | "magic-link";
 
+interface FormState {
+	mode: AuthMode;
+	email: string;
+	password: string;
+	name: string;
+	isLoading: boolean;
+	error: string | null;
+	magicLinkSent: boolean;
+}
+
+type FormAction =
+	| { type: "SET_MODE"; value: AuthMode }
+	| { type: "SET_EMAIL"; value: string }
+	| { type: "SET_PASSWORD"; value: string }
+	| { type: "SET_NAME"; value: string }
+	| { type: "SET_LOADING"; value: boolean }
+	| { type: "SET_ERROR"; value: string | null }
+	| { type: "SET_MAGIC_LINK_SENT"; value: boolean }
+	| { type: "RESET_FORM" };
+
+const initialFormState: FormState = {
+	mode: "signin",
+	email: "",
+	password: "",
+	name: "",
+	isLoading: false,
+	error: null,
+	magicLinkSent: false,
+};
+
+function formReducer(state: FormState, action: FormAction): FormState {
+	switch (action.type) {
+		case "SET_MODE":
+			return { ...state, mode: action.value };
+		case "SET_EMAIL":
+			return { ...state, email: action.value };
+		case "SET_PASSWORD":
+			return { ...state, password: action.value };
+		case "SET_NAME":
+			return { ...state, name: action.value };
+		case "SET_LOADING":
+			return { ...state, isLoading: action.value };
+		case "SET_ERROR":
+			return { ...state, error: action.value };
+		case "SET_MAGIC_LINK_SENT":
+			return { ...state, magicLinkSent: action.value };
+		case "RESET_FORM":
+			return { ...state, email: "", password: "", name: "", error: null };
+	}
+}
+
 export function LoginForm() {
 	const router = useRouter();
 	const searchParams = useSearchParams();
-	const [mode, setMode] = useState<AuthMode>("signin");
-	const [email, setEmail] = useState("");
-	const [password, setPassword] = useState("");
-	const [name, setName] = useState("");
-	const [isLoading, setIsLoading] = useState(false);
-	const [error, setError] = useState<string | null>(null);
-	const [magicLinkSent, setMagicLinkSent] = useState(false);
-
-	const resetForm = () => {
-		setEmail("");
-		setPassword("");
-		setName("");
-		setError(null);
-	};
+	const [form, dispatch] = useReducer(formReducer, initialFormState);
 
 	const handlePasswordSubmit = async (e: React.FormEvent) => {
 		e.preventDefault();
-		setError(null);
+		dispatch({ type: "SET_ERROR", value: null });
 
-		if (password.length < 8) {
-			setError("Password must be at least 8 characters");
+		if (form.password.length < 8) {
+			dispatch({
+				type: "SET_ERROR",
+				value: "Password must be at least 8 characters",
+			});
 			return;
 		}
 
-		setIsLoading(true);
+		dispatch({ type: "SET_LOADING", value: true });
 
 		const result = await authClient.signIn.email({
-			email,
-			password,
+			email: form.email,
+			password: form.password,
 		});
 
-		setIsLoading(false);
+		dispatch({ type: "SET_LOADING", value: false });
 
 		if (result.error) {
 			if (result.error.message?.includes("verify")) {
-				router.push(`/auth/verify-email?email=${encodeURIComponent(email)}`);
+				router.push(
+					`/auth/verify-email?email=${encodeURIComponent(form.email)}`,
+				);
 				return;
 			}
-			setError(result.error.message ?? "Sign in failed");
+			dispatch({
+				type: "SET_ERROR",
+				value: result.error.message ?? "Sign in failed",
+			});
 			return;
 		}
 
@@ -73,8 +119,8 @@ export function LoginForm() {
 
 	const handleMagicLinkSubmit = async (e: React.FormEvent) => {
 		e.preventDefault();
-		setError(null);
-		setIsLoading(true);
+		dispatch({ type: "SET_ERROR", value: null });
+		dispatch({ type: "SET_LOADING", value: true });
 
 		const redirectUrl = searchParams.get("redirect") || "/dashboard";
 		const isInternalUrl =
@@ -83,30 +129,32 @@ export function LoginForm() {
 
 		await authClient.signIn.magicLink(
 			{
-				email,
-				name: name || undefined,
+				email: form.email,
+				name: form.name || undefined,
 				callbackURL,
 			},
 			{
 				onSuccess: () => {
-					setIsLoading(false);
-					setMagicLinkSent(true);
+					dispatch({ type: "SET_LOADING", value: false });
+					dispatch({ type: "SET_MAGIC_LINK_SENT", value: true });
 				},
 				onError: (ctx) => {
-					setIsLoading(false);
-					setError(ctx.error.message);
+					dispatch({ type: "SET_LOADING", value: false });
+					dispatch({ type: "SET_ERROR", value: ctx.error.message });
 				},
 			},
 		);
 	};
 
 	// Magic link sent success screen
-	if (magicLinkSent) {
+	if (form.magicLinkSent) {
 		return (
 			<Card className="w-full max-w-md">
 				<CardHeader className="text-center">
 					<CardTitle className="text-2xl">Check your email</CardTitle>
-					<CardDescription>We've sent a magic link to {email}</CardDescription>
+					<CardDescription>
+						We've sent a magic link to {form.email}
+					</CardDescription>
 				</CardHeader>
 				<CardContent className="space-y-4">
 					<div className="rounded-md bg-primary/10 p-4 text-center text-sm">
@@ -120,8 +168,8 @@ export function LoginForm() {
 					<Button
 						className="w-full"
 						onClick={() => {
-							setMagicLinkSent(false);
-							resetForm();
+							dispatch({ type: "SET_MAGIC_LINK_SENT", value: false });
+							dispatch({ type: "RESET_FORM" });
 						}}
 						variant="outline"
 					>
@@ -133,7 +181,7 @@ export function LoginForm() {
 	}
 
 	// Magic link form
-	if (mode === "magic-link") {
+	if (form.mode === "magic-link") {
 		return (
 			<Card className="w-full max-w-md">
 				<CardHeader className="text-center">
@@ -144,45 +192,49 @@ export function LoginForm() {
 				</CardHeader>
 				<CardContent>
 					<form className="space-y-4" onSubmit={handleMagicLinkSubmit}>
-						{error && (
+						{form.error && (
 							<div className="rounded-md bg-destructive/10 p-3 text-destructive text-sm">
-								{error}
+								{form.error}
 							</div>
 						)}
 						<div className="space-y-2">
 							<Label htmlFor="email">Email</Label>
 							<Input
-								disabled={isLoading}
+								disabled={form.isLoading}
 								id="email"
-								onChange={(e) => setEmail(e.target.value)}
+								onChange={(e) =>
+									dispatch({ type: "SET_EMAIL", value: e.target.value })
+								}
 								placeholder="name@example.com"
 								required
 								type="email"
-								value={email}
+								value={form.email}
 							/>
 						</div>
 						<div className="space-y-2">
 							<Label htmlFor="name">Name (optional)</Label>
 							<Input
-								disabled={isLoading}
+								disabled={form.isLoading}
 								id="name"
-								onChange={(e) => setName(e.target.value)}
+								onChange={(e) =>
+									dispatch({ type: "SET_NAME", value: e.target.value })
+								}
 								placeholder="John Doe"
 								type="text"
-								value={name}
+								value={form.name}
 							/>
 							<p className="text-muted-foreground text-xs">
 								Only needed if you're signing up for the first time
 							</p>
 						</div>
-						<Button className="w-full" disabled={isLoading} type="submit">
-							{isLoading ? "Sending..." : "Send magic link"}
+						<Button className="w-full" disabled={form.isLoading} type="submit">
+							{form.isLoading ? "Sending..." : "Send magic link"}
 						</Button>
 						<Button
 							className="w-full"
 							onClick={() => {
-								setMode("signin");
-								setError(null);
+								dispatch({ type: "SET_MODE", value: "signin" });
+								dispatch({ type: "SET_ERROR", value: null });
 							}}
 							type="button"
 							variant="ghost"
@@ -206,22 +258,24 @@ export function LoginForm() {
 			</CardHeader>
 			<CardContent>
 				<form className="space-y-4" onSubmit={handlePasswordSubmit}>
-					{error && (
+					{form.error && (
 						<div className="rounded-md bg-destructive/10 p-3 text-destructive text-sm">
-							{error}
+							{form.error}
 						</div>
 					)}
 
 					<div className="space-y-2">
 						<Label htmlFor="email">Email</Label>
 						<Input
-							disabled={isLoading}
+							disabled={form.isLoading}
 							id="email"
-							onChange={(e) => setEmail(e.target.value)}
+							onChange={(e) =>
+								dispatch({ type: "SET_EMAIL", value: e.target.value })
+							}
 							placeholder="name@example.com"
 							required
 							type="email"
-							value={email}
+							value={form.email}
 						/>
 					</div>
 
@@ -236,18 +290,20 @@ export function LoginForm() {
 							</Link>
 						</div>
 						<Input
-							disabled={isLoading}
+							disabled={form.isLoading}
 							id="password"
-							onChange={(e) => setPassword(e.target.value)}
+							onChange={(e) =>
+								dispatch({ type: "SET_PASSWORD", value: e.target.value })
+							}
 							placeholder="••••••••"
 							required
 							type="password"
-							value={password}
+							value={form.password}
 						/>
 					</div>
 
-					<Button className="w-full" disabled={isLoading} type="submit">
-						{isLoading ? "Signing in..." : "Sign in"}
+					<Button className="w-full" disabled={form.isLoading} type="submit">
+						{form.isLoading ? "Signing in..." : "Sign in"}
 					</Button>
 
 					<div className="relative">
@@ -264,8 +320,8 @@ export function LoginForm() {
 					<Button
 						className="w-full"
 						onClick={() => {
-							setMode("magic-link");
-							setError(null);
+							dispatch({ type: "SET_MODE", value: "magic-link" });
+							dispatch({ type: "SET_ERROR", value: null });
 						}}
 						type="button"
 						variant="outline"
@@ -279,7 +335,7 @@ export function LoginForm() {
 							className="text-primary hover:underline"
 							href={
 								searchParams.get("redirect")
-									? `/signup?redirect=${encodeURIComponent(searchParams.get("redirect")!)}`
+									? `/signup?redirect=${encodeURIComponent(searchParams.get("redirect") ?? "")}`
 									: "/signup"
 							}
 						>
