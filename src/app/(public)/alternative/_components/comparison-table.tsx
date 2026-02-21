@@ -35,7 +35,7 @@ export function ComparisonTable({
 							className={`${
 								index % 2 === 0 ? "bg-background" : "bg-muted/20"
 							} ${index < rows.length - 1 ? "border-b" : ""}`}
-							key={row.feature}
+							key={`${row.feature}-${index}`}
 						>
 							<td className="p-4 font-medium">{row.feature}</td>
 							<td className="p-4 text-center">

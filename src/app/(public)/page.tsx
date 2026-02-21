@@ -17,24 +17,23 @@ import type {
 import { HeroAnimation } from "@/components/marketing/hero-animation";
 import { Button } from "@/components/ui/button";
 import { env } from "@/env";
+import { alternatives } from "@/lib/constants/alternatives";
 import { JsonLd } from "@/lib/json-ld";
 import { PRICING } from "@/lib/pricing";
 
 export const metadata: Metadata = {
-	title: "PagerDuty Alternative - Simple Alert Routing from $29/mo",
-	description:
-		"NearIRM is the #1 PagerDuty alternative for teams who want simple, reliable alert routing without per-user pricing. Unlimited users, $29/mo flat. Free trial.",
+	title: `PagerDuty Alternative - Simple Alert Routing from $${PRICING.monthly}/mo`,
+	description: `NearIRM is the #1 PagerDuty alternative for teams who want simple, reliable alert routing without per-user pricing. Unlimited users, $${PRICING.monthly}/mo flat. Free trial.`,
 	alternates: {
 		canonical: "/",
 	},
 	openGraph: {
 		title: "NearIRM - The Simpler PagerDuty Alternative",
-		description:
-			"Simple alert routing without per-user pricing. Unlimited users, $29/mo flat. Free 14-day trial.",
+		description: `Simple alert routing without per-user pricing. Unlimited users, $${PRICING.monthly}/mo flat. Free 14-day trial.`,
 		url: "/",
 		images: [
 			{
-				url: "/api/og?title=PagerDuty%20Alternative&description=Simple%20alert%20routing%20from%20%2429%2Fmo",
+				url: `/api/og?title=PagerDuty%20Alternative&description=Simple%20alert%20routing%20from%20%24${PRICING.monthly}%2Fmo`,
 				width: 1200,
 				height: 630,
 				alt: "NearIRM - PagerDuty Alternative",
@@ -238,27 +237,16 @@ export default function HomePage() {
 						</p>
 					</div>
 					<div className="flex flex-col justify-center gap-4 sm:flex-row">
-						<Link
-							className="inline-flex items-center justify-center gap-2 rounded-lg border bg-card px-6 py-3 font-medium transition-colors hover:border-purple-400/50"
-							href="/alternative/pagerduty"
-						>
-							PagerDuty Alternative
-							<ArrowRight className="h-4 w-4" />
-						</Link>
-						<Link
-							className="inline-flex items-center justify-center gap-2 rounded-lg border bg-card px-6 py-3 font-medium transition-colors hover:border-purple-400/50"
-							href="/alternative/opsgenie"
-						>
-							Opsgenie Alternative
-							<ArrowRight className="h-4 w-4" />
-						</Link>
-						<Link
-							className="inline-flex items-center justify-center gap-2 rounded-lg border bg-card px-6 py-3 font-medium transition-colors hover:border-purple-400/50"
-							href="/alternative/grafana-oncall"
-						>
-							Grafana OnCall Alternative
-							<ArrowRight className="h-4 w-4" />
-						</Link>
+						{alternatives.map((alt) => (
+							<Link
+								className="inline-flex items-center justify-center gap-2 rounded-lg border bg-card px-6 py-3 font-medium transition-colors hover:border-purple-400/50"
+								href={alt.href}
+								key={alt.slug}
+							>
+								{alt.label}
+								<ArrowRight className="h-4 w-4" />
+							</Link>
+						))}
 					</div>
 				</div>
 			</section>

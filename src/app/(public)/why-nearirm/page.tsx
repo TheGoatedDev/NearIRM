@@ -11,6 +11,7 @@ import {
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { alternatives } from "@/lib/constants/alternatives";
 
 export const metadata: Metadata = {
 	title: "Why NearIRM - The Simpler On-Call Alternative",
@@ -260,30 +261,17 @@ export default function WhyNearIRMPage() {
 						See how NearIRM compares to the tools you already know.
 					</p>
 					<div className="flex flex-col justify-center gap-4 sm:flex-row">
-						<Link
-							className="inline-flex items-center gap-2 rounded-lg border bg-card px-6 py-3 font-medium transition-colors hover:border-purple-400/50"
-							href="/alternative/pagerduty"
-						>
-							<FileText className="h-4 w-4" />
-							PagerDuty Alternative
-							<ArrowRight className="h-4 w-4" />
-						</Link>
-						<Link
-							className="inline-flex items-center gap-2 rounded-lg border bg-card px-6 py-3 font-medium transition-colors hover:border-purple-400/50"
-							href="/alternative/opsgenie"
-						>
-							<FileText className="h-4 w-4" />
-							Opsgenie Alternative
-							<ArrowRight className="h-4 w-4" />
-						</Link>
-						<Link
-							className="inline-flex items-center gap-2 rounded-lg border bg-card px-6 py-3 font-medium transition-colors hover:border-purple-400/50"
-							href="/alternative/grafana-oncall"
-						>
-							<FileText className="h-4 w-4" />
-							Grafana OnCall Alternative
-							<ArrowRight className="h-4 w-4" />
-						</Link>
+						{alternatives.map((alt) => (
+							<Link
+								className="inline-flex items-center gap-2 rounded-lg border bg-card px-6 py-3 font-medium transition-colors hover:border-purple-400/50"
+								href={alt.href}
+								key={alt.slug}
+							>
+								<FileText className="h-4 w-4" />
+								{alt.label}
+								<ArrowRight className="h-4 w-4" />
+							</Link>
+						))}
 					</div>
 				</div>
 			</section>
