@@ -6,6 +6,14 @@ const footerLinks = {
 		{ label: "Pricing", href: "/pricing" },
 		{ label: "Integrations", href: "/docs/integrations" },
 	],
+	alternatives: [
+		{ label: "PagerDuty Alternative", href: "/alternative/pagerduty" },
+		{ label: "Opsgenie Alternative", href: "/alternative/opsgenie" },
+		{
+			label: "Grafana OnCall Alternative",
+			href: "/alternative/grafana-oncall",
+		},
+	],
 	company: [
 		{ label: "About", href: "/about" },
 		{ label: "Blog", href: "/blog" },
@@ -14,6 +22,8 @@ const footerLinks = {
 	resources: [
 		{ label: "Documentation", href: "/docs" },
 		{ label: "API Reference", href: "/docs/api" },
+		{ label: "Migrate from PagerDuty", href: "/docs/migration/from-pagerduty" },
+		{ label: "Migrate from Opsgenie", href: "/docs/migration/from-opsgenie" },
 		{ label: "Support", href: "/support" },
 	],
 	legal: [
@@ -25,6 +35,7 @@ const footerLinks = {
 
 const sections = [
 	{ title: "Product", links: footerLinks.product },
+	{ title: "Alternatives", links: footerLinks.alternatives },
 	{ title: "Company", links: footerLinks.company },
 	{ title: "Resources", links: footerLinks.resources },
 	{ title: "Legal", links: footerLinks.legal },
@@ -35,7 +46,7 @@ export function MarketingFooter() {
 		<footer className="border-border border-t bg-background">
 			<div className="container mx-auto px-4 py-12">
 				{/* Link Columns */}
-				<div className="grid grid-cols-2 gap-8 md:grid-cols-4">
+				<div className="grid grid-cols-2 gap-8 md:grid-cols-5">
 					{sections.map((section) => (
 						<div key={section.title}>
 							<h3 className="mb-4 font-semibold text-foreground">

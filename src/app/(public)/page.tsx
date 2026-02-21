@@ -21,23 +21,23 @@ import { JsonLd } from "@/lib/json-ld";
 import { PRICING } from "@/lib/pricing";
 
 export const metadata: Metadata = {
-	title: "Simple, reliable alert routing",
+	title: "PagerDuty Alternative - Simple Alert Routing from $29/mo",
 	description:
-		"NearIRM is the simpler PagerDuty alternative. Alert routing that reaches the right person, reliably, every time.",
+		"NearIRM is the #1 PagerDuty alternative for teams who want simple, reliable alert routing without per-user pricing. Unlimited users, $29/mo flat. Free trial.",
 	alternates: {
 		canonical: "/",
 	},
 	openGraph: {
-		title: "NearIRM - Simple, reliable alert routing",
+		title: "NearIRM - The Simpler PagerDuty Alternative",
 		description:
-			"The simpler PagerDuty alternative for incident response teams",
+			"Simple alert routing without per-user pricing. Unlimited users, $29/mo flat. Free 14-day trial.",
 		url: "/",
 		images: [
 			{
-				url: "/api/og?title=Simple%2C%20reliable%20alert%20routing&description=The%20simpler%20PagerDuty%20alternative",
+				url: "/api/og?title=PagerDuty%20Alternative&description=Simple%20alert%20routing%20from%20%2429%2Fmo",
 				width: 1200,
 				height: 630,
-				alt: "NearIRM - Simple, reliable alert routing",
+				alt: "NearIRM - PagerDuty Alternative",
 			},
 		],
 	},
@@ -56,13 +56,28 @@ const softwareAppLd: WithContext<SoftwareApplication> = {
 	"@type": "SoftwareApplication",
 	name: "NearIRM",
 	applicationCategory: "BusinessApplication",
-	description: "Simple, reliable alert routing for incident response teams",
+	applicationSubCategory: "Incident Management",
+	description:
+		"Simple, reliable alert routing for incident response teams. The PagerDuty alternative with flat-rate pricing.",
 	operatingSystem: "Web",
-	offers: {
-		"@type": "Offer",
-		price: `${PRICING.monthly}.00`,
-		priceCurrency: "USD",
-	},
+	offers: [
+		{
+			"@type": "Offer",
+			name: "Monthly",
+			price: `${PRICING.monthly}.00`,
+			priceCurrency: "USD",
+			availability: "https://schema.org/InStock",
+		},
+		{
+			"@type": "Offer",
+			name: "Annual",
+			price: `${PRICING.annual}.00`,
+			priceCurrency: "USD",
+			availability: "https://schema.org/InStock",
+		},
+	],
+	featureList:
+		"Alert Routing, Escalation Policies, On-Call Schedules, Push Notifications, WhatsApp Notifications, Email Notifications, Unlimited Users",
 };
 
 const features = [
@@ -211,8 +226,45 @@ export default function HomePage() {
 				</div>
 			</section>
 
-			{/* Bottom CTA Section */}
+			{/* Switching from another tool? */}
 			<section className="bg-muted/30">
+				<div className="container px-4 py-16 sm:px-6 lg:px-8">
+					<div className="mb-8 text-center">
+						<h2 className="font-bold text-2xl tracking-tight sm:text-3xl">
+							Switching from another tool?
+						</h2>
+						<p className="mt-3 text-muted-foreground">
+							See how NearIRM compares to the tools you already know.
+						</p>
+					</div>
+					<div className="flex flex-col justify-center gap-4 sm:flex-row">
+						<Link
+							className="inline-flex items-center justify-center gap-2 rounded-lg border bg-card px-6 py-3 font-medium transition-colors hover:border-purple-400/50"
+							href="/alternative/pagerduty"
+						>
+							PagerDuty Alternative
+							<ArrowRight className="h-4 w-4" />
+						</Link>
+						<Link
+							className="inline-flex items-center justify-center gap-2 rounded-lg border bg-card px-6 py-3 font-medium transition-colors hover:border-purple-400/50"
+							href="/alternative/opsgenie"
+						>
+							Opsgenie Alternative
+							<ArrowRight className="h-4 w-4" />
+						</Link>
+						<Link
+							className="inline-flex items-center justify-center gap-2 rounded-lg border bg-card px-6 py-3 font-medium transition-colors hover:border-purple-400/50"
+							href="/alternative/grafana-oncall"
+						>
+							Grafana OnCall Alternative
+							<ArrowRight className="h-4 w-4" />
+						</Link>
+					</div>
+				</div>
+			</section>
+
+			{/* Bottom CTA Section */}
+			<section className="bg-background">
 				<div className="container px-4 py-24 sm:px-6 lg:px-8">
 					<div className="text-center">
 						<h2 className="font-bold text-3xl tracking-tight sm:text-4xl">
