@@ -1,7 +1,7 @@
 import { createId } from "@paralleldrive/cuid2";
 import { checkout, polar, portal, webhooks } from "@polar-sh/better-auth";
 import { Polar } from "@polar-sh/sdk";
-import { betterAuth } from "better-auth";
+import { betterAuth, type SecondaryStorage } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { APIError } from "better-auth/api";
 import { magicLink, organization } from "better-auth/plugins";
@@ -16,6 +16,7 @@ import { syncPolarSubscriptionToDb } from "@/server/api/utils/subscription-helpe
 import { db } from "@/server/db";
 import { sendEmailTemplate } from "@/server/notifications/senders";
 import { hashPassword, verifyPassword } from "@/server/utils/password";
+import { redisConnection } from "../queue/connection";
 
 // Use placeholder during build when env vars are not available (SKIP_ENV_VALIDATION=1)
 export const polarClient = new Polar({
@@ -42,6 +43,13 @@ export const auth = betterAuth({
 			generateId: () => createId(),
 		},
 		useSecureCookies: process.env.NODE_ENV === "production",
+	},
+
+	session: {
+		cookieCache: {
+			enabled: true,
+			maxAge: 5 * 60,
+		},
 	},
 
 	rateLimit: {
