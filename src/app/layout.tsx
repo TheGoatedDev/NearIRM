@@ -52,7 +52,6 @@ export default function RootLayout({
 				{env.NEXT_PUBLIC_UMAMI_SCRIPT_URL &&
 					env.NEXT_PUBLIC_UMAMI_WEBSITE_ID && (
 						<Script
-							async
 							data-website-id={env.NEXT_PUBLIC_UMAMI_WEBSITE_ID}
 							src={env.NEXT_PUBLIC_UMAMI_SCRIPT_URL}
 							strategy="afterInteractive"
