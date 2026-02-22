@@ -91,9 +91,9 @@ export const env = createEnv({
 			process.env.NODE_ENV === "production"
 				? z.string().url()
 				: z.string().url().default("http://localhost:3000"),
-		// Umami (optional analytics)
+		// Umami (optional analytics — both vars must be set together)
 		NEXT_PUBLIC_UMAMI_SCRIPT_URL: z.string().url().optional(),
-		NEXT_PUBLIC_UMAMI_WEBSITE_ID: z.string().optional(),
+		NEXT_PUBLIC_UMAMI_WEBSITE_ID: z.string().uuid().optional(),
 	},
 
 	/**
