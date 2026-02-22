@@ -2,6 +2,7 @@ import "@/styles/globals.css";
 
 import type { Metadata } from "next";
 import { JetBrains_Mono } from "next/font/google";
+import Script from "next/script";
 import { HydrationMarker } from "@/components/hydration-marker";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -48,6 +49,15 @@ export default function RootLayout({
 					</TRPCReactProvider>
 				</SerwistProvider>
 				<HydrationMarker />
+				{env.NEXT_PUBLIC_UMAMI_SCRIPT_URL &&
+					env.NEXT_PUBLIC_UMAMI_WEBSITE_ID && (
+						<Script
+							async
+							data-website-id={env.NEXT_PUBLIC_UMAMI_WEBSITE_ID}
+							src={env.NEXT_PUBLIC_UMAMI_SCRIPT_URL}
+							strategy="afterInteractive"
+						/>
+					)}
 			</body>
 		</html>
 	);
