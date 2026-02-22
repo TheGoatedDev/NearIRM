@@ -198,7 +198,7 @@ export function PolicyForm({ mode, organizationId, policy }: PolicyFormProps) {
 		const allStepsValid = steps.every(
 			(step) =>
 				step.targetId &&
-				step.timeoutMinutes >= 1 &&
+				step.timeoutMinutes >= 0 &&
 				step.timeoutMinutes <= 1440,
 		);
 		return isNameValid && hasSteps && allStepsValid;
@@ -226,11 +226,11 @@ export function PolicyForm({ mode, organizationId, policy }: PolicyFormProps) {
 
 		const invalidStep = steps.find(
 			(step) =>
-				!step.targetId || step.timeoutMinutes < 1 || step.timeoutMinutes > 1440,
+				!step.targetId || step.timeoutMinutes < 0 || step.timeoutMinutes > 1440,
 		);
 		if (invalidStep) {
 			toast.error(
-				"All escalation steps must have a target and valid timeout (1-1440 minutes)",
+				"All escalation steps must have a target and valid timeout (0-1440 minutes)",
 			);
 			return;
 		}

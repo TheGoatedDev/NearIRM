@@ -25,7 +25,7 @@ export const escalationStepSchema = z.object({
 	targetScheduleId: z.string().optional(),
 	targetUserId: z.string().optional(),
 	targetNotificationTargetId: z.string().optional(),
-	timeoutMinutes: z.number().int().min(1).max(1440),
+	timeoutMinutes: z.number().int().min(0).max(1440),
 	notificationTier: NotificationTierSchema.default("standard"),
 });
 
