@@ -104,13 +104,13 @@ export const policiesRouter = createTRPCRouter({
 				async (tx: typeof ctx.db) => {
 					// Get max position using raw query
 					const maxResult = await tx.$queryRaw<
-						Array<{ maxPosition: number | null }>
+						Array<{ maxPosition: bigint | null }>
 					>`
 						SELECT COALESCE(MAX(position), -1) as maxPosition
 						FROM notification_policy
 						WHERE organization_id = ${input.organizationId}
 					`;
-					const newPosition = (maxResult[0]?.maxPosition ?? -1) + 1;
+					const newPosition = Number(maxResult[0]?.maxPosition ?? -1) + 1;
 
 					const policy = await tx.notificationPolicy.create({
 						data: {
