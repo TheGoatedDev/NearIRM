@@ -220,6 +220,7 @@ export async function sendNotification(
 					organizationName: org?.name ?? "Unknown Organization",
 					source: alert.source,
 					labels,
+					notificationTier: tier,
 				});
 				break;
 			}

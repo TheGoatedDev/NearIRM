@@ -21,6 +21,7 @@ interface DiscordEmbedPayload {
 	organizationName: string;
 	source: string;
 	labels?: Record<string, string>;
+	notificationTier?: "standard" | "important" | "critical";
 }
 
 let vapidConfigured = false;
@@ -239,10 +240,21 @@ export const sendDiscordEmbed = async (
 		},
 	};
 
+	const mentionContent =
+		payload.notificationTier === "critical"
+			? "@everyone"
+			: payload.notificationTier === "important"
+				? "@here"
+				: undefined;
+
 	const response = await fetch(webhookUrl, {
 		method: "POST",
 		headers: { "Content-Type": "application/json" },
-		body: JSON.stringify({ embeds: [embed] }),
+		body: JSON.stringify(
+			mentionContent
+				? { content: mentionContent, embeds: [embed] }
+				: { embeds: [embed] },
+		),
 	});
 
 	if (!response.ok) {
