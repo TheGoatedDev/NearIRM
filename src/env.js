@@ -66,6 +66,9 @@ export const env = createEnv({
 		// e.g. "whatsapp_message,whatsapp_call"
 		DISABLED_NOTIFICATION_CHANNELS: z.string().optional(),
 
+		// Umami (analytics proxy destination — server-only, not exposed to client)
+		UMAMI_BASE_URL: z.string().url().optional(),
+
 		// OpenTelemetry (SigNoz)
 		OTEL_SERVICE_NAME: z.string().optional(),
 		OTEL_EXPORTER_OTLP_ENDPOINT: z.string().optional(),
@@ -91,8 +94,7 @@ export const env = createEnv({
 			process.env.NODE_ENV === "production"
 				? z.string().url()
 				: z.string().url().default("http://localhost:3000"),
-		// Umami (optional analytics — both vars must be set together)
-		NEXT_PUBLIC_UMAMI_SCRIPT_URL: z.string().url().optional(),
+		// Umami (optional analytics)
 		NEXT_PUBLIC_UMAMI_WEBSITE_ID: z.string().uuid().optional(),
 	},
 
@@ -135,8 +137,8 @@ export const env = createEnv({
 			process.env.NEXT_PUBLIC_WEB_PUSH_PUBLIC_KEY,
 		NEXT_PUBLIC_TURNSTILE_SITE_KEY: process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY,
 		NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL,
-		NEXT_PUBLIC_UMAMI_SCRIPT_URL: process.env.NEXT_PUBLIC_UMAMI_SCRIPT_URL,
 		NEXT_PUBLIC_UMAMI_WEBSITE_ID: process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID,
+		UMAMI_BASE_URL: process.env.UMAMI_BASE_URL,
 		NODE_ENV: process.env.NODE_ENV,
 	},
 	/**
