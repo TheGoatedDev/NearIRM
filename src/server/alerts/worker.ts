@@ -172,11 +172,11 @@ async function processSignozAlert(
 	// Extract alertname from labels (SigNoz convention)
 	const alertname = alert.labels.alertname ?? "unknown";
 
-	// Compute incident key from alertname + labels
-	const incidentKey = await computeIncidentKey({
-		alertname,
-		labels: alert.labels,
-	});
+	// Use SigNoz's native fingerprint for deduplication.
+	// SigNoz computes this from the alert rule identity (alertname + relevant labels),
+	// making it stable across firings of the same alert — unlike hashing all labels,
+	// which breaks dedup when volatile labels change between firings.
+	const incidentKey = alert.fingerprint;
 
 	// Extract and normalize severity
 	const severity = extractSignozSeverity(alert.labels, severityMapping);
