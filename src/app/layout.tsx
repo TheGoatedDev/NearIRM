@@ -49,14 +49,14 @@ export default function RootLayout({
 					</TRPCReactProvider>
 				</SerwistProvider>
 				<HydrationMarker />
-				{env.NEXT_PUBLIC_UMAMI_SCRIPT_URL &&
-					env.NEXT_PUBLIC_UMAMI_WEBSITE_ID && (
-						<Script
-							data-website-id={env.NEXT_PUBLIC_UMAMI_WEBSITE_ID}
-							src={env.NEXT_PUBLIC_UMAMI_SCRIPT_URL}
-							strategy="afterInteractive"
-						/>
-					)}
+				{env.NEXT_PUBLIC_UMAMI_WEBSITE_ID && (
+					<Script
+						data-host-url={`${env.NEXT_PUBLIC_APP_URL}/stats`}
+						data-website-id={env.NEXT_PUBLIC_UMAMI_WEBSITE_ID}
+						src="/stats/script.js"
+						strategy="afterInteractive"
+					/>
+				)}
 			</body>
 		</html>
 	);
