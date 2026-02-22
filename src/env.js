@@ -91,6 +91,8 @@ export const env = createEnv({
 			process.env.NODE_ENV === "production"
 				? z.string().url()
 				: z.string().url().default("http://localhost:3000"),
+		NEXT_PUBLIC_UMAMI_SCRIPT_URL: z.string().url().optional(),
+		NEXT_PUBLIC_UMAMI_WEBSITE_ID: z.string().optional(),
 	},
 
 	/**
@@ -132,6 +134,8 @@ export const env = createEnv({
 			process.env.NEXT_PUBLIC_WEB_PUSH_PUBLIC_KEY,
 		NEXT_PUBLIC_TURNSTILE_SITE_KEY: process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY,
 		NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL,
+		NEXT_PUBLIC_UMAMI_SCRIPT_URL: process.env.NEXT_PUBLIC_UMAMI_SCRIPT_URL,
+		NEXT_PUBLIC_UMAMI_WEBSITE_ID: process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID,
 		NODE_ENV: process.env.NODE_ENV,
 	},
 	/**
