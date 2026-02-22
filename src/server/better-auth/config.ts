@@ -182,8 +182,7 @@ export const auth = betterAuth({
 						{ productId: env.POLAR_PRODUCT_ID_MONTHLY, slug: "monthly" },
 						{ productId: env.POLAR_PRODUCT_ID_YEARLY, slug: "yearly" },
 					],
-					successUrl:
-						"{BETTER_AUTH_URL}/dashboard/welcome-pro?checkout_id={CHECKOUT_ID}",
+					successUrl: `${env.BETTER_AUTH_URL}/dashboard/welcome-pro?checkout_id={CHECKOUT_ID}`,
 					authenticatedUsersOnly: true,
 				}),
 				portal(),
