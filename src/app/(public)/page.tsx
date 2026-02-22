@@ -176,25 +176,6 @@ export default function HomePage() {
 				</div>
 			</section>
 
-			{/* Social Proof Section */}
-			<section className="border-border border-y bg-muted/30">
-				<div className="container px-4 py-16 sm:px-6 lg:px-8">
-					<p className="mb-8 text-center font-medium text-muted-foreground text-sm">
-						Trusted by on-call teams
-					</p>
-					<div className="flex flex-wrap justify-center gap-8 lg:gap-12">
-						{/* Placeholder company logos */}
-						{Array.from({ length: 5 }).map((_, i) => (
-							<div
-								className="h-8 w-24 animate-pulse rounded bg-muted"
-								// biome-ignore lint/suspicious/noArrayIndexKey: Static placeholder skeletons
-								key={`logo-${i}`}
-							/>
-						))}
-					</div>
-				</div>
-			</section>
-
 			{/* Features Section */}
 			<section className="bg-background" id="features">
 				<div className="container px-4 py-24 sm:px-6 lg:px-8">

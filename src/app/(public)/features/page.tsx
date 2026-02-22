@@ -12,6 +12,7 @@ import {
 	X,
 } from "lucide-react";
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import type { SoftwareApplication, WithContext } from "schema-dts";
 import { Button } from "@/components/ui/button";
@@ -79,18 +80,21 @@ const featureDetails = [
 		title: "Alert routing that just works",
 		description:
 			"Define policies once and forget about them. Alerts automatically route to the right person based on schedule, team, and escalation rules. No complex configuration needed.",
+		imageSrc: "/images/dashboard-view.png",
 		imageAlt: "Alert routing dashboard",
 	},
 	{
 		title: "Schedules your team will actually use",
 		description:
 			"Set up weekly rotations in minutes. Override with a single click when someone needs to swap shifts. No spreadsheets, no calendar juggling.",
+		imageSrc: "/images/schedule-view.png",
 		imageAlt: "Schedule management interface",
 	},
 	{
 		title: "Know what's happening, always",
 		description:
 			"See every alert, every acknowledgment, every escalation in one timeline. 12 months of history means you can always answer 'what happened last quarter?'",
+		imageSrc: "/images/event-log-audit.png",
 		imageAlt: "Incident timeline view",
 	},
 ];
@@ -214,14 +218,14 @@ export default function FeaturesPage() {
 									{detail.description}
 								</p>
 							</div>
-							<div
-								aria-label={detail.imageAlt}
-								className="flex aspect-video items-center justify-center rounded-lg bg-muted"
-								role="img"
-							>
-								<span className="text-muted-foreground text-sm">
-									Screenshot placeholder
-								</span>
+							<div className="overflow-hidden rounded-lg border bg-muted">
+								<Image
+									alt={detail.imageAlt}
+									className="h-auto w-full object-cover"
+									height={450}
+									src={detail.imageSrc}
+									width={800}
+								/>
 							</div>
 						</div>
 					))}
