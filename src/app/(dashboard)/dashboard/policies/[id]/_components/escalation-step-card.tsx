@@ -204,19 +204,20 @@ export function EscalationStepCard({
 								disabled={disabled}
 								id={`${id}-timeout`}
 								max={1440}
-								min={1}
-								onChange={(e) =>
+								min={0}
+								onChange={(e) => {
+									const val = Number(e.target.value);
 									handleFieldChange(
 										"timeoutMinutes",
-										Number(e.target.value) || 15,
-									)
-								}
+										Number.isNaN(val) ? 15 : val,
+									);
+								}}
 								type="number"
 								value={step.timeoutMinutes}
 							/>
 						</div>
 						<p className="text-muted-foreground text-xs">
-							Escalate to next step if not acknowledged within this time
+							Set to 0 to escalate immediately, or wait up to 1440 minutes
 						</p>
 					</div>
 
