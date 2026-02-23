@@ -1,6 +1,7 @@
 import { ArrowRight, Server, Settings, ShieldAlert } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { FadeIn } from "@/components/marketing/fade-in";
 import { Button } from "@/components/ui/button";
 import { PRICING } from "@/lib/pricing";
 import { ComparisonTable } from "../_components/comparison-table";
@@ -132,96 +133,105 @@ export default function GrafanaOnCallAlternativePage() {
 		<div className="flex flex-col">
 			{/* Hero */}
 			<section className="px-4 py-16 text-center md:py-24">
-				<div className="mx-auto max-w-4xl space-y-6">
-					<h1 className="font-bold text-4xl tracking-tight md:text-5xl">
-						Grafana OnCall alternative for teams who want simplicity
-					</h1>
-					<p className="mx-auto max-w-2xl text-muted-foreground text-xl">
-						Keep your Grafana dashboards. Ditch the on-call complexity. NearIRM
-						integrates with Grafana natively — no self-hosting required.
-					</p>
-					<div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
-						<Button asChild size="lg">
-							<Link href="/signup">Start free trial</Link>
-						</Button>
-						<Button asChild size="lg" variant="outline">
-							<Link href="/features">See how it works</Link>
-						</Button>
+				<FadeIn>
+					<div className="mx-auto max-w-4xl space-y-6">
+						<h1 className="font-bold text-4xl tracking-tight md:text-5xl">
+							Grafana OnCall alternative for teams who want simplicity
+						</h1>
+						<p className="mx-auto max-w-2xl text-muted-foreground text-xl">
+							Keep your Grafana dashboards. Ditch the on-call complexity.
+							NearIRM integrates with Grafana natively — no self-hosting
+							required.
+						</p>
+						<div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
+							<Button asChild size="lg">
+								<Link href="/signup">Start free trial</Link>
+							</Button>
+							<Button asChild size="lg" variant="outline">
+								<Link href="/features">See how it works</Link>
+							</Button>
+						</div>
 					</div>
-				</div>
+				</FadeIn>
 			</section>
 
 			{/* Why Switch */}
 			<section className="bg-muted/30 px-4 py-16 md:py-24">
-				<div className="mx-auto max-w-4xl">
-					<h2 className="mb-12 text-center font-bold text-3xl tracking-tight">
-						Why teams switch from Grafana OnCall
-					</h2>
-					<div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-						{whySwitchReasons.map((reason) => (
-							<div
-								className="rounded-lg border bg-card p-6 hover:border-purple-400/50"
-								key={reason.title}
-							>
-								<div className="mb-4 inline-flex rounded-lg bg-purple-500/10 p-3">
-									<reason.icon className="h-6 w-6 text-purple-400" />
+				<FadeIn>
+					<div className="mx-auto max-w-4xl">
+						<h2 className="mb-12 text-center font-bold text-3xl tracking-tight">
+							Why teams switch from Grafana OnCall
+						</h2>
+						<div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+							{whySwitchReasons.map((reason) => (
+								<div
+									className="rounded-lg border bg-card p-6 hover:border-purple-400/50"
+									key={reason.title}
+								>
+									<div className="mb-4 inline-flex rounded-lg bg-purple-500/10 p-3">
+										<reason.icon className="h-6 w-6 text-purple-400" />
+									</div>
+									<h3 className="mb-2 font-semibold text-lg">{reason.title}</h3>
+									<p className="text-muted-foreground">{reason.description}</p>
 								</div>
-								<h3 className="mb-2 font-semibold text-lg">{reason.title}</h3>
-								<p className="text-muted-foreground">{reason.description}</p>
-							</div>
-						))}
+							))}
+						</div>
 					</div>
-				</div>
+				</FadeIn>
 			</section>
 
 			{/* Comparison Table */}
 			<section className="px-4 py-16 md:py-24">
-				<div className="mx-auto max-w-4xl">
-					<div className="mb-12 text-center">
-						<h2 className="font-bold text-3xl tracking-tight">
-							NearIRM vs Grafana OnCall
-						</h2>
-						<p className="mt-4 text-lg text-muted-foreground">
-							See how the two compare side by side
-						</p>
+				<FadeIn>
+					<div className="mx-auto max-w-4xl">
+						<div className="mb-12 text-center">
+							<h2 className="font-bold text-3xl tracking-tight">
+								NearIRM vs Grafana OnCall
+							</h2>
+							<p className="mt-4 text-lg text-muted-foreground">
+								See how the two compare side by side
+							</p>
+						</div>
+						<ComparisonTable
+							competitorName="Grafana OnCall"
+							rows={comparisonRows}
+						/>
 					</div>
-					<ComparisonTable
-						competitorName="Grafana OnCall"
-						rows={comparisonRows}
-					/>
-				</div>
+				</FadeIn>
 			</section>
 
 			{/* Integration Highlight */}
 			<section className="bg-muted/30 px-4 py-16 md:py-24">
-				<div className="mx-auto max-w-4xl">
-					<div className="mb-12 text-center">
-						<h2 className="font-bold text-3xl tracking-tight">
-							Already using Grafana? Perfect.
-						</h2>
-						<p className="mx-auto mt-4 max-w-2xl text-lg text-muted-foreground">
-							NearIRM has native Grafana integration. Your alerting rules send
-							webhooks directly to NearIRM. Keep your dashboards, monitoring,
-							and alert rules — just let NearIRM handle the on-call routing.
-						</p>
-					</div>
-					<div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-						{integrationSteps.map((item, index) => (
-							<div className="relative text-center" key={item.step}>
-								<div className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-full bg-purple-500/10 font-bold text-lg text-purple-400">
-									{item.step}
+				<FadeIn>
+					<div className="mx-auto max-w-4xl">
+						<div className="mb-12 text-center">
+							<h2 className="font-bold text-3xl tracking-tight">
+								Already using Grafana? Perfect.
+							</h2>
+							<p className="mx-auto mt-4 max-w-2xl text-lg text-muted-foreground">
+								NearIRM has native Grafana integration. Your alerting rules send
+								webhooks directly to NearIRM. Keep your dashboards, monitoring,
+								and alert rules — just let NearIRM handle the on-call routing.
+							</p>
+						</div>
+						<div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+							{integrationSteps.map((item, index) => (
+								<div className="relative text-center" key={item.step}>
+									<div className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-full bg-purple-500/10 font-bold text-lg text-purple-400">
+										{item.step}
+									</div>
+									<h3 className="mb-2 font-semibold text-lg">{item.title}</h3>
+									<p className="text-muted-foreground text-sm">
+										{item.description}
+									</p>
+									{index < integrationSteps.length - 1 && (
+										<ArrowRight className="absolute top-6 -right-3 hidden h-5 w-5 text-muted-foreground md:block" />
+									)}
 								</div>
-								<h3 className="mb-2 font-semibold text-lg">{item.title}</h3>
-								<p className="text-muted-foreground text-sm">
-									{item.description}
-								</p>
-								{index < integrationSteps.length - 1 && (
-									<ArrowRight className="absolute top-6 -right-3 hidden h-5 w-5 text-muted-foreground md:block" />
-								)}
-							</div>
-						))}
+							))}
+						</div>
 					</div>
-				</div>
+				</FadeIn>
 			</section>
 
 			{/* FAQ Section */}
@@ -232,17 +242,19 @@ export default function GrafanaOnCallAlternativePage() {
 
 			{/* Bottom CTA */}
 			<section className="px-4 py-16 md:py-24">
-				<div className="mx-auto max-w-2xl space-y-6 text-center">
-					<h2 className="font-bold text-3xl tracking-tight">
-						Simpler on-call starts here
-					</h2>
-					<p className="text-lg text-muted-foreground">
-						14-day free trial. No credit card. Native Grafana integration.
-					</p>
-					<Button asChild size="lg">
-						<Link href="/signup">Start free trial</Link>
-					</Button>
-				</div>
+				<FadeIn>
+					<div className="mx-auto max-w-2xl space-y-6 text-center">
+						<h2 className="font-bold text-3xl tracking-tight">
+							Simpler on-call starts here
+						</h2>
+						<p className="text-lg text-muted-foreground">
+							14-day free trial. No credit card. Native Grafana integration.
+						</p>
+						<Button asChild size="lg">
+							<Link href="/signup">Start free trial</Link>
+						</Button>
+					</div>
+				</FadeIn>
 			</section>
 		</div>
 	);

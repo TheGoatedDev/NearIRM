@@ -1,6 +1,7 @@
 import { Check, ChevronDown } from "lucide-react";
 import type { Metadata } from "next";
 import type { FAQPage, WithContext } from "schema-dts";
+import { FadeIn } from "@/components/marketing/fade-in";
 import { Card, CardContent } from "@/components/ui/card";
 import { JsonLd } from "@/lib/json-ld";
 import { PRICING } from "@/lib/pricing";
@@ -79,102 +80,121 @@ export default function PricingPage() {
 	const savings = traditionalCost - PRICING.monthly;
 
 	return (
-		<div className="container mx-auto max-w-5xl px-4 py-16 sm:py-24">
+		<div className="container mx-auto max-w-5xl px-4 py-24 sm:py-24">
 			<JsonLd data={faqPageLd} />
+
 			{/* Hero Section */}
-			<div className="mb-16 text-center">
+			<FadeIn className="mb-16 text-center">
 				<h1 className="mb-4 font-bold text-4xl tracking-tight sm:text-5xl">
 					Simple, transparent pricing
 				</h1>
 				<p className="text-muted-foreground text-xl">
 					One plan. Everything included. No per-user fees.
 				</p>
-			</div>
+			</FadeIn>
 
 			{/* Pricing Card */}
-			<Card className="mx-auto mb-24 max-w-lg p-8 md:p-12">
-				<CardContent className="space-y-8 p-0">
-					<div className="space-y-2 text-center">
-						<div className="flex items-baseline justify-center gap-2">
-							<span className="font-bold text-5xl tracking-tight">
-								${PRICING.monthly}
-							</span>
-							<span className="text-muted-foreground text-xl">/month</span>
+			<FadeIn delay={100}>
+				<Card className="mx-auto mb-24 max-w-lg p-8 md:p-12">
+					<CardContent className="space-y-8 p-0">
+						<div className="space-y-2 text-center">
+							<div className="flex items-baseline justify-center gap-2">
+								<span className="font-bold text-5xl tracking-tight">
+									$<span className="font-mono">{PRICING.monthly}</span>
+								</span>
+								<span className="text-muted-foreground text-xl">/month</span>
+							</div>
+							<p className="text-muted-foreground text-sm">
+								or $<span className="font-mono">{PRICING.annual}</span>/year
+								(save {PRICING.savings}%)
+							</p>
 						</div>
-						<p className="text-muted-foreground text-sm">
-							or ${PRICING.annual}/year (save {PRICING.savings}%)
+
+						{/* Feature List */}
+						<ul className="space-y-3">
+							{features.map((feature) => (
+								<li className="flex items-start gap-3" key={feature}>
+									<Check className="mt-0.5 size-5 shrink-0 text-green-600" />
+									<span>{feature}</span>
+								</li>
+							))}
+						</ul>
+
+						<p className="text-muted-foreground text-xs">
+							*Extended retention available on request
 						</p>
-					</div>
 
-					{/* Feature List */}
-					<ul className="space-y-3">
-						{features.map((feature) => (
-							<li className="flex items-start gap-3" key={feature}>
-								<Check className="mt-0.5 size-5 shrink-0 text-green-600" />
-								<span>{feature}</span>
-							</li>
-						))}
-					</ul>
-
-					<p className="text-muted-foreground text-xs">
-						*Extended retention available on request
-					</p>
-
-					{/* CTA Button */}
-					<PricingCTA className="w-full" />
-				</CardContent>
-			</Card>
+						{/* CTA Button */}
+						<PricingCTA className="w-full" />
+					</CardContent>
+				</Card>
+			</FadeIn>
 
 			{/* FAQ Section */}
-			<section className="mb-24">
-				<h2 className="mb-8 text-center font-bold text-2xl">
-					Frequently asked questions
-				</h2>
-				<div className="mx-auto max-w-2xl">
-					{faqs.map((faq) => (
-						<FAQItem key={faq.question} {...faq} />
-					))}
-				</div>
-			</section>
+			<FadeIn delay={150}>
+				<section className="mb-24">
+					<h2 className="mb-8 text-center font-bold text-2xl">
+						Frequently asked questions
+					</h2>
+					<div className="mx-auto max-w-2xl">
+						{faqs.map((faq) => (
+							<FAQItem key={faq.question} {...faq} />
+						))}
+					</div>
+				</section>
+			</FadeIn>
 
 			{/* Cost Comparison Section */}
-			<section className="mb-24">
-				<h2 className="mb-8 text-center font-bold text-2xl">
-					How much you could save
-				</h2>
-				<div className="mx-auto max-w-2xl">
-					<div className="grid grid-cols-2 gap-8 text-center">
-						<div className="space-y-2">
-							<p className="text-muted-foreground text-sm uppercase tracking-wide">
-								NearIRM
-							</p>
-							<p className="font-bold text-4xl">${PRICING.monthly}</p>
-							<p className="text-muted-foreground">/month flat</p>
+			<FadeIn delay={200}>
+				<section className="mb-24">
+					<h2 className="mb-8 text-center font-bold text-2xl">
+						How much you could save
+					</h2>
+					<div className="mx-auto max-w-2xl">
+						<div className="grid grid-cols-2 gap-8 text-center">
+							<div className="space-y-2">
+								<p className="text-muted-foreground text-sm uppercase tracking-wide">
+									NearIRM
+								</p>
+								<p className="font-bold text-4xl">
+									$<span className="font-mono">{PRICING.monthly}</span>
+								</p>
+								<p className="text-muted-foreground">/month flat</p>
+							</div>
+							<div className="space-y-2">
+								<p className="text-muted-foreground text-sm uppercase tracking-wide">
+									Per-user pricing
+								</p>
+								<p className="font-bold text-4xl">
+									$<span className="font-mono">{traditionalCost}</span>
+								</p>
+								<p className="text-muted-foreground">
+									$<span className="font-mono">{perUserPrice}</span>/user x{" "}
+									{teamSize} users
+								</p>
+							</div>
 						</div>
-						<div className="space-y-2">
-							<p className="text-muted-foreground text-sm uppercase tracking-wide">
-								Per-user pricing
-							</p>
-							<p className="font-bold text-4xl">${traditionalCost}</p>
-							<p className="text-muted-foreground">
-								${perUserPrice}/user x {teamSize} users
+						<div className="mt-8 text-center">
+							<p className="text-lg">
+								With a {teamSize}-person team, you save{" "}
+								<span className="font-bold text-green-600">
+									$<span className="font-mono">{savings}</span>/month
+								</span>
 							</p>
 						</div>
 					</div>
-					<div className="mt-8 text-center">
-						<p className="text-lg">
-							With a {teamSize}-person team, you save{" "}
-							<span className="font-bold text-green-600">${savings}/month</span>
-						</p>
-					</div>
-				</div>
-			</section>
+				</section>
+			</FadeIn>
 
 			{/* Bottom CTA */}
-			<section className="text-center">
-				<h2 className="mb-4 font-bold text-2xl">Ready to simplify on-call?</h2>
-				<PricingCTA />
-			</section>
+			<FadeIn delay={250}>
+				<section className="text-center">
+					<h2 className="mb-4 font-bold text-2xl">
+						Ready to simplify on-call?
+					</h2>
+					<PricingCTA />
+				</section>
+			</FadeIn>
 		</div>
 	);
 }

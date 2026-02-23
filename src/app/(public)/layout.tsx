@@ -17,10 +17,10 @@ export default function PublicLayout({
 	children: React.ReactNode;
 }) {
 	return (
-		<>
+		<div className="font-sans" data-marketing="">
 			<MarketingHeader />
-			<main className="min-h-screen pt-16">{children}</main>
+			<main className="min-h-screen pt-20">{children}</main>
 			<MarketingFooter />
-		</>
+		</div>
 	);
 }

@@ -44,7 +44,11 @@ type FormAction =
 	| { type: "SET_REASON"; value: string }
 	| { type: "SET_START_TIME"; value: string }
 	| { type: "SET_END_TIME"; value: string }
-	| { type: "SET_ERROR"; field: "nameError" | "startTimeError" | "endTimeError"; value: string }
+	| {
+			type: "SET_ERROR";
+			field: "nameError" | "startTimeError" | "endTimeError";
+			value: string;
+	  }
 	| { type: "RESET" };
 
 const initialFormState: FormState = {
@@ -101,7 +105,11 @@ export function SuppressionWindowDialog({
 		const result = nameSchema.safeParse(value);
 		if (!result.success) {
 			const firstError = result.error.issues[0];
-			dispatch({ type: "SET_ERROR", field: "nameError", value: firstError?.message ?? "Invalid name" });
+			dispatch({
+				type: "SET_ERROR",
+				field: "nameError",
+				value: firstError?.message ?? "Invalid name",
+			});
 			return false;
 		}
 		dispatch({ type: "SET_ERROR", field: "nameError", value: "" });
@@ -110,7 +118,11 @@ export function SuppressionWindowDialog({
 
 	const validateStartTime = (value: string) => {
 		if (!value) {
-			dispatch({ type: "SET_ERROR", field: "startTimeError", value: "Start time is required" });
+			dispatch({
+				type: "SET_ERROR",
+				field: "startTimeError",
+				value: "Start time is required",
+			});
 			return false;
 		}
 		const startDate = new Date(value);
@@ -118,7 +130,11 @@ export function SuppressionWindowDialog({
 		// Allow start time within last 5 minutes for immediate windows
 		const fiveMinutesAgo = new Date(now.getTime() - 5 * 60 * 1000);
 		if (startDate < fiveMinutesAgo) {
-			dispatch({ type: "SET_ERROR", field: "startTimeError", value: "Start time must be in the future" });
+			dispatch({
+				type: "SET_ERROR",
+				field: "startTimeError",
+				value: "Start time must be in the future",
+			});
 			return false;
 		}
 		dispatch({ type: "SET_ERROR", field: "startTimeError", value: "" });
@@ -127,17 +143,29 @@ export function SuppressionWindowDialog({
 
 	const validateEndTime = (value: string, startValue: string) => {
 		if (!value) {
-			dispatch({ type: "SET_ERROR", field: "endTimeError", value: "End time is required" });
+			dispatch({
+				type: "SET_ERROR",
+				field: "endTimeError",
+				value: "End time is required",
+			});
 			return false;
 		}
 		if (!startValue) {
-			dispatch({ type: "SET_ERROR", field: "endTimeError", value: "Set start time first" });
+			dispatch({
+				type: "SET_ERROR",
+				field: "endTimeError",
+				value: "Set start time first",
+			});
 			return false;
 		}
 		const endDate = new Date(value);
 		const startDate = new Date(startValue);
 		if (endDate <= startDate) {
-			dispatch({ type: "SET_ERROR", field: "endTimeError", value: "End time must be after start time" });
+			dispatch({
+				type: "SET_ERROR",
+				field: "endTimeError",
+				value: "End time must be after start time",
+			});
 			return false;
 		}
 		dispatch({ type: "SET_ERROR", field: "endTimeError", value: "" });
@@ -210,7 +238,9 @@ export function SuppressionWindowDialog({
 								disabled={createWindow.isPending}
 								id="window-name"
 								onBlur={() => form.name && validateName(form.name)}
-								onChange={(e) => dispatch({ type: "SET_NAME", value: e.target.value })}
+								onChange={(e) =>
+									dispatch({ type: "SET_NAME", value: e.target.value })
+								}
 								placeholder="Planned Maintenance - Feb 5"
 								value={form.name}
 							/>
@@ -228,7 +258,9 @@ export function SuppressionWindowDialog({
 								disabled={createWindow.isPending}
 								id="window-start-time"
 								min={getDefaultStartTime()}
-								onBlur={() => form.startTime && validateStartTime(form.startTime)}
+								onBlur={() =>
+									form.startTime && validateStartTime(form.startTime)
+								}
 								onChange={(e) => {
 									dispatch({ type: "SET_START_TIME", value: e.target.value });
 									// Re-validate end time if it's set
@@ -240,7 +272,9 @@ export function SuppressionWindowDialog({
 								value={form.startTime}
 							/>
 							{form.startTimeError && (
-								<p className="text-destructive text-sm">{form.startTimeError}</p>
+								<p className="text-destructive text-sm">
+									{form.startTimeError}
+								</p>
 							)}
 						</div>
 
@@ -253,8 +287,12 @@ export function SuppressionWindowDialog({
 								disabled={createWindow.isPending}
 								id="window-end-time"
 								min={form.startTime || getDefaultStartTime()}
-								onBlur={() => form.endTime && validateEndTime(form.endTime, form.startTime)}
-								onChange={(e) => dispatch({ type: "SET_END_TIME", value: e.target.value })}
+								onBlur={() =>
+									form.endTime && validateEndTime(form.endTime, form.startTime)
+								}
+								onChange={(e) =>
+									dispatch({ type: "SET_END_TIME", value: e.target.value })
+								}
 								type="datetime-local"
 								value={form.endTime}
 							/>
@@ -269,7 +307,9 @@ export function SuppressionWindowDialog({
 							<Textarea
 								disabled={createWindow.isPending}
 								id="window-reason"
-								onChange={(e) => dispatch({ type: "SET_REASON", value: e.target.value })}
+								onChange={(e) =>
+									dispatch({ type: "SET_REASON", value: e.target.value })
+								}
 								placeholder="Database migration and server upgrades"
 								value={form.reason}
 							/>

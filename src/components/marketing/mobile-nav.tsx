@@ -46,7 +46,7 @@ export function MobileNav({ isAuthenticated }: MobileNavProps) {
 					{navLinks.map((link) => (
 						<SheetClose asChild key={link.href}>
 							<Link
-								className="text-foreground text-lg transition-colors hover:text-purple-400"
+								className="font-medium text-foreground text-xl transition-colors duration-200 hover:text-purple-400"
 								href={link.href}
 							>
 								{link.label}

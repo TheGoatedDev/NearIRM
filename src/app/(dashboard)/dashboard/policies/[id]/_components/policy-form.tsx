@@ -140,8 +140,8 @@ export function PolicyForm({ mode, organizationId, policy }: PolicyFormProps) {
 		sources: policy?.matchingRules?.sources ?? [],
 		labels: labelsToStrings(policy?.matchingRules?.labels),
 	});
-	const [steps, setSteps] = useState<StepData[]>(
-		() => escalationStepsToStepData(policy?.escalationSteps),
+	const [steps, setSteps] = useState<StepData[]>(() =>
+		escalationStepsToStepData(policy?.escalationSteps),
 	);
 
 	// Create mutation

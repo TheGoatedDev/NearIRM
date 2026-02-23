@@ -46,12 +46,12 @@ export function OverrideFormDialog({
 	// Form state
 	const [originalTeamId, setOriginalTeamId] = useState("");
 	const [replacementTeamId, setReplacementTeamId] = useState("");
-	const [startDate, setStartDate] = useState(
-		() => format(startOfDay(defaultDate), "yyyy-MM-dd"),
+	const [startDate, setStartDate] = useState(() =>
+		format(startOfDay(defaultDate), "yyyy-MM-dd"),
 	);
 	const [startTime, setStartTime] = useState("00:00");
-	const [endDate, setEndDate] = useState(
-		() => format(endOfDay(addDays(defaultDate, 0)), "yyyy-MM-dd"),
+	const [endDate, setEndDate] = useState(() =>
+		format(endOfDay(addDays(defaultDate, 0)), "yyyy-MM-dd"),
 	);
 	const [endTime, setEndTime] = useState("23:59");
 	const [reason, setReason] = useState("");

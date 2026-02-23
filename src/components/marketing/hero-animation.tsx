@@ -8,7 +8,7 @@ export function HeroAnimation() {
 	return (
 		<div className="relative mx-auto w-64">
 			<IPhoneMockup>
-				<div className="relative h-full w-full bg-gradient-to-b from-muted/50 to-background p-2">
+				<div className="relative h-full w-full bg-gradient-to-b from-purple-500/8 to-background p-2">
 					{/* Status bar */}
 					<div className="mb-4 flex items-center justify-between text-muted-foreground text-xs">
 						<span>9:41</span>
@@ -37,7 +37,7 @@ export function HeroAnimation() {
 
 					{/* Notification card - slides in */}
 					<div className="notification-card animate-notification-slide">
-						<div className="rounded-xl border border-border bg-card p-3 shadow-lg">
+						<div className="rounded-xl border border-border border-purple-400/20 bg-card p-3 shadow-lg">
 							<div className="flex items-start gap-3">
 								<div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-destructive/10">
 									<AlertCircle className="h-4 w-4 text-destructive" />
@@ -80,7 +80,7 @@ export function HeroAnimation() {
 			</IPhoneMockup>
 
 			{/* Subtle glow effect */}
-			<div className="absolute -inset-4 -z-10 rounded-[3rem] bg-purple-500/5 blur-xl" />
+			<div className="absolute -inset-4 -z-10 rounded-[3rem] bg-purple-500/8 blur-xl" />
 		</div>
 	);
 }
