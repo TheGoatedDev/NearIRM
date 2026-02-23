@@ -61,3 +61,6 @@ e2e/.server-info.json
 
 # Prisma-generated Zod schemas
 /src/lib/schemas/generated/
+
+# Git worktrees
+.worktrees/
