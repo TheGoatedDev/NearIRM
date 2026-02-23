@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { MarketingFooter } from "@/components/marketing/footer";
 import { MarketingHeader } from "@/components/marketing/header";
+import { LenisProvider } from "@/components/marketing/lenis-provider";
 
 export const metadata: Metadata = {
 	title: {
@@ -17,10 +18,12 @@ export default function PublicLayout({
 	children: React.ReactNode;
 }) {
 	return (
-		<div className="font-sans" data-marketing="">
-			<MarketingHeader />
-			<main className="min-h-screen pt-20">{children}</main>
-			<MarketingFooter />
-		</div>
+		<LenisProvider>
+			<div className="font-sans" data-marketing="">
+				<MarketingHeader />
+				<main className="min-h-screen pt-20">{children}</main>
+				<MarketingFooter />
+			</div>
+		</LenisProvider>
 	);
 }
