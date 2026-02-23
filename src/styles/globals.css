@@ -480,6 +480,7 @@
 		transparent 4px,
 		transparent 10px
 	);
+	background-size: 2px 14px;
 	animation: connector-flow 0.8s linear infinite;
 	border: none;
 	width: 2px;
