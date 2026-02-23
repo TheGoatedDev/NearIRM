@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { FadeIn } from "@/components/marketing/fade-in";
 import { getAllCategories, getAllPostPreviews } from "@/lib/blog/get-posts";
 import { BlogGrid } from "./_components/blog-grid";
 
@@ -40,7 +41,7 @@ export default function BlogPage() {
 			{/* Hero Section */}
 			<section className="px-4 py-20 text-center">
 				<div className="mx-auto max-w-4xl space-y-6">
-					<h1 className="font-bold text-4xl tracking-tight md:text-5xl">
+					<h1 className="font-bold text-5xl tracking-tight md:text-6xl">
 						Blog
 					</h1>
 					<p className="mx-auto max-w-2xl text-muted-foreground text-xl">
@@ -52,9 +53,11 @@ export default function BlogPage() {
 
 			{/* Blog Grid */}
 			<section className="px-4 pb-20">
-				<div className="mx-auto max-w-6xl">
-					<BlogGrid categories={categories} posts={posts} />
-				</div>
+				<FadeIn>
+					<div className="mx-auto max-w-6xl">
+						<BlogGrid categories={categories} posts={posts} />
+					</div>
+				</FadeIn>
 			</section>
 		</div>
 	);

@@ -14,6 +14,7 @@ import type {
 	SoftwareApplication,
 	WithContext,
 } from "schema-dts";
+import { FadeIn } from "@/components/marketing/fade-in";
 import { HeroAnimation } from "@/components/marketing/hero-animation";
 import { Button } from "@/components/ui/button";
 import { env } from "@/env";
@@ -103,6 +104,8 @@ const integrations = [
 	{ icon: Webhook, label: "Custom webhooks" },
 ] as const;
 
+const featureDelays = [0, 100, 200] as const;
+
 export default function HomePage() {
 	return (
 		<>
@@ -111,14 +114,14 @@ export default function HomePage() {
 
 			{/* Hero Section */}
 			<section className="relative overflow-hidden bg-background">
-				<div className="container px-4 py-24 sm:px-6 lg:px-8">
+				<div className="container px-4 py-32 sm:px-6 lg:px-8 lg:py-40">
 					<div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-8">
 						{/* Left: Content */}
 						<div className="text-center lg:text-left">
-							<h1 className="font-bold text-4xl tracking-tight sm:text-5xl lg:text-6xl">
+							<h1 className="font-extrabold text-5xl tracking-tight sm:text-6xl lg:text-7xl">
 								On-call shouldn&apos;t be complicated
 							</h1>
-							<p className="mx-auto mt-6 max-w-xl text-lg text-muted-foreground lg:mx-0">
+							<p className="mx-auto mt-6 max-w-2xl text-lg text-muted-foreground lg:mx-0">
 								Simple, reliable alert routing that reaches the right person,
 								every time. No feature bloat. No per-user pricing. Just alerts
 								that work.
@@ -150,7 +153,7 @@ export default function HomePage() {
 								<div className="flex flex-wrap justify-center gap-6 lg:justify-start">
 									{integrations.map((integration) => (
 										<div
-											className="flex items-center gap-2 text-muted-foreground"
+											className="flex items-center gap-2 rounded-lg border border-border bg-card/50 px-4 py-2 text-muted-foreground transition-colors duration-200 hover:border-purple-400/50"
 											key={integration.label}
 										>
 											<integration.icon className="h-5 w-5" />
@@ -172,7 +175,7 @@ export default function HomePage() {
 
 				{/* Background decoration */}
 				<div className="absolute inset-0 -z-10 overflow-hidden">
-					<div className="absolute -top-1/2 left-1/2 h-[800px] w-[800px] -translate-x-1/2 rounded-full bg-purple-500/5 blur-3xl" />
+					<div className="absolute -top-1/2 left-1/2 h-[800px] w-[800px] -translate-x-1/2 rounded-full bg-[radial-gradient(ellipse_at_center,oklch(0.65_0.22_285_/_0.12)_0%,transparent_70%)]" />
 				</div>
 			</section>
 
@@ -190,17 +193,18 @@ export default function HomePage() {
 					</div>
 
 					<div className="grid gap-8 md:grid-cols-3">
-						{features.map((feature) => (
-							<div
-								className="relative rounded-2xl border border-border bg-card p-8 transition-colors hover:border-purple-400/50"
-								key={feature.title}
-							>
-								<div className="mb-6 flex h-12 w-12 items-center justify-center rounded-lg bg-purple-500/10">
-									<feature.icon className="h-6 w-6 text-purple-400" />
+						{features.map((feature, index) => (
+							<FadeIn delay={featureDelays[index]} key={feature.title}>
+								<div className="relative rounded-2xl border border-border bg-card p-8 transition-colors hover:border-purple-400/50">
+									<div className="mb-6 flex h-14 w-14 items-center justify-center rounded-lg bg-purple-500/10">
+										<feature.icon className="h-6 w-6 text-purple-400" />
+									</div>
+									<h3 className="mb-2 font-semibold text-xl">
+										{feature.title}
+									</h3>
+									<p className="text-muted-foreground">{feature.description}</p>
 								</div>
-								<h3 className="mb-2 font-semibold text-xl">{feature.title}</h3>
-								<p className="text-muted-foreground">{feature.description}</p>
-							</div>
+							</FadeIn>
 						))}
 					</div>
 				</div>
@@ -209,48 +213,52 @@ export default function HomePage() {
 			{/* Switching from another tool? */}
 			<section className="bg-muted/30">
 				<div className="container px-4 py-16 sm:px-6 lg:px-8">
-					<div className="mb-8 text-center">
-						<h2 className="font-bold text-2xl tracking-tight sm:text-3xl">
-							Switching from another tool?
-						</h2>
-						<p className="mt-3 text-muted-foreground">
-							See how NearIRM compares to the tools you already know.
-						</p>
-					</div>
-					<div className="flex flex-col justify-center gap-4 sm:flex-row">
-						{alternatives.map((alt) => (
-							<Link
-								className="inline-flex items-center justify-center gap-2 rounded-lg border bg-card px-6 py-3 font-medium transition-colors hover:border-purple-400/50"
-								href={alt.href}
-								key={alt.slug}
-							>
-								{alt.label}
-								<ArrowRight className="h-4 w-4" />
-							</Link>
-						))}
-					</div>
+					<FadeIn>
+						<div className="mb-8 text-center">
+							<h2 className="font-bold text-2xl tracking-tight sm:text-3xl">
+								Switching from another tool?
+							</h2>
+							<p className="mt-3 text-muted-foreground">
+								See how NearIRM compares to the tools you already know.
+							</p>
+						</div>
+						<div className="flex flex-col justify-center gap-4 sm:flex-row">
+							{alternatives.map((alt) => (
+								<Link
+									className="inline-flex items-center justify-center gap-2 rounded-lg border bg-card px-6 py-3 font-medium transition-colors hover:border-purple-400/50"
+									href={alt.href}
+									key={alt.slug}
+								>
+									{alt.label}
+									<ArrowRight className="h-4 w-4" />
+								</Link>
+							))}
+						</div>
+					</FadeIn>
 				</div>
 			</section>
 
 			{/* Bottom CTA Section */}
 			<section className="bg-background">
 				<div className="container px-4 py-24 sm:px-6 lg:px-8">
-					<div className="text-center">
-						<h2 className="font-bold text-3xl tracking-tight sm:text-4xl">
-							Ready to simplify on-call?
-						</h2>
-						<p className="mx-auto mt-4 max-w-2xl text-lg text-muted-foreground">
-							Start your 14-day free trial today. No credit card required.
-						</p>
-						<div className="mt-10">
-							<Button asChild className="text-base" size="lg">
-								<Link href="/signup">
-									Get started free
-									<ArrowRight className="ml-2 h-4 w-4" />
-								</Link>
-							</Button>
+					<FadeIn>
+						<div className="text-center">
+							<h2 className="font-bold text-3xl tracking-tight sm:text-4xl">
+								Ready to simplify on-call?
+							</h2>
+							<p className="mx-auto mt-4 max-w-2xl text-lg text-muted-foreground">
+								Start your 14-day free trial today. No credit card required.
+							</p>
+							<div className="mt-10">
+								<Button asChild className="text-base" size="lg">
+									<Link href="/signup">
+										Get started free
+										<ArrowRight className="ml-2 h-4 w-4" />
+									</Link>
+								</Button>
+							</div>
 						</div>
-					</div>
+					</FadeIn>
 				</div>
 			</section>
 		</>

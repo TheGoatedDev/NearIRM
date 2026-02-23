@@ -15,6 +15,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import type { SoftwareApplication, WithContext } from "schema-dts";
+import { FadeIn } from "@/components/marketing/fade-in";
 import { Button } from "@/components/ui/button";
 import { JsonLd } from "@/lib/json-ld";
 import { PRICING } from "@/lib/pricing";
@@ -172,29 +173,28 @@ export default function FeaturesPage() {
 
 			{/* Hero Section */}
 			<section className="px-4 py-20 text-center">
-				<div className="mx-auto max-w-4xl space-y-6">
-					<h1 className="font-bold text-4xl tracking-tight md:text-5xl">
+				<FadeIn className="mx-auto max-w-4xl space-y-6">
+					<h1 className="font-bold text-5xl tracking-tight md:text-6xl">
 						Everything you need for reliable on-call
 					</h1>
 					<p className="mx-auto max-w-2xl text-muted-foreground text-xl">
 						No complexity, no bloat. Just the features that matter.
 					</p>
-				</div>
+				</FadeIn>
 			</section>
 
 			{/* Feature Grid (FEAT-01) */}
 			<section className="bg-muted/30 px-4 py-16">
 				<div className="mx-auto max-w-6xl">
 					<div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-						{features.map((feature) => (
-							<div
-								className="space-y-3 rounded-lg border bg-card p-6"
-								key={feature.title}
-							>
-								<feature.icon className="h-8 w-8 text-primary" />
-								<h3 className="font-semibold text-lg">{feature.title}</h3>
-								<p className="text-muted-foreground">{feature.description}</p>
-							</div>
+						{features.map((feature, index) => (
+							<FadeIn delay={index * 75} key={feature.title}>
+								<div className="space-y-3 rounded-lg border bg-card p-6 transition-transform duration-300 hover:-translate-y-0.5">
+									<feature.icon className="h-8 w-8 text-primary" />
+									<h3 className="font-semibold text-lg">{feature.title}</h3>
+									<p className="text-muted-foreground">{feature.description}</p>
+								</div>
+							</FadeIn>
 						))}
 					</div>
 				</div>
@@ -204,30 +204,31 @@ export default function FeaturesPage() {
 			<section className="px-4 py-20">
 				<div className="mx-auto max-w-6xl space-y-24">
 					{featureDetails.map((detail, index) => (
-						<div
-							className={`grid grid-cols-1 items-center gap-12 md:grid-cols-2 ${
-								index % 2 === 1 ? "md:[&>*:first-child]:order-2" : ""
-							}`}
-							key={detail.title}
-						>
-							<div className="space-y-4">
-								<h2 className="font-bold text-3xl tracking-tight">
-									{detail.title}
-								</h2>
-								<p className="text-lg text-muted-foreground leading-relaxed">
-									{detail.description}
-								</p>
+						<FadeIn delay={100} key={detail.title}>
+							<div
+								className={`grid grid-cols-1 items-center gap-12 md:grid-cols-2 ${
+									index % 2 === 1 ? "md:[&>*:first-child]:order-2" : ""
+								}`}
+							>
+								<div className="space-y-4">
+									<h2 className="font-bold text-3xl tracking-tight">
+										{detail.title}
+									</h2>
+									<p className="text-lg text-muted-foreground leading-relaxed">
+										{detail.description}
+									</p>
+								</div>
+								<div className="overflow-hidden rounded-lg border bg-muted">
+									<Image
+										alt={detail.imageAlt}
+										className="h-auto w-full object-cover"
+										height={450}
+										src={detail.imageSrc}
+										width={800}
+									/>
+								</div>
 							</div>
-							<div className="overflow-hidden rounded-lg border bg-muted">
-								<Image
-									alt={detail.imageAlt}
-									className="h-auto w-full object-cover"
-									height={450}
-									src={detail.imageSrc}
-									width={800}
-								/>
-							</div>
-						</div>
+						</FadeIn>
 					))}
 				</div>
 			</section>
@@ -235,83 +236,86 @@ export default function FeaturesPage() {
 			{/* Comparison Table (FEAT-03) */}
 			<section className="bg-muted/30 px-4 py-20">
 				<div className="mx-auto max-w-4xl">
-					<div className="mb-12 text-center">
-						<h2 className="font-bold text-3xl tracking-tight">
-							How we compare
-						</h2>
-						<p className="mt-4 text-lg text-muted-foreground">
-							NearIRM vs traditional incident management tools
-						</p>
-					</div>
-					<div className="overflow-hidden rounded-lg border bg-card">
-						<table className="w-full">
-							<thead>
-								<tr className="border-b bg-muted/50">
-									<th className="p-4 text-left font-semibold">Feature</th>
-									<th className="p-4 text-center font-semibold">NearIRM</th>
-									<th className="p-4 text-center font-semibold">
-										Traditional Tools
-									</th>
-								</tr>
-							</thead>
-							<tbody>
-								{comparisonRows.map((row, index) => (
-									<tr
-										className={
-											index < comparisonRows.length - 1 ? "border-b" : ""
-										}
-										key={row.feature}
-									>
-										<td className="p-4 font-medium">{row.feature}</td>
-										<td className="p-4 text-center">
-											<div className="flex items-center justify-center gap-2">
-												<Check className="h-5 w-5 text-green-500" />
-												<span>{row.nearirm}</span>
-											</div>
-										</td>
-										<td className="p-4 text-center">
-											<div className="flex items-center justify-center gap-2 text-muted-foreground">
-												<X className="h-5 w-5 text-red-500" />
-												<span>{row.traditional}</span>
-											</div>
-										</td>
+					<FadeIn>
+						<div className="mb-12 text-center">
+							<h2 className="font-bold text-3xl tracking-tight">
+								How we compare
+							</h2>
+							<p className="mt-4 text-lg text-muted-foreground">
+								NearIRM vs traditional incident management tools
+							</p>
+						</div>
+						<div className="overflow-hidden rounded-xl border bg-card">
+							<table className="w-full">
+								<thead>
+									<tr className="border-b bg-muted/50">
+										<th className="p-4 text-left font-semibold">Feature</th>
+										<th className="p-4 text-center font-semibold">NearIRM</th>
+										<th className="p-4 text-center font-semibold">
+											Traditional Tools
+										</th>
 									</tr>
-								))}
-							</tbody>
-						</table>
-					</div>
+								</thead>
+								<tbody>
+									{comparisonRows.map((row, index) => (
+										<tr
+											className={
+												index < comparisonRows.length - 1 ? "border-b" : ""
+											}
+											key={row.feature}
+										>
+											<td className="p-4 font-medium">{row.feature}</td>
+											<td className="p-4 text-center">
+												<div className="flex items-center justify-center gap-2">
+													<Check className="h-5 w-5 text-green-500" />
+													<span>{row.nearirm}</span>
+												</div>
+											</td>
+											<td className="p-4 text-center">
+												<div className="flex items-center justify-center gap-2 text-muted-foreground">
+													<X className="h-5 w-5 text-red-500" />
+													<span>{row.traditional}</span>
+												</div>
+											</td>
+										</tr>
+									))}
+								</tbody>
+							</table>
+						</div>
+					</FadeIn>
 				</div>
 			</section>
 
 			{/* Integration Logos (FEAT-04) */}
 			<section className="px-4 py-20">
 				<div className="mx-auto max-w-4xl">
-					<div className="mb-12 text-center">
-						<h2 className="font-bold text-3xl tracking-tight">
-							Works with your existing stack
-						</h2>
-						<p className="mt-4 text-lg text-muted-foreground">
-							Connect your monitoring tools in minutes
-						</p>
-					</div>
+					<FadeIn>
+						<div className="mb-12 text-center">
+							<h2 className="font-bold text-3xl tracking-tight">
+								Works with your existing stack
+							</h2>
+							<p className="mt-4 text-lg text-muted-foreground">
+								Connect your monitoring tools in minutes
+							</p>
+						</div>
+					</FadeIn>
 					<div className="grid grid-cols-2 gap-6 md:grid-cols-4">
-						{integrations.map((integration) => (
-							<div
-								className="space-y-3 rounded-lg border bg-card p-6 text-center"
-								key={integration.name}
-							>
-								<integration.icon className="mx-auto h-10 w-10 text-muted-foreground" />
-								<h3 className="font-medium">{integration.name}</h3>
-								<span
-									className={`inline-block rounded-full px-2 py-1 text-xs ${
-										integration.status === "available"
-											? "bg-green-500/10 text-green-600"
-											: "bg-yellow-500/10 text-yellow-600"
-									}`}
-								>
-									{integration.status}
-								</span>
-							</div>
+						{integrations.map((integration, index) => (
+							<FadeIn delay={index * 75} key={integration.name}>
+								<div className="space-y-3 rounded-lg border bg-card p-6 text-center transition-colors duration-200 hover:border-purple-400/50">
+									<integration.icon className="mx-auto h-10 w-10 text-muted-foreground" />
+									<h3 className="font-medium">{integration.name}</h3>
+									<span
+										className={`inline-block rounded-full px-2 py-1 text-xs ${
+											integration.status === "available"
+												? "bg-green-500/10 text-green-600"
+												: "bg-yellow-500/10 text-yellow-600"
+										}`}
+									>
+										{integration.status}
+									</span>
+								</div>
+							</FadeIn>
 						))}
 					</div>
 				</div>
@@ -319,7 +323,7 @@ export default function FeaturesPage() {
 
 			{/* Bottom CTA */}
 			<section className="bg-muted/30 px-4 py-20">
-				<div className="mx-auto max-w-2xl space-y-6 text-center">
+				<FadeIn className="mx-auto max-w-2xl space-y-6 text-center">
 					<h2 className="font-bold text-3xl tracking-tight">
 						Start routing alerts in minutes
 					</h2>
@@ -329,7 +333,7 @@ export default function FeaturesPage() {
 					<Button asChild size="lg">
 						<Link href="/signup">Get started free</Link>
 					</Button>
-				</div>
+				</FadeIn>
 			</section>
 		</div>
 	);

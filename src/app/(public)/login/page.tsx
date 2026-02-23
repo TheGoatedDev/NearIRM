@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -56,10 +57,21 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
 	logger.info("[LoginPage] No session, showing login form");
 
 	return (
-		<main className="flex min-h-screen items-center justify-center bg-background">
-			<Suspense fallback={<Skeleton className="h-96 w-full max-w-md" />}>
-				<LoginForm />
-			</Suspense>
+		<main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-background">
+			<div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top,oklch(0.65_0.22_285_/_0.08)_0%,transparent_60%)]" />
+			<div className="flex w-full max-w-md flex-col px-4">
+				<div className="mb-8 text-center">
+					<Link
+						className="font-bold font-mono text-2xl transition-colors duration-200 hover:text-purple-400"
+						href="/"
+					>
+						NearIRM
+					</Link>
+				</div>
+				<Suspense fallback={<Skeleton className="h-96 w-full max-w-md" />}>
+					<LoginForm />
+				</Suspense>
+			</div>
 		</main>
 	);
 }

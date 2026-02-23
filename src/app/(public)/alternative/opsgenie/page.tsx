@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { FadeIn } from "@/components/marketing/fade-in";
 import { Button } from "@/components/ui/button";
 import { PRICING } from "@/lib/pricing";
 import { ComparisonTable } from "../_components/comparison-table";
@@ -177,123 +178,131 @@ export default function OpsgenieAlternativePage() {
 		<div className="flex flex-col">
 			{/* Hero Section */}
 			<section className="px-4 py-16 md:py-24">
-				<div className="mx-auto max-w-4xl space-y-6 text-center">
-					<h1 className="font-bold text-4xl tracking-tight md:text-5xl">
-						Opsgenie is shutting down.
-						<br />
-						Here&apos;s your next move.
-					</h1>
-					<p className="mx-auto max-w-2xl text-muted-foreground text-xl">
-						Atlassian is pulling the plug on Opsgenie in April 2027. NearIRM is
-						a simple, affordable replacement with flat-rate pricing, unlimited
-						users, and a migration path that takes hours, not weeks.
-					</p>
-					<div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
-						<Button asChild className="text-base" size="lg">
-							<Link href="/signup">
-								Start free trial
-								<ArrowRight className="ml-2 h-4 w-4" />
-							</Link>
-						</Button>
-						<Button asChild className="text-base" size="lg" variant="outline">
-							<Link href="/docs/migration/from-opsgenie">
-								<BookOpen className="mr-2 h-4 w-4" />
-								Read migration guide
-							</Link>
-						</Button>
+				<FadeIn>
+					<div className="mx-auto max-w-4xl space-y-6 text-center">
+						<h1 className="font-bold text-4xl tracking-tight md:text-5xl">
+							Opsgenie is shutting down.
+							<br />
+							Here&apos;s your next move.
+						</h1>
+						<p className="mx-auto max-w-2xl text-muted-foreground text-xl">
+							Atlassian is pulling the plug on Opsgenie in April 2027. NearIRM
+							is a simple, affordable replacement with flat-rate pricing,
+							unlimited users, and a migration path that takes hours, not weeks.
+						</p>
+						<div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
+							<Button asChild className="text-base" size="lg">
+								<Link href="/signup">
+									Start free trial
+									<ArrowRight className="ml-2 h-4 w-4" />
+								</Link>
+							</Button>
+							<Button asChild className="text-base" size="lg" variant="outline">
+								<Link href="/docs/migration/from-opsgenie">
+									<BookOpen className="mr-2 h-4 w-4" />
+									Read migration guide
+								</Link>
+							</Button>
+						</div>
 					</div>
-				</div>
+				</FadeIn>
 			</section>
 
 			{/* Shutdown Timeline */}
 			<section className="bg-muted/30 px-4 py-16 md:py-24">
-				<div className="mx-auto max-w-4xl">
-					<h2 className="mb-4 text-center font-bold text-3xl tracking-tight">
-						The Opsgenie shutdown timeline
-					</h2>
-					<p className="mx-auto mb-12 max-w-2xl text-center text-lg text-muted-foreground">
-						The clock is ticking. Here&apos;s what you need to know.
-					</p>
+				<FadeIn>
+					<div className="mx-auto max-w-4xl">
+						<h2 className="mb-4 text-center font-bold text-3xl tracking-tight">
+							The Opsgenie shutdown timeline
+						</h2>
+						<p className="mx-auto mb-12 max-w-2xl text-center text-lg text-muted-foreground">
+							The clock is ticking. Here&apos;s what you need to know.
+						</p>
 
-					<div className="grid grid-cols-1 gap-8 md:grid-cols-3">
-						{timelineItems.map((item) => (
-							<div
-								className="border-purple-400/50 border-l-2 pl-6"
-								key={item.date}
-							>
-								<div className="mb-2 inline-block rounded-full bg-purple-500/10 px-3 py-1 font-medium text-purple-400 text-sm">
-									{item.date}
+						<div className="grid grid-cols-1 gap-8 md:grid-cols-3">
+							{timelineItems.map((item) => (
+								<div
+									className="border-purple-400/50 border-l-2 pl-6"
+									key={item.date}
+								>
+									<div className="mb-2 inline-block rounded-full bg-purple-500/10 px-3 py-1 font-medium text-purple-400 text-sm">
+										{item.date}
+									</div>
+									<h3 className="mb-2 font-semibold text-lg">{item.label}</h3>
+									<p className="text-muted-foreground text-sm">
+										{item.description}
+									</p>
 								</div>
-								<h3 className="mb-2 font-semibold text-lg">{item.label}</h3>
-								<p className="text-muted-foreground text-sm">
-									{item.description}
-								</p>
-							</div>
-						))}
+							))}
+						</div>
 					</div>
-				</div>
+				</FadeIn>
 			</section>
 
 			{/* Comparison Table */}
 			<section className="px-4 py-16 md:py-24">
-				<div className="mx-auto max-w-4xl">
-					<div className="mb-12 text-center">
-						<h2 className="font-bold text-3xl tracking-tight">
-							Opsgenie vs NearIRM
-						</h2>
-						<p className="mt-4 text-lg text-muted-foreground">
-							See how NearIRM compares on the features that matter.
-						</p>
-					</div>
+				<FadeIn>
+					<div className="mx-auto max-w-4xl">
+						<div className="mb-12 text-center">
+							<h2 className="font-bold text-3xl tracking-tight">
+								Opsgenie vs NearIRM
+							</h2>
+							<p className="mt-4 text-lg text-muted-foreground">
+								See how NearIRM compares on the features that matter.
+							</p>
+						</div>
 
-					<ComparisonTable competitorName="Opsgenie" rows={comparisonRows} />
-				</div>
+						<ComparisonTable competitorName="Opsgenie" rows={comparisonRows} />
+					</div>
+				</FadeIn>
 			</section>
 
 			{/* Migration Steps */}
 			<section className="bg-muted/30 px-4 py-16 md:py-24">
-				<div className="mx-auto max-w-4xl">
-					<div className="mb-12 text-center">
-						<h2 className="font-bold text-3xl tracking-tight">
-							Migrate in 6 steps
-						</h2>
-						<p className="mt-4 text-lg text-muted-foreground">
-							Most teams complete the migration in 1-2 hours for a typical
-							setup.
-						</p>
-					</div>
+				<FadeIn>
+					<div className="mx-auto max-w-4xl">
+						<div className="mb-12 text-center">
+							<h2 className="font-bold text-3xl tracking-tight">
+								Migrate in 6 steps
+							</h2>
+							<p className="mt-4 text-lg text-muted-foreground">
+								Most teams complete the migration in 1-2 hours for a typical
+								setup.
+							</p>
+						</div>
 
-					<div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-						{migrationSteps.map((item) => (
-							<div
-								className="rounded-lg border bg-card p-6 transition-colors hover:border-purple-400/50"
-								key={item.step}
-							>
-								<div className="mb-4 flex items-center gap-3">
-									<div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-purple-500/10 font-bold text-purple-400 text-sm">
-										{item.step}
+						<div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+							{migrationSteps.map((item) => (
+								<div
+									className="rounded-lg border bg-card p-6 transition-colors hover:border-purple-400/50"
+									key={item.step}
+								>
+									<div className="mb-4 flex items-center gap-3">
+										<div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-purple-500/10 font-bold text-purple-400 text-sm">
+											{item.step}
+										</div>
+										<item.icon className="h-5 w-5 text-muted-foreground" />
 									</div>
-									<item.icon className="h-5 w-5 text-muted-foreground" />
+									<h3 className="mb-2 font-semibold">{item.title}</h3>
+									<p className="text-muted-foreground text-sm">
+										{item.description}
+									</p>
 								</div>
-								<h3 className="mb-2 font-semibold">{item.title}</h3>
-								<p className="text-muted-foreground text-sm">
-									{item.description}
-								</p>
-							</div>
-						))}
-					</div>
+							))}
+						</div>
 
-					<div className="mt-8 text-center">
-						<Link
-							className="inline-flex items-center gap-2 font-medium text-primary hover:underline"
-							href="/docs/migration/from-opsgenie"
-						>
-							<BookOpen className="h-4 w-4" />
-							Full migration guide
-							<ArrowRight className="h-4 w-4" />
-						</Link>
+						<div className="mt-8 text-center">
+							<Link
+								className="inline-flex items-center gap-2 font-medium text-primary hover:underline"
+								href="/docs/migration/from-opsgenie"
+							>
+								<BookOpen className="h-4 w-4" />
+								Full migration guide
+								<ArrowRight className="h-4 w-4" />
+							</Link>
+						</div>
 					</div>
-				</div>
+				</FadeIn>
 			</section>
 
 			{/* FAQ Section */}
@@ -304,21 +313,23 @@ export default function OpsgenieAlternativePage() {
 
 			{/* Bottom CTA */}
 			<section className="px-4 py-16 md:py-24">
-				<div className="mx-auto max-w-2xl space-y-6 text-center">
-					<h2 className="font-bold text-3xl tracking-tight">
-						Don&apos;t wait for the deadline
-					</h2>
-					<p className="text-lg text-muted-foreground">
-						Start your 14-day free trial and migrate before April 2027. No
-						credit card required.
-					</p>
-					<Button asChild className="text-base" size="lg">
-						<Link href="/signup">
-							Start free trial
-							<ArrowRight className="ml-2 h-4 w-4" />
-						</Link>
-					</Button>
-				</div>
+				<FadeIn>
+					<div className="mx-auto max-w-2xl space-y-6 text-center">
+						<h2 className="font-bold text-3xl tracking-tight">
+							Don&apos;t wait for the deadline
+						</h2>
+						<p className="text-lg text-muted-foreground">
+							Start your 14-day free trial and migrate before April 2027. No
+							credit card required.
+						</p>
+						<Button asChild className="text-base" size="lg">
+							<Link href="/signup">
+								Start free trial
+								<ArrowRight className="ml-2 h-4 w-4" />
+							</Link>
+						</Button>
+					</div>
+				</FadeIn>
 			</section>
 		</div>
 	);

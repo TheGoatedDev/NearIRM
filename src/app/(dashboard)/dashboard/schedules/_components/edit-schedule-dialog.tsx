@@ -96,7 +96,15 @@ type FormAction =
 	| { type: "SET_HANDOFF_TIME"; value: string }
 	| { type: "SET_ROTATION_START_DATE"; value: string }
 	| { type: "SET_TEAM_IDS"; value: string[] }
-	| { type: "SET_ERROR"; field: "nameError" | "timezoneError" | "handoffTimeError" | "teamIdsError"; value: string }
+	| {
+			type: "SET_ERROR";
+			field:
+				| "nameError"
+				| "timezoneError"
+				| "handoffTimeError"
+				| "teamIdsError";
+			value: string;
+	  }
 	| {
 			type: "POPULATE";
 			schedule: EditScheduleDialogProps["schedule"];
@@ -129,7 +137,9 @@ function formReducer(state: FormState, action: FormAction): FormState {
 				handoffTime: action.layer?.handoffTime ?? "09:00:00",
 				handoffTimeError: "",
 				rotationStartDate: action.layer?.rotationStartDate
-					? (new Date(action.layer.rotationStartDate).toISOString().split("T")[0] ?? "")
+					? (new Date(action.layer.rotationStartDate)
+							.toISOString()
+							.split("T")[0] ?? "")
 					: (new Date().toISOString().split("T")[0] ?? ""),
 				selectedTeamIds:
 					action.layer?.teams
@@ -203,7 +213,11 @@ export function EditScheduleDialog({
 		const result = nameSchema.safeParse(value);
 		if (!result.success) {
 			const firstError = result.error.issues[0];
-			dispatch({ type: "SET_ERROR", field: "nameError", value: firstError?.message ?? "Invalid name" });
+			dispatch({
+				type: "SET_ERROR",
+				field: "nameError",
+				value: firstError?.message ?? "Invalid name",
+			});
 			return false;
 		}
 		dispatch({ type: "SET_ERROR", field: "nameError", value: "" });
@@ -214,7 +228,11 @@ export function EditScheduleDialog({
 		const result = timezoneSchema.safeParse(value);
 		if (!result.success) {
 			const firstError = result.error.issues[0];
-			dispatch({ type: "SET_ERROR", field: "timezoneError", value: firstError?.message ?? "Invalid timezone" });
+			dispatch({
+				type: "SET_ERROR",
+				field: "timezoneError",
+				value: firstError?.message ?? "Invalid timezone",
+			});
 			return false;
 		}
 		dispatch({ type: "SET_ERROR", field: "timezoneError", value: "" });
@@ -225,7 +243,11 @@ export function EditScheduleDialog({
 		const result = handoffTimeSchema.safeParse(value);
 		if (!result.success) {
 			const firstError = result.error.issues[0];
-			dispatch({ type: "SET_ERROR", field: "handoffTimeError", value: firstError?.message ?? "Invalid handoff time" });
+			dispatch({
+				type: "SET_ERROR",
+				field: "handoffTimeError",
+				value: firstError?.message ?? "Invalid handoff time",
+			});
 			return false;
 		}
 		dispatch({ type: "SET_ERROR", field: "handoffTimeError", value: "" });
@@ -236,7 +258,11 @@ export function EditScheduleDialog({
 		const result = teamIdsSchema.safeParse(value);
 		if (!result.success) {
 			const firstError = result.error.issues[0];
-			dispatch({ type: "SET_ERROR", field: "teamIdsError", value: firstError?.message ?? "Invalid team selection" });
+			dispatch({
+				type: "SET_ERROR",
+				field: "teamIdsError",
+				value: firstError?.message ?? "Invalid team selection",
+			});
 			return false;
 		}
 		dispatch({ type: "SET_ERROR", field: "teamIdsError", value: "" });
@@ -350,7 +376,9 @@ export function EditScheduleDialog({
 								disabled={isPending}
 								id="schedule-name"
 								onBlur={() => form.name && validateName(form.name)}
-								onChange={(e) => dispatch({ type: "SET_NAME", value: e.target.value })}
+								onChange={(e) =>
+									dispatch({ type: "SET_NAME", value: e.target.value })
+								}
 								placeholder="Primary On-Call"
 								value={form.name}
 							/>
@@ -365,7 +393,9 @@ export function EditScheduleDialog({
 							<Textarea
 								disabled={isPending}
 								id="schedule-description"
-								onChange={(e) => dispatch({ type: "SET_DESCRIPTION", value: e.target.value })}
+								onChange={(e) =>
+									dispatch({ type: "SET_DESCRIPTION", value: e.target.value })
+								}
 								placeholder="Primary rotation for production incidents"
 								value={form.description}
 							/>
@@ -412,7 +442,9 @@ export function EditScheduleDialog({
 								disabled={isPending}
 								id="schedule-handoff-time"
 								onBlur={() => validateHandoffTime(form.handoffTime)}
-								onChange={(e) => dispatch({ type: "SET_HANDOFF_TIME", value: e.target.value })}
+								onChange={(e) =>
+									dispatch({ type: "SET_HANDOFF_TIME", value: e.target.value })
+								}
 								placeholder="09:00:00"
 								step="1"
 								type="time"
@@ -422,7 +454,9 @@ export function EditScheduleDialog({
 								Time when on-call responsibility transfers to the next team
 							</p>
 							{form.handoffTimeError && (
-								<p className="text-destructive text-sm">{form.handoffTimeError}</p>
+								<p className="text-destructive text-sm">
+									{form.handoffTimeError}
+								</p>
 							)}
 						</div>
 
@@ -434,7 +468,12 @@ export function EditScheduleDialog({
 							<Input
 								disabled={isPending}
 								id="schedule-start-date"
-								onChange={(e) => dispatch({ type: "SET_ROTATION_START_DATE", value: e.target.value })}
+								onChange={(e) =>
+									dispatch({
+										type: "SET_ROTATION_START_DATE",
+										value: e.target.value,
+									})
+								}
 								type="date"
 								value={form.rotationStartDate}
 							/>

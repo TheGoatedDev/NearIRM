@@ -14,11 +14,11 @@ export async function MarketingHeader() {
 	const session = await getSession();
 
 	return (
-		<header className="fixed top-0 right-0 left-0 z-50 border-border border-b bg-background/80 backdrop-blur-lg">
-			<div className="container flex h-16 items-center justify-between px-4 sm:px-6 lg:px-8">
+		<header className="fixed top-0 right-0 left-0 z-50 border-border border-b bg-background/80 backdrop-blur-xl">
+			<div className="container flex h-18 items-center justify-between px-4 sm:px-6 lg:px-8">
 				{/* Logo */}
 				<Link
-					className="font-bold text-xl transition-colors hover:text-purple-400"
+					className="font-bold font-mono text-xl transition-colors duration-200 hover:text-purple-400"
 					href="/"
 				>
 					NearIRM
@@ -28,7 +28,7 @@ export async function MarketingHeader() {
 				<nav className="hidden items-center gap-6 md:flex">
 					{navLinks.map((link) => (
 						<Link
-							className="text-muted-foreground text-sm transition-colors hover:text-purple-400"
+							className="font-medium text-base text-muted-foreground transition-colors duration-200 hover:text-purple-400"
 							href={link.href}
 							key={link.href}
 						>
@@ -46,9 +46,14 @@ export async function MarketingHeader() {
 					) : (
 						<>
 							<Button asChild variant="ghost">
-								<Link href="/login">Login</Link>
+								<Link className="transition-colors duration-200" href="/login">
+									Login
+								</Link>
 							</Button>
-							<Button asChild>
+							<Button
+								asChild
+								className="shadow-[0_0_16px_oklch(0.65_0.22_285_/_0.25)] transition-all duration-200 hover:shadow-[0_0_24px_oklch(0.65_0.22_285_/_0.45)]"
+							>
 								<Link href="/signup">Sign Up</Link>
 							</Button>
 						</>

@@ -1,6 +1,7 @@
 import { ArrowRight, Building2, Clock, DollarSign, Layers } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { FadeIn } from "@/components/marketing/fade-in";
 import { Button } from "@/components/ui/button";
 import { PRICING } from "@/lib/pricing";
 import { ComparisonTable } from "../_components/comparison-table";
@@ -149,145 +150,162 @@ export default function PagerDutyAlternativePage() {
 		<div className="flex flex-col">
 			{/* Hero */}
 			<section className="px-4 py-16 md:py-24">
-				<div className="mx-auto max-w-4xl space-y-6 text-center">
-					<h1 className="font-bold text-4xl tracking-tight md:text-5xl">
-						The PagerDuty alternative that doesn&apos;t charge per user
-					</h1>
-					<p className="mx-auto max-w-2xl text-muted-foreground text-xl">
-						Same reliable alerts. ${PRICING.monthly}/mo flat. No sales calls
-						needed. No feature bloat.
-					</p>
-					<div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
-						<Button asChild className="text-base" size="lg">
-							<Link href="/signup">
-								Start free trial
-								<ArrowRight className="ml-2 h-4 w-4" />
-							</Link>
-						</Button>
-						<Button asChild className="text-base" size="lg" variant="outline">
-							<Link href="#comparison">Compare features</Link>
-						</Button>
+				<FadeIn>
+					<div className="mx-auto max-w-4xl space-y-6 text-center">
+						<h1 className="font-bold text-4xl tracking-tight md:text-5xl">
+							The PagerDuty alternative that doesn&apos;t charge per user
+						</h1>
+						<p className="mx-auto max-w-2xl text-muted-foreground text-xl">
+							Same reliable alerts.{" "}
+							<span className="font-mono">${PRICING.monthly}/mo</span> flat. No
+							sales calls needed. No feature bloat.
+						</p>
+						<div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
+							<Button asChild className="text-base" size="lg">
+								<Link href="/signup">
+									Start free trial
+									<ArrowRight className="ml-2 h-4 w-4" />
+								</Link>
+							</Button>
+							<Button asChild className="text-base" size="lg" variant="outline">
+								<Link href="#comparison">Compare features</Link>
+							</Button>
+						</div>
 					</div>
-				</div>
+				</FadeIn>
 			</section>
 
 			{/* Cost Comparison */}
 			<section className="bg-muted/30 px-4 py-16 md:py-24">
-				<div className="mx-auto max-w-4xl">
-					<div className="mb-12 text-center">
-						<h2 className="font-bold text-3xl tracking-tight">
-							See what you&apos;d save
-						</h2>
-						<p className="mt-4 text-lg text-muted-foreground">
-							PagerDuty charges per user. NearIRM doesn&apos;t. The math is
-							simple.
-						</p>
-					</div>
+				<FadeIn>
+					<div className="mx-auto max-w-4xl">
+						<div className="mb-12 text-center">
+							<h2 className="font-bold text-3xl tracking-tight">
+								See what you&apos;d save
+							</h2>
+							<p className="mt-4 text-lg text-muted-foreground">
+								PagerDuty charges per user. NearIRM doesn&apos;t. The math is
+								simple.
+							</p>
+						</div>
 
-					<div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-						{costComparisons.map((comp) => {
-							const savingsLow = comp.pagerdutyLow - PRICING.monthly;
-							const savingsHigh = comp.pagerdutyHigh - PRICING.monthly;
-							return (
-								<div
-									className="rounded-lg border border-border bg-card p-6 text-center transition-colors hover:border-purple-400/50"
-									key={comp.teamSize}
-								>
-									<p className="font-semibold text-lg text-muted-foreground">
-										{comp.teamSize} users
-									</p>
-									<div className="mt-4 space-y-2">
-										<p className="text-muted-foreground text-sm">PagerDuty</p>
-										<p className="font-bold text-2xl line-through decoration-red-500/50">
-											${comp.pagerdutyLow}-$
-											{comp.pagerdutyHigh}/mo
+						<div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+							{costComparisons.map((comp) => {
+								const savingsLow = comp.pagerdutyLow - PRICING.monthly;
+								const savingsHigh = comp.pagerdutyHigh - PRICING.monthly;
+								return (
+									<div
+										className="rounded-lg border border-border bg-card p-6 text-center transition-colors hover:border-purple-400/50"
+										key={comp.teamSize}
+									>
+										<p className="font-semibold text-lg text-muted-foreground">
+											{comp.teamSize} users
+										</p>
+										<div className="mt-4 space-y-2">
+											<p className="text-muted-foreground text-sm">PagerDuty</p>
+											<p className="font-bold text-2xl line-through decoration-red-500/50">
+												<span className="font-mono">
+													${comp.pagerdutyLow}-${comp.pagerdutyHigh}/mo
+												</span>
+											</p>
+										</div>
+										<div className="mt-4 space-y-2">
+											<p className="text-muted-foreground text-sm">NearIRM</p>
+											<p className="font-bold text-2xl text-primary">
+												<span className="font-mono">${PRICING.monthly}/mo</span>
+											</p>
+										</div>
+										<p className="mt-4 font-semibold text-green-600 dark:text-green-400">
+											Save{" "}
+											<span className="font-mono">
+												${savingsLow}-${savingsHigh}/mo
+											</span>
 										</p>
 									</div>
-									<div className="mt-4 space-y-2">
-										<p className="text-muted-foreground text-sm">NearIRM</p>
-										<p className="font-bold text-2xl text-primary">
-											${PRICING.monthly}/mo
-										</p>
-									</div>
-									<p className="mt-4 font-semibold text-green-600 dark:text-green-400">
-										Save ${savingsLow}-${savingsHigh}/mo
-									</p>
-								</div>
-							);
-						})}
+								);
+							})}
+						</div>
 					</div>
-				</div>
+				</FadeIn>
 			</section>
 
 			{/* Feature Comparison Table */}
 			<section className="px-4 py-16 md:py-24" id="comparison">
-				<div className="mx-auto max-w-4xl">
-					<div className="mb-12 text-center">
-						<h2 className="font-bold text-3xl tracking-tight">
-							Feature comparison
-						</h2>
-						<p className="mt-4 text-lg text-muted-foreground">
-							Everything you need. Nothing you don&apos;t.
-						</p>
-					</div>
+				<FadeIn>
+					<div className="mx-auto max-w-4xl">
+						<div className="mb-12 text-center">
+							<h2 className="font-bold text-3xl tracking-tight">
+								Feature comparison
+							</h2>
+							<p className="mt-4 text-lg text-muted-foreground">
+								Everything you need. Nothing you don&apos;t.
+							</p>
+						</div>
 
-					<ComparisonTable competitorName="PagerDuty" rows={comparisonRows} />
-				</div>
+						<ComparisonTable competitorName="PagerDuty" rows={comparisonRows} />
+					</div>
+				</FadeIn>
 			</section>
 
 			{/* Pain Points */}
 			<section className="bg-muted/30 px-4 py-16 md:py-24">
-				<div className="mx-auto max-w-4xl">
-					<h2 className="mb-4 text-center font-bold text-3xl tracking-tight">
-						Why teams leave PagerDuty
-					</h2>
-					<p className="mx-auto mb-12 max-w-2xl text-center text-lg text-muted-foreground">
-						The same problems come up again and again.
-					</p>
+				<FadeIn>
+					<div className="mx-auto max-w-4xl">
+						<h2 className="mb-4 text-center font-bold text-3xl tracking-tight">
+							Why teams leave PagerDuty
+						</h2>
+						<p className="mx-auto mb-12 max-w-2xl text-center text-lg text-muted-foreground">
+							The same problems come up again and again.
+						</p>
 
-					<div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-						{painPoints.map((point) => (
-							<div
-								className="rounded-lg border border-border border-l-4 border-l-destructive/50 bg-card p-6"
-								key={point.title}
-							>
-								<div className="flex items-start gap-4">
-									<div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-destructive/10">
-										<point.icon className="h-5 w-5 text-destructive" />
-									</div>
-									<div className="space-y-2">
-										<h3 className="font-semibold text-lg">{point.title}</h3>
-										<p className="text-muted-foreground">{point.description}</p>
+						<div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+							{painPoints.map((point) => (
+								<div
+									className="rounded-lg border border-border border-l-4 border-l-destructive/50 bg-card p-6"
+									key={point.title}
+								>
+									<div className="flex items-start gap-4">
+										<div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-destructive/10">
+											<point.icon className="h-5 w-5 text-destructive" />
+										</div>
+										<div className="space-y-2">
+											<h3 className="font-semibold text-lg">{point.title}</h3>
+											<p className="text-muted-foreground">
+												{point.description}
+											</p>
+										</div>
 									</div>
 								</div>
-							</div>
-						))}
+							))}
+						</div>
 					</div>
-				</div>
+				</FadeIn>
 			</section>
 
 			{/* Migration Teaser */}
 			<section className="px-4 py-16 md:py-24">
-				<div className="mx-auto max-w-2xl space-y-6 text-center">
-					<div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-primary/10">
-						<Clock className="h-6 w-6 text-primary" />
+				<FadeIn>
+					<div className="mx-auto max-w-2xl space-y-6 text-center">
+						<div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-primary/10">
+							<Clock className="h-6 w-6 text-primary" />
+						</div>
+						<h2 className="font-bold text-3xl tracking-tight">
+							Switch in under 2 hours
+						</h2>
+						<p className="text-lg text-muted-foreground">
+							Our migration guide maps PagerDuty services, escalation policies,
+							and schedules to NearIRM equivalents. Most teams are fully
+							migrated in a single sitting.
+						</p>
+						<Link
+							className="inline-flex items-center gap-2 font-medium text-primary hover:underline"
+							href="/docs/migration/from-pagerduty"
+						>
+							Read the migration guide
+							<ArrowRight className="h-4 w-4" />
+						</Link>
 					</div>
-					<h2 className="font-bold text-3xl tracking-tight">
-						Switch in under 2 hours
-					</h2>
-					<p className="text-lg text-muted-foreground">
-						Our migration guide maps PagerDuty services, escalation policies,
-						and schedules to NearIRM equivalents. Most teams are fully migrated
-						in a single sitting.
-					</p>
-					<Link
-						className="inline-flex items-center gap-2 font-medium text-primary hover:underline"
-						href="/docs/migration/from-pagerduty"
-					>
-						Read the migration guide
-						<ArrowRight className="h-4 w-4" />
-					</Link>
-				</div>
+				</FadeIn>
 			</section>
 
 			{/* FAQ */}
@@ -298,20 +316,22 @@ export default function PagerDutyAlternativePage() {
 
 			{/* Bottom CTA */}
 			<section className="px-4 py-16 md:py-24">
-				<div className="mx-auto max-w-2xl space-y-6 text-center">
-					<h2 className="font-bold text-3xl tracking-tight">
-						Start routing alerts in minutes
-					</h2>
-					<p className="text-lg text-muted-foreground">
-						14-day free trial. No credit card. No sales calls.
-					</p>
-					<Button asChild className="text-base" size="lg">
-						<Link href="/signup">
-							Get started free
-							<ArrowRight className="ml-2 h-4 w-4" />
-						</Link>
-					</Button>
-				</div>
+				<FadeIn>
+					<div className="mx-auto max-w-2xl space-y-6 text-center">
+						<h2 className="font-bold text-3xl tracking-tight">
+							Start routing alerts in minutes
+						</h2>
+						<p className="text-lg text-muted-foreground">
+							14-day free trial. No credit card. No sales calls.
+						</p>
+						<Button asChild className="text-base" size="lg">
+							<Link href="/signup">
+								Get started free
+								<ArrowRight className="ml-2 h-4 w-4" />
+							</Link>
+						</Button>
+					</div>
+				</FadeIn>
 			</section>
 		</div>
 	);

@@ -20,7 +20,7 @@ export function CrossLinks({ currentSlug }: CrossLinksProps) {
 				<div className="flex flex-col justify-center gap-4 sm:flex-row">
 					{otherAlternatives.map((alt) => (
 						<Link
-							className="inline-flex items-center gap-2 rounded-lg border bg-card px-6 py-3 font-medium transition-colors hover:border-purple-400/50"
+							className="inline-flex items-center gap-2 rounded-lg border bg-card px-6 py-3 font-medium transition-colors duration-200 hover:border-purple-400/50"
 							href={alt.href}
 							key={alt.slug}
 						>

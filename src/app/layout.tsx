@@ -1,7 +1,7 @@
 import "@/styles/globals.css";
 
 import type { Metadata } from "next";
-import { JetBrains_Mono } from "next/font/google";
+import { JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import Script from "next/script";
 import { HydrationMarker } from "@/components/hydration-marker";
 import { Toaster } from "@/components/ui/sonner";
@@ -34,11 +34,20 @@ const jetbrainsMono = JetBrains_Mono({
 	variable: "--font-jetbrains-mono",
 });
 
+const plusJakartaSans = Plus_Jakarta_Sans({
+	subsets: ["latin"],
+	variable: "--font-jakarta",
+	weight: ["400", "500", "600", "700", "800"],
+});
+
 export default function RootLayout({
 	children,
 }: Readonly<{ children: React.ReactNode }>) {
 	return (
-		<html className={`${jetbrainsMono.variable} dark`} lang="en">
+		<html
+			className={`${jetbrainsMono.variable} ${plusJakartaSans.variable} dark`}
+			lang="en"
+		>
 			<body>
 				<SerwistProvider swUrl="/serwist/sw.js">
 					<TRPCReactProvider>

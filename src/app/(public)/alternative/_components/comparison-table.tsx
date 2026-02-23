@@ -16,7 +16,7 @@ export function ComparisonTable({
 	rows,
 }: ComparisonTableProps) {
 	return (
-		<div className="overflow-x-auto rounded-lg border bg-card">
+		<div className="overflow-hidden overflow-x-auto rounded-xl border bg-card">
 			<table className="w-full min-w-[500px]">
 				<thead className="sticky top-0 bg-muted/50">
 					<tr className="border-b">
@@ -32,7 +32,7 @@ export function ComparisonTable({
 				<tbody>
 					{rows.map((row, index) => (
 						<tr
-							className={`${
+							className={`transition-colors duration-200 hover:bg-card/80 ${
 								index % 2 === 0 ? "bg-background" : "bg-muted/20"
 							} ${index < rows.length - 1 ? "border-b" : ""}`}
 							key={`${row.feature}-${index}`}

@@ -1,6 +1,7 @@
 import { Mail } from "lucide-react";
 import type { Metadata } from "next";
 import { ContactForm } from "@/components/marketing/contact-form";
+import { FadeIn } from "@/components/marketing/fade-in";
 
 export const metadata: Metadata = {
 	title: "Contact",
@@ -28,9 +29,14 @@ export default function ContactPage() {
 				</div>
 
 				{/* Form */}
-				<div className="rounded-lg border bg-card p-6 md:p-8">
-					<ContactForm />
-				</div>
+				<FadeIn>
+					<section className="relative">
+						<div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top,oklch(0.65_0.22_285_/_0.06)_0%,transparent_60%)]" />
+						<div className="rounded-lg border bg-card p-6 md:p-8">
+							<ContactForm />
+						</div>
+					</section>
+				</FadeIn>
 
 				{/* Alternative contact */}
 				<p className="mt-8 text-center text-muted-foreground text-sm">
