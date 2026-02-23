@@ -17,7 +17,7 @@ import type {
 } from "schema-dts";
 import { FadeIn } from "@/components/marketing/fade-in";
 import { HeroAnimation } from "@/components/marketing/hero-animation";
-import { PipelineVisualization } from "@/components/marketing/pipeline-visualization";
+import { PipelineSection } from "@/components/marketing/pipeline-section";
 import { Button } from "@/components/ui/button";
 import { env } from "@/env";
 import { alternatives } from "@/lib/constants/alternatives";
@@ -350,29 +350,7 @@ export default function HomePage() {
 						</FadeIn>
 					</div>
 
-					<div className="grid gap-12 lg:grid-cols-2 lg:items-center">
-						{/* Left: Text timeline */}
-						<div className="space-y-0">
-							{pipelineSteps.map((step, index) => (
-								<FadeIn delay={index * 100} key={step.title}>
-									<div
-										className={`relative border-purple-500/30 border-l-2 pb-8 pl-6 last:border-l-transparent last:pb-0`}
-									>
-										<div className="absolute top-1.5 -left-1.5 h-3 w-3 rounded-full bg-purple-500" />
-										<h3 className="font-semibold text-lg">{step.title}</h3>
-										<p className="mt-1 text-muted-foreground text-sm">
-											{step.description}
-										</p>
-									</div>
-								</FadeIn>
-							))}
-						</div>
-
-						{/* Right: Pipeline visualization */}
-						<FadeIn delay={100}>
-							<PipelineVisualization />
-						</FadeIn>
-					</div>
+					<PipelineSection steps={pipelineSteps} />
 				</div>
 			</section>
 
