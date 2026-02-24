@@ -15,7 +15,8 @@ export type AlertAuditAction =
 	| "alert_resolved"
 	| "alert_state_changed"
 	| "alert_severity_changed"
-	| "alert_auto_resolved";
+	| "alert_auto_resolved"
+	| "alert_reopened";
 
 /**
  * Create an audit log entry for alert state changes.
