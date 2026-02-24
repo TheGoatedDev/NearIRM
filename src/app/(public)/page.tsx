@@ -264,7 +264,11 @@ export default function HomePage() {
 
 					<div className="grid gap-8 md:grid-cols-3">
 						{steps.map((step, index) => (
-							<FadeIn className="h-full" delay={stepDelays[index]} key={step.title}>
+							<FadeIn
+								className="h-full"
+								delay={stepDelays[index]}
+								key={step.title}
+							>
 								<div className="relative h-full overflow-hidden rounded-2xl border border-border bg-card p-8 transition-colors hover:border-purple-400/50">
 									<span className="absolute top-2 right-4 select-none font-bold font-mono text-7xl text-purple-400/15">
 										{index + 1}
@@ -284,8 +288,8 @@ export default function HomePage() {
 			{/* Alert Pipeline Section */}
 			<section className="bg-background" id="pipeline">
 				<PipelineSection
-					steps={pipelineSteps}
 					heading="From webhook to phone in seconds"
+					steps={pipelineSteps}
 					subheading="Every alert takes the same path — normalized, matched, and delivered to exactly the right person."
 				/>
 			</section>
