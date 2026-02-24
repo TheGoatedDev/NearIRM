@@ -4,16 +4,16 @@ import { getAllCategories, getAllPostPreviews } from "@/lib/blog/get-posts";
 import { BlogGrid } from "./_components/blog-grid";
 
 export const metadata: Metadata = {
-	title: "Blog - Incident Response & On-Call Best Practices",
+	title: "Blog — On-Call and Incident Response | NearIRM",
 	description:
-		"Insights on incident response, product updates, and engineering best practices from the NearIRM team.",
+		"Product updates, on-call practices, and what we've learned building alert routing from scratch.",
 	alternates: {
 		canonical: "/blog",
 	},
 	openGraph: {
 		title: "Blog | NearIRM",
 		description:
-			"Insights on incident response, product updates, and engineering best practices from the NearIRM team.",
+			"Product updates, on-call practices, and what we've learned building alert routing from scratch.",
 		url: "/blog",
 		images: [
 			{
@@ -42,11 +42,11 @@ export default function BlogPage() {
 			<section className="px-4 py-20 text-center">
 				<div className="mx-auto max-w-4xl space-y-6">
 					<h1 className="font-bold text-5xl tracking-tight md:text-6xl">
-						Blog
+						From the NearIRM team
 					</h1>
 					<p className="mx-auto max-w-2xl text-muted-foreground text-xl">
-						Insights on incident response, product updates, and engineering best
-						practices from the NearIRM team.
+						Product updates, on-call war stories, and what we&apos;ve learned
+						building alert routing from scratch.
 					</p>
 				</div>
 			</section>

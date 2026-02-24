@@ -8,42 +8,42 @@ import { PRICING } from "@/lib/pricing";
 import { PricingCTA } from "./_components/pricing-cta";
 
 export const metadata: Metadata = {
-	title: "Pricing - $29/mo Flat Rate, Unlimited Users",
+	title: "Pricing — $29/mo Flat, Unlimited Users | NearIRM",
 	description:
-		"NearIRM costs $29/mo flat for unlimited users. No per-user fees. Includes all features, escalation policies, and 12 months of history. 14-day free trial.",
+		"One plan, one price. $29/mo for your whole team. Every feature included. 14-day free trial, no credit card.",
 	alternates: { canonical: "/pricing" },
 };
 
 const features = [
-	"Unlimited users",
-	"Unlimited alerts",
-	"All notification channels (Push, WhatsApp, Email)",
-	"Escalation policies",
-	"On-call schedules",
-	"12 months incident history*",
-	"Priority support",
+	"Unlimited users — add your whole team without watching the bill climb",
+	"Unlimited alerts — no throttling, no overage fees",
+	"Push, WhatsApp, and email notifications — all included",
+	"Escalation policies — alerts climb the chain until someone responds",
+	"On-call schedules — weekly rotations with one-click overrides",
+	'12 months of incident history — answer "what happened last quarter?" instantly',
+	"Priority support — real replies from real people",
 ];
 
 const faqs = [
 	{
-		question: "When will I be charged?",
+		question: "When does billing start?",
 		answer:
-			"After your 14-day free trial ends. Cancel anytime before and you won't be charged.",
+			"Your 14-day trial is fully free. We charge after day 14 — cancel before then and you pay nothing.",
 	},
 	{
 		question: "Can I cancel anytime?",
 		answer:
-			"Yes, cancel from settings at any time. No questions asked, no hidden fees.",
+			"Cancel from your settings page whenever you want. No cancellation calls. No retention flows. Just a button.",
 	},
 	{
 		question: "What's your refund policy?",
 		answer:
-			"Full refund within 30 days if you're not satisfied. Just contact us.",
+			"Full refund within 30 days, no questions. Email us and we process it same day.",
 	},
 	{
 		question: "Do you offer discounts for startups?",
 		answer:
-			"Yes! Contact us for our startup program with special pricing for early-stage teams.",
+			"Yes — email us at irm@nearlunar.com with a bit about your team. We have special pricing for early-stage companies.",
 	},
 ];
 
@@ -86,10 +86,11 @@ export default function PricingPage() {
 			{/* Hero Section */}
 			<FadeIn className="mb-16 text-center">
 				<h1 className="mb-4 font-bold text-4xl tracking-tight sm:text-5xl">
-					Simple, transparent pricing
+					One plan. $29/mo. Your whole team.
 				</h1>
 				<p className="text-muted-foreground text-xl">
-					One plan. Everything included. No per-user fees.
+					Every feature. Every notification channel. Unlimited users. No
+					surprises on the invoice.
 				</p>
 			</FadeIn>
 
@@ -148,7 +149,7 @@ export default function PricingPage() {
 			<FadeIn delay={200}>
 				<section className="mb-24">
 					<h2 className="mb-8 text-center font-bold text-2xl">
-						How much you could save
+						The math on per-user pricing
 					</h2>
 					<div className="mx-auto max-w-2xl">
 						<div className="grid grid-cols-2 gap-8 text-center">
@@ -190,7 +191,7 @@ export default function PricingPage() {
 			<FadeIn delay={250}>
 				<section className="text-center">
 					<h2 className="mb-4 font-bold text-2xl">
-						Ready to simplify on-call?
+						Try it for 14 days. Keep it if it clicks.
 					</h2>
 					<PricingCTA />
 				</section>

@@ -186,9 +186,9 @@ export default function OpsgenieAlternativePage() {
 							Here&apos;s your next move.
 						</h1>
 						<p className="mx-auto max-w-2xl text-muted-foreground text-xl">
-							Atlassian is pulling the plug on Opsgenie in April 2027. NearIRM
-							is a simple, affordable replacement with flat-rate pricing,
-							unlimited users, and a migration path that takes hours, not weeks.
+							Atlassian pulls the plug in April 2027. NearIRM is a simple
+							replacement — flat pricing, unlimited users, and a migration that
+							takes hours, not weeks.
 						</p>
 						<div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
 							<Button asChild className="text-base" size="lg">
@@ -216,7 +216,7 @@ export default function OpsgenieAlternativePage() {
 							The Opsgenie shutdown timeline
 						</h2>
 						<p className="mx-auto mb-12 max-w-2xl text-center text-lg text-muted-foreground">
-							The clock is ticking. Here&apos;s what you need to know.
+							Three dates that matter for your team.
 						</p>
 
 						<div className="grid grid-cols-1 gap-8 md:grid-cols-3">
@@ -316,11 +316,11 @@ export default function OpsgenieAlternativePage() {
 				<FadeIn>
 					<div className="mx-auto max-w-2xl space-y-6 text-center">
 						<h2 className="font-bold text-3xl tracking-tight">
-							Don&apos;t wait for the deadline
+							Migrate now, while you have time to test
 						</h2>
 						<p className="text-lg text-muted-foreground">
-							Start your 14-day free trial and migrate before April 2027. No
-							credit card required.
+							Free 14-day trial. No credit card. Complete the migration in a
+							single afternoon.
 						</p>
 						<Button asChild className="text-base" size="lg">
 							<Link href="/signup">

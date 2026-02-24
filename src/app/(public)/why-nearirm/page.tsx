@@ -15,16 +15,16 @@ import { Button } from "@/components/ui/button";
 import { alternatives } from "@/lib/constants/alternatives";
 
 export const metadata: Metadata = {
-	title: "Why NearIRM - The Simpler On-Call Alternative",
+	title: "Why NearIRM — Simpler On-Call for Growing Teams | NearIRM",
 	description:
-		"Tired of complex, expensive on-call tools? NearIRM is the simpler alternative that just works.",
+		"Tired of per-user pricing and weeks of setup? NearIRM does alert routing in minutes for $29/mo flat.",
 	alternates: {
 		canonical: "/why-nearirm",
 	},
 	openGraph: {
 		title: "Why NearIRM | NearIRM",
 		description:
-			"Tired of complex, expensive on-call tools? NearIRM is the simpler alternative that just works.",
+			"Tired of per-user pricing and weeks of setup? NearIRM does alert routing in minutes for $29/mo flat.",
 		url: "/why-nearirm",
 		images: [
 			{
@@ -42,25 +42,25 @@ const painPoints = [
 		icon: DollarSign,
 		title: "Pricing complexity",
 		description:
-			"Per-user fees that balloon as your team grows. Hidden costs for features you need.",
+			"You start with 5 users at $105/mo. You hire 5 more. Now it's $210. Then someone asks about the \"Business\" tier because escalation policies aren't included in your plan.",
 	},
 	{
 		icon: Clock,
 		title: "Setup overhead",
 		description:
-			"Weeks of configuration. Documentation that requires documentation.",
+			"Three weeks into setup, you're reading a doc about how to configure event rules that reference integration keys that depend on service definitions. You just wanted to page someone.",
 	},
 	{
 		icon: Layers,
 		title: "Feature bloat",
 		description:
-			"Paying for incident management, postmortems, status pages, and a dozen features you'll never use.",
+			"You need alert routing. You're paying for event intelligence, postmortems, status pages, event intelligence, and a dozen features nobody on your team has opened.",
 	},
 	{
 		icon: Building2,
 		title: "Enterprise sales",
 		description:
-			"Just want to try it? Talk to sales first. Schedule a demo. Get on a call.",
+			"You want to try the product. They want you to schedule a demo, talk to an AE, get a custom quote, and sign a contract. For an alerting tool.",
 	},
 ];
 
@@ -104,16 +104,19 @@ const comparisonRows = [
 
 const benefits = [
 	{
-		title: "Simple",
-		description: "Get started in minutes, not days",
+		title: "Setup in minutes",
+		description:
+			"Create a team, set a schedule, connect a webhook. Your first alert routes in under 10 minutes. The entire configuration fits in your head.",
 	},
 	{
-		title: "Affordable",
-		description: "One price, unlimited users",
+		title: "$29/mo for everyone",
+		description:
+			'Flat rate. Your whole team. Add 5 people or 50 — the price doesn\'t move. No tiers. No "contact sales" gate.',
 	},
 	{
-		title: "Reliable",
-		description: "Alerts reach the right person, every time",
+		title: "Alerts that arrive",
+		description:
+			"Push notification, WhatsApp, or email — within seconds. If the first person doesn't respond, escalation kicks in automatically.",
 	},
 ];
 
@@ -124,11 +127,11 @@ export default function WhyNearIRMPage() {
 			<section className="px-4 py-24 md:py-32">
 				<FadeIn className="mx-auto max-w-4xl space-y-6 text-center">
 					<h1 className="font-bold text-5xl tracking-tight md:text-6xl">
-						On-call doesn&apos;t have to be painful
+						You shouldn&apos;t need a certification to set up on-call
 					</h1>
 					<p className="mx-auto max-w-2xl text-muted-foreground text-xl">
-						We built NearIRM because we were tired of the same problems
-						you&apos;re facing.
+						We spent years fighting the same enterprise tools you&apos;re
+						fighting. So we built something that takes minutes instead of weeks.
 					</p>
 				</FadeIn>
 			</section>
@@ -138,10 +141,11 @@ export default function WhyNearIRMPage() {
 				<div className="mx-auto max-w-4xl">
 					<FadeIn>
 						<h2 className="mb-4 text-center font-bold text-3xl tracking-tight">
-							You&apos;ve tried the enterprise tools...
+							Sound familiar?
 						</h2>
 						<p className="mx-auto mb-12 max-w-2xl text-center text-lg text-muted-foreground">
-							And you&apos;ve hit the same walls every time.
+							These are the four complaints we heard from every team before they
+							switched.
 						</p>
 					</FadeIn>
 
@@ -171,11 +175,12 @@ export default function WhyNearIRMPage() {
 			<section className="px-4 py-24 md:py-32">
 				<FadeIn className="mx-auto max-w-4xl space-y-6 text-center">
 					<h2 className="font-bold text-3xl tracking-tight">
-						You need something simpler
+						Here&apos;s what we cut
 					</h2>
 					<p className="mx-auto max-w-2xl text-lg text-muted-foreground">
-						Alert routing that works out of the box. No sales calls. No
-						enterprise contracts. No complexity.
+						NearIRM does alert routing, schedules, and escalation. That&apos;s
+						it. No sales calls to get started. No annual contracts. No features
+						that exist to justify a pricing tier.
 					</p>
 				</FadeIn>
 			</section>
@@ -241,7 +246,7 @@ export default function WhyNearIRMPage() {
 				<div className="mx-auto max-w-4xl">
 					<FadeIn>
 						<h2 className="mb-12 text-center font-bold text-3xl tracking-tight">
-							NearIRM is built for teams like yours
+							What you get instead
 						</h2>
 					</FadeIn>
 
@@ -287,14 +292,15 @@ export default function WhyNearIRMPage() {
 			<section className="px-4 py-24 md:py-32">
 				<FadeIn className="mx-auto max-w-2xl space-y-6 text-center">
 					<h2 className="font-bold text-3xl tracking-tight">
-						Ready to simplify?
+						See it for yourself
 					</h2>
 					<p className="text-lg text-muted-foreground">
-						Start your 14-day free trial today. No credit card required.
+						14-day trial. No credit card. You&apos;ll have your first schedule
+						running before lunch.
 					</p>
 					<Button asChild className="text-base" size="lg">
 						<Link href="/signup">
-							Get started free
+							Try NearIRM free
 							<ArrowRight className="ml-2 h-4 w-4" />
 						</Link>
 					</Button>
