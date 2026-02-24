@@ -150,6 +150,7 @@ export async function executeEscalationStep(
 			tier: step.notificationTier,
 			channel: target.channel,
 			destination: target.destination,
+			escalationId,
 		});
 	}
 
@@ -472,6 +473,7 @@ export async function executeReEscalation(
 			tier: "important",
 			channel: resolution.channel,
 			destination: resolution.destination,
+			escalationId,
 		});
 
 		// Log re-escalation notification
