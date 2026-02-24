@@ -1,328 +1,334 @@
 # Codebase Structure
 
-**Analysis Date:** 2026-01-24
+**Analysis Date:** 2026-02-24
 
 ## Directory Layout
 
 ```
 near-irm/
 ├── src/
-│   ├── app/                          # Next.js app directory (pages, layouts, API routes)
-│   │   ├── layout.tsx                # Root layout with providers (TRPC, auth, themes)
-│   │   ├── page.tsx                  # Dashboard home page (protected)
-│   │   ├── _components/              # Dashboard-specific components
-│   │   │   ├── dashboard-content.tsx # Main dashboard orchestrator
-│   │   │   ├── alerts-section.tsx    # Alert list and creation form
-│   │   │   ├── targets-section.tsx   # Notification target management
-│   │   │   ├── deliveries-section.tsx# Alert delivery history
-│   │   │   ├── stats-cards.tsx       # Dashboard metrics cards
-│   │   │   └── org-switcher.tsx      # Organization selector dropdown
-│   │   ├── auth/                     # Authentication pages
-│   │   │   ├── page.tsx              # Login/register page
-│   │   │   ├── verify-email/page.tsx # Email verification flow
-│   │   │   ├── forgot-password/page.tsx
-│   │   │   ├── reset-password/page.tsx
-│   │   │   └── _components/auth-form.tsx # Shared auth form component
+│   ├── app/                            # Next.js App Router
+│   │   ├── layout.tsx                  # Root layout (fonts, providers, global styles)
+│   │   ├── middleware.ts               # Next.js middleware (auth redirects)
+│   │   ├── (dashboard)/                # Protected dashboard routes
+│   │   ├── (public)/                   # Public pages (marketing, auth)
+│   │   ├── api/                        # API routes (tRPC, webhooks, health)
+│   │   ├── _components/                # Dashboard-scoped components
+│   │   ├── docs/                       # Documentation site (fumadocs)
+│   │   └── serwist/                    # Service worker
+│   │
+│   ├── server/                         # Backend logic
 │   │   ├── api/
-│   │   │   ├── trpc/[trpc]/route.ts  # tRPC HTTP handler
-│   │   │   ├── auth/[...all]/route.ts# Better Auth delegation
-│   │   │   └── stripe/webhook/route.ts # Stripe webhook handler
-│   │   ├── serwist/                  # Service worker routes
-│   │   ├── ~offline/page.tsx         # Offline fallback page
-│   │   └── serwist.ts                # Serwist PWA configuration
-│   ├── server/                       # Server-only backend code
-│   │   ├── api/                      # Business logic and tRPC routers
-│   │   │   ├── root.ts               # Root router composition
-│   │   │   ├── trpc.ts               # tRPC initialization, context, procedures
-│   │   │   ├── routers/
-│   │   │   │   ├── alert.ts          # Alert CRUD operations
-│   │   │   │   ├── target.ts         # Notification target CRUD
-│   │   │   │   ├── delivery.ts       # Alert delivery orchestration
-│   │   │   │   └── org-guard.ts      # Auth middleware (orgGuard, orgGuardWithSubscription)
-│   │   │   └── utils/
-│   │   │       └── subscription-helpers.ts
-│   │   ├── db/                       # Database layer
-│   │   │   ├── index.ts              # Drizzle connection and schema export
-│   │   │   └── schema/
-│   │   │       ├── alerts.ts         # Alert table and relations
-│   │   │       ├── notifications.ts  # NotificationTarget and AlertDelivery tables
-│   │   │       └── better-auth.ts    # Better Auth generated schema
-│   │   ├── better-auth/              # Authentication configuration
-│   │   │   ├── config.ts             # Better Auth setup (plugins, hooks, email)
-│   │   │   ├── index.ts              # Auth instance export
-│   │   │   ├── client.ts             # Client-side auth library initialization
-│   │   │   └── server.ts             # Server-side auth utilities (getSession)
-│   │   ├── notifications/            # Notification system
-│   │   │   └── senders.ts            # Email, web push, Slack, webhook senders
-│   │   └── utils/
-│   │       └── password.ts           # Password hashing/verification (hash-wasm)
-│   ├── trpc/                         # tRPC client setup
-│   │   ├── react.tsx                 # React provider and client config
-│   │   ├── server.ts                 # Server-side tRPC utilities
-│   │   └── query-client.ts           # React Query client config
-│   ├── emails/                       # Email templates (React Email components)
-│   │   ├── utils.ts                  # Email utilities
-│   │   ├── components/               # Email component library
-│   │   │   └── base-email.tsx        # Base email wrapper
-│   │   ├── magic-link-email.tsx
-│   │   ├── password-reset-email.tsx
-│   │   ├── verify-email-email.tsx
-│   │   ├── alert-delivery-email.tsx
-│   │   ├── trial-started-email.tsx
-│   │   ├── trial-reminder-email.tsx
-│   │   └── trial-expired-email.tsx
-│   ├── components/                   # Shared UI components
-│   │   ├── app-sidebar.tsx           # Main navigation sidebar
-│   │   ├── billing/                  # Billing-related components
-│   │   │   └── subscription-manager.tsx
-│   │   └── ui/                       # Radix UI + shadcn component library
-│   │       ├── button.tsx
-│   │       ├── card.tsx
-│   │       ├── badge.tsx
-│   │       ├── dialog.tsx
-│   │       ├── dropdown-menu.tsx
-│   │       ├── tabs.tsx
-│   │       ├── table.tsx
-│   │       ├── input.tsx
-│   │       ├── textarea.tsx
-│   │       ├── select.tsx
-│   │       ├── alert-dialog.tsx
-│   │       ├── tooltip.tsx
-│   │       ├── sidebar.tsx
-│   │       ├── sheet.tsx
-│   │       ├── skeleton.tsx
-│   │       ├── sonner.tsx
-│   │       └── ... (other Radix UI primitives)
-│   ├── hooks/
-│   │   └── use-mobile.ts             # Mobile responsive hook
-│   ├── lib/
-│   │   └── utils.ts                  # Utility functions (cn for classNames)
-│   ├── styles/
-│   │   └── globals.css               # Tailwind CSS imports and theme
-│   └── env.ts                        # Environment variable schema (t3-env)
-├── e2e/                              # Playwright E2E tests
-│   ├── tests/
-│   │   └── auth/                     # Authentication flow tests
-│   ├── fixtures/                     # Test data factories
-│   ├── utils/                        # Test utilities
-│   ├── setup/                        # Global setup/teardown
-│   └── playwright.config.ts
-├── public/                           # Static assets
-│   └── favicon.ico
-├── .github/
-│   └── workflows/                    # CI/CD pipelines
-├── package.json                      # pnpm workspace config
-├── tsconfig.json                     # TypeScript configuration
-├── next.config.js                    # Next.js configuration
-├── tailwind.config.ts                # Tailwind CSS configuration
-├── biome.json                        # Biome linting/formatting config
-└── drizzle.config.ts                 # Drizzle Kit configuration
+│   │   │   ├── root.ts                 # tRPC router composition
+│   │   │   ├── trpc.ts                 # tRPC context, procedures, middleware
+│   │   │   ├── routers/                # Domain-specific routers (9 routers)
+│   │   │   └── utils/                  # Router utilities (subscription helpers)
+│   │   │
+│   │   ├── alerts/                     # Alert processing pipeline
+│   │   │   ├── worker.ts               # Main alert worker process
+│   │   │   ├── normalize.ts            # Severity mapping & normalization
+│   │   │   ├── fingerprint.ts          # Alert deduplication logic
+│   │   │   ├── acknowledge.ts          # Acknowledgment token validation
+│   │   │   ├── resolve.ts              # Alert resolution & auto-timer
+│   │   │   ├── audit.ts                # Audit logging
+│   │   │   ├── tokens.ts               # Token generation/validation
+│   │   │   └── schemas.ts              # Alert payload validation schemas
+│   │   │
+│   │   ├── db/
+│   │   │   └── index.ts                # Prisma Client with extensions
+│   │   │
+│   │   ├── better-auth/                # Authentication & authorization
+│   │   │   ├── config.ts               # Better Auth + Polar billing setup
+│   │   │   ├── client.ts               # Client-side Better Auth handler
+│   │   │   ├── server.ts               # Server-side Better Auth instance
+│   │   │   └── index.ts                # Exports
+│   │   │
+│   │   ├── queue/                      # BullMQ job queues & workers
+│   │   │   ├── queues.ts               # Queue definitions (4 queues)
+│   │   │   ├── connection.ts           # Redis connection config
+│   │   │   ├── workers/                # Worker implementations
+│   │   │   └── test-job.ts             # Test job utilities
+│   │   │
+│   │   ├── notifications/              # Multi-channel notification delivery
+│   │   │   ├── send.ts                 # Notification dispatch logic
+│   │   │   └── senders.ts              # Channel implementations (email, Slack, webhook, push, WhatsApp)
+│   │   │
+│   │   ├── logging/                    # Structured logging
+│   │   ├── otel/                       # OpenTelemetry instrumentation
+│   │   └── utils/                      # Server-side utilities
+│   │
+│   ├── components/                     # Reusable React components
+│   │   ├── ui/                         # shadcn UI components (Radix + Tailwind)
+│   │   ├── marketing/                  # Marketing page components
+│   │   ├── billing/                    # Billing/subscription components
+│   │   ├── app-sidebar.tsx             # Dashboard sidebar
+│   │   └── hydration-marker.tsx        # Hydration debugging
+│   │
+│   ├── trpc/                           # tRPC client setup
+│   │   ├── react.tsx                   # Client-side hooks (React Query integration)
+│   │   ├── server.ts                   # Server-side caller (RSC)
+│   │   └── query-client.ts             # React Query configuration
+│   │
+│   ├── lib/                            # Shared utilities & constants
+│   │   ├── schemas/
+│   │   │   ├── generated/              # Auto-generated Zod schemas (from Prisma)
+│   │   │   ├── integrations.ts         # Integration-specific schemas
+│   │   │   ├── targets.ts              # Notification target schemas
+│   │   │   └── ...                     # Other domain schemas
+│   │   ├── policies/                   # Policy matching & escalation logic
+│   │   ├── schedules/                  # On-call schedule resolution
+│   │   ├── notifications/              # Notification utilities
+│   │   ├── validation/                 # Shared validation rules
+│   │   ├── logger.ts                   # Pino logger instance
+│   │   ├── billing-config.ts           # Billing constants
+│   │   └── ...                         # Other utilities
+│   │
+│   ├── hooks/                          # Custom React hooks
+│   ├── styles/                         # Global CSS
+│   ├── emails/                         # React Email templates
+│   ├── env.js                          # Typed environment validation
+│   ├── middleware.ts                   # Next.js middleware
+│   └── types/                          # Shared TypeScript types
+│
+├── prisma/
+│   ├── schema.prisma                   # Database schema & migrations
+│   ├── schema-auth.prisma              # Better Auth generated schema (auto-generated)
+│   └── migrations/                     # Migration files
+│
+├── e2e/                                # Playwright E2E tests
+│   ├── setup/                          # Global setup (DB, mocks)
+│   ├── factories/                      # Test data factories
+│   ├── utils/                          # E2E test utilities
+│   ├── mocks/                          # Mock servers (Polar, WAHA)
+│   └── *.spec.ts                       # Test files
+│
+├── scripts/
+│   ├── start-worker.ts                 # Start BullMQ worker process
+│   └── worker-otel-preload.ts          # OpenTelemetry preload for worker
+│
+├── public/                             # Static files
+├── content/                            # Markdown content (documentation)
+├── .planning/                          # GSD planning docs (auto-generated)
+├── package.json                        # Dependencies & scripts
+├── tsconfig.json                       # TypeScript configuration
+├── next.config.js                      # Next.js configuration
+├── tailwind.config.ts                  # Tailwind CSS config
+└── biome.json                          # Biome linter config
 ```
 
 ## Directory Purposes
 
 **src/app/:**
-- Purpose: Next.js App Router pages, layouts, and API routes
-- Contains: Page components, route handlers, middleware
-- Key files: `layout.tsx` (root), `page.tsx` (dashboard), `auth/page.tsx` (login)
+- Purpose: Next.js App Router - all routes, pages, and layouts
+- Contains: Page components, layouts, API routes, middleware
+- Key files: `layout.tsx` (root), `middleware.ts` (auth redirects)
 
-**src/app/_components/:**
-- Purpose: Dashboard feature components
-- Contains: Alert management, target configuration, delivery history, stats display
-- Key files: `dashboard-content.tsx` (orchestrator), `alerts-section.tsx`, `targets-section.tsx`, `deliveries-section.tsx`
+**src/app/(dashboard)/:**
+- Purpose: Protected user dashboard routes (require authentication + org membership)
+- Contains: Org pages, alert management, policy config, schedule management, team/member management
+- Key files: Nested layouts for each resource type, page components
 
-**src/app/auth/:**
-- Purpose: Authentication and password reset flows
-- Contains: Login/register page, email verification, password reset forms
-- Key files: `page.tsx`, `verify-email/page.tsx`, `reset-password/page.tsx`
+**src/app/(public)/:**
+- Purpose: Public-facing pages (no authentication required)
+- Contains: Home, pricing, features, contact, blog, login, signup
+- Key files: Marketing page components, auth pages
 
 **src/app/api/:**
-- Purpose: Backend API routes and webhooks
-- Contains: tRPC handler, Better Auth delegation, Stripe webhook handler
-- Key files: `trpc/[trpc]/route.ts`, `auth/[...all]/route.ts`, `stripe/webhook/route.ts`
-
-**src/server/:**
-- Purpose: Server-only code not accessible from client
-- Contains: Database, authentication, business logic, external integrations
-- Key files: All files in this directory are server-only (enforced by `server-only` package)
+- Purpose: Backend API routes
+- Contains: tRPC handler, webhooks (alerts, Polar), health checks, public endpoints
+- Key files: `trpc/[trpc]/route.ts` (tRPC catch-all), `alerts/route.ts` (webhook ingestion)
 
 **src/server/api/:**
-- Purpose: tRPC routers and request handling
-- Contains: Procedure definitions, middleware, authorization logic
-- Key files: `root.ts` (router composition), `trpc.ts` (context and setup), `routers/*.ts`
+- Purpose: tRPC API definition and authorization
+- Contains: Router definitions, procedure setup, middleware
+- Key files: `root.ts` (compose all routers), `trpc.ts` (procedure factory), `routers/*.ts` (9 domain routers)
 
 **src/server/api/routers/:**
-- Purpose: Domain-specific tRPC procedures
-- Contains: Alert CRUD, target management, delivery orchestration
-- Key files: `alert.ts`, `target.ts`, `delivery.ts`, `org-guard.ts`
+- Purpose: Domain-scoped tRPC procedures
+- Contains: alert, billing, delivery, integrations, policies, preferences, schedules, target, teams
+- Pattern: Each router exports a tRPC router with queries/mutations for that domain
+
+**src/server/alerts/:**
+- Purpose: Alert processing pipeline (from webhook to notification)
+- Contains: Validation, normalization, deduplication, acknowledgment, resolution
+- Key files: `worker.ts` (orchestrates entire flow), `fingerprint.ts` (dedup logic), `normalize.ts` (severity)
 
 **src/server/db/:**
-- Purpose: Database initialization and schema
-- Contains: Drizzle ORM setup, MySQL connection pooling, schema definitions
-- Key files: `index.ts` (db instance), `schema/*.ts`
-
-**src/server/db/schema/:**
-- Purpose: Database table definitions using Drizzle
-- Contains: Alerts, notification targets, deliveries, Better Auth tables
-- Key files: `alerts.ts`, `notifications.ts`, `better-auth.ts` (generated)
+- Purpose: Database abstraction layer
+- Contains: Prisma Client with auto-ID extension
+- Key files: `index.ts` (single export: `db`)
 
 **src/server/better-auth/:**
-- Purpose: User authentication and organization management
-- Contains: Better Auth configuration, email hooks, Stripe integration, client setup
-- Key files: `config.ts` (main setup), `client.ts` (browser auth), `server.ts` (session retrieval)
+- Purpose: Authentication, session, and billing integration
+- Contains: Better Auth configuration, email templates, password utilities
+- Key files: `config.ts` (main setup), others are secondary
+
+**src/server/queue/:**
+- Purpose: BullMQ job queue infrastructure
+- Contains: Queue definitions, Redis connection, worker setup
+- Key files: `queues.ts` (4 queue definitions), `connection.ts` (Redis config)
+
+**src/server/queue/workers/:**
+- Purpose: Worker implementations for async jobs
+- Contains: Notification worker, escalation worker, resolution worker
+- Key files: Each worker implements BullMQ processor for one queue
 
 **src/server/notifications/:**
 - Purpose: Multi-channel notification delivery
-- Contains: Email via Nodemailer, web push, Slack webhooks, generic webhooks
-- Key files: `senders.ts` (all implementations)
-
-**src/trpc/:**
-- Purpose: tRPC client configuration
-- Contains: React provider, client initialization, type exports
-- Key files: `react.tsx` (provider), `query-client.ts` (React Query config)
-
-**src/emails/:**
-- Purpose: Email template components
-- Contains: React Email based email templates
-- Key files: Individual email template files (e.g., `magic-link-email.tsx`)
+- Contains: Channel-specific senders, delivery tracking
+- Key files: `senders.ts` (all channel implementations), `send.ts` (orchestration)
 
 **src/components/:**
-- Purpose: Shared reusable UI components
-- Contains: Radix UI based component library, sidebar navigation, billing components
-- Key files: `app-sidebar.tsx` (main nav), `ui/*.tsx` (component library)
+- Purpose: Reusable React components
+- Contains: UI primitives (shadcn), domain-specific components
+- Key files: `ui/` (all shadcn imports), `marketing/` (landing page), `app-sidebar.tsx`
+
+**src/lib/:**
+- Purpose: Shared utilities and domain logic
+- Contains: Schemas, validation, business logic helpers
+- Key files: `logger.ts`, `schemas/` (both auto-generated and manual), `policies/` (escalation logic)
+
+**src/trpc/:**
+- Purpose: tRPC client setup (two separate exports for different contexts)
+- Contains: React Query integration, server-side caller
+- Key files: `react.tsx` (client hooks), `server.ts` (RSC caller)
+
+**prisma/:**
+- Purpose: Database schema and migrations
+- Contains: Prisma schema definition, migration history
+- Key files: `schema.prisma` (source of truth for DB), `migrations/` (deployment history)
+
+**e2e/:**
+- Purpose: End-to-end tests with Playwright
+- Contains: Test files, global setup, factories, mocks
+- Key files: `setup/global-setup.ts` (DB migration, mock servers), `.auth/user.json` (persisted auth)
 
 ## Key File Locations
 
 **Entry Points:**
-- `src/app/layout.tsx`: Root HTML layout with global providers
-- `src/app/page.tsx`: Dashboard page (protected with auth check)
-- `src/app/auth/page.tsx`: Login/register page (public)
-- `src/app/api/trpc/[trpc]/route.ts`: tRPC HTTP endpoint
+- `src/app/layout.tsx`: Root layout, providers, global styles
+- `src/app/(dashboard)/organizations/[id]/page.tsx`: Dashboard home
+- `src/app/(public)/page.tsx`: Marketing home
+- `src/app/api/alerts/route.ts`: Webhook ingestion
+- `src/app/api/trpc/[trpc]/route.ts`: tRPC handler
+- `scripts/start-worker.ts`: Worker process entry
 
 **Configuration:**
-- `tsconfig.json`: TypeScript compiler options, path aliases (`@/*`)
-- `next.config.js`: Next.js config (external packages)
-- `tailwind.config.ts`: Tailwind CSS theme and plugins
-- `drizzle.config.ts`: Drizzle Kit database migrations
-- `biome.json`: Code formatting and linting rules
-- `package.json`: Dependencies and scripts
+- `src/env.js`: Typed environment variables
+- `src/server/better-auth/config.ts`: Auth + Polar setup
+- `prisma/schema.prisma`: Database schema
+- `tsconfig.json`: TypeScript config (path aliases, strict mode)
 
 **Core Logic:**
-- `src/server/api/root.ts`: tRPC router composition (alert, target, delivery)
-- `src/server/api/trpc.ts`: tRPC initialization, context, procedure definitions
-- `src/server/api/routers/alert.ts`: Alert CRUD mutations/queries
-- `src/server/api/routers/target.ts`: Notification target management
-- `src/server/api/routers/delivery.ts`: Alert delivery orchestration
-- `src/server/better-auth/config.ts`: Authentication setup with all plugins
+- `src/server/api/root.ts`: tRPC router composition
+- `src/server/api/trpc.ts`: Procedure factory and middleware
+- `src/server/api/routers/org-guard.ts`: Multi-tenancy authorization
+- `src/server/alerts/worker.ts`: Alert processing orchestration
+- `src/lib/policies/`: Policy matching and escalation
+- `src/lib/schedules/`: On-call schedule resolution
 
 **Testing:**
-- `e2e/tests/`: Playwright test files
-- `e2e/playwright.config.ts`: Playwright configuration
-- `e2e/setup/`: Global setup and teardown
+- `e2e/setup/global-setup.ts`: E2E test setup
+- `e2e/factories/`: Test data factories
+- `**/*.test.ts`: Vitest unit tests (co-located with source)
+- `**/*.spec.ts`: Playwright tests
 
 ## Naming Conventions
 
 **Files:**
-- React components: PascalCase with `.tsx` extension (e.g., `AlertsSection.tsx`)
-- Server modules: camelCase with `.ts` extension (e.g., `senders.ts`, `password.ts`)
-- Routes: lowercase with brackets for dynamic segments (e.g., `[trpc]`, `[...all]`)
-- Schema files: descriptive plural nouns (e.g., `alerts.ts`, `notifications.ts`)
-- Email templates: descriptive with `-email.tsx` suffix (e.g., `magic-link-email.tsx`)
+- Page files: `page.tsx` (standard Next.js)
+- Layout files: `layout.tsx` (standard Next.js)
+- API routes: `route.ts` (standard Next.js)
+- Server utilities: `*.ts` (no .server suffix; use path location to distinguish)
+- Client components: `*.tsx` with "use client" directive
+- Components: PascalCase (e.g., `AppSidebar.tsx`, `AlertCard.tsx`)
+- Utilities/helpers: camelCase (e.g., `logger.ts`, `validate.ts`)
 
 **Directories:**
-- Route-based: follow app router convention with `page.tsx` and `layout.tsx`
-- Feature-based: `_components` for private components grouped by feature
-- Layer-based: `server`, `components`, `emails`, `styles` by responsibility
-- Schema: `schema` subdirectory of `db`
-- Utility: `utils` for shared helper modules
+- Feature directories: lowercase, dash-separated (e.g., `(dashboard)`, `better-auth`, `api`)
+- Component directories: lowercase plural (e.g., `components`, `ui`, `marketing`)
+- Utility directories: lowercase plural (e.g., `lib`, `utils`, `schemas`, `hooks`)
+- Grouped routes: parentheses for layout grouping `(public)`, `(dashboard)`
 
-**Functions:**
-- Procedures: verb phrases like `create`, `list`, `get`, `delete`, `send`
-- Mutations: start with action verbs (create, update, delete, send)
-- Queries: start with get or list
-- Utilities: verb-noun like `sendEmail`, `requireOrgMember`, `cn`
-
-**Variables:**
-- React state: prefixed with setter pattern (state, setState)
-- Queries: suffixed with `Query` (e.g., `alertsQuery`)
-- Mutations: suffixed with `Mutation` (e.g., `createAlert`)
-- Org-scoped: include `organizationId` or `orgId` explicitly
-
-**Types:**
-- Inferred types: use `RouterInputs`, `RouterOutputs` from tRPC
-- Schema types: exported from `better-auth` schema modules
-- Props interfaces: suffixed with `Props` (e.g., `AlertsSectionProps`)
-- Enums: use Zod `.enum()` at runtime (no TypeScript enums)
+**TypeScript/Variables:**
+- Types/Interfaces: PascalCase (e.g., `AlertPayload`, `ProcessedAlert`)
+- Constants: SCREAMING_SNAKE_CASE (e.g., `DEFAULT_DEDUP_WINDOW_HOURS`)
+- Functions: camelCase (e.g., `normalizeAlert`, `matchPolicy`)
+- React components: PascalCase (e.g., `AlertList`, `PolicyEditor`)
 
 ## Where to Add New Code
 
-**New Feature (Alert Types, Delivery Channels):**
-- Primary code: `src/server/api/routers/` for new procedures or extend existing router
-- Database: Add schema to `src/server/db/schema/` if new table needed
-- Validation: Define Zod schemas in router file
-- Tests: Create in `e2e/tests/` with Playwright
+**New tRPC Procedure:**
+1. Add procedure to appropriate router in `src/server/api/routers/{domain}.ts`
+2. Use appropriate guard: `publicProcedure`, `protectedProcedure`, `orgGuard`, `orgGuardWithSubscription`, `orgOwnerGuard`
+3. Export from router; it's automatically composed in `root.ts`
 
-**New Component/Module:**
-- UI Components: `src/components/` (button, card, etc.) or `src/app/_components/` if dashboard-specific
-- Server utility: `src/server/` with appropriate subdirectory (notifications, utils, etc.)
-- Email template: `src/emails/` following `{name}-email.tsx` pattern
-- Hooks: `src/hooks/` for React hooks
+**New Database Model:**
+1. Add model definition to `prisma/schema.prisma`
+2. Run `pnpm db:push` (dev) or `pnpm db:migrate dev` to create migration
+3. Run `pnpm db:generate` to auto-generate Prisma client + Zod schemas
+4. Use generated types in code; manual Zod schema if custom validation needed
 
-**Utilities:**
-- Shared helpers: `src/lib/utils.ts` for general utilities like `cn()`
-- Password operations: `src/server/utils/password.ts`
-- Subscription logic: `src/server/api/utils/subscription-helpers.ts`
-- API utilities: Functions used by multiple routers in `src/server/api/utils/`
+**New Component:**
+1. Client components: `src/components/{category}/{ComponentName}.tsx` with "use client" at top
+2. Server components: `src/components/{category}/{ComponentName}.tsx` (no "use client")
+3. UI primitives: Add to `src/components/ui/` (typically imported from shadcn)
+4. Marketing-specific: `src/components/marketing/{ComponentName}.tsx`
 
-**New Database Table:**
-1. Create schema file in `src/server/db/schema/{feature}.ts`
-2. Export from `src/server/db/index.ts` in schema object
-3. Run `pnpm db:generate` to create migration
-4. Define Drizzle relations in same schema file
-5. Create router in `src/server/api/routers/` for CRUD operations
+**New Notification Channel:**
+1. Add sender function to `src/server/notifications/senders.ts`
+2. Import and use in `src/server/notifications/send.ts` in the dispatcher
+3. Add channel type to allowed channels in schema
+4. Create corresponding migration to add target table/field if needed
 
-**New API Endpoint:**
-1. Create procedure in `src/server/api/routers/{feature}.ts`
-2. Add to `appRouter` in `src/server/api/root.ts`
-3. Call from client using `api.{router}.{procedure}.useQuery()` or `.useMutation()`
-4. Add input validation with Zod schema
+**New Alert Integration:**
+1. Add webhook payload schema to `src/server/alerts/schemas.ts`
+2. Handle payload in `src/server/alerts/worker.ts` processAlertJob()
+3. Add severity mapping in integration config UI
+4. Add integration option to integrations router
 
-**New Email Template:**
-1. Create component in `src/emails/{template}-email.tsx`
-2. Export function accepting props
-3. Call from Better Auth hooks or notification senders
-4. Use `BaseEmail` component from `src/emails/components/`
+**New Queue Worker:**
+1. Create processor file in `src/server/queue/workers/{name}.ts`
+2. Define queue in `src/server/queue/queues.ts` with retry config
+3. Register worker in `scripts/start-worker.ts`
+4. Enqueue jobs from appropriate trigger point
+
+**Utility/Helper:**
+1. Domain logic: `src/lib/{domain}/{helper}.ts`
+2. Server-side only: `src/server/{domain}/{helper}.ts`
+3. Shared validation: `src/lib/schemas/{schema}.ts`
+4. Constants: `src/lib/constants.ts` or `src/lib/{domain}/constants.ts`
 
 ## Special Directories
 
-**src/app/api:**
-- Purpose: Next.js route handlers
-- Generated: No
-- Committed: Yes
-- Note: All routes must be `.ts` files; directories don't have `.ts` extension
+**src/lib/schemas/generated/:**
+- Purpose: Auto-generated Zod schemas from Prisma
+- Generated: Yes - `pnpm db:generate` via prisma-zod-generator
+- Committed: No - regenerated on each schema change
+- Never edit manually - changes will be overwritten
 
-**src/server/db/schema/better-auth.ts:**
-- Purpose: Better Auth generated schema tables (user, account, session, organization, member, subscription)
-- Generated: Yes (via `pnpm auth:generate` from `src/server/better-auth/config.ts`)
-- Committed: Yes
-- Note: Can be regenerated via CLI when auth config changes
+**e2e/.auth/:**
+- Purpose: Persisted Playwright auth state
+- Generated: Yes - created by E2E setup during first run
+- Committed: No - .gitignored for security
+- Usage: Speeds up E2E tests by reusing auth session
 
-**e2e/:**
-- Purpose: End-to-end tests using Playwright
-- Generated: test-results/, playwright-report/ (ignored)
-- Committed: Test files and config only, not results
-- Note: Runs against live database in test environment
+**src/app/_components/:**
+- Purpose: Dashboard-scoped components (not shared with public)
+- Contains: Dashboard-specific UI, dialogs, tables
+- Used by: Only dashboard routes in `(dashboard)`
 
-**.next/**
-- Purpose: Next.js build output
-- Generated: Yes (via `pnpm build`)
-- Committed: No (in .gitignore)
+**content/:**
+- Purpose: MDX documentation files (fumadocs)
+- Contains: Markdown + React for docs site
+- Deployed: As routes under `/docs` via fumadocs loader
 
-**node_modules/**
-- Purpose: Installed dependencies
-- Generated: Yes (via `pnpm install`)
-- Committed: No (in .gitignore)
+**prisma/migrations/:**
+- Purpose: Migration history
+- Generated: Yes - created by `prisma migrate dev`
+- Committed: Yes - part of deployment process
+- Never edit manually - only via new migrations
 
 ---
 
-*Structure analysis: 2026-01-24*
+*Structure analysis: 2026-02-24*

@@ -1,197 +1,192 @@
 # Architecture
 
-**Analysis Date:** 2026-01-24
+**Analysis Date:** 2026-02-24
 
 ## Pattern Overview
 
-**Overall:** Layered monolith with Next.js 16 frontend, tRPC API layer, and multi-tenant organization structure.
+**Overall:** Multi-tenant incident response platform using T3 stack (Next.js App Router + tRPC + Prisma) with asynchronous event-driven alert processing via BullMQ job queues.
 
 **Key Characteristics:**
-- Server-side authentication via Better Auth with Stripe billing integration
-- Type-safe RPC communication using tRPC with React Query
-- MySQL database with Drizzle ORM
-- Organization-scoped multi-tenant data isolation
-- Subscription-gated feature access for write operations
-- Multiple notification channels (email, web push, Slack, webhooks)
-- Progressive web app capabilities with Serwist service worker
+- Full-stack TypeScript with strict type safety
+- Server-driven tRPC API with three authorization levels (public, protected, org-scoped)
+- Webhook-driven alert ingestion with asynchronous processing pipeline
+- Multi-tenancy enforced at database and API layers with `organizationId` scoping
+- Queue-based job processing for notifications, escalations, and auto-resolution
+- React Server Components for dashboard with client-side interactivity via React Query
 
 ## Layers
 
-**Presentation (Client):**
-- Purpose: React 19 user interface with server-side rendering
-- Location: `src/app/` and `src/components/`
-- Contains: Page components, client components, UI component library
-- Depends on: tRPC API, Better Auth client, React Query, Radix UI
-- Used by: Browser clients
+**Presentation Layer (Client):**
+- Purpose: User interfaces for dashboard and public pages
+- Location: `src/app/(dashboard)/*` and `src/app/(public)/*`
+- Contains: Next.js App Router pages, layouts, and client components
+- Depends on: tRPC React hooks (`@/trpc/react`), shadcn UI components, Tailwind CSS
+- Used by: End users through browser
 
-**API (tRPC Router):**
-- Purpose: Type-safe RPC endpoints connecting frontend to business logic
-- Location: `src/server/api/routers/` and `src/app/api/trpc/`
-- Contains: Three main routers (alert, target, delivery) with Zod input validation
-- Depends on: Database layer, authentication context, notification senders
-- Used by: Frontend client components via tRPC hooks
+**API Layer:**
+- Purpose: Expose all backend operations through tRPC procedures with authorization
+- Location: `src/server/api/`
+- Contains: tRPC routers (9 domain routers), procedure definitions, and org-guard middleware
+- Depends on: Database layer, Better Auth, business logic
+- Used by: Client via tRPC HTTP transport or server-side RSC caller
 
-**Business Logic (Server):**
-- Purpose: Core domain logic for alerts, notification targets, and deliveries
-- Location: Routers in `src/server/api/routers/`
-- Contains: Alert CRUD, target management, delivery orchestration with multi-channel support
-- Depends on: Database, authentication, notification system
-- Used by: tRPC procedures
+**Business Logic Layer:**
+- Purpose: Core domain logic for alerts, escalation, policies, scheduling, notifications
+- Location: `src/server/alerts/`, `src/lib/policies/`, `src/lib/schedules/`, `src/lib/notifications/`
+- Contains: Alert processing (normalize, deduplicate, fingerprint), escalation matching, policy evaluation, schedule resolution
+- Depends on: Database layer, logger, schemas
+- Used by: API layer, queue workers
 
-**Authentication (Better Auth):**
-- Purpose: User identity management, multi-tenant organization support, Stripe billing
+**Queue/Worker Layer:**
+- Purpose: Async job processing for alerts, escalations, notifications, and resolution
+- Location: `src/server/queue/` and `src/server/alerts/worker.ts`
+- Contains: BullMQ queue definitions, worker implementations, retry logic
+- Depends on: Redis, database, notification senders, business logic
+- Used by: Alert ingestion webhook, escalation triggers, scheduled jobs
+
+**Notification Layer:**
+- Purpose: Multi-channel message delivery (email, push, Slack, webhook, WhatsApp)
+- Location: `src/server/notifications/`
+- Contains: Channel-specific senders, delivery tracking, acknowledgment tokens
+- Depends on: Database, SMTP, web-push APIs, webhooks
+- Used by: Queue workers and direct triggering from alert processing
+
+**Data Layer:**
+- Purpose: Database abstraction and persistence
+- Location: `src/server/db/` with schema in `prisma/schema.prisma`
+- Contains: Prisma Client with auto-ID extension, schema definition, migrations
+- Depends on: MySQL/MariaDB, Prisma ORM
+- Used by: All other layers
+
+**Authentication & Authorization:**
+- Purpose: Session management, user identity, organization membership validation
 - Location: `src/server/better-auth/`
-- Contains: Configuration with email/password, magic links, organization plugin, Stripe subscription plugin
-- Depends on: Database, email notification system
-- Used by: All protected endpoints via middleware
-
-**Data Access (Drizzle ORM):**
-- Purpose: Typed database access with schema validation
-- Location: `src/server/db/` with schema in `src/server/db/schema/`
-- Contains: MySQL connection pooling, three domain schemas (alerts, notifications, better-auth)
-- Depends on: MySQL database
-- Used by: All server-side code needing data access
-
-**Notifications (Email, Web Push, Webhooks):**
-- Purpose: Delivery of alerts through multiple channels
-- Location: `src/server/notifications/senders.ts`
-- Contains: Email via Nodemailer, web push via web-push library, HTTP webhooks for Slack/generic
-- Depends on: Environment config, SMTP, VAPID keys
-- Used by: Delivery router and authentication hooks
+- Contains: Better Auth configuration, email templates, password hashing, Polar billing integration
+- Depends on: Prisma, Redis (session cache), email sender, Polar API
+- Used by: All protected routes and API procedures
 
 ## Data Flow
 
-**User Authentication:**
+**Alert Ingestion Pipeline:**
 
-1. User submits email/password or requests magic link via `src/app/auth/page.tsx`
-2. Better Auth processes request at `src/app/api/auth/[...all]/route.ts`
-3. Better Auth verifies credentials and creates session in database
-4. Better Auth sends verification or password reset email via `src/server/notifications/senders.ts`
-5. User receives email and completes auth flow
-6. Session cookie set, user redirected to dashboard
+1. External system (Grafana, Signoz, generic webhook) → `POST /api/alerts`
+2. Webhook handler validates payload and enqueues to `alertIngestionQueue` (BullMQ)
+3. Worker processes alert: normalizes, deduplicates (within dedup window), fingerprints
+4. Alert is created in database with status `triggered` or `escalated`
+5. Policy matching determines escalation rules
+6. Escalation job is enqueued to `escalationQueue` with calculated delay
+7. Escalation worker finds on-call target from schedule
+8. Notification job is enqueued for each notification channel
+9. Notification worker sends via appropriate channel (email, Slack, etc.) and tracks delivery
 
-**Alert Creation and Delivery:**
+**Acknowledgment & Resolution:**
 
-1. Authenticated user creates alert via `src/app/_components/alerts-section.tsx`
-2. Client calls `api.alert.create` mutation (tRPC)
-3. Request reaches `src/app/api/trpc/[trpc]/route.ts` → `src/server/api/root.ts` → `src/server/api/routers/alert.ts`
-4. `orgGuardWithSubscription` middleware validates user membership and active subscription
-5. Alert inserted into `alerts` table with `organizationId` scoping
-6. User selects alert and calls `api.delivery.send` mutation
-7. `src/server/api/routers/delivery.ts::send` retrieves alert and all enabled notification targets
-8. For each target, sends via appropriate channel (email, web push, Slack, webhook)
-9. Records delivery status in `alertDeliveries` table (sent/failed with error message)
-10. Dashboard updates via React Query refetch showing delivery history
+1. User clicks acknowledgment link in notification (embed acknowledgment token)
+2. Deep link → `POST /api/alerts/{alertId}/acknowledge?token={token}`
+3. Token validated, alert marked as `acknowledged`
+4. Auto-resolution timer canceled (if configured)
+5. If no escalation configured, alert resolved automatically after ack timeout
 
-**Organization and Subscription Management:**
+**Subscription Lifecycle:**
 
-1. User creates new organization via Better Auth organization plugin
-2. Organization created in database via `src/server/better-auth/config.ts`
-3. Hooks validate user has permission (first org always allowed, additional orgs require active subscription)
-4. User starts trial via Stripe integration
-5. `onTrialStart` hook sends welcome email via `src/server/notifications/senders.ts`
-6. User can now create alerts/targets, limited by subscription status
-7. `orgGuardWithSubscription` middleware blocks write operations if subscription not active/trialing
+1. User initiates billing intent via Polar checkout
+2. Polar webhook received at `/api/webhooks/polar`
+3. Subscription status synced to database
+4. `orgGuardWithSubscription` middleware enforces active subscription on writes
+5. On trial expiry or cancellation, organization loses write access until renewal
 
 **State Management:**
 
-- **Session state:** Better Auth manages user session in HTTP cookie, available via `getSession()` server function
-- **Application state:** React Query caches API responses, invalidated on mutations
-- **Organization context:** Client-side via Better Auth organization client, passed as input to all tRPC procedures
-- **UI state:** Component-level useState hooks (alert form state, selected alert, etc.)
+- **Session State**: Cached in Redis via Better Auth, validated on request
+- **Alert State**: Transactional updates in Prisma (triggered → acknowledged → resolved)
+- **Job State**: BullMQ tracks job lifecycle with exponential backoff retries
+- **Notification Delivery**: Tracked as `NotificationDelivery` records with channel-specific IDs
 
 ## Key Abstractions
 
-**orgGuard (Middleware):**
-- Purpose: Base authorization that enforces organization membership
-- Examples: `src/server/api/routers/org-guard.ts`
-- Pattern: Procedure middleware that validates user is member of organization, throws UNAUTHORIZED/FORBIDDEN
-- Used by: All org-scoped queries and mutations
+**tRPC Procedure (Authorization):**
+- Purpose: Encapsulate authorization and context for API operations
+- Examples: `publicProcedure`, `protectedProcedure`, `orgGuard`, `orgGuardWithSubscription`, `orgOwnerGuard`
+- Pattern: Middleware stack that validates conditions and passes context down the procedure chain (see `src/server/api/trpc.ts` and `src/server/api/routers/org-guard.ts`)
 
-**orgGuardWithSubscription (Extended Middleware):**
-- Purpose: Write operation protection enforcing active subscription
-- Examples: `src/server/api/routers/org-guard.ts`
-- Pattern: Extends orgGuard with subscription status check (active or trialing)
-- Used by: Alert creation, target creation/deletion, alert delivery operations
+**Routers (Domain Operations):**
+- Purpose: Group related API procedures by domain
+- Examples: `alertRouter`, `policiesRouter`, `schedulesRouter`, `teamsRouter`, `integrationsRouter`
+- Pattern: Each router exports procedures for CRUD + domain-specific actions, composed into `appRouter` in `src/server/api/root.ts`
 
-**Notification Sender Functions:**
-- Purpose: Abstraction over multiple notification channels with consistent interface
-- Examples: `sendEmailTemplate`, `sendWebPush`, `sendSlackWebhook`, `sendGenericWebhook` in `src/server/notifications/senders.ts`
-- Pattern: Async functions accepting payload, handling transport-specific logic (SMTP, VAPID, HTTP)
+**Alert Fingerprinting:**
+- Purpose: Group recurring alerts with same root cause (deduplication)
+- Location: `src/server/alerts/fingerprint.ts` and `src/lib/policies/fingerprint.ts`
+- Pattern: Hash payload fields (labels, source, group) to compute incident key
 
-**Zod Validation Schemas:**
-- Purpose: Runtime input validation with type inference
-- Examples: `alertSeveritySchema`, `targetConfigSchema` (discriminated union for 4 target types)
-- Pattern: Discriminated unions for type-safe multi-variant configs (email vs webpush vs slack)
+**Notification Targeting:**
+- Purpose: Resolve user + schedule + notification preference → concrete delivery channel
+- Examples: Email address, Slack webhook, push subscription, WhatsApp number
+- Pattern: Query schedule for on-call, validate notification preferences, resolve target destination
 
-**Email Templates (React Email):**
-- Purpose: Component-based email templates with JSX syntax
-- Examples: `src/emails/magic-link-email.tsx`, `src/emails/alert-delivery-email.tsx`, `src/emails/trial-started-email.tsx`
-- Pattern: React components rendering email structure, rendered to HTML/plaintext via `@react-email/components`
+**Policy Evaluation:**
+- Purpose: Match alert to escalation policy and return escalation steps
+- Location: `src/lib/policies/`
+- Pattern: Find policy by integration/alert matcher, evaluate conditions, return step sequence
 
 ## Entry Points
 
-**Web Application:**
-- Location: `src/app/page.tsx`
-- Triggers: User navigates to base URL
-- Responsibilities: Server-side auth check, redirect unauthenticated users to `/auth`, render dashboard
+**HTTP Webhook (Alert Ingestion):**
+- Location: `src/app/api/alerts/route.ts`
+- Triggers: External system POST with alert payload
+- Responsibilities: Validate API key, enqueue to BullMQ, return 202 Accepted
 
-**Authentication:**
-- Location: `src/app/auth/page.tsx`
-- Triggers: Unauthenticated user visits app
-- Responsibilities: Display login/register form via `src/app/auth/_components/auth-form.tsx`, handle form submission to Better Auth
-
-**tRPC HTTP Endpoint:**
+**tRPC Handler:**
 - Location: `src/app/api/trpc/[trpc]/route.ts`
-- Triggers: Client-side tRPC hooks make HTTP requests to `/api/trpc`
-- Responsibilities: Route requests to tRPC handler, extract session from headers, return typed JSON responses
+- Triggers: Client-side tRPC calls via HTTP
+- Responsibilities: Route to appropriate tRPC procedure, handle auth, return response
 
-**Authentication API:**
-- Location: `src/app/api/auth/[...all]/route.ts`
-- Triggers: Better Auth library routes all auth endpoints (signin, signup, verify-email, reset-password, etc.)
-- Responsibilities: Delegate to `auth.handler()` from Better Auth config
+**Better Auth Endpoints:**
+- Location: `src/app/api/auth/[...auth]`
+- Triggers: Login, signup, logout, session validation
+- Responsibilities: Create/validate sessions, send magic links, sync billing
 
-**Stripe Webhook:**
-- Location: `src/app/api/stripe/webhook/route.ts`
-- Triggers: Stripe sends webhook for subscription events
-- Responsibilities: Verify webhook signature, sync subscription status to database
+**Next.js Pages (Dashboard):**
+- Location: `src/app/(dashboard)/organizations/[id]/*`
+- Triggers: Authenticated user navigation
+- Responsibilities: Render protected UI, hydrate with tRPC data
 
-**Service Worker:**
-- Location: `src/app/serwist/[path]/route.ts` and `src/app/sw.ts`
-- Triggers: Browser requests service worker files
-- Responsibilities: Provide PWA capabilities, offline support
+**Public Pages:**
+- Location: `src/app/(public)/*`
+- Triggers: Anyone can access
+- Responsibilities: Marketing, pricing, contact pages, login
+
+**Worker Process:**
+- Location: `scripts/start-worker.ts` (runs BullMQ workers)
+- Triggers: Long-running background process
+- Responsibilities: Process alert, escalation, notification, and resolution jobs
 
 ## Error Handling
 
-**Strategy:** Layered error handling with type-safe error codes from tRPC and Zod validation
+**Strategy:** Layered error handling with retry logic at queue level and circuit-breaker patterns at notification level.
 
 **Patterns:**
 
-- **tRPC Procedures:** Use `TRPCError` with specific codes (`UNAUTHORIZED`, `FORBIDDEN`, `INTERNAL_SERVER_ERROR`) for client-readable errors
-- **Validation:** Zod schema validation at procedure input, errors caught by tRPC `errorFormatter` which extracts `zodError` with field-level details
-- **Database:** Drizzle throws on constraint violations, caught and wrapped as tRPC errors
-- **Notifications:** Try-catch in delivery loop, failure recorded in `alertDeliveries` table with error message, UX toast notification via Sonner
-- **Client:** React Query `onError` callbacks trigger toast notifications, component-level error boundaries for fallback UI
+- **tRPC Errors**: Throw `TRPCError` with appropriate codes (UNAUTHORIZED, FORBIDDEN, BAD_REQUEST, INTERNAL_SERVER_ERROR). Zod validation errors are parsed and returned in response `data.zodError` field.
+- **Queue Retries**: BullMQ exponential backoff (attempts and delays configurable per queue). Failed jobs retained for debugging.
+- **Alert Processing**: Errors logged but don't block pipeline; alerts stored with error state.
+- **Notification Delivery**: Each channel has try/catch; delivery record created regardless of success/failure for observability.
+- **Database Transactions**: Prisma `$transaction()` used for multi-step atomic operations (e.g., creating alert + audit log).
 
 ## Cross-Cutting Concerns
 
-**Logging:** Console logs for tRPC timing middleware (`[TRPC] ${path} took ${ms}ms`), Better Auth lifecycle events logged via `console.log()`
+**Logging:** Pino logger with structured JSON format. Middleware logs tRPC procedure execution time. Workers log job processing with job ID context.
 
-**Validation:**
-- Input: Zod schemas at procedure boundaries enforce type safety and custom validation rules
-- Domain: orgGuard middleware validates organization membership before every request
-- Subscription: orgGuardWithSubscription validates trial/active status for write operations
+**Validation:** Zod schemas at API boundaries and database layer. Auto-generated Zod schemas in `src/lib/schemas/generated/` from Prisma schema via prisma-zod-generator. Manual schemas for integrations and settings in `src/lib/schemas/`.
 
-**Authentication:**
-- Better Auth session middleware in tRPC context creation checks headers for valid session
-- Protected procedures use `protectedProcedure` ensuring `ctx.session.user` is non-null
-- Organization context passed as input to procedures, validated against user membership
+**Authentication:** Better Auth session validation in middleware (checks cookie) and procedures (checks `ctx.session`). Sessions cached in Redis. Org membership validated via `orgGuard` middleware before any org-scoped operation.
 
-**Authorization:**
-- Organization scoping: All data queries include `organizationId` equality check
-- Subscription enforcement: Write operations require active/trialing subscription via middleware
-- Membership: orgGuard ensures user is member of target organization
+**Multi-tenancy:** Every query/mutation scoped by `organizationId` at database level via Prisma where clauses. `orgGuard` middleware enforces membership check before accepting organizationId input.
+
+**Subscription Enforcement:** `orgGuardWithSubscription` checks Polar subscription status before write operations. Bypass available via `BYPASS_SUBSCRIPTION_CHECK` env var for development.
+
+**Observability:** OpenTelemetry instrumentation (optional via OTEL_EXPORTER_OTLP_ENDPOINT). Worker jobs wrapped with `withJobSpan()` for tracing.
 
 ---
 
-*Architecture analysis: 2026-01-24*
+*Architecture analysis: 2026-02-24*

@@ -1,466 +1,439 @@
 # Testing Patterns
 
-**Analysis Date:** 2026-01-24
+**Analysis Date:** 2026-02-24
 
 ## Test Framework
 
 **Runner:**
-- Framework: Playwright Test v1.57.0
-- Config: `playwright.config.ts`
-- Test location: `e2e/tests/` directory
-- Test output: `e2e/playwright-report/` and `e2e/test-results/`
+- Vitest 4.0.18 (unit tests)
+- Playwright 1.58.2 (E2E tests)
+- Config: `vitest.config.ts` and `playwright.config.ts` in project root
 
 **Assertion Library:**
-- Playwright's built-in expect API (`@playwright/test`)
-- Type-safe matchers with IntelliSense
+- Vitest built-in expect API
+- Playwright built-in assertions (`await expect(...)`)
 
 **Run Commands:**
 ```bash
-pnpm test:e2e              # Run all E2E tests
-pnpm test:e2e:ui          # Run with UI mode (interactive)
-pnpm test:e2e:debug       # Run in debug mode
-pnpm test:e2e:headed      # Run with visible browser
-pnpm test:e2e:chromium    # Run Chromium project only
-pnpm test:e2e:report      # View HTML report
+pnpm test              # Run all Vitest tests once
+pnpm test:watch       # Vitest watch mode
+pnpm test:ui          # Vitest UI dashboard
+pnpm test:e2e         # Playwright E2E tests (builds app first)
+pnpm test:e2e:ui      # Playwright interactive UI mode
+pnpm test:e2e:debug   # Playwright debug mode with inspector
+pnpm test:e2e:headed  # Playwright headed mode (visible browser)
+pnpm vitest run path/to/file.test.ts        # Single unit test
+pnpm playwright test path/to/file.spec.ts   # Single E2E test
 ```
 
 ## Test File Organization
 
 **Location:**
-- Separate from source code in `e2e/` directory
-- Mirror application structure: `e2e/tests/auth/`, `e2e/tests/{feature}/`
-- Test files use `.spec.ts` extension (e.g., `signin.spec.ts`)
+- Unit tests: Co-located with source, same directory as code being tested
+- E2E tests: Separate directory structure under `e2e/tests/`
+- Fixtures and factories: `e2e/fixtures/`, `e2e/factories/`, `e2e/utils/`
+- Test setup: `e2e/setup/global-setup.ts`, `e2e/setup/global-teardown.ts`
 
 **Naming:**
-- Descriptive names matching feature being tested (e.g., `signup.spec.ts`, `signin.spec.ts`)
-- Plural form for collections (e.g., `auth/signup.spec.ts`)
+- Unit tests: `{name}.test.ts` (e.g., `resolve.test.ts` in same dir as `resolve.ts`)
+- E2E tests: `{feature}.spec.ts` (e.g., `signin.spec.ts`)
+- Excluded from TypeScript via `tsconfig.json`: `e2e/`, `**/*.test.ts`
 
 **Structure:**
 ```
+src/
+├── lib/
+│   ├── schedules/
+│   │   ├── resolve.ts          # Implementation
+│   │   └── resolve.test.ts     # Tests
+│   └── policies/
+│       ├── escalation.ts
+│       └── (escalation.test.ts would go here if needed)
+│
 e2e/
 ├── tests/
-│   └── auth/
-│       ├── signin.spec.ts
-│       ├── signup.spec.ts
-│       ├── email-verification.spec.ts
-│       ├── forgot-password.spec.ts
-│       ├── reset-password.spec.ts
-│       └── magic-link.spec.ts
+│   ├── auth/
+│   │   ├── signin.spec.ts
+│   │   ├── signup.spec.ts
+│   │   └── ...
+│   ├── dashboard/
+│   │   └── ...
+│   ├── marketing/
+│   │   └── ...
+│   └── docs/
+│       └── ...
 ├── fixtures/
-│   └── unauthenticated.ts
+│   ├── base.ts           # Base test fixture
+│   ├── unauthenticated.ts
+│   ├── authenticated.ts
+│   └── ...
+├── factories/
+│   ├── alert-factory.ts
+│   ├── user-factory.ts
+│   └── ...
 ├── utils/
 │   ├── auth-helpers.ts
 │   ├── db-helpers.ts
-│   ├── password-utils.ts
-│   └── test-data.ts
-├── setup/
-│   ├── global-setup.ts
-│   └── global-teardown.ts
-└── .auth/
-    └── user.json (authentication state cache)
+│   └── cleanup.ts
+├── mocks/
+│   ├── polar-server.ts
+│   └── waha-server.ts
+└── setup/
+    ├── global-setup.ts
+    └── global-teardown.ts
 ```
 
 ## Test Structure
 
-**Suite Organization:**
+**Unit Test Suite Organization:**
 
-From `signin.spec.ts`:
 ```typescript
-/**
- * Signin flow E2E tests.
- *
- * Tests the email/password signin process including:
- * - Form display
- * - Successful signin with verified user
- * - Invalid credentials handling
- * - Unverified user redirect
- * - Forgot password link
- */
+import { beforeEach, describe, expect, test, vi } from "vitest";
+import { getCurrentOnCallTeam } from "./resolve";
 
+describe("Schedule Resolution", () => {
+  let testOrgId: string;
+  let testScheduleId: string;
+
+  beforeEach(async () => {
+    // Setup test data
+    const timestamp = Date.now();
+    const org = await db.organization.create({
+      data: { id: `test-org-${timestamp}`, name: "Test Org", ... }
+    });
+    testOrgId = org.id;
+  });
+
+  afterEach(async () => {
+    // Cleanup in FK-safe order (children before parents)
+    await db.schedule.deleteMany({
+      where: { organizationId: testOrgId }
+    });
+    await db.organization.deleteMany({
+      where: { id: testOrgId }
+    });
+  });
+
+  describe("getCurrentOnCallTeam", () => {
+    test("returns null for inactive schedule", async () => {
+      const result = await getCurrentOnCallTeam(testScheduleId);
+      expect(result).toBeNull();
+    });
+
+    test("returns first team when queried before rotation start", async () => {
+      const result = await getCurrentOnCallTeam(testScheduleId, queryTime);
+      expect(result).toBe(teamAId);
+    });
+  });
+
+  describe("getScheduleResolution", () => {
+    test("returns full resolution with shift times", async () => {
+      const result = await getScheduleResolution(testScheduleId);
+      expect(result?.teamId).toBe(teamAId);
+    });
+  });
+});
+```
+
+**E2E Test Suite Organization:**
+
+```typescript
 import { authSelectors, expect, test } from "../../fixtures/unauthenticated";
 import { cleanupTestUser, createTestUser } from "../../utils/auth-helpers";
-import { generateAuthTestCredentials } from "../../utils/test-data";
 
 test.describe("Signin Flow", () => {
-  test("displays signin form on auth page", async ({ page }) => {
-    // test implementation
+  test("displays signin form on login page", async ({ page }) => {
+    await page.goto("/login");
+    await expect(page.locator(authSelectors.emailInput)).toBeVisible();
   });
 
   test("successful signin redirects to dashboard", async ({ page }) => {
-    // test implementation
+    const credentials = generateAuthTestCredentials("signin-success");
+    await cleanupTestUser(credentials.email);
+    await createTestUser(
+      credentials.email,
+      credentials.password,
+      credentials.name,
+      true
+    );
+
+    await page.goto("/login");
+    await page.fill(authSelectors.emailInput, credentials.email);
+    await page.fill(authSelectors.passwordInput, credentials.password);
+    await page.click(authSelectors.submitButton);
+
+    await page.waitForURL("**/dashboard**", { timeout: 10000 });
+    await expect(page).toHaveURL(/\/dashboard/);
+
+    // Cleanup
+    await cleanupTestUser(credentials.email);
   });
 });
 ```
 
 **Patterns:**
-- File-level JSDoc describing test suite purpose
-- Imports organized: fixtures → helpers → test data
-- `test.describe()` to group related tests with descriptive name
-- Individual `test()` calls with clear names matching user workflows
-- Async test functions receiving `{ page }` from Playwright fixture
+- `beforeEach()` / `afterEach()` for setup and cleanup
+- `describe()` for grouping related tests
+- `test()` for individual test cases
+- Clear test names that describe the behavior being tested
+- Cleanup in reverse dependency order (FK constraints)
 
 ## Mocking
 
-**Framework:** Database fixtures with direct data insertion (no HTTP mocking)
+**Framework:** Vitest `vi` object (similar to Jest)
 
 **Patterns:**
-- Tests bypass email delivery by querying database directly
-- Helper functions in `e2e/utils/auth-helpers.ts` provide direct database access
-- Test data created through SQL insertion via Drizzle ORM
-- No Testcontainers or mock servers for email
 
-**Database Approach:**
-
-From `auth-helpers.ts`:
 ```typescript
-/**
- * Create a test user directly in the database.
- * Bypasses the signup flow for faster test setup.
- */
+// Mock entire modules
+vi.mock("@opentelemetry/sdk-node", () => ({
+  NodeSDK: nodeSdkConstructorMock,
+}));
+
+// Mock functions within mocked modules
+const sdkStartMock = vi.fn();
+const nodeSdkConstructorMock = vi.fn(function NodeSDKMock() {
+  return { start: sdkStartMock, shutdown: vi.fn() };
+});
+
+// Assert mock calls
+expect(getNodeAutoInstrumentationsMock).toHaveBeenCalledTimes(1);
+expect(nodeSdkConstructorMock).toHaveBeenCalledWith(
+  expect.objectContaining({
+    instrumentations: autoInstrumentations,
+    logRecordProcessors: [batchLogRecordProcessorInstance],
+  })
+);
+
+// Clear mocks between tests
+beforeEach(() => {
+  vi.clearAllMocks();
+  vi.resetModules();
+});
+```
+
+**What to Mock:**
+- External SDK constructors (NodeSDK, OTLPExporter, etc.)
+- External services (OpenTelemetry, Pino)
+- Expensive operations that can be stubbed
+
+**What NOT to Mock:**
+- Database operations (use real test database with transactions/cleanup)
+- Prisma client (use real instance, test data isolation via organization IDs)
+- Business logic functions (test the actual behavior)
+- Router procedures (test tRPC routers against real database to catch integration issues)
+
+## Fixtures and Factories
+
+**Test Data Creation Pattern:**
+
+Database cleanup happens in `beforeEach`/`afterEach` using timestamps for isolation:
+
+```typescript
+beforeEach(async () => {
+  const timestamp = Date.now();
+  const orgId = `test-org-${timestamp}`;
+  const org = await db.organization.create({
+    data: {
+      id: orgId,
+      name: "Test Org",
+      slug: `test-org-${timestamp}`,
+      createdAt: new Date(),
+    },
+  });
+  testOrgId = org.id;
+});
+
+afterEach(async () => {
+  if (testOrgId) {
+    // Delete children before parents
+    await db.schedule.deleteMany({ where: { organizationId: testOrgId } });
+    await db.team.deleteMany({ where: { organizationId: testOrgId } });
+    await db.organization.deleteMany({ where: { id: testOrgId } });
+  }
+});
+```
+
+**E2E Factories:**
+
+Factory functions for creating test data in E2E tests:
+
+```typescript
+// e2e/factories/user-factory.ts
 export async function createTestUser(
   email: string,
   password: string,
   name: string,
-  verified = false,
-): Promise<{ userId: string }> {
-  const db = await getTestDb();
-  // Direct INSERT using Drizzle ORM
-  await db.insert(user).values({...});
-  await db.insert(account).values({...});
-  return { userId };
+  isVerified: boolean
+): Promise<User> {
+  return db.user.create({
+    data: { email, password, name, emailVerified: isVerified, ... }
+  });
+}
+
+// e2e/factories/alert-factory.ts
+export async function createTestAlert(
+  organizationId: string,
+  summary: string
+): Promise<Alert> {
+  return db.alert.create({
+    data: { organizationId, summary, ... }
+  });
 }
 ```
 
-**What to Mock:**
-- Email delivery (use database queries instead of waiting for SMTP)
-- Verification tokens (create directly in database)
-- User creation (insert test data via database)
-- Database state (create, modify, delete test data before/after tests)
+**E2E Test Data Helpers:**
 
-**What NOT to Mock:**
-- UI interactions (use page.goto, page.click, page.fill)
-- Form submissions (let actual endpoints handle them)
-- Authentication flows (let Better Auth process them)
-- Redirects (verify with page.waitForURL)
-
-## Fixtures and Factories
-
-**Test Data:**
-
-From `test-data.ts`:
-```typescript
-/**
- * Generate unique test email with timestamp suffix.
- * Ensures no collisions across test runs.
- */
-export function generateTestEmail(prefix = "test"): string {
-  const timestamp = Date.now();
-  const random = Math.random().toString(36).substring(2, 8);
-  return `${prefix}+${timestamp}${random}@e2e-test.local`;
-}
-
-/**
- * Generate auth test credentials with unique email.
- */
-export function generateAuthTestCredentials(prefix = "auth") {
-  return {
-    email: generateTestEmail(prefix),
-    password: "TestPassword123!",
-    name: `Test User ${Date.now()}`,
-  };
-}
-
-// Standard test user for authenticated tests
-export const STANDARD_TEST_USER = {
-  email: "e2e-standard@test.local",
-  password: "E2ETestPassword123!",
-  name: "E2E Standard User",
-};
-```
-
-**Custom Fixtures:**
-
-From `fixtures/unauthenticated.ts`:
-```typescript
-/**
- * Unauthenticated test fixture.
- * Extends the base Playwright test with an empty storage state,
- * ensuring no authentication cookies are present.
- */
-export const test = base.extend({
-  storageState: async ({}, use) => {
-    await use({ cookies: [], origins: [] });
-  },
-});
-
-export const authSelectors = {
-  nameInput: "#name",
-  emailInput: "#email",
-  passwordInput: "#password",
-  confirmPasswordInput: "#confirmPassword",
-  submitButton: 'button[type="submit"]',
-  errorMessage: ".bg-destructive\\/10",
-  // ... more selectors
-};
-```
+Located in `e2e/utils/`:
+- `auth-helpers.ts` - Create/cleanup users, get verification tokens
+- `db-helpers.ts` - Get test Prisma client, database URL resolution
+- `cleanup.ts` - Bulk cleanup of stale test data between test runs
+- `test-data.ts` - Generate test credentials with unique IDs
 
 **Location:**
-- Test data generators: `e2e/utils/test-data.ts`
-- Database helpers: `e2e/utils/db-helpers.ts`
-- Auth helpers: `e2e/utils/auth-helpers.ts`
-- Custom fixtures: `e2e/fixtures/unauthenticated.ts`
-- Setup/teardown: `e2e/setup/global-setup.ts`, `e2e/setup/global-teardown.ts`
+- Factories: `e2e/factories/`
+- Utils: `e2e/utils/`
+- Cleanup logic: `e2e/utils/cleanup.ts`
+- Test data generation: `e2e/utils/test-data.ts`
 
 ## Coverage
 
-**Requirements:** No coverage enforcement (not configured)
+**Requirements:** Not enforced (no minimum coverage threshold)
 
-**View Coverage:** Coverage not integrated (no command available)
+**View Coverage:**
+```bash
+pnpm vitest run --coverage  # Generate coverage report (if coverage tool configured)
+```
 
-**Testing Focus:** End-to-end user workflows rather than code coverage metrics
+**Current Coverage:** 17 unit tests (all passing), extensive E2E test suite (20+ test files)
+
+**Coverage Approach:**
+- Focus on critical paths: alert acknowledgment, escalation, schedule rotation
+- E2E tests provide integration coverage
+- Unit tests focus on pure business logic (schedule calculations, policy matching)
 
 ## Test Types
 
 **Unit Tests:**
-- Not used in this project
-- All testing is E2E focused
+- Scope: Single function or module in isolation
+- Location: Co-located with source in `src/`
+- Example: `src/lib/schedules/resolve.test.ts` tests schedule rotation logic with real database
+- Pattern: Create minimal test data, test function behavior, verify results
+- Database: Uses real test database (not mocked), cleaned up after each test
 
 **Integration Tests:**
-- Not separate category; E2E tests serve as integration tests
-- Tests interact with real database and application server
-- No mock APIs or isolated components
+- Scope: Multiple modules working together
+- Location: Within `src/` as `*.test.ts` files
+- Example: tRPC router procedures tested against real database
+- Pattern: Set up full data context, invoke procedures, verify side effects
+- Database: Uses real test database with organization/FK scoping
 
 **E2E Tests:**
-- Primary testing approach
-- Framework: Playwright Test
-- Scope: User workflows from browser UI to backend
-- Database: Real test MySQL instance
-- Auth: Better Auth with email verification flows
-- Examples:
-  - `signin.spec.ts` - Email/password signin
-  - `signup.spec.ts` - Account creation and validation
-  - `email-verification.spec.ts` - Email verification flows
-  - `magic-link.spec.ts` - Passwordless auth via magic links
-  - `forgot-password.spec.ts` - Password reset flows
-  - `reset-password.spec.ts` - Password reset completion
+- Scope: User-facing workflows end-to-end
+- Location: `e2e/tests/`
+- Example: `e2e/tests/auth/signin.spec.ts` - user signs in via web UI
+- Pattern: Navigate pages, fill forms, click buttons, verify redirects
+- Database: Uses real test database, data created via API or direct DB access
+- Browser: Chrome (Chromium), configured for parallel execution with 4 workers
+- Cleanup: Global cleanup in `setup/global-setup.ts` removes stale data before test run
 
-## Setup and Teardown
+**E2E Infrastructure:**
+- Global setup (`e2e/setup/global-setup.ts`):
+  - Loads `DATABASE_URL` from environment or `.env`/`.env.test`
+  - Runs `prisma migrate deploy` to sync schema
+  - Cleans stale auth state files and test data
+  - Starts mock servers (Polar, WAHA)
+  - Spawns BullMQ worker process
+- Global teardown (`e2e/setup/global-teardown.ts`):
+  - Shuts down mock servers
+  - Kills worker process
+- Web server: Playwright automatically builds and starts production app via `pnpm build && pnpm start`
+- Parallelization: 4 workers in CI, configurable locally
 
-**Global Setup:** `e2e/setup/global-setup.ts`
-
-Runs once before all tests:
-1. Load DATABASE_URL from environment/config files (priority: env var → `.env.test` → `.env`)
-2. Run database migrations with `pnpm db:push`
-3. Start Next.js dev server in detached mode
-4. Poll server health (wait for response at `http://localhost:3000`)
-5. Save server PID to `e2e/.server-info.json` for teardown
-6. Set environment variables for SMTP (MailHog), auth secrets, Stripe test keys
-
-**Global Teardown:** `e2e/setup/global-teardown.ts`
-
-Runs once after all tests:
-1. Read server PID from `e2e/.server-info.json`
-2. Kill the dev server process
-3. Close database connections with `closeTestDb()`
-
-**Database Configuration:**
-```typescript
-// From global-setup.ts
-function getTestEnv(databaseUrl: string): NodeJS.ProcessEnv {
-  return {
-    ...process.env,
-    DATABASE_URL: databaseUrl,
-    NODE_ENV: "test",
-    BETTER_AUTH_SECRET: "e2e-test-secret-at-least-32-chars-long",
-    BETTER_AUTH_URL: "http://localhost:3000",
-    SMTP_HOST: "localhost",
-    SMTP_PORT: "1025",
-    SMTP_USER: "test",
-    SMTP_PASS: "test",
-    SMTP_FROM: "test@e2e-test.local",
-    SMTP_SECURE: "false",
-    // Plus Stripe and Web Push test keys
-  };
-}
-```
-
-**Playwright Configuration:**
-```typescript
-// From playwright.config.ts
-export default defineConfig({
-  testDir: "./e2e/tests",
-  fullyParallel: true,
-  retries: process.env.CI ? 2 : 0,
-  workers: process.env.CI ? 4 : 4,
-  reporter: [["html", { outputFolder: "e2e/playwright-report" }], ["list"]],
-  use: {
-    baseURL: "http://localhost:3000",
-    trace: "on-first-retry",
-    screenshot: "only-on-failure",
-    video: "retain-on-failure",
-  },
-  globalSetup: path.resolve(__dirname, "./e2e/setup/global-setup.ts"),
-  globalTeardown: path.resolve(__dirname, "./e2e/setup/global-teardown.ts"),
-  projects: [
-    {
-      name: "chromium",
-      use: {
-        ...devices["Desktop Chrome"],
-        storageState: "e2e/.auth/user.json",
-      },
-    },
-  ],
-});
-```
-
-## Common Patterns
+## Test Patterns: Common Scenarios
 
 **Async Testing:**
 
-From `auth-helpers.ts`:
 ```typescript
-export async function waitForVerificationToken(
-  email: string,
-  type?: TokenType,
-  timeout = 5000,
-  interval = 200,
-): Promise<string> {
-  const startTime = Date.now();
+test("waits for condition and then asserts", async () => {
+  await page.waitForURL("**/dashboard**", { timeout: 10000 });
+  await expect(page).toHaveURL(/\/dashboard/);
+});
 
-  while (Date.now() - startTime < timeout) {
-    const token = await getVerificationToken(email, type);
-    if (token) {
-      return token;
-    }
-    await new Promise((resolve) => setTimeout(resolve, interval));
-  }
-
-  throw new Error(
-    `Verification token not found for ${email} within ${timeout}ms`,
-  );
-}
+test("schedules auto-resolution correctly", async () => {
+  const result = await getScheduleResolution(testScheduleId);
+  expect(result?.nextHandoff).toBeInstanceOf(Date);
+});
 ```
 
 **Error Testing:**
 
-From `signup.spec.ts`:
 ```typescript
-test("shows error when passwords do not match", async ({ page }) => {
-  await page.goto("/auth");
-  await page.click(authSelectors.signUpLink);
+test("throws TRPCError for not found", async () => {
+  const nonExistentId = createId();
+  expect(async () => {
+    await getScheduleResolution(nonExistentId);
+  }).rejects.toThrow();
+});
 
-  // Fill form with mismatched passwords
-  const credentials = generateAuthTestCredentials();
-  await page.fill(authSelectors.nameInput, credentials.name);
-  await page.fill(authSelectors.passwordInput, credentials.password);
-  await page.fill(authSelectors.confirmPasswordInput, "DifferentPassword123!");
-
-  // Submit and expect error
-  await page.click(authSelectors.submitButton);
-
-  // Check for error message
-  await expect(page.locator(authSelectors.errorMessage)).toContainText(
-    "Passwords do not match",
-  );
+test("returns error result on acknowledgment failure", async () => {
+  const result = await acknowledgeAlert("invalid-id", userId);
+  expect(result.success).toBe(false);
+  expect(result.error).toBeDefined();
 });
 ```
 
-**Navigation and Redirect Testing:**
+**Database Transaction Testing:**
 
-From `signin.spec.ts`:
 ```typescript
-test("successful signin redirects to dashboard", async ({ page }) => {
-  const credentials = generateAuthTestCredentials("signin-success");
+test("rolls back on error in transaction", async () => {
+  await expect(
+    db.$transaction([
+      db.alert.update({ ... }),
+      db.escalation.create({ ... }), // Throws
+    ])
+  ).rejects.toThrow();
 
-  // Create test user in DB
-  await cleanupTestUser(credentials.email);
-  await createTestUser(
-    credentials.email,
-    credentials.password,
-    credentials.name,
-    true,
-  );
-
-  await page.goto("/auth");
-  await page.fill(authSelectors.emailInput, credentials.email);
-  await page.fill(authSelectors.passwordInput, credentials.password);
-  await page.click(authSelectors.submitButton);
-
-  // Wait for redirect and verify URL
-  await page.waitForURL("/", { timeout: 10000 });
-  await expect(page).toHaveURL("/");
-
-  // Clean up
-  await cleanupTestUser(credentials.email);
+  // Verify alert was not updated
+  const alert = await db.alert.findUnique({ where: { id: alertId } });
+  expect(alert.status).toBe("pending");
 });
 ```
 
-**Token Extraction Pattern:**
+**Selector Testing (E2E):**
 
-From `auth-helpers.ts`:
 ```typescript
-export async function getVerificationToken(
-  email: string,
-  type?: TokenType,
-): Promise<string | null> {
-  const db = await getTestDb();
+test("verifies multiple form elements", async ({ page }) => {
+  await expect(page.locator(authSelectors.emailInput)).toBeVisible();
+  await expect(page.locator(authSelectors.passwordInput)).toBeVisible();
+  await expect(page.locator(authSelectors.submitButton)).toBeVisible();
 
-  // Different token types have different storage patterns
-  switch (type) {
-    case "email-verification":
-      // Search by value (email) and extract token from identifier
-      records = await db
-        .select({ identifier: verification.identifier, value: verification.value })
-        .from(verification)
-        .where(
-          and(
-            eq(verification.value, email),
-            gt(verification.expiresAt, new Date()),
-          ),
-        )
-        .orderBy(desc(verification.createdAt))
-        .limit(1);
-      // Token is in identifier field after "email-verification:" prefix
-      if (records.length === 0) return null;
-      return records[0].identifier.replace("email-verification:", "");
-    // ... other token types
-  }
-}
-```
-
-**Test Cleanup Pattern:**
-
-All tests clean up after themselves:
-```typescript
-// From signup.spec.ts
-test("successful signup redirects to verify-email page", async ({ page }) => {
-  const credentials = generateAuthTestCredentials("signup-test");
-
-  // Clean up any existing user with this email BEFORE test
-  await cleanupTestUser(credentials.email);
-
-  // ... test code ...
-
-  // Clean up AFTER test
-  await cleanupTestUser(credentials.email);
+  // Should NOT be visible in signin mode
+  await expect(page.locator(authSelectors.nameInput)).not.toBeVisible();
 });
 ```
 
-## Environment Configuration
+**Token-Based Testing (E2E):**
 
-**Required env vars for tests:**
-- `DATABASE_URL` - MySQL test database connection string
-- `BETTER_AUTH_SECRET` - Auth secret (set by global-setup)
-- `BETTER_AUTH_URL` - Base URL (http://localhost:3000)
-- `SMTP_*` - Email config (MailHog localhost:1025)
-- `STRIPE_*` - Stripe test keys
-- `WEB_PUSH_*` - Web Push test keys
+```typescript
+test("uses verification token to bypass email", async ({ page }) => {
+  await createTestUser("test@e2e-test.local", "password", "Test User", false);
 
-**CI Configuration:**
-- GitHub Actions uses service containers for MySQL and MailHog
-- Tests run with 4 workers in parallel on CI
-- 2 retries on CI (0 retries locally)
+  // Get token directly from database (bypasses email)
+  const token = await getVerificationToken("test@e2e-test.local", "email-verification");
+  expect(token).toBeDefined();
 
----
+  // Use token in URL
+  await page.goto(`/auth/verify-email?token=${token}`);
+});
+```
 
-*Testing analysis: 2026-01-24*
+## Test Organization Best Practices
+
+1. **Group by feature:** Use `describe()` blocks to organize tests by function/feature
+2. **Clear naming:** Test names should describe the behavior, not implementation
+3. **Isolated setup:** Each test should have minimal setup (avoid shared state)
+4. **Cleanup in reverse:** Delete child records before parents (FK constraints)
+5. **Deterministic data:** Use timestamps for unique IDs, avoid randomness where possible
+6. **Fail fast:** Unit tests should fail immediately on assertion failure
+7. **Logging:** Unit tests log to stdout, E2E tests preserve worker output for debugging

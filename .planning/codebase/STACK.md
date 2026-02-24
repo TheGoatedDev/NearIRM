@@ -1,186 +1,181 @@
 # Technology Stack
 
-**Analysis Date:** 2026-01-24
+**Analysis Date:** 2026-02-24
 
 ## Languages
 
 **Primary:**
-- TypeScript 5.9.3 - Full codebase, strict mode enabled
-- JavaScript (Node.js) - Build system and runtime
+- TypeScript 5.9.3 - Application code (server, client, API routes)
+- JavaScript (JSX/TSX) - React components and Next.js pages
 
-**Templating:**
-- JSX/TSX - React components and email templates
+**Secondary:**
+- SQL - Database queries (via Prisma ORM)
+- Markdown - Documentation and content (via fumadocs)
 
 ## Runtime
 
 **Environment:**
-- Node.js (version unspecified, uses pnpm corepack)
-- Next.js 16.1.3 - Full-stack framework with App Router
+- Node.js 24 (specified in `.nvmrc`)
+- ES2022 target compilation
 
 **Package Manager:**
-- pnpm 10.24.0 (specified in `packageManager` field in `package.json`)
-- Lockfile: `pnpm-lock.yaml` (present)
+- pnpm 10.24.0 (enforced via `packageManager` field in `package.json`)
+- Lockfile: `pnpm-lock.yaml` present
 
-## Frameworks & Core Libraries
+## Frameworks
 
-**Frontend:**
-- React 19.2.3 - UI library
-- Next.js 16.1.3 - App Router, API routes, middleware
+**Core Web:**
+- Next.js 16.1.3 - App Router, React 19.2.3, Turbopack (dev)
+- React 19.2.3 - UI framework
+- Tailwind CSS 4.1.18 - Utility-first styling
+- Radix UI 1.4.3 - Accessible component primitives
+- Shadcn - Tailwind + Radix-based component library
 
-**Backend:**
-- tRPC 11.8.1 - Type-safe API layer (`@trpc/server`, `@trpc/react-query`, `@trpc/client`)
-- better-auth 1.4.13 - Authentication framework with built-in database adapters
-- Better Auth Stripe plugin 1.4.13 - Subscription and payment integration
-
-**Database:**
-- Drizzle ORM 0.45.1 - Type-safe ORM for MySQL
-- MySQL2 3.16.1 - MySQL client driver
-- Database: MySQL (specified in `drizzle.config.ts`, schema at `src/server/db/schema/**/*.ts`)
-
-**Email:**
-- nodemailer 7.0.12 - SMTP-based email sender
-- @react-email/components 1.0.4 - React-based email templates
+**API & Data:**
+- tRPC 11.8.1 - End-to-end typesafe APIs
+  - `@trpc/server` 11.8.1 - Backend procedures and routers
+  - `@trpc/client` 11.8.1 - Frontend request client
+  - `@trpc/react-query` 11.8.1 - React hooks integration
+  - SuperJSON 2.2.6 - Enhanced JSON transformer (serializes Date, Map, Set, etc.)
+- Prisma 7.4.0 - ORM + schema management
+  - `@prisma/client` 7.4.0 - Runtime query client
+  - `@prisma/adapter-mariadb` 7.4.0 - MariaDB connection adapter
 
 **State Management:**
-- @tanstack/react-query 5.90.18 - Server state management
-- TanStack Query integration with tRPC via `@trpc/react-query`
+- TanStack React Query 5.90.18 - Server state + caching (via `@trpc/react-query`)
+- TanStack React Table 8.21.3 - Data table library
 
-**UI Components:**
-- Radix UI (extensive) - Headless component library
-  - react-dialog, react-alert-dialog, react-dropdown-menu
-  - react-select, react-tabs, react-tooltip, react-progress
-  - react-label, react-avatar, react-separator, react-slot
-- lucide-react 0.562.0 - Icon library
-- Tailwind CSS 4.1.18 - Utility-first CSS framework
-- tailwind-merge 3.4.0 - Merge Tailwind classes
-- class-variance-authority 0.7.1 - CSS pattern composition
-- clsx 2.1.1 - Class name utilities
-
-**Utilities:**
-- zod 4.3.5 - Schema validation (used in environment validation)
-- @t3-oss/env-nextjs 0.13.10 - Environment variable validation
-- superjson 2.2.6 - JSON serialization for tRPC
-- @paralleldrive/cuid2 3.0.6 - ID generation
-- hash-wasm 4.12.0 - Password hashing via WebAssembly
-- web-push 3.6.7 - Web Push API client
-- sonner 2.0.7 - Toast notifications
-- next-themes 0.4.6 - Theme switching (light/dark mode)
-- server-only 0.0.1 - Prevent server code in client
-
-**PWA/Service Worker:**
-- Serwist 9.5.0 - Modern service worker framework
-  - @serwist/next 9.5.0 - Next.js integration
-  - @serwist/window 9.5.0 - Client-side window API
-  - @serwist/turbopack 9.5.0 - Dev environment support
+**Authentication:**
+- Better Auth 1.4.13 - Email/password, magic links, organizations
+  - `@polar-sh/better-auth` 1.8.0 - Polar.sh integration plugin
+  - `better-auth/plugins` - magicLink, organization plugins
 
 **Testing:**
-- @playwright/test 1.57.0 - E2E testing framework
-  - Global setup/teardown for database management
-  - Chromium browser automation
-  - Screenshot and video capture on failure
+- Vitest 4.0.18 - Unit testing framework
+  - `@vitest/ui` 4.0.18 - Interactive test UI
+- Playwright 1.58.2 - E2E testing (chromium browser)
 
-**Development Tools:**
-- Biome 2.3.11 - Linting and formatting (replaces ESLint/Prettier)
-- esbuild-wasm 0.27.2 - Build tool
-- TypeScript 5.9.3 - Type checking (`typecheck` script)
-- drizzle-kit 0.31.8 - Database migration tools
-- wait-on 9.0.3 - Service readiness waiter for tests
-- @tailwindcss/postcss 4.1.18 - PostCSS plugin for Tailwind v4
-- postcss 8.5.6 - CSS transformations
-- @serwist/turbopack 9.5.0 - Turbopack compatibility for service workers
+**Build & Dev:**
+- Biome 2.3.11 - Linting and code formatting (replaces ESLint/Prettier)
+- PostCSS 8.5.6 - CSS processing
+- esbuild 0.27.3 - JavaScript bundler (used in server scripts)
+- tsx 4.21.0 - TypeScript execution for scripts
 
-**Build System:**
-- Next.js built-in bundler with Turbopack
-- Config: `next.config.js` (minimal, exports environment validation)
+**Job Queue & Background:**
+- BullMQ 5.67.0 - Redis-based job queue
+- ioredis 5.9.2 - Redis client library
+- pino 10.3.1 - Structured JSON logging
 
-## Type Definitions
+**Monitoring & Observability:**
+- OpenTelemetry 1.9.0 (via `@opentelemetry/api`)
+  - `@opentelemetry/sdk-node` 0.212.0 - Node.js instrumentation
+  - `@opentelemetry/auto-instrumentations-node` 0.70.0 - Auto-instrumentation
+  - `@opentelemetry/exporter-trace-otlp-http` 0.212.0 - Trace export (OTLP)
+  - `@opentelemetry/exporter-logs-otlp-http` 0.212.0 - Log export (OTLP)
 
-- @types/node 25.0.9 - Node.js types
-- @types/react 19.2.8 - React types
-- @types/react-dom 19.2.3 - React DOM types
-- @types/nodemailer 7.0.5 - Nodemailer types
-- @types/web-push 3.6.4 - Web Push types
+**Email & Notifications:**
+- React Email 1.0.4 - Email template rendering
+- Nodemailer 7.0.12 - SMTP email delivery
+- web-push 3.6.7 - Web Push Notifications (VAPID protocol)
 
-## Configuration Files
+**UI Components & Styling:**
+- Lucide React 0.562.0 - Icon library
+- Sonner 2.0.7 - Toast notification component
+- next-themes 0.4.6 - Dark mode provider
+- Lenis 1.3.17 - Smooth scroll library
+- Serwist 9.5.0 - Service Worker support
+  - `@serwist/next` 9.5.0 - Next.js integration
+- CVA (class-variance-authority) 0.7.1 - Component variant styling
 
-**TypeScript:**
-- `tsconfig.json` - Strict mode enabled
-  - Target: ES2022
-  - Module: ESNext
-  - JSX: react-jsx
-  - Path alias: `@/*` → `./src/*`
-  - Excluded: node_modules, generated, e2e, src/app/sw.ts
+**Utilities & Helpers:**
+- date-fns 4.1.0 - Date manipulation
+- date-fns-tz 3.2.0 - Timezone support for dates
+- clsx 2.1.1 - Conditional className utility
+- tailwind-merge 3.4.0 - Tailwind class merging
+- hash-wasm 4.12.0 - WebAssembly-based hashing
+- schema-dts 1.1.5 - Schema.org type definitions
+- feed 5.2.0 - Feed generation (RSS/Atom)
+- cuid2 3.0.6 - Collision-resistant unique IDs
+- prisma-extension-cuid2 1.1.1 - Cuid2 integration for Prisma
 
-**Next.js:**
-- `next.config.js` - Minimal config
-  - External packages: `esbuild-wasm`
+**Documentation:**
+- Fumadocs 16.5.0 - MDX-based docs framework
+  - `fumadocs-mdx` 14.2.6 - MDX integration
+  - `fumadocs-ui` 16.5.0 - Documentation UI components
+
+**Form Validation & Environment:**
+- Zod 4.3.5 - Schema validation library
+- @t3-oss/env-nextjs 0.13.10 - Typed environment variable validation
+
+**Web Platform Integrations:**
+- Turnstile 1.4.1 (via `@marsidev/react-turnstile`) - CAPTCHA service
+- Polar SDK `@polar-sh/sdk` 0.42.5 - Billing/subscription management
+
+**Drag & Drop:**
+- dnd-kit 6.3.1 - Headless drag-drop library
+  - `@dnd-kit/core` 6.3.1 - Core library
+  - `@dnd-kit/sortable` 10.0.0 - Sortable preset
+  - `@dnd-kit/utilities` 3.2.2 - Utilities
+
+**Image & Media:**
+- `@takumi-rs/image-response` 0.66.13 - OG image generation
 
 **Database:**
-- `drizzle.config.ts` - MySQL dialect configuration
+- MariaDB 3.4.5 (via `mariadb` npm package) - MySQL-compatible driver
+- MySQL 8 - Database server (via MariaDB adapter in Prisma)
 
-**Testing:**
-- `playwright.config.ts` - E2E test configuration
-  - Base URL: `http://localhost:3000`
-  - Global setup/teardown paths
-  - Screenshots on failure, video on retry
-  - Chromium only (Firefox/Safari commented out)
+**Development Tools:**
+- TypeScript compiler (via `typescript` 5.9.3)
+- tsx watch - TypeScript file watcher for scripts
+- Faker.js 10.3.0 - Test data generation
 
-**Formatting & Linting:**
-- Biome configuration (inferred from `check` script)
+## Configuration
 
-## Environment Variables
+**Environment:**
+- Type-safe env vars via `src/env.js` (t3-oss/env-nextjs + Zod)
+- Required vars: BETTER_AUTH_SECRET, BETTER_AUTH_URL, DATABASE_URL, SMTP_* (SMTP configuration), POLAR_* (billing), REDIS_*, WEB_PUSH_* (push notifications)
+- Optional vars: WAHA_API_URL (WhatsApp integration), TURNSTILE_SECRET_KEY (CAPTCHA), UMAMI_BASE_URL (analytics), OpenTelemetry (OTEL_*) configuration
+- Client-exposed vars prefixed with NEXT_PUBLIC_
 
-**Required (build time and runtime):**
-- `BETTER_AUTH_SECRET` - Authentication secret
-- `BETTER_AUTH_URL` - Public auth URL
-- `DATABASE_URL` - MySQL connection string
-- `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`, `SMTP_SECURE` - Email configuration
-- `WEB_PUSH_PUBLIC_KEY`, `WEB_PUSH_PRIVATE_KEY`, `WEB_PUSH_SUBJECT` - Push notification keys
-- `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` - Stripe API keys
-- `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` - Public Stripe key
-- `NEXT_PUBLIC_WEB_PUSH_PUBLIC_KEY` - Public push key
-- `NODE_ENV` - Development/test/production
+**Build:**
+- `next.config.js` - Turbopack configuration, security headers, Umami analytics rewrites
+- `biome.jsonc` - Linting and formatting rules
+- `tsconfig.json` - TypeScript strict mode, path aliases (`@/*` → `./src/*`)
+- `playwright.config.ts` - E2E test setup with global setup/teardown
+- `vitest.config.ts` - Unit test configuration with node environment
 
-Validation: `src/env.js` (uses `@t3-oss/env-nextjs`)
+**Database Schema:**
+- Prisma schema at `prisma/schema.prisma`
+- Auto-generated Zod schemas in `src/lib/schemas/generated/` (from `prisma-zod-generator`)
+- Auto-generated JSON types in `prisma/generated/json-types/`
+- MariaDB adapter with Cuid2 ID generation
+- Migrations in `prisma/migrations/`
 
-## Database Schema
-
-**Provider:** MySQL (via mysql2 driver)
-
-**Managed by:** Drizzle ORM with drizzle-kit
-
-**Schema files:**
-- `src/server/db/schema/better-auth.ts` - User, session, account, member, organization, subscription tables
-- `src/server/db/schema/alerts.ts` - Alert and related data
-- `src/server/db/schema/notifications.ts` - Notification delivery tracking
-
-**Connections:**
-- Connection pooling via `mysql2/promise` createPool
-- Cached in globalThis during development for HMR compatibility
-- Database instance: `src/server/db/index.ts`
+**Package Metadata:**
+- ct3aMetadata version 7.40.0 (create-t3-app base version)
 
 ## Platform Requirements
 
 **Development:**
-- Node.js (any recent version, via corepack with pnpm)
+- Node.js 24+
 - pnpm 10.24.0
-- MySQL database
-- SMTP server (for emails)
-- Optional: Stripe test account, Web Push setup
+- Redis server (local or networked) for BullMQ queue
+- MySQL 8 or MariaDB compatible database
+- SMTP server for email delivery (dev/test: can use MailHog on localhost:1025)
 
 **Production:**
-- Node.js (same as development)
-- MySQL database with production credentials
-- SMTP server (SendGrid, Mailgun, etc.)
-- Stripe live credentials
-- Web Push certificate setup
-- Deployment platform: Vercel, Render, or any Node.js-compatible platform
+- Node.js 24+
+- Redis instance
+- MySQL 8 or MariaDB instance
+- SMTP server (SES, SendGrid, Mailgun, etc.)
+- Webhooks endpoint publicly accessible for alert ingestion
+- SSL/TLS certificate (enforced via HSTS headers, HTTPS only)
+- Environment variables for auth, database, email, billing APIs
 
-**Build Output:**
-- Standard Next.js `.next` directory
-- Static assets from public directory
-- Exported server artifacts for API routes
+**Docker:**
+- Standalone output mode (`output: "standalone"`) - can run in containers
+- Docker Compose for local development (includes MySQL, Redis)
 
 ---
 
-*Stack analysis: 2026-01-24*
+*Stack analysis: 2026-02-24*
