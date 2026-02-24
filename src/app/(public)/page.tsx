@@ -5,7 +5,6 @@ import {
 	Bell,
 	Calendar,
 	MessageSquare,
-	Users,
 	Webhook,
 } from "lucide-react";
 import type { Metadata } from "next";
@@ -103,27 +102,6 @@ const steps = [
 	},
 ] as const;
 
-const features = [
-	{
-		icon: Bell,
-		title: "Instant Alerts",
-		description:
-			"Alerts hit your phone in seconds — push notification, WhatsApp message, or email. You pick the channel. We make sure it arrives.",
-	},
-	{
-		icon: Users,
-		title: "Team Routing",
-		description:
-			"Alerts go to whoever's on call right now. Not the whole team. Not the wrong person. The one person who needs to know.",
-	},
-	{
-		icon: Calendar,
-		title: "Smart Schedules",
-		description:
-			"Build a weekly rotation in under five minutes. When someone needs to swap, one click handles it. No spreadsheets.",
-	},
-] as const;
-
 const pipelineSteps = [
 	{
 		title: "Webhook received",
@@ -194,7 +172,6 @@ const heroIntegrations = [
 ] as const;
 
 const stepDelays = [0, 100, 200] as const;
-const featureDelays = [0, 100, 200] as const;
 const integrationDelays = [0, 100, 200, 300] as const;
 
 export default function HomePage() {
@@ -287,8 +264,8 @@ export default function HomePage() {
 
 					<div className="grid gap-8 md:grid-cols-3">
 						{steps.map((step, index) => (
-							<FadeIn delay={stepDelays[index]} key={step.title}>
-								<div className="relative overflow-hidden rounded-2xl border border-border bg-card p-8 transition-colors hover:border-purple-400/50">
+							<FadeIn className="h-full" delay={stepDelays[index]} key={step.title}>
+								<div className="relative h-full overflow-hidden rounded-2xl border border-border bg-card p-8 transition-colors hover:border-purple-400/50">
 									<span className="absolute top-2 right-4 select-none font-bold font-mono text-7xl text-purple-400/15">
 										{index + 1}
 									</span>
@@ -304,58 +281,17 @@ export default function HomePage() {
 				</div>
 			</section>
 
-			{/* Features Section */}
-			<section className="bg-background" id="features">
-				<div className="container px-4 py-24 sm:px-6 lg:px-8">
-					<div className="mb-16 text-center">
-						<h2 className="font-bold text-3xl tracking-tight sm:text-4xl">
-							Three things that actually matter
-						</h2>
-						<p className="mx-auto mt-4 max-w-2xl text-lg text-muted-foreground">
-							Purpose-built for teams who want reliable alerts without the
-							enterprise complexity.
-						</p>
-					</div>
-
-					<div className="grid gap-8 md:grid-cols-3">
-						{features.map((feature, index) => (
-							<FadeIn delay={featureDelays[index]} key={feature.title}>
-								<div className="relative rounded-2xl border border-border bg-card p-8 transition-colors hover:border-purple-400/50">
-									<div className="mb-6 flex h-14 w-14 items-center justify-center rounded-lg bg-purple-500/10">
-										<feature.icon className="h-6 w-6 text-purple-400" />
-									</div>
-									<h3 className="mb-2 font-semibold text-xl">
-										{feature.title}
-									</h3>
-									<p className="text-muted-foreground">{feature.description}</p>
-								</div>
-							</FadeIn>
-						))}
-					</div>
-				</div>
-			</section>
-
 			{/* Alert Pipeline Section */}
-			<section className="bg-muted/30" id="pipeline">
-				<div className="container px-4 py-24 sm:px-6 lg:px-8">
-					<div className="mb-16 text-center">
-						<FadeIn>
-							<h2 className="font-bold text-3xl tracking-tight sm:text-4xl">
-								From webhook to phone in seconds
-							</h2>
-							<p className="mx-auto mt-4 max-w-2xl text-lg text-muted-foreground">
-								Every alert takes the same path — normalized, matched, and
-								delivered to exactly the right person.
-							</p>
-						</FadeIn>
-					</div>
-
-					<PipelineSection steps={pipelineSteps} />
-				</div>
+			<section className="bg-background" id="pipeline">
+				<PipelineSection
+					steps={pipelineSteps}
+					heading="From webhook to phone in seconds"
+					subheading="Every alert takes the same path — normalized, matched, and delivered to exactly the right person."
+				/>
 			</section>
 
 			{/* Integrations Section */}
-			<section className="bg-background" id="integrations">
+			<section className="bg-muted/30" id="integrations">
 				<div className="container px-4 py-24 sm:px-6 lg:px-8">
 					<div className="mb-16 text-center">
 						<FadeIn>
@@ -406,7 +342,7 @@ export default function HomePage() {
 			</section>
 
 			{/* Switching from another tool? */}
-			<section className="bg-muted/30">
+			<section className="bg-background">
 				<div className="container px-4 py-16 sm:px-6 lg:px-8">
 					<FadeIn>
 						<div className="mb-8 text-center">
@@ -434,7 +370,7 @@ export default function HomePage() {
 			</section>
 
 			{/* Bottom CTA Section */}
-			<section className="bg-background">
+			<section className="bg-muted/30">
 				<div className="container px-4 py-24 sm:px-6 lg:px-8">
 					<FadeIn>
 						<div className="text-center">
