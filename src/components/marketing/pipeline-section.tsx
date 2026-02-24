@@ -24,7 +24,7 @@ export function PipelineSection({ steps }: PipelineSectionProps) {
 		const sectionTop = section.offsetTop;
 		const scrollRange = section.offsetHeight - window.innerHeight;
 
-		if (scrollRange <= 0) return;
+		if (scrollRange <= 0 || steps.length === 0) return;
 
 		const progress = (scroll - sectionTop) / scrollRange;
 
@@ -46,9 +46,9 @@ export function PipelineSection({ steps }: PipelineSectionProps) {
 				<div className="container px-4 sm:px-6 lg:px-8">
 					<div className="grid gap-12 lg:grid-cols-2 lg:items-center">
 						{/* Left: Text timeline */}
-						<div className="space-y-0">
+						<ol className="space-y-0">
 							{steps.map((step, index) => (
-								<div
+								<li
 									className="relative min-h-[80px] border-purple-500/30 border-l-2 pb-6 pl-6 last:border-l-transparent last:pb-0"
 									key={step.title}
 								>
@@ -71,9 +71,9 @@ export function PipelineSection({ steps }: PipelineSectionProps) {
 									<p className="mt-1 text-muted-foreground text-sm">
 										{step.description}
 									</p>
-								</div>
+								</li>
 							))}
-						</div>
+						</ol>
 
 						{/* Right: Visualization */}
 						<PipelineVisualization activeStep={activeStep} />
