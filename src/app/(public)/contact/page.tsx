@@ -23,8 +23,8 @@ export default function ContactPage() {
 						Get in touch
 					</h1>
 					<p className="text-lg text-muted-foreground">
-						Have a question? We'd love to hear from you. Send us a message and
-						we'll respond as soon as possible.
+						Questions about pricing, features, or getting started? Drop us a
+						message. We reply within one business day.
 					</p>
 				</div>
 

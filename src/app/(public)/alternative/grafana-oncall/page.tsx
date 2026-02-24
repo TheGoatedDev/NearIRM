@@ -9,9 +9,9 @@ import { CrossLinks } from "../_components/cross-links";
 import { FAQSection } from "../_components/faq-section";
 
 export const metadata: Metadata = {
-	title: "Grafana OnCall Alternative - Simpler Alert Routing",
+	title: "Grafana OnCall Alternative — Simpler Alert Routing | NearIRM",
 	description:
-		"Looking for a Grafana OnCall alternative? NearIRM offers simpler alert routing with flat-rate pricing, escalation policies included, and no self-hosting required.",
+		"Keep Grafana. Drop the self-hosting burden. NearIRM handles on-call routing for $29/mo flat. Native webhook integration.",
 	alternates: { canonical: "/alternative/grafana-oncall" },
 	openGraph: {
 		title: "Grafana OnCall Alternative - NearIRM",
@@ -136,12 +136,12 @@ export default function GrafanaOnCallAlternativePage() {
 				<FadeIn>
 					<div className="mx-auto max-w-4xl space-y-6">
 						<h1 className="font-bold text-4xl tracking-tight md:text-5xl">
-							Grafana OnCall alternative for teams who want simplicity
+							Keep Grafana. Drop the on-call complexity.
 						</h1>
 						<p className="mx-auto max-w-2xl text-muted-foreground text-xl">
-							Keep your Grafana dashboards. Ditch the on-call complexity.
-							NearIRM integrates with Grafana natively — no self-hosting
-							required.
+							NearIRM plugs into Grafana&apos;s alerting via webhook. Your
+							dashboards, your alert rules — untouched. We just handle the
+							routing, escalation, and notifications.
 						</p>
 						<div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
 							<Button asChild size="lg">
@@ -189,7 +189,7 @@ export default function GrafanaOnCallAlternativePage() {
 								NearIRM vs Grafana OnCall
 							</h2>
 							<p className="mt-4 text-lg text-muted-foreground">
-								See how the two compare side by side
+								Feature by feature.
 							</p>
 						</div>
 						<ComparisonTable
@@ -209,9 +209,9 @@ export default function GrafanaOnCallAlternativePage() {
 								Already using Grafana? Perfect.
 							</h2>
 							<p className="mx-auto mt-4 max-w-2xl text-lg text-muted-foreground">
-								NearIRM has native Grafana integration. Your alerting rules send
-								webhooks directly to NearIRM. Keep your dashboards, monitoring,
-								and alert rules — just let NearIRM handle the on-call routing.
+								NearIRM has native Grafana integration. Configure a webhook
+								contact point and alerts flow directly to NearIRM. Keep your
+								dashboards and alert rules — just let us handle who gets paged.
 							</p>
 						</div>
 						<div className="grid grid-cols-1 gap-6 md:grid-cols-3">
@@ -245,10 +245,11 @@ export default function GrafanaOnCallAlternativePage() {
 				<FadeIn>
 					<div className="mx-auto max-w-2xl space-y-6 text-center">
 						<h2 className="font-bold text-3xl tracking-tight">
-							Simpler on-call starts here
+							Try it with your Grafana instance
 						</h2>
 						<p className="text-lg text-muted-foreground">
-							14-day free trial. No credit card. Native Grafana integration.
+							14-day free trial. No credit card. Connect Grafana in under 5
+							minutes.
 						</p>
 						<Button asChild size="lg">
 							<Link href="/signup">Start free trial</Link>

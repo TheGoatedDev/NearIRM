@@ -11,7 +11,7 @@ import { FAQSection } from "../_components/faq-section";
 export const metadata: Metadata = {
 	title: "PagerDuty Alternative - Simple Alert Routing from $29/mo",
 	description:
-		"Tired of PagerDuty's per-user pricing? NearIRM is the simpler PagerDuty alternative — $29/mo flat for unlimited users. Escalation policies, on-call schedules, and all channels included.",
+		"PagerDuty charges per user. NearIRM is $29/mo flat for unlimited users. Same alerts, less complexity. Free 14-day trial.",
 	alternates: { canonical: "/alternative/pagerduty" },
 	openGraph: {
 		title: "PagerDuty Alternative - NearIRM",
@@ -156,9 +156,10 @@ export default function PagerDutyAlternativePage() {
 							The PagerDuty alternative that doesn&apos;t charge per user
 						</h1>
 						<p className="mx-auto max-w-2xl text-muted-foreground text-xl">
-							Same reliable alerts.{" "}
-							<span className="font-mono">${PRICING.monthly}/mo</span> flat. No
-							sales calls needed. No feature bloat.
+							Same core alerting.{" "}
+							<span className="font-mono">${PRICING.monthly}/mo</span> flat for
+							your whole team. No sales calls. No enterprise contract. Sign up
+							and start routing.
 						</p>
 						<div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
 							<Button asChild className="text-base" size="lg">
@@ -180,12 +181,10 @@ export default function PagerDutyAlternativePage() {
 				<FadeIn>
 					<div className="mx-auto max-w-4xl">
 						<div className="mb-12 text-center">
-							<h2 className="font-bold text-3xl tracking-tight">
-								See what you&apos;d save
-							</h2>
+							<h2 className="font-bold text-3xl tracking-tight">Do the math</h2>
 							<p className="mt-4 text-lg text-muted-foreground">
-								PagerDuty charges per user. NearIRM doesn&apos;t. The math is
-								simple.
+								PagerDuty charges $21-41 per user per month. NearIRM charges $29
+								total. Here&apos;s what that means at different team sizes.
 							</p>
 						</div>
 
@@ -238,7 +237,7 @@ export default function PagerDutyAlternativePage() {
 								Feature comparison
 							</h2>
 							<p className="mt-4 text-lg text-muted-foreground">
-								Everything you need. Nothing you don&apos;t.
+								Side by side, feature by feature.
 							</p>
 						</div>
 
@@ -252,10 +251,10 @@ export default function PagerDutyAlternativePage() {
 				<FadeIn>
 					<div className="mx-auto max-w-4xl">
 						<h2 className="mb-4 text-center font-bold text-3xl tracking-tight">
-							Why teams leave PagerDuty
+							The four reasons teams leave PagerDuty
 						</h2>
 						<p className="mx-auto mb-12 max-w-2xl text-center text-lg text-muted-foreground">
-							The same problems come up again and again.
+							We hear these in every conversation with teams making the switch.
 						</p>
 
 						<div className="grid grid-cols-1 gap-6 md:grid-cols-2">
@@ -319,10 +318,11 @@ export default function PagerDutyAlternativePage() {
 				<FadeIn>
 					<div className="mx-auto max-w-2xl space-y-6 text-center">
 						<h2 className="font-bold text-3xl tracking-tight">
-							Start routing alerts in minutes
+							Try NearIRM free for 14 days
 						</h2>
 						<p className="text-lg text-muted-foreground">
-							14-day free trial. No credit card. No sales calls.
+							No credit card. No sales calls. Your PagerDuty concepts map over
+							in about an hour.
 						</p>
 						<Button asChild className="text-base" size="lg">
 							<Link href="/signup">

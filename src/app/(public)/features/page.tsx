@@ -21,16 +21,16 @@ import { JsonLd } from "@/lib/json-ld";
 import { PRICING } from "@/lib/pricing";
 
 export const metadata: Metadata = {
-	title: "Features - Alert Routing, Schedules & Escalation Policies",
+	title: "Features — Alert Routing, Schedules, Escalation | NearIRM",
 	description:
-		"Explore NearIRM's alert routing capabilities: instant notifications, smart schedules, team routing, and more.",
+		"Instant notifications, on-call schedules, and escalation policies. Here's what NearIRM does and how each piece works.",
 	alternates: {
 		canonical: "/features",
 	},
 	openGraph: {
 		title: "Features | NearIRM",
 		description:
-			"Explore NearIRM's alert routing capabilities: instant notifications, smart schedules, team routing, and more.",
+			"Instant notifications, on-call schedules, and escalation policies. Here's what NearIRM does and how each piece works.",
 		url: "/features",
 		images: [
 			{
@@ -47,32 +47,38 @@ const features = [
 	{
 		icon: Bell,
 		title: "Instant Notifications",
-		description: "Push, WhatsApp, and email delivery in seconds",
+		description:
+			"Push notifications, WhatsApp messages, and emails — delivered within seconds of an alert firing. You choose the channel per person.",
 	},
 	{
 		icon: Users,
 		title: "Team Routing",
-		description: "Route alerts to the right team automatically",
+		description:
+			"Alerts match to teams based on the policies you define. The on-call person gets notified. Everyone else sleeps.",
 	},
 	{
 		icon: Calendar,
 		title: "Smart Schedules",
-		description: "Weekly rotations with one-click overrides",
+		description:
+			'Set up a weekly on-call rotation. When someone needs to swap shifts, they click "override" and pick a date. Done.',
 	},
 	{
 		icon: ArrowUpRight,
 		title: "Escalation Policies",
-		description: "Automatic escalation when alerts go unacked",
+		description:
+			"If the first person doesn't acknowledge within your timeout, the alert moves to the next person. Keeps climbing until someone responds.",
 	},
 	{
 		icon: Webhook,
 		title: "Flexible Integrations",
-		description: "Connect Grafana, Prometheus, or custom sources",
+		description:
+			"Native Grafana and Prometheus support. Anything that can send a webhook works too — set it up in under 5 minutes.",
 	},
 	{
 		icon: Clock,
 		title: "Incident History",
-		description: "12 months of data included",
+		description:
+			"Every alert, acknowledgment, and escalation logged for 12 months. No retention limits. No paid tier required to access your own history.",
 	},
 ];
 
@@ -92,9 +98,9 @@ const featureDetails = [
 		imageAlt: "Schedule management interface",
 	},
 	{
-		title: "Know what's happening, always",
+		title: "Full visibility, 12 months back",
 		description:
-			"See every alert, every acknowledgment, every escalation in one timeline. 12 months of history means you can always answer 'what happened last quarter?'",
+			'Every alert, every acknowledgment, every escalation — in one timeline. When someone asks "what happened at 3am last Tuesday?" you\'ll have the answer in seconds.',
 		imageSrc: "/images/event-log-audit.png",
 		imageAlt: "Incident timeline view",
 	},
@@ -155,7 +161,7 @@ const softwareAppLd: WithContext<SoftwareApplication> = {
 	applicationCategory: "BusinessApplication",
 	applicationSubCategory: "Incident Management",
 	description:
-		"Simple, reliable alert routing for incident response teams. Instant notifications, smart schedules, and escalation policies.",
+		"Alert routing, on-call schedules, and escalation policies for incident response teams.",
 	operatingSystem: "Web",
 	offers: {
 		"@type": "Offer",
@@ -175,10 +181,11 @@ export default function FeaturesPage() {
 			<section className="px-4 py-20 text-center">
 				<FadeIn className="mx-auto max-w-4xl space-y-6">
 					<h1 className="font-bold text-5xl tracking-tight md:text-6xl">
-						Everything you need for reliable on-call
+						What NearIRM actually does
 					</h1>
 					<p className="mx-auto max-w-2xl text-muted-foreground text-xl">
-						No complexity, no bloat. Just the features that matter.
+						Alert routing, on-call schedules, and escalation policies. That's
+						the product. Here's how each piece works.
 					</p>
 				</FadeIn>
 			</section>
@@ -239,10 +246,10 @@ export default function FeaturesPage() {
 					<FadeIn>
 						<div className="mb-12 text-center">
 							<h2 className="font-bold text-3xl tracking-tight">
-								How we compare
+								NearIRM vs. the enterprise tools
 							</h2>
 							<p className="mt-4 text-lg text-muted-foreground">
-								NearIRM vs traditional incident management tools
+								Feature by feature, side by side.
 							</p>
 						</div>
 						<div className="overflow-hidden rounded-xl border bg-card">
@@ -292,10 +299,10 @@ export default function FeaturesPage() {
 					<FadeIn>
 						<div className="mb-12 text-center">
 							<h2 className="font-bold text-3xl tracking-tight">
-								Works with your existing stack
+								Connects to what you already use
 							</h2>
 							<p className="mt-4 text-lg text-muted-foreground">
-								Connect your monitoring tools in minutes
+								Native integrations for the tools your team runs today.
 							</p>
 						</div>
 					</FadeIn>
@@ -325,13 +332,13 @@ export default function FeaturesPage() {
 			<section className="bg-muted/30 px-4 py-20">
 				<FadeIn className="mx-auto max-w-2xl space-y-6 text-center">
 					<h2 className="font-bold text-3xl tracking-tight">
-						Start routing alerts in minutes
+						Route your first alert in under 10 minutes
 					</h2>
 					<p className="text-lg text-muted-foreground">
-						No credit card required. Set up your first schedule today.
+						Free 14-day trial. No credit card. Full access to everything above.
 					</p>
 					<Button asChild size="lg">
-						<Link href="/signup">Get started free</Link>
+						<Link href="/signup">Start your free trial</Link>
 					</Button>
 				</FadeIn>
 			</section>
