@@ -10,7 +10,7 @@ export function HeroAnimation() {
 			<IPhoneMockup>
 				<div className="relative h-full w-full bg-gradient-to-b from-purple-500/8 to-background p-2">
 					{/* Status bar */}
-					<div className="mb-4 flex items-center justify-between text-muted-foreground text-xs">
+					<div className="mb-4 flex items-center justify-between px-3 text-muted-foreground text-xs">
 						<span>9:41</span>
 						<div className="flex items-center gap-1">
 							<div className="h-2 w-4 rounded-sm border border-current">
