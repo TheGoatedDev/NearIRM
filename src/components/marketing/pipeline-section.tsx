@@ -62,8 +62,8 @@ export function PipelineSection({
 				{/* Pipeline content: primary focus, takes remaining space */}
 				<div className="container px-4 sm:px-6 lg:px-8">
 					<div className="grid gap-12 lg:grid-cols-2 lg:items-center">
-						{/* Left: Text timeline */}
-						<ol className="space-y-0">
+						{/* Left: Text timeline — hidden on mobile, too tall to fit sticky viewport */}
+						<ol className="hidden space-y-0 lg:block">
 							{steps.map((step, index) => (
 								<li
 									className="relative min-h-[80px] border-purple-500/30 border-l-2 pb-6 pl-6 last:border-l-transparent last:pb-0"
