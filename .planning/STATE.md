@@ -11,7 +11,7 @@ See: .planning/PROJECT.md (updated 2026-02-12)
 
 Phase: 31 of 31 (all milestones complete through v1.4)
 Status: Between milestones
-Last activity: 2026-02-24 - Completed quick task 43: Alert re-firing after resolution creates new incident
+Last activity: 2026-02-24 - Completed quick task 44: Propagate escalationId in all notificationQueue.add calls
 
 Progress: [█████████████████████████████] 100% (31/31 phases, 5/5 milestones)
 
@@ -64,11 +64,12 @@ None — all milestones shipped.
 | 41 | Create 5 blog posts with varying difficulty (Aug-Dec 2025) | 2026-02-13 | d194950 | [41-create-several-blog-posts-with-varying-d](./quick/41-create-several-blog-posts-with-varying-d/) |
 | 42 | Improve Discord embedded notification aesthetics with ack link and rich context | 2026-02-15 | ec01ca4 | [42-improve-aesthetics-of-discord-embedded-n](./quick/42-improve-aesthetics-of-discord-embedded-n/) |
 | 43 | Alert re-firing after resolution creates new incident instead of deduplicating | 2026-02-24 | 92bc0c2 | [43-based-on-the-correlation-key-for-the-ale](./quick/43-based-on-the-correlation-key-for-the-ale/) |
+| 44 | Propagate escalationId in all notificationQueue.add calls so deliveries link to escalations | 2026-02-24 | feb6c66 | [44-make-deliveries-tracked-for-all-policy-s](./quick/44-make-deliveries-tracked-for-all-policy-s/) |
 
 ## Session Continuity
 
 Last session: 2026-02-24
-Stopped at: Completed quick-43 (alert re-firing after resolution creates new incident)
+Stopped at: Completed quick-44 (make deliveries tracked for all policy steps)
 Resume file: None
 
 **Next up:** Start next milestone with `/gsd:new-milestone`
