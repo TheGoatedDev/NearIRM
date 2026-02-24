@@ -274,41 +274,61 @@ async function deduplicateAndInsert(data: AlertData): Promise<ProcessedAlert> {
 	});
 
 	if (existingAlert) {
-		// Duplicate - update lastSeenAt and increment counter
-		const newCount = existingAlert.occurrenceCount + 1;
+		// If the existing alert is resolved and the incoming event is firing,
+		// treat this as a brand-new incident rather than a duplicate.
+		// The resolved alert stays untouched; we fall through to create a fresh record.
+		if (existingAlert.state === "resolved" && data.state === "firing") {
+			// Audit the resolved alert to record that it re-fired (trace only)
+			await db.$transaction(async (tx: TransactionClient) => {
+				await createAlertAuditEntry(tx, existingAlert.id, "alert_reopened", {
+					newIncidentKey: data.incidentKey,
+					receivedAt: data.receivedAt,
+				});
+			});
+			// Fall through: do NOT return here — execution continues to the
+			// "New alert" path below to create a fresh alert record.
+		} else {
+			// Duplicate - update lastSeenAt and increment counter
+			const newCount = existingAlert.occurrenceCount + 1;
 
-		await db.$transaction(async (tx: TransactionClient) => {
-			await tx.alert.update({
-				where: { id: existingAlert.id },
-				data: {
-					lastSeenAt: new Date(),
-					occurrenceCount: newCount,
-				},
+			await db.$transaction(async (tx: TransactionClient) => {
+				await tx.alert.update({
+					where: { id: existingAlert.id },
+					data: {
+						lastSeenAt: new Date(),
+						occurrenceCount: newCount,
+					},
+				});
+
+				await createAlertAuditEntry(
+					tx,
+					existingAlert.id,
+					"alert_deduplicated",
+					{
+						occurrenceCount: newCount,
+						receivedAt: data.receivedAt,
+					},
+				);
 			});
 
-			await createAlertAuditEntry(tx, existingAlert.id, "alert_deduplicated", {
+			// Handle external resolution signal (after transaction)
+			// Call resolveAlert to properly stop escalation and cancel auto-resolve jobs
+			if (data.state === "resolved" && existingAlert.state !== "resolved") {
+				await resolveAlert(existingAlert.id, "external");
+			}
+
+			// Handle re-fire: new firing event for acknowledged alert
+			if (data.state === "firing" && existingAlert.state === "acknowledged") {
+				await handleAlertRefire(existingAlert.id, data.organizationId);
+			}
+
+			return {
+				id: existingAlert.id,
+				incidentKey: data.incidentKey,
+				deduplicated: true,
 				occurrenceCount: newCount,
-				receivedAt: data.receivedAt,
-			});
-		});
-
-		// Handle external resolution signal (after transaction)
-		// Call resolveAlert to properly stop escalation and cancel auto-resolve jobs
-		if (data.state === "resolved" && existingAlert.state !== "resolved") {
-			await resolveAlert(existingAlert.id, "external");
+			};
 		}
-
-		// Handle re-fire: new firing event for acknowledged alert
-		if (data.state === "firing" && existingAlert.state === "acknowledged") {
-			await handleAlertRefire(existingAlert.id, data.organizationId);
-		}
-
-		return {
-			id: existingAlert.id,
-			incidentKey: data.incidentKey,
-			deduplicated: true,
-			occurrenceCount: newCount,
-		};
 	}
 
 	// New alert - use transaction so prisma-extension-cuid2 generates IDs for both top-level creates
