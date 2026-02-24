@@ -1,255 +1,243 @@
 # External Integrations
 
-**Analysis Date:** 2026-01-24
+**Analysis Date:** 2026-02-24
 
 ## APIs & External Services
 
-**Payment Processing:**
-- Stripe - Subscription billing and payment collection
-  - SDK: `stripe` v20.2.0
-  - Auth: `STRIPE_SECRET_KEY` (server), `STRIPE_WEBHOOK_SECRET` (webhook validation)
-  - Client: `@better-auth/stripe` v1.4.13 plugin
-  - API Version: "2025-12-15.clover"
-  - Webhook Handler: `src/app/api/stripe/webhook/route.ts`
-  - Features: Customer creation on signup, subscription plans (basic/pro with 30-day trials)
-  - Webhook Events Handled:
-    - `customer.subscription.trial_will_end` - Sends trial reminder email 3 days before expiry
-    - Better Auth integration handles subscription lifecycle (trial start/end/expiry)
+**Email Delivery:**
+- SMTP (Nodemailer) - Sends magic links, password resets, email verification, invitations
+  - SDK/Client: `nodemailer` 7.0.12
+  - Auth: SMTP_USER, SMTP_PASS environment variables
+  - Config: `src/server/notifications/senders.ts` (sendEmailSMTP)
+  - Supports any SMTP provider (SES, SendGrid, Mailgun, MailHog for dev)
 
-**Email/SMTP:**
-- SMTP Server (any provider: SendGrid, Mailgun, etc.)
-  - SDK: `nodemailer` v7.0.12
-  - Connection details: `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`, `SMTP_SECURE`
-  - Template rendering: `@react-email/components` v1.0.4
-  - Sender function: `src/server/notifications/senders.ts` → `sendEmailTemplate()`
+**Web Push Notifications:**
+- Web Push (VAPID standard) - Browser push notifications with deep linking
+  - SDK/Client: `web-push` 3.6.7
+  - Auth: WEB_PUSH_PUBLIC_KEY, WEB_PUSH_PRIVATE_KEY, WEB_PUSH_SUBJECT environment variables
+  - Config: `src/server/notifications/senders.ts` (sendWebPush, ensureVapidConfigured)
+  - Implementation: `src/lib/schemas/targets.ts` (webpushConfigSchema)
 
-**Notifications:**
-- Web Push Notifications (W3C Push API)
-  - SDK: `web-push` v3.6.7
-  - VAPID Keys: `WEB_PUSH_PUBLIC_KEY`, `WEB_PUSH_PRIVATE_KEY`, `WEB_PUSH_SUBJECT`
-  - Client Key: `NEXT_PUBLIC_WEB_PUSH_PUBLIC_KEY` (public browser key)
-  - Implementation: `src/server/notifications/senders.ts` → `sendWebPush()`
+**Slack Integration:**
+- Incoming Webhooks - Post alerts to Slack channels
+  - Method: HTTP POST to Slack webhook URL
+  - Payload: Text with title, severity, body
+  - Code: `src/server/notifications/senders.ts` (sendSlackWebhook)
+  - Returns: JSON response from Slack
 
-**Webhooks (Outgoing):**
-- Slack Webhooks - Alert notification integration
-  - Implementation: `src/server/notifications/senders.ts` → `sendSlackWebhook()`
-  - Format: Slack message payload (text with bold title and severity)
+**Discord Integration:**
+- Incoming Webhooks - Post rich embeds to Discord channels
+  - Method: HTTP POST to Discord webhook URL
+  - Payload: Discord embed format with title, description, severity color, fields, footer
+  - Code: `src/server/notifications/senders.ts` (sendDiscordEmbed)
+  - Features: Severity-based colors (red/amber/blue/green), emoji severity indicators, @here/@everyone mentions for critical/important tiers
 
-- Generic Webhooks - Custom integration point
-  - Implementation: `src/server/notifications/senders.ts` → `sendGenericWebhook()`
-  - Format: JSON payload with title, body, severity, alertId, organizationId
+**Generic Webhooks:**
+- Custom HTTP Webhooks - Send alert JSON to arbitrary endpoints
+  - Method: HTTP POST to webhook URL
+  - Payload: JSON with title, body, severity, alertId, organizationId
+  - Code: `src/server/notifications/senders.ts` (sendGenericWebhook)
+  - Use case: Custom integrations, third-party event systems
+
+**WhatsApp Integration (WAHA):**
+- WAHA (self-hosted WhatsApp API) - Send alerts via WhatsApp
+  - SDK/Client: Custom implementation via fetch
+  - Auth: WAHA_API_KEY header (optional), URL-based
+  - Config: `src/lib/whatsapp/client.ts`, `src/server/notifications/send.ts`
+  - Environment: WAHA_API_URL (optional, enables graceful degradation)
+  - API Endpoints:
+    - `POST /api/sendText` - Send text message (requires `session`, `chatId`, `text`)
+    - `GET /api/sessions/{session}` - Check session status
+  - Features: Phone number formatting (removes +, appends @c.us), message ID tracking, error handling
+
+**Spam Protection (Captcha):**
+- Cloudflare Turnstile - Contact form CAPTCHA protection (optional)
+  - SDK/Client: `@marsidev/react-turnstile` 1.4.1
+  - Auth: TURNSTILE_SECRET_KEY (server-side), NEXT_PUBLIC_TURNSTILE_SITE_KEY (client-side)
+  - Config: Optional - if not configured, Turnstile is skipped
+  - Use case: Spam prevention on public contact forms
+
+**Analytics:**
+- Umami (optional, proxy-based) - Privacy-respecting analytics
+  - Method: Script rewrite via `next.config.js` rewrites
+  - Endpoints: `/stats/script.js` → Umami server, `/stats/api/send` → Umami API
+  - Config: UMAMI_BASE_URL (server-only), NEXT_PUBLIC_UMAMI_WEBSITE_ID (client)
+  - Setup: Proxied through Next.js to avoid ad-blockers
 
 ## Data Storage
 
-**Primary Database:**
-- MySQL (any version compatible with drizzle-orm)
-  - Connection: `DATABASE_URL` (mysql://user:pass@host:port/dbname)
-  - Client: `mysql2/promise` v3.16.1
-  - ORM: Drizzle ORM v0.45.1
-  - Mode: "default" (connection pooling)
+**Databases:**
 
-**Schema Tables:**
-- Authentication (managed by better-auth):
-  - user, session, account (OAuth providers)
-  - verification (email verification tokens)
-  - member (organization membership)
-  - organization, organizationInvitation
-  - subscription (Stripe subscription tracking)
+**Primary - MySQL 8 / MariaDB:**
+- Connection: DATABASE_URL environment variable
+- Client: Prisma ORM (`@prisma/client` 7.4.0)
+- Adapter: `@prisma/adapter-mariadb` 7.4.0 (MariaDB native driver)
+- Schema: `prisma/schema.prisma`
+- Features: Cuid2 primary keys (via `prisma-extension-cuid2`), auto-generated Zod schemas
+- Multi-tenant: All domain data scoped by `organizationId`
+- Tables (core): User (Better Auth), Session, Account, Verification, Organization (Better Auth plugin), Team, Schedule, NotificationPolicy, Alert, Integration, and delivery/notification tracking
 
-- Application Data:
-  - alerts, alert_rules (IRM alert rules and instances)
-  - targets (alert targets/rules)
-  - alert_delivery (delivery tracking)
-  - push_subscriptions (web push endpoints)
-  - webhook_logs (custom webhook audit)
+**Job Queue - Redis:**
+- Connection: REDIS_HOST (default: localhost:6379), REDIS_PORT, REDIS_PASSWORD (optional)
+- Client: ioredis 5.9.2
+- Config: `src/server/queue/connection.ts` (separate queue/worker connections)
+- BullMQ queues: notification, escalation, resolution (in `src/server/queue/queues.ts`)
+- Features: Job retry logic, worker concurrency, persistent job storage
+- Health check: Custom PING via `checkRedisHealth()` function
 
 **File Storage:**
-- Local filesystem only
-  - E2E test reports: `e2e/playwright-report/`
-  - Test results: `e2e/test-results/`
-  - Auth storage: `e2e/.auth/user.json` (Playwright stored auth state)
-  - No cloud storage (S3, GCS, etc.) detected
+- Local filesystem only - No cloud storage (S3, GCS, etc.)
+- Use case: Generated email templates, static assets
 
 **Caching:**
-- None explicitly configured
-- React Query client-side state caching via @tanstack/react-query
-- Database connection pooling (development cached in globalThis)
+- Redis (via ioredis) - BullMQ queue cache, session cache in Better Auth
+- TanStack React Query - Client-side cache with tRPC integration (5.90.18)
 
 ## Authentication & Identity
 
 **Auth Provider:**
-- better-auth v1.4.13 (self-hosted)
-  - Database Adapter: Drizzle ORM with MySQL
-  - ID Generation: CUID2 via `@paralleldrive/cuid2`
-  - Session Storage: MySQL via better-auth tables
+- Better Auth 1.4.13 (self-hosted) - Email/password, magic links, multi-tenancy
+- Plugins:
+  - `organization` - Multi-org support with teams
+  - `magicLink` - Passwordless email link authentication
+  - `@polar-sh/better-auth` (Polar checkout & portal plugins)
+- Session: Cookie-based with cache (5min TTL), configurable for secure/non-secure
+- Implementation: `src/server/better-auth/config.ts`
+- Email delivery: Custom sendEmailTemplate integration with Nodemailer
+- Password hashing: Custom hash/verify via `src/server/utils/password` (using argon2 or bcrypt backend)
 
-**Auth Methods Supported:**
-- Email/Password
-  - Min length: 8 characters
-  - Password hashing: Custom via `hash-wasm` (WebAssembly-based)
-  - Verification functions: `src/server/utils/password.ts`
-  - Requires email verification on signup
-  - Password reset flow with email link
+**Authorization Levels (tRPC):**
+- `publicProcedure` - No session required
+- `protectedProcedure` - Valid session required
+- `orgGuard` - Organization membership required
+- `orgGuardWithSubscription` - Organization + active Polar subscription
+- `orgOwnerGuard` - Organization owner role (for billing)
+- Implementation: `src/server/api/routers/org-guard.ts`, `src/server/api/trpc.ts`
 
-- Magic Link
-  - Duration: 10 minutes
-  - Email sender: React Email templates
-  - Signup allowed: Yes
+## Billing & Payments
 
-- OAuth Providers
-  - Account adapter in place for OAuth (table: account)
-  - Specific providers not configured in visible code
-
-**Organizations:**
-- Multi-tenancy via better-auth organization plugin
-- Roles: owner, member (inferred from schema)
-- Owner can create organizations if:
-  - First organization: Always allowed
-  - Additional organizations: Requires active subscription (active or trialing)
-
-**Stripe Subscription Integration:**
-- better-auth/stripe plugin manages:
-  - Customer creation on user signup
-  - Subscription lifecycle
-  - Trial period management (30 days default)
-  - Plans: "basic" and "pro" with Stripe price IDs
-
-**Secret Management:**
-- Environment variable-based (see `src/env.js`)
-- No external secret manager detected (HashiCorp Vault, AWS Secrets Manager, etc.)
+**Billing Provider:**
+- Polar.sh (`@polar-sh/sdk` 0.42.5) - Subscription management
+- Environment:
+  - POLAR_ACCESS_TOKEN - API token (required)
+  - POLAR_WEBHOOK_SECRET - Webhook signature validation
+  - POLAR_PRODUCT_ID_MONTHLY - Monthly subscription product ID
+  - POLAR_PRODUCT_ID_YEARLY - Yearly subscription product ID
+  - POLAR_SERVER_URL - Override server (optional, for E2E testing with mock)
+- Features: Checkout links, organization portal, webhook subscriptions
+- Implementation: `src/server/better-auth/config.ts` (checkout, portal plugins)
+- Subscription sync: `src/server/api/utils/subscription-helpers.ts` (syncPolarSubscriptionToDb)
+- Router: `src/server/api/routers/billing.ts` - List products, get checkout URLs, sync subscriptions
+- E2E mock: `e2e/mocks/polar-server.ts` provides mock Polar API for testing
+- Bypass: BYPASS_SUBSCRIPTION_CHECK (development/self-hosted deployments only)
 
 ## Monitoring & Observability
 
 **Error Tracking:**
-- None detected in visible integrations
-- Console.log for debugging (see better-auth config hooks)
+- None detected - No Sentry, Rollbar, or similar
+- Fallback: Structured logging via pino to stdout
 
 **Logs:**
-- Server-side: console.log throughout application
-  - Stripe webhook errors logged in `src/app/api/stripe/webhook/route.ts`
-  - Better Auth hooks log organization creation and trial events
-- Client-side: React Query requests logged via tRPC
-- No external logging service (Datadog, New Relic, etc.) detected
+- Pino 10.3.1 - Structured JSON logging
+- Output: stdout (containerized deployment-ready)
+- Levels: Debug in development, error-only in production
+- Transports: None configured - output only to console/stdout
+- Usage: Alert processing, email delivery, queue operations
 
-**Monitoring Gaps:**
-- No metrics/analytics integration
-- No error reporting service
-- No structured logging
+**Distributed Tracing:**
+- OpenTelemetry (optional) - OTLP exporter for SigNoz or similar
+  - `@opentelemetry/sdk-node` - Node.js instrumentation
+  - `@opentelemetry/auto-instrumentations-node` - Auto-instrument libraries
+  - Exporters: OTLP HTTP for traces and logs
+  - Environment: OTEL_SERVICE_NAME, OTEL_EXPORTER_OTLP_ENDPOINT, OTEL_EXPORTER_OTLP_BEARER_TOKEN
+  - Config: `scripts/worker-otel-preload.ts` (worker process instrumentation)
+  - Implementation: `src/server/otel/spans.ts`
 
 ## CI/CD & Deployment
 
 **Hosting:**
-- Not specified in codebase
-- Compatible with: Vercel, Render, Railway, any Node.js platform
-- Edge runtime: Middleware compatible (Next.js Edge Middleware)
+- Vercel (assumed) or self-hosted Docker containers (standalone output mode)
+- Docker image: `output: "standalone"` configured in `next.config.js`
 
 **CI Pipeline:**
-- GitHub Actions detected (`.github/workflows/` referenced in Playwright config)
-- Playwright E2E tests in CI:
-  - MySQL service container
-  - MailHog service for SMTP testing
-  - Stripe test keys from GitHub secrets
-  - Run on pull requests (inferred from `forbidOnly: !!process.env.CI`)
+- Playwright E2E tests via GitHub Actions (`.github/workflows/playwright.yml`)
+- E2E global setup: `e2e/setup/global-setup.ts` (DB migration, seed cleanup, mock servers)
+- Mock servers:
+  - Polar API mock on `http://localhost:3001` for E2E tests
+  - WAHA mock server for WhatsApp testing
+  - BullMQ workers started for E2E job processing
 
-**Environment Configuration:**
-- Separate .env files per environment implied:
-  - `.env.example` (checked in, contains placeholders)
-  - `.env.local` (development, not tracked)
-  - Platform secrets for production (GitHub Secrets, Vercel Env Vars, etc.)
-
-**Build System:**
-- Next.js `next build` command
-- Output: Standalone Node.js server
-- Start: `next start` or Vercel deployment
+**Build Process:**
+- Next.js 16.1.3 with Turbopack (dev), Webpack (prod)
+- Production build: `pnpm build` → `pnpm start`
+- Environment validation: TypeScript at build time via `src/env.js`
 
 ## Environment Configuration
 
-**Required Environment Variables:**
+**Required env vars:**
+- Authentication: BETTER_AUTH_SECRET, BETTER_AUTH_URL
+- Database: DATABASE_URL
+- Email (SMTP): SMTP_HOST, SMTP_USER, SMTP_PASS, SMTP_FROM, SMTP_PORT (default: 587), SMTP_SECURE (default: false)
+- Web Push: WEB_PUSH_PUBLIC_KEY, WEB_PUSH_PRIVATE_KEY, WEB_PUSH_SUBJECT
+- Billing (Polar): POLAR_ACCESS_TOKEN, POLAR_WEBHOOK_SECRET, POLAR_PRODUCT_ID_MONTHLY, POLAR_PRODUCT_ID_YEARLY
+- Redis (Queue): REDIS_HOST (default: localhost), REDIS_PORT (default: 6379)
+- Public App: NEXT_PUBLIC_APP_URL, NEXT_PUBLIC_WEB_PUSH_PUBLIC_KEY
 
-Server-side (required):
-- `BETTER_AUTH_SECRET` - Auth token signing key (optional in dev, required in prod)
-- `BETTER_AUTH_URL` - Public URL for auth callbacks
-- `DATABASE_URL` - MySQL connection string
-- `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`, `SMTP_SECURE` - Email config
-- `WEB_PUSH_PUBLIC_KEY`, `WEB_PUSH_PRIVATE_KEY`, `WEB_PUSH_SUBJECT` - Web Push VAPID keys
-- `STRIPE_SECRET_KEY` - Stripe API key
-- `STRIPE_WEBHOOK_SECRET` - Stripe webhook signing secret
-- `NODE_ENV` - Environment (development/test/production)
+**Optional env vars:**
+- API authentication: API_KEY_SECRET (falls back to BETTER_AUTH_SECRET)
+- WhatsApp: WAHA_API_URL, WAHA_API_KEY
+- Captcha: TURNSTILE_SECRET_KEY, NEXT_PUBLIC_TURNSTILE_SITE_KEY
+- Analytics: UMAMI_BASE_URL, NEXT_PUBLIC_UMAMI_WEBSITE_ID
+- Billing bypass: BYPASS_SUBSCRIPTION_CHECK (dev/self-hosted only)
+- Notification channels: DISABLED_NOTIFICATION_CHANNELS (comma-separated list)
+- OpenTelemetry: OTEL_SERVICE_NAME, OTEL_EXPORTER_OTLP_ENDPOINT, OTEL_EXPORTER_OTLP_BEARER_TOKEN
+- Polar override: POLAR_SERVER_URL (for E2E mocking)
 
-Client-side (prefixed with NEXT_PUBLIC_):
-- `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` - Stripe public key
-- `NEXT_PUBLIC_WEB_PUSH_PUBLIC_KEY` - Web Push public key
+**Secrets location:**
+- Environment variables file: `.env` (not committed to git)
+- Docker: environment section in docker-compose.yml or container env vars
+- Vault: Implementation depends on deployment target (Vercel, self-hosted, etc.)
 
-**Validation:**
-- Schema validation in `src/env.js` via @t3-oss/env-nextjs
-- Empty strings treated as undefined
-- Can skip validation with `SKIP_ENV_VALIDATION` (for Docker)
-
-**Secrets Location:**
-- Development: `.env.local` file (not tracked in git)
-- Production: Platform-specific (Vercel Env Vars, GitHub Secrets, etc.)
-- Test: Hardcoded placeholders or CI secrets (see `.env.example`)
+**Build-time validation:**
+- Skip via: SKIP_ENV_VALIDATION=true (Docker builds)
+- E2E test override: E2E_TEST=true disables Better Auth rate limiting for parallel workers
 
 ## Webhooks & Callbacks
 
 **Incoming Webhooks:**
-- Stripe Webhook: `POST /api/stripe/webhook`
-  - Signature validation via `stripe.webhooks.constructEvent()`
-  - Signature header: `stripe-signature`
-  - Handled Events:
-    - All Stripe events delegated to better-auth plugin
-    - Custom handling: `customer.subscription.trial_will_end` → sends trial reminder email
-  - Route file: `src/app/api/stripe/webhook/route.ts`
+
+**Alert Ingestion:**
+- Endpoint: `src/app/api/alerts/route.ts` (HTTP POST)
+- Authentication: API Key header (API_KEY_SECRET env var or BETTER_AUTH_SECRET fallback)
+- Payload: Alert JSON (title, body, severity, source, labels, etc.)
+- Processing: Webhook → BullMQ notification queue → normalization → deduplication → escalation → multi-channel delivery
+- Status tracking: AlertDelivery and NotificationDelivery records
+
+**Other Incoming:**
+- `/api/auth/*` - Better Auth endpoints (sign-in, sign-up, password reset, magic link, etc.)
+- `/api/health` - Health check endpoint
 
 **Outgoing Webhooks:**
-- Slack Webhooks (custom alert integration)
-  - Method: POST to webhook URL from database/config
-  - Payload: `{text: "*{title}* ({severity})\n{body}"}`
-  - Implementation: `src/server/notifications/senders.ts` → `sendSlackWebhook()`
 
-- Generic Webhooks (custom integration point)
-  - Method: POST to webhook URL
-  - Payload: `{title, body, severity, alertId, organizationId}`
-  - Implementation: `src/server/notifications/senders.ts` → `sendGenericWebhook()`
+**Polar.sh Webhooks:**
+- Payload: Subscription events (checkout.completed, subscription.updated, subscription.canceled)
+- Handler: Better Auth Polar plugin via `src/server/better-auth/config.ts`
+- Processing: Syncs subscription state to database via `syncPolarSubscriptionToDb`
+- Signature validation: POLAR_WEBHOOK_SECRET
 
-- Email Notifications (SMTP)
-  - Method: SMTP protocol (not HTTP webhook)
-  - Templates: React Email components in `src/emails/`
-  - Triggers: Authentication, subscription lifecycle, alerts
+**Notification Delivery (Outgoing):**
+- Slack: Webhook POST to customer-provided Slack webhook URL
+- Discord: Webhook POST to customer-provided Discord webhook URL
+- Generic: HTTP POST to customer-provided endpoint
+- WhatsApp (WAHA): POST to WAHA_API_URL (self-hosted)
+- Email: SMTP POST to configured SMTP server
+- Web Push: Push message to client browser (via web-push library)
 
-- Web Push Notifications (W3C Push API)
-  - Method: Web Push protocol (HTTP/2)
-  - Payload: JSON with title, body, alert ID
-  - Implementation: `src/server/notifications/senders.ts` → `sendWebPush()`
-
-**Callback URLs:**
-- Authentication redirects: Configured via `BETTER_AUTH_URL`
-  - Email verification: `/auth/verify-email`
-  - Password reset: `/auth/reset-password`
-  - Magic link: `/auth/`
-- Stripe subscription: Handled via webhook at `/api/stripe/webhook`
-- tRPC RPC calls: `/api/trpc/[trpc]` (dynamic route)
-
-## API Communication
-
-**Client-to-Server:**
-- tRPC for type-safe RPC calls (`@trpc/react-query` client)
-- HTTP JSON over `/api/trpc/[trpc]` dynamic route
-- Server-side queries and mutations in `src/server/api/routers/`
-- Routers: alert, target, delivery, org-guard (authorization)
-
-**Server-to-Client:**
-- Next.js API routes (`src/app/api/**`)
-- tRPC responses serialized with superjson
-- WebSocket support via tRPC (if enabled)
-
-**External API Calls:**
-- Stripe API: Called server-side only via Stripe SDK
-- SMTP: Nodemailer for email sending
-- Web Push: Direct HTTP/2 POST requests
-- Slack/Generic Webhooks: Direct HTTPS requests
-- Better Auth API: Called from auth routes via better-auth instance
+**Status Callbacks:**
+- NotificationDelivery records track: status (pending/sent/failed), provider response ID, timestamp
+- AlertDelivery records track: alert delivery attempts, escalation chains
+- No external callback to upstream (webhooks are fire-and-forget with retry logic)
 
 ---
 
-*Integration audit: 2026-01-24*
+*Integration audit: 2026-02-24*
