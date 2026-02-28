@@ -1,14 +1,8 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { navLinks } from "@/lib/constants/nav-links";
 import { getSession } from "@/server/better-auth/server";
 import { MobileNav } from "./mobile-nav";
-
-const navLinks = [
-	{ href: "/features", label: "Features" },
-	{ href: "/pricing", label: "Pricing" },
-	{ href: "/docs", label: "Docs" },
-	{ href: "/blog", label: "Blog" },
-] as const;
 
 export async function MarketingHeader() {
 	const session = await getSession();
