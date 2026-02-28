@@ -15,7 +15,7 @@ After working with dozens of on-call teams, we have identified five common patte
 
 When an alert fires, the on-call engineer should know exactly who to contact if they need help. Without clear escalation paths, engineers waste time hunting through Slack channels, paging random teammates, or worse, trying to fix problems alone that require specialized knowledge.
 
-The fix is straightforward: document escalation paths for each service. Who owns it? Who is the backup? What is the path from first responder to domain expert? This documentation should live somewhere instantly accessible during an incident, not buried in a wiki nobody reads.
+The fix is straightforward: document escalation paths for each service. Who owns it? Who is the backup? What is the path from first responder to domain expert? This documentation should live somewhere instantly accessible during an incident, not buried in a wiki nobody reads. Our [incident response plan generator](/tools/incident-response-plan-generator) can help you create this documentation in minutes.
 
 ## Ignoring Alert Fatigue
 
@@ -25,7 +25,7 @@ The solution requires discipline: every alert should be actionable. If an alert 
 
 ## Manual Runbooks Instead of Automation
 
-When an engineer gets paged for the same issue repeatedly and follows the same manual steps each time, that is a sign of technical debt. Manual runbooks are better than no runbooks, but they are a stopgap, not a solution.
+When an engineer gets paged for the same issue repeatedly and follows the same manual steps each time, that is a sign of technical debt. Manual runbooks are better than no runbooks, but they are a stopgap, not a solution. If you don't have runbooks at all, start with our [runbook template generator](/tools/runbook-template-generator) and automate from there.
 
 For recurring incidents, invest in automation. If the fix is "restart the service," automate that. If the fix is "scale up the database connection pool," automate that too. Your engineers should spend their 3am hours on novel problems, not executing the same script by hand for the hundredth time.
 
