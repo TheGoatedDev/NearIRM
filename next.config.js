@@ -38,20 +38,6 @@ const config = {
 			},
 		];
 	},
-	async rewrites() {
-		const umamiBaseUrl = process.env.UMAMI_BASE_URL;
-		if (!umamiBaseUrl) return [];
-		return [
-			{
-				source: "/stats/script.js",
-				destination: `${umamiBaseUrl}/script.js`,
-			},
-			{
-				source: "/stats/api/send",
-				destination: `${umamiBaseUrl}/api/send`,
-			},
-		];
-	},
 };
 
 export default withMDX(config);
