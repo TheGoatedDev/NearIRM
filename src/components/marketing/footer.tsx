@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { alternatives } from "@/lib/constants/alternatives";
+import { tools } from "@/lib/constants/tools";
 
 const footerLinks = {
 	product: [
@@ -7,20 +8,21 @@ const footerLinks = {
 		{ label: "Pricing", href: "/pricing" },
 		{ label: "Integrations", href: "/docs/integrations" },
 	],
+	freeTools: [
+		...tools.slice(0, 4).map((tool) => ({
+			label: tool.title,
+			href: tool.href,
+		})),
+		{ label: "View all tools \u2192", href: "/tools" },
+	],
 	alternatives: alternatives.map((alt) => ({
 		label: alt.label,
 		href: alt.href,
 	})),
-	company: [
-		{ label: "About", href: "/about" },
-		{ label: "Blog", href: "/blog" },
-		{ label: "Contact", href: "/contact" },
-	],
 	resources: [
 		{ label: "Documentation", href: "/docs" },
 		{ label: "API Reference", href: "/docs/api" },
-		{ label: "Migrate from PagerDuty", href: "/docs/migration/from-pagerduty" },
-		{ label: "Migrate from Opsgenie", href: "/docs/migration/from-opsgenie" },
+		{ label: "Blog", href: "/blog" },
 		{ label: "Support", href: "/support" },
 	],
 	legal: [
@@ -32,8 +34,8 @@ const footerLinks = {
 
 const sections = [
 	{ title: "Product", links: footerLinks.product },
+	{ title: "Free Tools", links: footerLinks.freeTools },
 	{ title: "Alternatives", links: footerLinks.alternatives },
-	{ title: "Company", links: footerLinks.company },
 	{ title: "Resources", links: footerLinks.resources },
 	{ title: "Legal", links: footerLinks.legal },
 ] as const;

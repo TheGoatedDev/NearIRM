@@ -2,11 +2,11 @@ import { ArrowRight, Server, Settings, ShieldAlert } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { FadeIn } from "@/components/marketing/fade-in";
+import { FAQSection } from "@/components/marketing/faq-section";
 import { Button } from "@/components/ui/button";
 import { PRICING } from "@/lib/pricing";
 import { ComparisonTable } from "../_components/comparison-table";
 import { CrossLinks } from "../_components/cross-links";
-import { FAQSection } from "../_components/faq-section";
 
 export const metadata: Metadata = {
 	title: "Grafana OnCall Alternative — Simpler Alert Routing | NearIRM",

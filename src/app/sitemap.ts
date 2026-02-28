@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { source } from "@/app/docs/source";
 import { env } from "@/env";
 import { getAllPosts } from "@/lib/blog/get-posts";
+import { tools } from "@/lib/constants/tools";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 	const baseUrl = env.NEXT_PUBLIC_APP_URL;
@@ -108,8 +109,27 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 			priority: 0.7,
 		}));
 
+	// Tools pages
+	const toolsIndex: MetadataRoute.Sitemap = [
+		{
+			url: `${baseUrl}/tools`,
+			lastModified: new Date(),
+			changeFrequency: "monthly",
+			priority: 0.9,
+		},
+	];
+
+	const toolsPages: MetadataRoute.Sitemap = tools.map((tool) => ({
+		url: `${baseUrl}${tool.href}`,
+		lastModified: new Date(),
+		changeFrequency: "monthly" as const,
+		priority: 0.8,
+	}));
+
 	return [
 		...staticPages,
+		...toolsIndex,
+		...toolsPages,
 		...docsIndex,
 		...docsPages,
 		...blogIndex,

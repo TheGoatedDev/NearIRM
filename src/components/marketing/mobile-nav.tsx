@@ -13,13 +13,7 @@ import {
 	SheetTitle,
 	SheetTrigger,
 } from "@/components/ui/sheet";
-
-const navLinks = [
-	{ href: "/features", label: "Features" },
-	{ href: "/pricing", label: "Pricing" },
-	{ href: "/docs", label: "Docs" },
-	{ href: "/blog", label: "Blog" },
-] as const;
+import { navLinks } from "@/lib/constants/nav-links";
 
 interface MobileNavProps {
 	isAuthenticated: boolean;
