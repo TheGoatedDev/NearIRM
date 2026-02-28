@@ -6,7 +6,8 @@ const footerLinks = {
 	product: [
 		{ label: "Features", href: "/features" },
 		{ label: "Pricing", href: "/pricing" },
-		{ label: "Integrations", href: "/docs/integrations" },
+		{ label: "Why NearIRM", href: "/why-nearirm" },
+		{ label: "Integrations", href: "/docs/features/integrations" },
 	],
 	freeTools: [
 		...tools.slice(0, 4).map((tool) => ({
@@ -21,9 +22,9 @@ const footerLinks = {
 	})),
 	resources: [
 		{ label: "Documentation", href: "/docs" },
-		{ label: "API Reference", href: "/docs/api" },
+		{ label: "API Reference", href: "/docs/api/webhooks" },
 		{ label: "Blog", href: "/blog" },
-		{ label: "Support", href: "/support" },
+		{ label: "Contact", href: "/contact" },
 	],
 	legal: [
 		{ label: "Privacy Policy", href: "/privacy" },
