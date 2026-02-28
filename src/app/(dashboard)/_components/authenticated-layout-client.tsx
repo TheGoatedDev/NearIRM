@@ -16,6 +16,9 @@ import {
 	SidebarProvider,
 	SidebarTrigger,
 } from "@/components/ui/sidebar";
+import { Toaster } from "@/components/ui/sonner";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import { TRPCReactProvider } from "@/trpc/react";
 import { PageHeaderProvider, usePageHeader } from "./page-header-context";
 import { SubscriptionBanner } from "./subscription-banner";
 
@@ -65,21 +68,26 @@ export function AuthenticatedLayoutClient({
 	signOutAction,
 }: AuthenticatedLayoutClientProps) {
 	return (
-		<PageHeaderProvider>
-			<SidebarProvider>
-				<AppSidebar onSignOut={signOutAction} user={user} />
-				<SidebarInset>
-					<header className="flex h-16 shrink-0 items-center gap-2 border-b px-4">
-						<SidebarTrigger className="-ml-1" />
-						<Separator className="mr-2 h-4" orientation="vertical" />
-						<HeaderContent />
-					</header>
-					<SubscriptionBanner />
-					<main className="flex min-h-0 flex-1 flex-col gap-6 p-6">
-						{children}
-					</main>
-				</SidebarInset>
-			</SidebarProvider>
-		</PageHeaderProvider>
+		<TRPCReactProvider>
+			<TooltipProvider>
+				<PageHeaderProvider>
+					<SidebarProvider>
+						<AppSidebar onSignOut={signOutAction} user={user} />
+						<SidebarInset>
+							<header className="flex h-16 shrink-0 items-center gap-2 border-b px-4">
+								<SidebarTrigger className="-ml-1" />
+								<Separator className="mr-2 h-4" orientation="vertical" />
+								<HeaderContent />
+							</header>
+							<SubscriptionBanner />
+							<main className="flex min-h-0 flex-1 flex-col gap-6 p-6">
+								{children}
+							</main>
+						</SidebarInset>
+					</SidebarProvider>
+				</PageHeaderProvider>
+				<Toaster position="bottom-right" richColors />
+			</TooltipProvider>
+		</TRPCReactProvider>
 	);
 }

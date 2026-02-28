@@ -4,10 +4,7 @@ import type { Metadata } from "next";
 import { JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import Script from "next/script";
 import { HydrationMarker } from "@/components/hydration-marker";
-import { Toaster } from "@/components/ui/sonner";
-import { TooltipProvider } from "@/components/ui/tooltip";
 import { env } from "@/env";
-import { TRPCReactProvider } from "@/trpc/react";
 import { SerwistProvider } from "./serwist";
 
 export const metadata: Metadata = {
@@ -60,21 +57,14 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 			<body>
 				<noscript>
 					<iframe
-						src="https://www.googletagmanager.com/ns.html?id=GTM-5PRZGQMT"
 						height="0"
-						width="0"
+						src="https://www.googletagmanager.com/ns.html?id=GTM-5PRZGQMT"
 						style={{ display: "none", visibility: "hidden" }}
 						title="Google Tag Manager"
+						width="0"
 					/>
 				</noscript>
-				<SerwistProvider swUrl="/serwist/sw.js">
-					<TRPCReactProvider>
-						<TooltipProvider>
-							{children}
-							<Toaster position="bottom-right" richColors />
-						</TooltipProvider>
-					</TRPCReactProvider>
-				</SerwistProvider>
+				<SerwistProvider swUrl="/serwist/sw.js">{children}</SerwistProvider>
 				<HydrationMarker />
 			</body>
 		</html>

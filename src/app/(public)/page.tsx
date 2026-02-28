@@ -15,7 +15,8 @@ import type {
 	WithContext,
 } from "schema-dts";
 import { FadeIn } from "@/components/marketing/fade-in";
-import { HeroAnimation } from "@/components/marketing/hero-animation";
+import { HeroAnimationLazy } from "@/components/marketing/hero-animation-lazy";
+import { LenisProvider } from "@/components/marketing/lenis-provider";
 import { PipelineSection } from "@/components/marketing/pipeline-section";
 import { Button } from "@/components/ui/button";
 import { env } from "@/env";
@@ -176,7 +177,7 @@ const integrationDelays = [0, 100, 200, 300] as const;
 
 export default function HomePage() {
 	return (
-		<>
+		<LenisProvider>
 			<JsonLd data={organizationLd} />
 			<JsonLd data={softwareAppLd} />
 
@@ -236,7 +237,7 @@ export default function HomePage() {
 
 						{/* Right: Animation */}
 						<div className="hidden lg:block">
-							<HeroAnimation />
+							<HeroAnimationLazy />
 						</div>
 					</div>
 				</div>
@@ -396,6 +397,6 @@ export default function HomePage() {
 					</FadeIn>
 				</div>
 			</section>
-		</>
+		</LenisProvider>
 	);
 }
