@@ -14,6 +14,7 @@ import {
 	SheetTrigger,
 } from "@/components/ui/sheet";
 import { navLinks } from "@/lib/constants/nav-links";
+import { DemoCTA } from "./demo-cta";
 
 interface MobileNavProps {
 	isAuthenticated: boolean;
@@ -60,10 +61,11 @@ export function MobileNav({ isAuthenticated }: MobileNavProps) {
 					) : (
 						<>
 							<SheetClose asChild>
-								<Button asChild className="w-full" variant="outline">
+								<Button asChild className="w-full" variant="ghost">
 									<Link href="/login">Login</Link>
 								</Button>
 							</SheetClose>
+							<DemoCTA className="w-full" />
 							<SheetClose asChild>
 								<Button asChild className="w-full">
 									<Link href="/signup">Sign Up</Link>

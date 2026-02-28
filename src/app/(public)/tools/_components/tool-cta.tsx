@@ -1,5 +1,6 @@
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
+import { DemoCTA } from "@/components/marketing/demo-cta";
 import { FadeIn } from "@/components/marketing/fade-in";
 import { Button } from "@/components/ui/button";
 import { PRICING } from "@/lib/pricing";
@@ -27,6 +28,7 @@ export function ToolCTA() {
 							<ArrowRight className="ml-2 size-4" />
 						</Link>
 					</Button>
+					<DemoCTA />
 					<Button asChild size="lg" variant="outline">
 						<Link href="/pricing">View pricing</Link>
 					</Button>

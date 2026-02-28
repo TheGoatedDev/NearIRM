@@ -1,6 +1,7 @@
 import { ArrowRight, Server, Settings, ShieldAlert } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { DemoCTA } from "@/components/marketing/demo-cta";
 import { FadeIn } from "@/components/marketing/fade-in";
 import { FAQSection } from "@/components/marketing/faq-section";
 import { Button } from "@/components/ui/button";
@@ -147,6 +148,7 @@ export default function GrafanaOnCallAlternativePage() {
 							<Button asChild size="lg">
 								<Link href="/signup">Start free trial</Link>
 							</Button>
+							<DemoCTA />
 							<Button asChild size="lg" variant="outline">
 								<Link href="/features">See how it works</Link>
 							</Button>
@@ -251,9 +253,12 @@ export default function GrafanaOnCallAlternativePage() {
 							14-day free trial. No credit card. Connect Grafana in under 5
 							minutes.
 						</p>
-						<Button asChild size="lg">
-							<Link href="/signup">Start free trial</Link>
-						</Button>
+						<div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
+							<Button asChild size="lg">
+								<Link href="/signup">Start free trial</Link>
+							</Button>
+							<DemoCTA />
+						</div>
 					</div>
 				</FadeIn>
 			</section>

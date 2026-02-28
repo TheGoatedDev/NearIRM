@@ -15,6 +15,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import type { SoftwareApplication, WithContext } from "schema-dts";
+import { DemoCTA } from "@/components/marketing/demo-cta";
 import { FadeIn } from "@/components/marketing/fade-in";
 import { Button } from "@/components/ui/button";
 import { env } from "@/env";
@@ -338,9 +339,12 @@ export default function FeaturesPage() {
 					<p className="text-lg text-muted-foreground">
 						Free 14-day trial. No credit card. Full access to everything above.
 					</p>
-					<Button asChild size="lg">
-						<Link href="/signup">Start your free trial</Link>
-					</Button>
+					<div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
+						<Button asChild size="lg">
+							<Link href="/signup">Start your free trial</Link>
+						</Button>
+						<DemoCTA />
+					</div>
 				</FadeIn>
 			</section>
 		</div>

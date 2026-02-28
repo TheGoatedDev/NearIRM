@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { DemoCTA } from "@/components/marketing/demo-cta";
 import { FadeIn } from "@/components/marketing/fade-in";
 import { Button } from "@/components/ui/button";
 import { alternatives } from "@/lib/constants/alternatives";
@@ -298,12 +299,15 @@ export default function WhyNearIRMPage() {
 						14-day trial. No credit card. You&apos;ll have your first schedule
 						running before lunch.
 					</p>
-					<Button asChild className="text-base" size="lg">
-						<Link href="/signup">
-							Try NearIRM free
-							<ArrowRight className="ml-2 h-4 w-4" />
-						</Link>
-					</Button>
+					<div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
+						<Button asChild className="text-base" size="lg">
+							<Link href="/signup">
+								Try NearIRM free
+								<ArrowRight className="ml-2 h-4 w-4" />
+							</Link>
+						</Button>
+						<DemoCTA className="text-base" />
+					</div>
 				</FadeIn>
 			</section>
 		</div>
