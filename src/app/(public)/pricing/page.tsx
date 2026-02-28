@@ -39,20 +39,26 @@ const features = [
 	"Priority support — real replies from real people",
 ];
 
-const faqs: { question: string; answer: React.ReactNode }[] = [
+const faqs: { question: string; answer: React.ReactNode; textAnswer: string }[] = [
 	{
 		question: "When does billing start?",
 		answer:
+			"Your 14-day trial is fully free. We charge after day 14 — cancel before then and you pay nothing.",
+		textAnswer:
 			"Your 14-day trial is fully free. We charge after day 14 — cancel before then and you pay nothing.",
 	},
 	{
 		question: "Can I cancel anytime?",
 		answer:
 			"Cancel from your settings page whenever you want. No cancellation calls. No retention flows. Just a button.",
+		textAnswer:
+			"Cancel from your settings page whenever you want. No cancellation calls. No retention flows. Just a button.",
 	},
 	{
 		question: "What's your refund policy?",
 		answer:
+			"Full refund within 30 days, no questions. Email us and we process it same day.",
+		textAnswer:
 			"Full refund within 30 days, no questions. Email us and we process it same day.",
 	},
 	{
@@ -70,6 +76,8 @@ const faqs: { question: string; answer: React.ReactNode }[] = [
 				companies.
 			</>
 		),
+		textAnswer:
+			"Yes — email us at irm@nearlunar.com with a bit about your team. We have special pricing for early-stage companies.",
 	},
 ];
 
@@ -99,7 +107,7 @@ const faqPageLd: WithContext<FAQPage> = {
 		name: faq.question,
 		acceptedAnswer: {
 			"@type": "Answer" as const,
-			text: faq.answer,
+			text: faq.textAnswer,
 		},
 	})),
 };
