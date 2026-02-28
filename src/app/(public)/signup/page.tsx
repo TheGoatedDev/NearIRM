@@ -56,6 +56,7 @@ export default async function SignupPage({
 					>
 						NearIRM
 					</Link>
+					<h1 className="mt-4 font-semibold text-xl">Create your account</h1>
 				</div>
 				<Suspense fallback={<Skeleton className="h-96 w-full max-w-md" />}>
 					<SignupForm />

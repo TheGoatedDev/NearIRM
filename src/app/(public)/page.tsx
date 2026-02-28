@@ -57,8 +57,8 @@ const softwareAppLd: WithContext<SoftwareApplication> = {
 	"@context": "https://schema.org",
 	"@type": "SoftwareApplication",
 	name: "NearIRM",
+	url: env.NEXT_PUBLIC_APP_URL,
 	applicationCategory: "BusinessApplication",
-	applicationSubCategory: "Incident Management",
 	description:
 		"Alert routing that reaches the right on-call person. Flat-rate pricing at $29/mo, unlimited users, no per-user fees.",
 	operatingSystem: "Web",
@@ -66,14 +66,14 @@ const softwareAppLd: WithContext<SoftwareApplication> = {
 		{
 			"@type": "Offer",
 			name: "Monthly",
-			price: `${PRICING.monthly}.00`,
+			price: PRICING.monthly,
 			priceCurrency: "USD",
 			availability: "https://schema.org/InStock",
 		},
 		{
 			"@type": "Offer",
 			name: "Annual",
-			price: `${PRICING.annual}.00`,
+			price: PRICING.annual,
 			priceCurrency: "USD",
 			availability: "https://schema.org/InStock",
 		},

@@ -8,7 +8,7 @@ import { PlanGenerator } from "./_components/plan-generator";
 
 const title = "Incident Response Plan Generator — Free Template | NearIRM";
 const description =
-	"Generate a tailored incident response plan for your organization. Define severity levels, roles, communication channels, and escalation procedures — then export as Markdown.";
+	"Generate a tailored incident response plan for your organization. Define severity levels, roles, communication channels, and escalation procedures.";
 
 export const metadata: Metadata = {
 	title,

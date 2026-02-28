@@ -8,7 +8,7 @@ import { MttrCalculator } from "./_components/mttr-calculator";
 
 const title = "MTTR Calculator — Free Online Tool | NearIRM";
 const description =
-	"Calculate Mean Time to Resolve (MTTR), Mean Time to Acknowledge (MTTA), and Mean Time Between Failures (MTBF) from your incident data. Compare against industry benchmarks.";
+	"Calculate MTTR, MTTA, and MTBF from your incident data. Compare against industry benchmarks and track trends.";
 
 export const metadata: Metadata = {
 	title,
