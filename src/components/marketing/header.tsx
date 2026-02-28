@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { navLinks } from "@/lib/constants/nav-links";
 import { getSession } from "@/server/better-auth/server";
+import { DemoCTA } from "./demo-cta";
 import { MobileNavLazy } from "./mobile-nav-lazy";
 
 export async function MarketingHeader() {
@@ -44,6 +45,7 @@ export async function MarketingHeader() {
 									Login
 								</Link>
 							</Button>
+							<DemoCTA />
 							<Button
 								asChild
 								className="shadow-[0_0_16px_oklch(0.65_0.22_285_/_0.25)] transition-all duration-200 hover:shadow-[0_0_24px_oklch(0.65_0.22_285_/_0.45)]"

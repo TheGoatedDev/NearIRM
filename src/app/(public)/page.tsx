@@ -14,6 +14,7 @@ import type {
 	SoftwareApplication,
 	WithContext,
 } from "schema-dts";
+import { DemoCTA } from "@/components/marketing/demo-cta";
 import { FadeIn } from "@/components/marketing/fade-in";
 import { HeroAnimationLazy } from "@/components/marketing/hero-animation-lazy";
 import { LenisProvider } from "@/components/marketing/lenis-provider";
@@ -204,6 +205,7 @@ export default function HomePage() {
 										<ArrowRight className="ml-2 h-4 w-4" />
 									</Link>
 								</Button>
+								<DemoCTA className="text-base" />
 								<Button
 									asChild
 									className="text-base"
@@ -385,13 +387,14 @@ export default function HomePage() {
 							<p className="mx-auto mt-4 max-w-2xl text-lg text-muted-foreground">
 								14-day free trial. No credit card. Cancel anytime.
 							</p>
-							<div className="mt-10">
+							<div className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">
 								<Button asChild className="text-base" size="lg">
 									<Link href="/signup">
 										Start your free trial
 										<ArrowRight className="ml-2 h-4 w-4" />
 									</Link>
 								</Button>
+								<DemoCTA className="text-base" />
 							</div>
 						</div>
 					</FadeIn>

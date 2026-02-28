@@ -1,6 +1,7 @@
 import { Check, ChevronDown } from "lucide-react";
 import type { Metadata } from "next";
 import type { FAQPage, WithContext } from "schema-dts";
+import { DemoCTA } from "@/components/marketing/demo-cta";
 import { FadeIn } from "@/components/marketing/fade-in";
 import { Card, CardContent } from "@/components/ui/card";
 import { JsonLd } from "@/lib/json-ld";
@@ -156,8 +157,9 @@ export default function PricingPage() {
 							*Extended retention available on request
 						</p>
 
-						{/* CTA Button */}
+						{/* CTA Buttons */}
 						<PricingCTA className="w-full" />
+						<DemoCTA className="w-full" />
 					</CardContent>
 				</Card>
 			</FadeIn>
@@ -224,7 +226,10 @@ export default function PricingPage() {
 					<h2 className="mb-4 font-bold text-2xl">
 						Try it for 14 days. Keep it if it clicks.
 					</h2>
-					<PricingCTA />
+					<div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
+						<PricingCTA />
+						<DemoCTA />
+					</div>
 				</section>
 			</FadeIn>
 		</div>

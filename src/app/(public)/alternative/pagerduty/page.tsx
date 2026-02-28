@@ -1,6 +1,7 @@
 import { ArrowRight, Building2, Clock, DollarSign, Layers } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { DemoCTA } from "@/components/marketing/demo-cta";
 import { FadeIn } from "@/components/marketing/fade-in";
 import { FAQSection } from "@/components/marketing/faq-section";
 import { Button } from "@/components/ui/button";
@@ -168,6 +169,7 @@ export default function PagerDutyAlternativePage() {
 									<ArrowRight className="ml-2 h-4 w-4" />
 								</Link>
 							</Button>
+							<DemoCTA className="text-base" />
 							<Button asChild className="text-base" size="lg" variant="outline">
 								<Link href="#comparison">Compare features</Link>
 							</Button>
@@ -324,12 +326,15 @@ export default function PagerDutyAlternativePage() {
 							No credit card. No sales calls. Your PagerDuty concepts map over
 							in about an hour.
 						</p>
-						<Button asChild className="text-base" size="lg">
-							<Link href="/signup">
-								Get started free
-								<ArrowRight className="ml-2 h-4 w-4" />
-							</Link>
-						</Button>
+						<div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
+							<Button asChild className="text-base" size="lg">
+								<Link href="/signup">
+									Get started free
+									<ArrowRight className="ml-2 h-4 w-4" />
+								</Link>
+							</Button>
+							<DemoCTA className="text-base" />
+						</div>
 					</div>
 				</FadeIn>
 			</section>
