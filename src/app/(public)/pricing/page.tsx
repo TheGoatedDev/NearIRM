@@ -24,7 +24,7 @@ const features = [
 	"Priority support — real replies from real people",
 ];
 
-const faqs = [
+const faqs: { question: string; answer: React.ReactNode }[] = [
 	{
 		question: "When does billing start?",
 		answer:
@@ -42,12 +42,29 @@ const faqs = [
 	},
 	{
 		question: "Do you offer discounts for startups?",
-		answer:
-			"Yes — email us at irm@nearlunar.com with a bit about your team. We have special pricing for early-stage companies.",
+		answer: (
+			<>
+				Yes — email us at{" "}
+				<a
+					className="text-primary hover:underline"
+					href="mailto:irm@nearlunar.com"
+				>
+					irm@nearlunar.com
+				</a>{" "}
+				with a bit about your team. We have special pricing for early-stage
+				companies.
+			</>
+		),
 	},
 ];
 
-function FAQItem({ question, answer }: { question: string; answer: string }) {
+function FAQItem({
+	question,
+	answer,
+}: {
+	question: string;
+	answer: React.ReactNode;
+}) {
 	return (
 		<details className="group border-border border-b py-4">
 			<summary className="flex cursor-pointer list-none items-center justify-between font-medium">
