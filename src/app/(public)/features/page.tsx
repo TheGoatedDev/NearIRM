@@ -17,6 +17,7 @@ import Link from "next/link";
 import type { SoftwareApplication, WithContext } from "schema-dts";
 import { FadeIn } from "@/components/marketing/fade-in";
 import { Button } from "@/components/ui/button";
+import { env } from "@/env";
 import { JsonLd } from "@/lib/json-ld";
 import { PRICING } from "@/lib/pricing";
 
@@ -158,14 +159,14 @@ const softwareAppLd: WithContext<SoftwareApplication> = {
 	"@context": "https://schema.org",
 	"@type": "SoftwareApplication",
 	name: "NearIRM",
+	url: `${env.NEXT_PUBLIC_APP_URL}/features`,
 	applicationCategory: "BusinessApplication",
-	applicationSubCategory: "Incident Management",
 	description:
 		"Alert routing, on-call schedules, and escalation policies for incident response teams.",
 	operatingSystem: "Web",
 	offers: {
 		"@type": "Offer",
-		price: `${PRICING.monthly}.00`,
+		price: PRICING.monthly,
 		priceCurrency: "USD",
 		availability: "https://schema.org/InStock",
 	},

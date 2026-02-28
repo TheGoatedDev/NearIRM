@@ -12,6 +12,20 @@ export const metadata: Metadata = {
 	description:
 		"One plan, one price. $29/mo for your whole team. Every feature included. 14-day free trial, no credit card.",
 	alternates: { canonical: "/pricing" },
+	openGraph: {
+		title: "Pricing | NearIRM",
+		description:
+			"One plan, one price. $29/mo for your whole team. Every feature included.",
+		url: "/pricing",
+		images: [
+			{
+				url: `/api/og?title=Pricing&description=%2429%2Fmo%20flat%20for%20unlimited%20users`,
+				width: 1200,
+				height: 630,
+				alt: "NearIRM Pricing",
+			},
+		],
+	},
 };
 
 const features = [

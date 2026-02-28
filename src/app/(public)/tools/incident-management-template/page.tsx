@@ -8,7 +8,7 @@ import { ManagementTemplateGenerator } from "./_components/management-template-g
 
 const title = "Incident Management Template — Free Generator | NearIRM";
 const description =
-	"Generate a complete incident management workflow template. Define detection, triage, response, resolution, and postmortem phases with roles, communication plans, and exportable documentation.";
+	"Generate a complete incident management workflow template. Define detection, triage, response, and postmortem phases with roles and communication plans.";
 
 export const metadata: Metadata = {
 	title,

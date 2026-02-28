@@ -20,6 +20,14 @@ export const metadata: Metadata = {
 		type: "website",
 		locale: "en_US",
 		siteName: "NearIRM",
+		images: [
+			{
+				url: "/api/og?title=NearIRM&description=Simple%2C%20reliable%20alert%20routing%20for%20incident%20response%20teams",
+				width: 1200,
+				height: 630,
+				alt: "NearIRM",
+			},
+		],
 	},
 	twitter: {
 		card: "summary_large_image",
