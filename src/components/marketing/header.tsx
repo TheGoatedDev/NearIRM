@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { navLinks } from "@/lib/constants/nav-links";
 import { getSession } from "@/server/better-auth/server";
-import { MobileNav } from "./mobile-nav";
+import { MobileNavLazy } from "./mobile-nav-lazy";
 
 export async function MarketingHeader() {
 	const session = await getSession();
@@ -55,7 +55,7 @@ export async function MarketingHeader() {
 				</div>
 
 				{/* Mobile Navigation */}
-				<MobileNav isAuthenticated={!!session} />
+				<MobileNavLazy isAuthenticated={!!session} />
 			</div>
 		</header>
 	);
