@@ -32,6 +32,9 @@ export const metadata: Metadata = {
 		canonical: "/",
 	},
 	openGraph: {
+		type: "website",
+		locale: "en_US",
+		siteName: "NearIRM",
 		title: "NearIRM - The Simpler PagerDuty Alternative",
 		description: `Simple alert routing without per-user pricing. Unlimited users, $${PRICING.monthly}/mo flat. Free 14-day trial.`,
 		url: "/",
@@ -52,6 +55,13 @@ const organizationLd: WithContext<Organization> = {
 	name: "NearIRM",
 	url: env.NEXT_PUBLIC_APP_URL,
 	logo: `${env.NEXT_PUBLIC_APP_URL}/logo.png`,
+	description:
+		"Simple, reliable alert routing for incident response teams. On-call schedules, escalation policies, and multi-channel notifications.",
+	contactPoint: {
+		"@type": "ContactPoint",
+		contactType: "customer support",
+		url: `${env.NEXT_PUBLIC_APP_URL}/contact`,
+	},
 };
 
 const softwareAppLd: WithContext<SoftwareApplication> = {
@@ -67,14 +77,14 @@ const softwareAppLd: WithContext<SoftwareApplication> = {
 		{
 			"@type": "Offer",
 			name: "Monthly",
-			price: PRICING.monthly,
+			price: String(PRICING.monthly),
 			priceCurrency: "USD",
 			availability: "https://schema.org/InStock",
 		},
 		{
 			"@type": "Offer",
 			name: "Annual",
-			price: PRICING.annual,
+			price: String(PRICING.annual),
 			priceCurrency: "USD",
 			availability: "https://schema.org/InStock",
 		},

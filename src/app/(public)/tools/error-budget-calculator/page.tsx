@@ -15,6 +15,9 @@ export const metadata: Metadata = {
 	description,
 	alternates: { canonical: "/tools/error-budget-calculator" },
 	openGraph: {
+		type: "website",
+		locale: "en_US",
+		siteName: "NearIRM",
 		title,
 		description,
 		url: "/tools/error-budget-calculator",

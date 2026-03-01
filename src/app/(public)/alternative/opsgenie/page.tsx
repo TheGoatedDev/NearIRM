@@ -20,9 +20,12 @@ import { CrossLinks } from "../_components/cross-links";
 export const metadata: Metadata = {
 	title: "Opsgenie Alternative - Migrate Before the 2027 Shutdown",
 	description:
-		"Opsgenie is shutting down in April 2027. NearIRM is the simple, affordable replacement — flat-rate pricing, unlimited users, and migration support included. Start free.",
+		"Opsgenie is shutting down in April 2027. NearIRM is the simple, affordable replacement with flat-rate pricing and unlimited users. Start free.",
 	alternates: { canonical: "/alternative/opsgenie" },
 	openGraph: {
+		type: "website",
+		locale: "en_US",
+		siteName: "NearIRM",
 		title: "Opsgenie Alternative - NearIRM",
 		description:
 			"Opsgenie is shutting down. Switch to NearIRM — simple alert routing from $29/mo.",

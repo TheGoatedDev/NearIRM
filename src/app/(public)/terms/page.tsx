@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
+import { EmailLink } from "@/components/marketing/email-link";
 
 export const metadata: Metadata = {
 	title: "Terms of Service",
 	description:
-		"Terms and conditions for using NearIRM. Read our terms of service.",
+		"Terms and conditions for using NearIRM's incident response and alert routing platform. Read our complete terms of service.",
 	alternates: { canonical: "/terms" },
 };
 
@@ -92,7 +93,7 @@ export default function TermsPage() {
 				<h2>11. Contact</h2>
 				<p>
 					Questions about these terms? Email us at{" "}
-					<a href="mailto:irm@nearlunar.com">irm@nearlunar.com</a>.
+					<EmailLink domain="nearlunar.com" user="irm" />.
 				</p>
 			</div>
 		</div>

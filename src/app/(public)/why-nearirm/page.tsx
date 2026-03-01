@@ -23,6 +23,9 @@ export const metadata: Metadata = {
 		canonical: "/why-nearirm",
 	},
 	openGraph: {
+		type: "website",
+		locale: "en_US",
+		siteName: "NearIRM",
 		title: "Why NearIRM | NearIRM",
 		description:
 			"Tired of per-user pricing and weeks of setup? NearIRM does alert routing in minutes for $29/mo flat.",

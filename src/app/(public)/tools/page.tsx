@@ -13,6 +13,9 @@ export const metadata: Metadata = {
 		"Free calculators, generators, and templates for SLA uptime, incident response plans, severity matrices, runbooks, MTTR, on-call schedules, and error budgets.",
 	alternates: { canonical: "/tools" },
 	openGraph: {
+		type: "website",
+		locale: "en_US",
+		siteName: "NearIRM",
 		title: "Free DevOps & Incident Management Tools | NearIRM",
 		description:
 			"Free calculators, generators, and templates for incident management teams.",

@@ -9,11 +9,14 @@ import { SignupForm } from "./_components/signup-form";
 export const metadata: Metadata = {
 	title: "Sign Up",
 	description:
-		"Create your NearIRM account. Simple, reliable alert routing for incident response teams.",
+		"Create your NearIRM account and start routing alerts in minutes. Simple, reliable on-call management for incident response teams.",
 	alternates: {
 		canonical: "/signup",
 	},
 	openGraph: {
+		type: "website",
+		locale: "en_US",
+		siteName: "NearIRM",
 		title: "Sign Up for NearIRM",
 		description: "Create your account and start routing alerts in minutes",
 		url: "/signup",

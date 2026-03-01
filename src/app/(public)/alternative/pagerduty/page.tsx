@@ -15,6 +15,9 @@ export const metadata: Metadata = {
 		"PagerDuty charges per user. NearIRM is $29/mo flat for unlimited users. Same alerts, less complexity. Free 14-day trial.",
 	alternates: { canonical: "/alternative/pagerduty" },
 	openGraph: {
+		type: "website",
+		locale: "en_US",
+		siteName: "NearIRM",
 		title: "PagerDuty Alternative - NearIRM",
 		description:
 			"Simple alert routing without per-user pricing. $29/mo flat for unlimited users.",

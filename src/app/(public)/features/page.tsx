@@ -30,6 +30,9 @@ export const metadata: Metadata = {
 		canonical: "/features",
 	},
 	openGraph: {
+		type: "website",
+		locale: "en_US",
+		siteName: "NearIRM",
 		title: "Features | NearIRM",
 		description:
 			"Instant notifications, on-call schedules, and escalation policies. Here's what NearIRM does and how each piece works.",
@@ -167,7 +170,7 @@ const softwareAppLd: WithContext<SoftwareApplication> = {
 	operatingSystem: "Web",
 	offers: {
 		"@type": "Offer",
-		price: PRICING.monthly,
+		price: String(PRICING.monthly),
 		priceCurrency: "USD",
 		availability: "https://schema.org/InStock",
 	},

@@ -52,9 +52,11 @@ export async function generateMetadata({
 			canonical: `/blog/${slug}`,
 		},
 		openGraph: {
+			type: "article",
+			locale: "en_US",
+			siteName: "NearIRM",
 			title: post.title,
 			description: post.description,
-			type: "article",
 			publishedTime: post.date.toISOString(),
 			url: `${siteUrl}/blog/${slug}`,
 			images: [

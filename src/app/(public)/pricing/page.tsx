@@ -2,6 +2,7 @@ import { Check, ChevronDown } from "lucide-react";
 import type { Metadata } from "next";
 import type { FAQPage, WithContext } from "schema-dts";
 import { DemoCTA } from "@/components/marketing/demo-cta";
+import { EmailLink } from "@/components/marketing/email-link";
 import { FadeIn } from "@/components/marketing/fade-in";
 import { Card, CardContent } from "@/components/ui/card";
 import { JsonLd } from "@/lib/json-ld";
@@ -14,6 +15,9 @@ export const metadata: Metadata = {
 		"One plan, one price. $29/mo for your whole team. Every feature included. 14-day free trial, no credit card.",
 	alternates: { canonical: "/pricing" },
 	openGraph: {
+		type: "website",
+		locale: "en_US",
+		siteName: "NearIRM",
 		title: "Pricing | NearIRM",
 		description:
 			"One plan, one price. $29/mo for your whole team. Every feature included.",
@@ -39,7 +43,11 @@ const features = [
 	"Priority support — real replies from real people",
 ];
 
-const faqs: { question: string; answer: React.ReactNode; textAnswer: string }[] = [
+const faqs: {
+	question: string;
+	answer: React.ReactNode;
+	textAnswer: string;
+}[] = [
 	{
 		question: "When does billing start?",
 		answer:
@@ -66,18 +74,17 @@ const faqs: { question: string; answer: React.ReactNode; textAnswer: string }[] 
 		answer: (
 			<>
 				Yes — email us at{" "}
-				<a
+				<EmailLink
 					className="text-primary hover:underline"
-					href="mailto:irm@nearlunar.com"
-				>
-					irm@nearlunar.com
-				</a>{" "}
+					domain="nearlunar.com"
+					user="irm"
+				/>{" "}
 				with a bit about your team. We have special pricing for early-stage
 				companies.
 			</>
 		),
 		textAnswer:
-			"Yes — email us at irm@nearlunar.com with a bit about your team. We have special pricing for early-stage companies.",
+			"Yes — email us with a bit about your team. We have special pricing for early-stage companies.",
 	},
 ];
 

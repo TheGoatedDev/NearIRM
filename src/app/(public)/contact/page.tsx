@@ -1,6 +1,7 @@
 import { Mail } from "lucide-react";
 import type { Metadata } from "next";
 import { ContactForm } from "@/components/marketing/contact-form";
+import { EmailLink } from "@/components/marketing/email-link";
 import { FadeIn } from "@/components/marketing/fade-in";
 
 export const metadata: Metadata = {
@@ -41,12 +42,11 @@ export default function ContactPage() {
 				{/* Alternative contact */}
 				<p className="mt-8 text-center text-muted-foreground text-sm">
 					Or email us directly at{" "}
-					<a
+					<EmailLink
 						className="text-primary hover:underline"
-						href="mailto:irm@nearlunar.com"
-					>
-						irm@nearlunar.com
-					</a>
+						domain="nearlunar.com"
+						user="irm"
+					/>
 				</p>
 			</div>
 		</div>
