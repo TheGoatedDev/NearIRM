@@ -1,7 +1,5 @@
 "use client";
 
-import { useEffect, useState } from "react";
-
 /**
  * Renders an email link that assembles the address client-side
  * to bypass Cloudflare's server-side email obfuscation.
@@ -20,15 +18,7 @@ export function EmailLink({
 	className?: string;
 	children?: React.ReactNode;
 }) {
-	const [email, setEmail] = useState("");
-
-	useEffect(() => {
-		setEmail(`${user}@${domain}`);
-	}, [user, domain]);
-
-	if (!email) {
-		return <span className={className}>{children ?? "[email protected]"}</span>;
-	}
+	const email = `${user}@${domain}`;
 
 	return (
 		<a className={className} href={`mailto:${email}`}>
