@@ -15,6 +15,9 @@ export const metadata: Metadata = {
 	description,
 	alternates: { canonical: "/tools/incident-management-template" },
 	openGraph: {
+		type: "website",
+		locale: "en_US",
+		siteName: "NearIRM",
 		title,
 		description,
 		url: "/tools/incident-management-template",

@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
+import { EmailLink } from "@/components/marketing/email-link";
 
 export const metadata: Metadata = {
 	title: "Privacy Policy",
 	description:
-		"How NearIRM collects, uses, and protects your data. Read our privacy policy.",
+		"How NearIRM collects, uses, and protects your data. Our commitment to privacy, data security, and transparent data handling practices.",
 	alternates: { canonical: "/privacy" },
 };
 
@@ -100,7 +101,7 @@ export default function PrivacyPage() {
 				<h2>9. Contact</h2>
 				<p>
 					Questions about this policy? Email us at{" "}
-					<a href="mailto:irm@nearlunar.com">irm@nearlunar.com</a>.
+					<EmailLink domain="nearlunar.com" user="irm" />.
 				</p>
 			</div>
 		</div>

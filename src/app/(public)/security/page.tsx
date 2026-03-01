@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
+import { EmailLink } from "@/components/marketing/email-link";
 
 export const metadata: Metadata = {
 	title: "Security",
 	description:
-		"How NearIRM protects your data with encryption, access controls, and infrastructure security.",
+		"How NearIRM protects your data with AES-256 encryption, role-based access controls, TLS 1.3 in transit, and SOC 2 certified infrastructure.",
 	alternates: { canonical: "/security" },
 };
 
@@ -75,8 +76,8 @@ export default function SecurityPage() {
 				<h2>Reporting Vulnerabilities</h2>
 				<p>
 					If you discover a security vulnerability, please report it responsibly
-					by emailing <a href="mailto:irm@nearlunar.com">irm@nearlunar.com</a>.
-					We aim to acknowledge reports within 24 hours.
+					by emailing <EmailLink domain="nearlunar.com" user="irm" />. We aim to
+					acknowledge reports within 24 hours.
 				</p>
 			</div>
 		</div>

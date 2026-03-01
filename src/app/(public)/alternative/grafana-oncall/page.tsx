@@ -15,6 +15,9 @@ export const metadata: Metadata = {
 		"Keep Grafana. Drop the self-hosting burden. NearIRM handles on-call routing for $29/mo flat. Native webhook integration.",
 	alternates: { canonical: "/alternative/grafana-oncall" },
 	openGraph: {
+		type: "website",
+		locale: "en_US",
+		siteName: "NearIRM",
 		title: "Grafana OnCall Alternative - NearIRM",
 		description:
 			"Simpler alert routing without the self-hosting burden. $29/mo flat.",

@@ -11,7 +11,7 @@ export default function Layout({ children }: { children: ReactNode }) {
 				links={[
 					{ text: "Home", url: "/", external: false },
 					{ text: "Pricing", url: "/pricing", external: false },
-					{ text: "Dashboard", url: "/dashboard", external: false },
+					{ text: "Sign in", url: "/login", external: false },
 				]}
 				nav={{
 					title: (
