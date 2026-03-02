@@ -11,6 +11,9 @@ export const notificationJobDataSchema = z.object({
 	channel: z.string(),
 	destination: z.string(),
 	escalationId: z.string().optional(),
+	notificationType: z.enum(["escalation", "resolved"]).default("escalation"),
+	resolutionSource: z.enum(["auto", "manual", "external"]).optional(),
+	resolvedByUserId: z.string().optional(),
 });
 export type NotificationJobData = z.infer<typeof notificationJobDataSchema>;
 

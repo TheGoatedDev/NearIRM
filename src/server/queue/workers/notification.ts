@@ -16,8 +16,17 @@ import { workerConnection } from "@/server/queue/connection";
 
 async function processNotificationJob(job: Job): Promise<void> {
 	return withJobSpan("worker.notification.process", job, async () => {
-		const { alertId, userId, tier, channel, destination, escalationId } =
-			notificationJobDataSchema.parse(job.data);
+		const {
+			alertId,
+			userId,
+			tier,
+			channel,
+			destination,
+			escalationId,
+			notificationType,
+			resolutionSource,
+			resolvedByUserId,
+		} = notificationJobDataSchema.parse(job.data);
 
 		// Skip globally disabled channels
 		if (isChannelDisabled(channel)) {
@@ -28,28 +37,31 @@ async function processNotificationJob(job: Job): Promise<void> {
 		}
 
 		// Race condition defense: Check alert state
-		const alert = await db.alert.findFirst({
-			where: { id: alertId },
-		});
-
-		if (!alert || alert.state !== "firing") {
-			logger.info(
-				`Alert ${alertId} state is ${alert?.state}, skipping notification`,
-			);
-			return;
-		}
-
-		// Check escalation state if provided
-		if (escalationId) {
-			const escalation = await db.alertEscalation.findFirst({
-				where: { id: escalationId },
+		// Skip these guards for resolve notifications — they intentionally target resolved alerts
+		if (notificationType !== "resolved") {
+			const alert = await db.alert.findFirst({
+				where: { id: alertId },
 			});
 
-			if (escalation && escalation.escalationStatus !== "active") {
+			if (!alert || alert.state !== "firing") {
 				logger.info(
-					`Escalation for alert ${alertId} is ${escalation.escalationStatus}, skipping`,
+					`Alert ${alertId} state is ${alert?.state}, skipping notification`,
 				);
 				return;
+			}
+
+			// Check escalation state if provided
+			if (escalationId) {
+				const escalation = await db.alertEscalation.findFirst({
+					where: { id: escalationId },
+				});
+
+				if (escalation && escalation.escalationStatus !== "active") {
+					logger.info(
+						`Escalation for alert ${alertId} is ${escalation.escalationStatus}, skipping`,
+					);
+					return;
+				}
 			}
 		}
 
@@ -61,6 +73,9 @@ async function processNotificationJob(job: Job): Promise<void> {
 			destination,
 			tier,
 			escalationId,
+			notificationType,
+			resolutionSource,
+			resolvedByUserId,
 			attemptNumber: job.attemptsMade + 1,
 		});
 
