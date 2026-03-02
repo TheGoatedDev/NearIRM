@@ -6,10 +6,12 @@
  */
 
 import { env } from "@/env";
+import { logger } from "@/lib/logger";
 import { isChannelDisabled } from "@/lib/notifications";
 import { webpushConfigSchema } from "@/lib/schemas/targets";
 import { generateAckToken } from "@/server/alerts/tokens";
 import { db } from "@/server/db";
+import { notificationQueue } from "@/server/queue/queues";
 import {
 	sendDiscordEmbed,
 	sendEmailSMTP,
@@ -17,6 +19,9 @@ import {
 	sendSlackWebhook,
 	sendWebPush,
 } from "./senders";
+
+type NotificationType = "escalation" | "resolved";
+type ResolutionSource = "auto" | "manual" | "external";
 
 /** Escape HTML special characters to prevent XSS in email content. */
 function escapeHtml(str: string): string {
@@ -28,6 +33,19 @@ function escapeHtml(str: string): string {
 		.replace(/'/g, "&#39;");
 }
 
+function getResolutionSourceText(source: ResolutionSource | undefined): string {
+	switch (source) {
+		case "manual":
+			return "Resolved manually";
+		case "auto":
+			return "Auto-resolved";
+		case "external":
+			return "Resolved by source system";
+		default:
+			return "Resolved";
+	}
+}
+
 interface SendNotificationParams {
 	alertId: string;
 	userId: string;
@@ -35,7 +53,16 @@ interface SendNotificationParams {
 	destination: string;
 	tier: "standard" | "important" | "critical";
 	escalationId?: string;
+	notificationType?: NotificationType;
+	resolutionSource?: ResolutionSource;
+	resolvedByUserId?: string;
 	attemptNumber?: number;
+}
+
+interface SendResolveNotificationParams {
+	alertId: string;
+	source: ResolutionSource;
+	userId?: string;
 }
 
 interface SendResult {
@@ -71,6 +98,8 @@ export async function sendNotification(
 		destination,
 		tier,
 		escalationId,
+		notificationType = "escalation",
+		resolutionSource,
 		attemptNumber = 1,
 	} = params;
 
@@ -140,9 +169,6 @@ export async function sendNotification(
 	});
 
 	try {
-		// Generate acknowledgment token and URL
-		const { ackUrl } = await generateAckTokenAndUrl(alertId);
-
 		// Build notification payload
 		const title = alert.alertname;
 		const body =
@@ -150,125 +176,242 @@ export async function sendNotification(
 			alert.annotations?.description ??
 			"Alert fired";
 		const severity = alert.severity;
+		const isResolved = notificationType === "resolved";
+		const resolutionText = getResolutionSourceText(resolutionSource);
 
 		let providerMessageId: string | undefined;
 
-		// Dispatch to channel
-		switch (channel) {
-			case "email": {
-				const safeTitle = escapeHtml(title);
-				const safeSeverity = escapeHtml(severity);
-				const safeBody = escapeHtml(body);
-				const safeAckUrl = encodeURI(ackUrl);
+		if (isResolved) {
+			// Resolve notifications — informational only, no ack link
+			switch (channel) {
+				case "email": {
+					const safeTitle = escapeHtml(title);
+					const safeSeverity = escapeHtml(severity);
+					const safeBody = escapeHtml(body);
+					const safeResolutionText = escapeHtml(resolutionText);
 
-				await sendEmailSMTP({
-					to: destination,
-					subject: `[${severity.toUpperCase()}] ${title}`,
-					html: `
-						<h2>${safeTitle}</h2>
-						<p><strong>Severity:</strong> ${safeSeverity}</p>
-						<p>${safeBody}</p>
-						<p><a href="${safeAckUrl}">Acknowledge Alert</a></p>
-					`,
-					text: `${title}\nSeverity: ${severity}\n\n${body}\n\nAcknowledge: ${ackUrl}`,
-				});
-				break;
+					await sendEmailSMTP({
+						to: destination,
+						subject: `[RESOLVED] ${title}`,
+						html: `
+								<h2>\u2705 Resolved: ${safeTitle}</h2>
+								<p><strong>Severity:</strong> ${safeSeverity}</p>
+								<p><strong>Resolution:</strong> ${safeResolutionText}</p>
+								<p>${safeBody}</p>
+								<p>This alert has been resolved. No action required.</p>
+							`,
+						text: `RESOLVED: ${title}\nSeverity: ${severity}\nResolution: ${resolutionText}\n\n${body}\n\nThis alert has been resolved. No action required.`,
+					});
+					break;
+				}
+
+				case "webhook": {
+					await sendGenericWebhook(destination, {
+						title: `[RESOLVED] ${title}`,
+						body: `${resolutionText}: ${body}`,
+						severity,
+						alertId,
+						organizationId: alert.organizationId,
+					});
+					break;
+				}
+
+				case "slack": {
+					await sendSlackWebhook(destination, {
+						title: `[RESOLVED] ${title}`,
+						body: `${resolutionText}: ${body}`,
+						severity,
+						alertId,
+						organizationId: alert.organizationId,
+					});
+					break;
+				}
+
+				case "discord": {
+					const org = await db.organization.findFirst({
+						where: { id: alert.organizationId },
+						select: { name: true },
+					});
+
+					await sendDiscordEmbed(destination, {
+						title: `[RESOLVED] ${title}`,
+						body: `${resolutionText}: ${body}`,
+						severity,
+						alertId,
+						organizationName: org?.name ?? "Unknown Organization",
+						source: alert.source,
+						notificationTier: tier,
+					});
+					break;
+				}
+
+				case "push": {
+					const subscription = webpushConfigSchema.parse(
+						JSON.parse(destination),
+					);
+
+					await sendWebPush({
+						subscription,
+						payload: {
+							title: `[RESOLVED] ${title}`,
+							body: `${resolutionText}: ${body}`,
+							severity,
+							alertId,
+							organizationId: alert.organizationId,
+						},
+					});
+					break;
+				}
+
+				case "whatsapp":
+				case "whatsapp_message":
+				case "whatsapp_call": {
+					if (!env.WAHA_API_URL) {
+						throw new Error("WhatsApp not configured - WAHA_API_URL missing");
+					}
+
+					const response = await fetch(`${env.WAHA_API_URL}/api/sendText`, {
+						method: "POST",
+						headers: { "Content-Type": "application/json" },
+						body: JSON.stringify({
+							session: "default",
+							chatId: destination,
+							text: `\u2705 *RESOLVED: ${title}* (${severity})\n\n${resolutionText}: ${body}\n\nThis alert has been resolved.`,
+						}),
+					});
+
+					if (!response.ok) {
+						throw new Error(`WhatsApp send failed: ${response.status}`);
+					}
+
+					const result = (await response.json()) as { id?: string };
+					providerMessageId = result.id;
+					break;
+				}
+
+				default:
+					throw new Error(`Unknown channel: ${channel}`);
 			}
+		} else {
+			// Escalation notifications — include ack link
+			const { ackUrl } = await generateAckTokenAndUrl(alertId);
 
-			case "webhook": {
-				await sendGenericWebhook(destination, {
-					title,
-					body,
-					severity,
-					alertId,
-					organizationId: alert.organizationId,
-				});
-				break;
-			}
+			switch (channel) {
+				case "email": {
+					const safeTitle = escapeHtml(title);
+					const safeSeverity = escapeHtml(severity);
+					const safeBody = escapeHtml(body);
+					const safeAckUrl = encodeURI(ackUrl);
 
-			case "slack": {
-				await sendSlackWebhook(destination, {
-					title,
-					body,
-					severity,
-					alertId,
-					organizationId: alert.organizationId,
-				});
-				break;
-			}
+					await sendEmailSMTP({
+						to: destination,
+						subject: `[${severity.toUpperCase()}] ${title}`,
+						html: `
+							<h2>${safeTitle}</h2>
+							<p><strong>Severity:</strong> ${safeSeverity}</p>
+							<p>${safeBody}</p>
+							<p><a href="${safeAckUrl}">Acknowledge Alert</a></p>
+						`,
+						text: `${title}\nSeverity: ${severity}\n\n${body}\n\nAcknowledge: ${ackUrl}`,
+					});
+					break;
+				}
 
-			case "discord": {
-				// Fetch organization name for Discord embed
-				const org = await db.organization.findFirst({
-					where: { id: alert.organizationId },
-					select: { name: true },
-				});
-
-				// Build labels object from alert.labels (Json type)
-				const labels =
-					alert.labels &&
-					typeof alert.labels === "object" &&
-					!Array.isArray(alert.labels)
-						? (alert.labels as Record<string, string>)
-						: undefined;
-
-				await sendDiscordEmbed(destination, {
-					title,
-					body,
-					severity,
-					alertId,
-					organizationName: org?.name ?? "Unknown Organization",
-					source: alert.source,
-					labels,
-					notificationTier: tier,
-				});
-				break;
-			}
-
-			case "push": {
-				// Parse push subscription from destination (stored as JSON string)
-				const subscription = webpushConfigSchema.parse(JSON.parse(destination));
-
-				await sendWebPush({
-					subscription,
-					payload: {
+				case "webhook": {
+					await sendGenericWebhook(destination, {
 						title,
 						body,
 						severity,
 						alertId,
 						organizationId: alert.organizationId,
-					},
-				});
-				break;
-			}
-
-			case "whatsapp": {
-				// WAHA API integration
-				if (!env.WAHA_API_URL) {
-					throw new Error("WhatsApp not configured - WAHA_API_URL missing");
+					});
+					break;
 				}
 
-				const response = await fetch(`${env.WAHA_API_URL}/api/sendText`, {
-					method: "POST",
-					headers: { "Content-Type": "application/json" },
-					body: JSON.stringify({
-						session: "default",
-						chatId: destination,
-						text: `*${title}* (${severity})\n\n${body}\n\nAcknowledge: ${ackUrl}`,
-					}),
-				});
-
-				if (!response.ok) {
-					throw new Error(`WhatsApp send failed: ${response.status}`);
+				case "slack": {
+					await sendSlackWebhook(destination, {
+						title,
+						body,
+						severity,
+						alertId,
+						organizationId: alert.organizationId,
+					});
+					break;
 				}
 
-				const result = (await response.json()) as { id?: string };
-				providerMessageId = result.id;
-				break;
-			}
+				case "discord": {
+					const org = await db.organization.findFirst({
+						where: { id: alert.organizationId },
+						select: { name: true },
+					});
 
-			default:
-				throw new Error(`Unknown channel: ${channel}`);
+					const labels =
+						alert.labels &&
+						typeof alert.labels === "object" &&
+						!Array.isArray(alert.labels)
+							? (alert.labels as Record<string, string>)
+							: undefined;
+
+					await sendDiscordEmbed(destination, {
+						title,
+						body,
+						severity,
+						alertId,
+						organizationName: org?.name ?? "Unknown Organization",
+						source: alert.source,
+						labels,
+						notificationTier: tier,
+					});
+					break;
+				}
+
+				case "push": {
+					const subscription = webpushConfigSchema.parse(
+						JSON.parse(destination),
+					);
+
+					await sendWebPush({
+						subscription,
+						payload: {
+							title,
+							body,
+							severity,
+							alertId,
+							organizationId: alert.organizationId,
+						},
+					});
+					break;
+				}
+
+				case "whatsapp":
+				case "whatsapp_message":
+				case "whatsapp_call": {
+					if (!env.WAHA_API_URL) {
+						throw new Error("WhatsApp not configured - WAHA_API_URL missing");
+					}
+
+					const response = await fetch(`${env.WAHA_API_URL}/api/sendText`, {
+						method: "POST",
+						headers: { "Content-Type": "application/json" },
+						body: JSON.stringify({
+							session: "default",
+							chatId: destination,
+							text: `*${title}* (${severity})\n\n${body}\n\nAcknowledge: ${ackUrl}`,
+						}),
+					});
+
+					if (!response.ok) {
+						throw new Error(`WhatsApp send failed: ${response.status}`);
+					}
+
+					const result = (await response.json()) as { id?: string };
+					providerMessageId = result.id;
+					break;
+				}
+
+				default:
+					throw new Error(`Unknown channel: ${channel}`);
+			}
 		}
 
 		// Update delivery status to sent
@@ -304,5 +447,55 @@ export async function sendNotification(
 			deliveryId,
 			error: errorMessage,
 		};
+	}
+}
+
+/**
+ * Send resolve notifications to everyone who was previously notified for an alert.
+ *
+ * Queries NotificationDelivery for distinct successful recipients and enqueues
+ * a notification job per unique (userId, channel, destination).
+ */
+export async function sendResolveNotification(
+	params: SendResolveNotificationParams,
+): Promise<void> {
+	const { alertId, source, userId } = params;
+
+	// Find distinct recipients who successfully received notifications for this alert
+	const deliveries = await db.notificationDelivery.findMany({
+		where: {
+			alertId,
+			deliveryStatus: { in: ["sent", "delivered"] },
+		},
+		select: {
+			userId: true,
+			channel: true,
+			destination: true,
+		},
+		distinct: ["userId", "channel", "destination"],
+	});
+
+	if (deliveries.length === 0) {
+		logger.info(
+			`No previous recipients found for alert ${alertId}, skipping resolve notifications`,
+		);
+		return;
+	}
+
+	logger.info(
+		`Sending resolve notifications to ${deliveries.length} recipients for alert ${alertId} (source=${source})`,
+	);
+
+	for (const delivery of deliveries) {
+		await notificationQueue.add("send-notification", {
+			userId: delivery.userId,
+			alertId,
+			tier: "standard",
+			channel: delivery.channel,
+			destination: delivery.destination,
+			notificationType: "resolved",
+			resolutionSource: source,
+			resolvedByUserId: userId,
+		});
 	}
 }

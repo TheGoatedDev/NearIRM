@@ -10,6 +10,7 @@
  */
 
 import { db } from "@/server/db";
+import { sendResolveNotification } from "@/server/notifications/send";
 import { resolutionQueue } from "@/server/queue/queues";
 
 type ResolutionSource = "auto" | "manual" | "external";
@@ -88,9 +89,15 @@ export async function resolveAlert(
 			return { success: true, alreadyResolved: false };
 		})
 		.then(async (result: ResolveResult) => {
-			// Cancel any pending auto-resolution job (idempotent)
 			if (result.success && !result.alreadyResolved) {
+				// Cancel any pending auto-resolution job (idempotent)
 				await cancelAutoResolution(alertId);
+				// Notify everyone who was previously notified
+				await sendResolveNotification({
+					alertId,
+					source,
+					userId: options?.userId,
+				});
 			}
 			return result;
 		});
