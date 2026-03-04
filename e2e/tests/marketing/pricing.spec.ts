@@ -6,7 +6,7 @@ test.describe("Pricing Page", () => {
 
 		// Assert hero heading is visible
 		await expect(
-			page.getByRole("heading", { name: /simple, transparent pricing/i }),
+			page.getByRole("heading", { name: /one plan.*\$29.*your whole team/i }),
 		).toBeVisible();
 	});
 
@@ -39,7 +39,7 @@ test.describe("Pricing Page", () => {
 		).toBeVisible();
 
 		// Assert FAQ items are visible
-		await expect(page.getByText("When will I be charged?")).toBeVisible();
+		await expect(page.getByText("When does billing start?")).toBeVisible();
 		await expect(page.getByText("Can I cancel anytime?")).toBeVisible();
 	});
 
@@ -48,7 +48,7 @@ test.describe("Pricing Page", () => {
 
 		// Assert cost comparison heading is visible
 		await expect(
-			page.getByRole("heading", { name: /how much you could save/i }),
+			page.getByRole("heading", { name: /the math on per-user pricing/i }),
 		).toBeVisible();
 
 		// Assert comparison labels are visible
