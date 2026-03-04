@@ -6,7 +6,9 @@ test.describe("Home Page", () => {
 
 		// Assert hero heading is visible
 		await expect(
-			page.getByRole("heading", { name: /on-call that doesn.*wake the wrong person/i }),
+			page.getByRole("heading", {
+				name: /on-call that doesn.*wake the wrong person/i,
+			}),
 		).toBeVisible();
 
 		// Assert value proposition text is visible

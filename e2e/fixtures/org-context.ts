@@ -82,16 +82,21 @@ export const test = authenticatedTest.extend<{ orgContext: OrgContext }>({
 			},
 		});
 
-		// Set activeOrganizationId on user's session for BetterAuth context
-		await prisma.session.updateMany({
-			where: { userId },
-			data: { activeOrganizationId: orgId },
-		});
-
-		// No cache invalidation needed — the page hasn't navigated yet
-		// (it's at about:blank with auth storage state). The first
-		// page.goto() in the test will load fresh data with the
-		// correct activeOrganizationId already set on the session.
+		// Use Better Auth's API to set active org (updates both DB and cookie cache).
+		// Direct DB updates don't work because Better Auth has cookie-based session
+		// caching enabled — the client reads cached session data from cookies and
+		// never sees the DB change.
+		const response = await page.request.post(
+			"http://localhost:3000/api/auth/organization/set-active",
+			{
+				data: { organizationId: orgId },
+			},
+		);
+		if (!response.ok()) {
+			throw new Error(
+				`Failed to set active organization: ${response.status()} ${await response.text()}`,
+			);
+		}
 
 		// Provide org context to test
 		await use({
