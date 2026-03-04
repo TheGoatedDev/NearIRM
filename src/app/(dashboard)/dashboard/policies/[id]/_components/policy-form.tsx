@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import type {
 	EscalationTargetType,
@@ -38,6 +39,7 @@ interface PolicyFormProps {
 		id: string;
 		name: string;
 		description: string | null;
+		repeatIntervalMinutes: number | null;
 		matchingRules: {
 			severity?: string[];
 			sources?: string[];
@@ -142,6 +144,12 @@ export function PolicyForm({ mode, organizationId, policy }: PolicyFormProps) {
 	});
 	const [steps, setSteps] = useState<StepData[]>(() =>
 		escalationStepsToStepData(policy?.escalationSteps),
+	);
+	const [repeatEnabled, setRepeatEnabled] = useState(
+		policy?.repeatIntervalMinutes != null,
+	);
+	const [repeatIntervalMinutes, setRepeatIntervalMinutes] = useState(
+		policy?.repeatIntervalMinutes ?? 5,
 	);
 
 	// Create mutation
@@ -255,6 +263,8 @@ export function PolicyForm({ mode, organizationId, policy }: PolicyFormProps) {
 					: undefined,
 		};
 
+		const repeatValue = repeatEnabled ? repeatIntervalMinutes : null;
+
 		if (mode === "create") {
 			createMutation.mutate({
 				organizationId,
@@ -262,6 +272,7 @@ export function PolicyForm({ mode, organizationId, policy }: PolicyFormProps) {
 				description: description.trim() || undefined,
 				matchingRules: preparedMatchingRules,
 				escalationSteps: stepDataToApiFormat(steps),
+				repeatIntervalMinutes: repeatValue,
 			});
 		} else if (policy) {
 			// Update policy metadata and steps separately
@@ -272,6 +283,7 @@ export function PolicyForm({ mode, organizationId, policy }: PolicyFormProps) {
 					name: name.trim(),
 					description: description.trim() || null,
 					matchingRules: preparedMatchingRules,
+					repeatIntervalMinutes: repeatValue,
 				},
 				{
 					onSuccess: () => {
@@ -403,6 +415,46 @@ export function PolicyForm({ mode, organizationId, policy }: PolicyFormProps) {
 						steps={steps}
 					/>
 				</CardContent>
+			</Card>
+
+			{/* Repeat Until Acknowledged */}
+			<Card>
+				<CardHeader>
+					<div className="flex items-center justify-between">
+						<div>
+							<CardTitle>Repeat Until Acknowledged</CardTitle>
+							<CardDescription>
+								When enabled, the last escalation step will repeat on a
+								configured interval until the alert is acknowledged.
+							</CardDescription>
+						</div>
+						<Switch
+							checked={repeatEnabled}
+							onCheckedChange={setRepeatEnabled}
+						/>
+					</div>
+				</CardHeader>
+				{repeatEnabled && (
+					<CardContent>
+						<div className="space-y-2">
+							<Label htmlFor="repeatInterval">Repeat interval (minutes)</Label>
+							<Input
+								disabled={isPending}
+								id="repeatInterval"
+								max={1440}
+								min={1}
+								onChange={(e) =>
+									setRepeatIntervalMinutes(Number(e.target.value))
+								}
+								type="number"
+								value={repeatIntervalMinutes}
+							/>
+							<p className="text-muted-foreground text-xs">
+								How often to re-notify (1–1440 minutes).
+							</p>
+						</div>
+					</CardContent>
+				)}
 			</Card>
 
 			{/* Actions */}
