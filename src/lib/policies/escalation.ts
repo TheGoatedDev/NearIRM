@@ -189,13 +189,51 @@ export async function executeEscalationStep(
 			},
 		);
 	} else {
-		// No more steps - mark as exhausted
-		await db.alertEscalation.update({
-			where: { id: escalationId },
-			data: {
-				escalationStatus: "exhausted",
-			},
+		// No more steps — check if policy has repeat interval configured
+		const policy = await db.notificationPolicy.findFirst({
+			where: { id: policyId },
+			select: { repeatIntervalMinutes: true },
 		});
+
+		if (policy?.repeatIntervalMinutes) {
+			// Schedule repeat of the last step after the configured interval
+			const delayMs = policy.repeatIntervalMinutes * 60 * 1000;
+			await escalationQueue.add(
+				"escalation-timeout",
+				{
+					alertId,
+					escalationId,
+					policyId,
+					stepNumber, // Re-fire same (last) step
+					organizationId,
+				},
+				{
+					delay: delayMs,
+					jobId: `${escalationId}_repeat`,
+				},
+			);
+
+			// Audit log
+			await db.alertAuditLog.create({
+				data: {
+					alertId,
+					action: "escalation_repeat_scheduled",
+					actorId: null,
+					metadata: JSON.stringify({
+						stepNumber,
+						repeatIntervalMinutes: policy.repeatIntervalMinutes,
+					}),
+				},
+			});
+		} else {
+			// No repeat configured - mark as exhausted
+			await db.alertEscalation.update({
+				where: { id: escalationId },
+				data: {
+					escalationStatus: "exhausted",
+				},
+			});
+		}
 	}
 }
 
@@ -419,6 +457,12 @@ export async function stopEscalation(escalationId: string): Promise<void> {
 			// No more jobs exist beyond this step
 			break;
 		}
+	}
+
+	// Also cancel any pending repeat job for the last step
+	const repeatJob = await escalationQueue.getJob(`${escalationId}_repeat`);
+	if (repeatJob) {
+		await repeatJob.remove();
 	}
 }
 
