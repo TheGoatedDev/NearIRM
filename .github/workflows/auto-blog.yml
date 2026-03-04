@@ -1,0 +1,79 @@
+name: Auto Blog Post
+
+on:
+  schedule:
+    - cron: "0 9 * * *" # 9am UTC daily
+  workflow_dispatch: # Manual trigger (always runs)
+
+permissions:
+  contents: write
+
+jobs:
+  generate-blog-post:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Random gate (schedule only)
+        id: gate
+        if: github.event_name == 'schedule'
+        run: |
+          ROLL=$(( RANDOM % 5 ))
+          echo "Rolled $ROLL (need 0 to proceed)"
+          if [ "$ROLL" -ne 0 ]; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Install Claude Code
+        if: steps.gate.outputs.skip != 'true'
+        run: npm install -g @anthropic-ai/claude-code
+
+      - name: Generate blog post
+        if: steps.gate.outputs.skip != 'true'
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+        run: |
+          claude -p \
+            --allowedTools "Read" \
+            --allowedTools "Glob" \
+            --allowedTools "Grep" \
+            --allowedTools "Write(content/blog/**)" \
+            --max-turns 10 \
+            "You are a technical content writer for NearIRM, an incident response management platform.
+
+          Your task: generate a new blog post as an MDX file in content/blog/.
+
+          Steps:
+          1. Read content/blog/CLAUDE.md for writing guidelines and tone.
+          2. Use Glob to list all existing .mdx files in content/blog/ to see what topics are already covered.
+          3. Pick a fresh topic relevant to NearIRM's audience (incident response, on-call, monitoring, alerting, SRE, DevOps, reliability engineering). Do NOT duplicate an existing post topic.
+          4. Generate a complete MDX file with this frontmatter format:
+             ---
+             title: \"Your Title Here\"
+             description: \"A compelling 50-200 char description\"
+             date: $(date +%Y-%m-%d)
+             author: team
+             categories:
+               - engineering
+             published: true
+             ---
+          5. The slug (filename) should be kebab-case, e.g. content/blog/my-new-post.mdx
+          6. Content should be 800-1500 words using standard Markdown (headings, lists, links, code blocks, tables).
+          7. You may use the <Callout> component for important notes.
+          8. Categories must be from: engineering, product, incident-response, company (pick 1-3).
+          9. Write in a professional but approachable tone. Be specific and actionable, not generic.
+          10. Write the file using the Write tool to content/blog/<slug>.mdx."
+
+      - name: Commit and push
+        if: steps.gate.outputs.skip != 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add content/blog/
+          if ! git diff --cached --quiet; then
+            git commit -m "blog: auto-generated post $(date +%Y-%m-%d)"
+            git push
+          else
+            echo "No new blog post generated, skipping commit."
+          fi
