@@ -35,9 +35,12 @@ test.describe("Subscription Banner", () => {
 
 		for (const pageUrl of dashboardPages) {
 			await page.goto(pageUrl);
+			await page.waitForLoadState("networkidle");
 
 			// Assert trial banner is visible with days remaining
-			await expect(page.getByText(/trial.*\d+.*day/i).first()).toBeVisible();
+			await expect(page.getByText(/trial.*\d+.*day/i).first()).toBeVisible({
+				timeout: 10000,
+			});
 		}
 	});
 

@@ -15,13 +15,13 @@ test.describe("Blog Index", () => {
 
 		// Check for blog heading
 		await expect(
-			page.getByRole("heading", { name: "Blog", level: 1 }),
+			page.getByRole("heading", { name: /from the nearirm team/i, level: 1 }),
 		).toBeVisible();
 
 		// Check for description text — scoped to the hero section paragraph
 		// to avoid matching blog post card descriptions with similar text
 		await expect(
-			page.getByText(/Insights on incident response/i).first(),
+			page.getByText(/on-call war stories|alert routing from scratch/i).first(),
 		).toBeVisible();
 	});
 

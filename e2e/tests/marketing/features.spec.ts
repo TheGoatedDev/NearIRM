@@ -7,7 +7,7 @@ test.describe("Features Page", () => {
 		// Assert hero heading is visible
 		await expect(
 			page.getByRole("heading", {
-				name: /everything you need for reliable on-call/i,
+				name: /what nearirm actually does/i,
 			}),
 		).toBeVisible();
 	});

@@ -17,6 +17,8 @@ test.describe("Shift Overrides", () => {
 		await expect(page.getByRole("dialog")).toBeVisible();
 
 		await page.getByLabel(/^name/i).fill("Schedule for Override Test");
+		await page.locator("#schedule-timezone").click();
+		await page.getByRole("option", { name: "America/New_York" }).click();
 		await page.locator(`#team-${orgContext.teamId}`).check();
 		await page.getByRole("button", { name: /^create$/i }).click();
 
@@ -58,6 +60,8 @@ test.describe("Shift Overrides", () => {
 		await expect(page.getByRole("dialog")).toBeVisible();
 
 		await page.getByLabel(/^name/i).fill("Override Form Test Schedule");
+		await page.locator("#schedule-timezone").click();
+		await page.getByRole("option", { name: "America/New_York" }).click();
 		await page.locator(`#team-${orgContext.teamId}`).check();
 		await page.getByRole("button", { name: /^create$/i }).click();
 
@@ -134,6 +138,8 @@ test.describe("Shift Overrides", () => {
 		await expect(page.getByRole("dialog")).toBeVisible();
 
 		await page.getByLabel(/^name/i).fill("Create Override Test Schedule");
+		await page.locator("#schedule-timezone").click();
+		await page.getByRole("option", { name: "America/New_York" }).click();
 		// Select both teams for the rotation
 		await page.locator(`#team-${orgContext.teamId}`).check();
 		await page.getByLabel("Backup Team").check();

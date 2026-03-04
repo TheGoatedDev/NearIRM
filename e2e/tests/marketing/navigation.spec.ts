@@ -27,7 +27,7 @@ test.describe("Marketing Navigation", () => {
 		// Assert features page loaded
 		await expect(
 			page.getByRole("heading", {
-				name: /everything you need for reliable on-call/i,
+				name: /what nearirm actually does/i,
 			}),
 		).toBeVisible();
 	});
@@ -46,7 +46,7 @@ test.describe("Marketing Navigation", () => {
 
 		// Assert pricing page loaded
 		await expect(
-			page.getByRole("heading", { name: /simple, transparent pricing/i }),
+			page.getByRole("heading", { name: /one plan.*\$29.*your whole team/i }),
 		).toBeVisible();
 	});
 
@@ -64,7 +64,9 @@ test.describe("Marketing Navigation", () => {
 
 		// Assert home page loaded
 		await expect(
-			page.getByRole("heading", { name: /on-call shouldn.*complicated/i }),
+			page.getByRole("heading", {
+				name: /on-call that doesn.*wake the wrong person/i,
+			}),
 		).toBeVisible();
 	});
 

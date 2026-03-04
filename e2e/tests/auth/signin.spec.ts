@@ -155,6 +155,6 @@ test.describe("Signin Flow", () => {
 
 		// Should navigate to forgot-password page
 		await expect(page).toHaveURL("/auth/forgot-password");
-		await expect(page.getByText("Forgot password")).toBeVisible();
+		await expect(page.getByText("Forgot password?")).toBeVisible();
 	});
 });
