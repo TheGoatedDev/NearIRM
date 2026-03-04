@@ -25,6 +25,7 @@ export const policiesRouter = createTRPCRouter({
 				matchingRules: unknown;
 				createdAt: Date;
 				updatedAt: Date | null;
+				repeatIntervalMinutes: number | null;
 				stepCount: bigint;
 			}>
 		>`
@@ -35,6 +36,7 @@ export const policiesRouter = createTRPCRouter({
 				np.matching_rules as matchingRules,
 				np.created_at as createdAt,
 				np.updated_at as updatedAt,
+				np.repeat_interval_minutes as repeatIntervalMinutes,
 				COUNT(DISTINCT pes.id) as stepCount
 			FROM notification_policy np
 			LEFT JOIN policy_escalation_step pes ON np.id = pes.policy_id
@@ -97,6 +99,13 @@ export const policiesRouter = createTRPCRouter({
 				description: z.string().optional(),
 				matchingRules: matchingRulesSchema,
 				escalationSteps: z.array(escalationStepSchema).min(1),
+				repeatIntervalMinutes: z
+					.number()
+					.int()
+					.min(1)
+					.max(1440)
+					.nullable()
+					.optional(),
 			}),
 		)
 		.mutation(async ({ ctx, input }) => {
@@ -121,6 +130,7 @@ export const policiesRouter = createTRPCRouter({
 							isActive: true,
 							isDefault: false,
 							matchingRules: input.matchingRules,
+							repeatIntervalMinutes: input.repeatIntervalMinutes ?? null,
 						},
 					});
 
@@ -160,6 +170,13 @@ export const policiesRouter = createTRPCRouter({
 				name: z.string().min(1).max(255).optional(),
 				description: z.string().nullable().optional(),
 				matchingRules: matchingRulesSchema.optional(),
+				repeatIntervalMinutes: z
+					.number()
+					.int()
+					.min(1)
+					.max(1440)
+					.nullable()
+					.optional(),
 			}),
 		)
 		.mutation(async ({ ctx, input }) => {
@@ -180,12 +197,15 @@ export const policiesRouter = createTRPCRouter({
 				name?: string;
 				description?: string | null;
 				matchingRules?: z.infer<typeof matchingRulesSchema>;
+				repeatIntervalMinutes?: number | null;
 			} = {};
 			if (input.name !== undefined) updateData.name = input.name;
 			if (input.description !== undefined)
 				updateData.description = input.description;
 			if (input.matchingRules !== undefined)
 				updateData.matchingRules = input.matchingRules;
+			if (input.repeatIntervalMinutes !== undefined)
+				updateData.repeatIntervalMinutes = input.repeatIntervalMinutes;
 
 			if (Object.keys(updateData).length === 0) {
 				throw new TRPCError({
