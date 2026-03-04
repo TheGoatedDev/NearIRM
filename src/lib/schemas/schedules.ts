@@ -6,7 +6,13 @@ export const timezoneSchema = z.string().refine(
 			const supportedTimezones = Intl.supportedValuesOf("timeZone");
 			return supportedTimezones.includes(tz);
 		} catch {
-			return false;
+			// Fallback for environments without supportedValuesOf
+			try {
+				Intl.DateTimeFormat(undefined, { timeZone: tz });
+				return true;
+			} catch {
+				return false;
+			}
 		}
 	},
 	{ message: "Invalid IANA timezone" },

@@ -119,11 +119,16 @@ export const test = base.extend<MultiOrgFixtures>({
 			},
 		});
 
-		// Set activeOrganizationId on user's session
-		await prisma.session.updateMany({
-			where: { userId },
-			data: { activeOrganizationId: orgId },
-		});
+		// Use Better Auth's API to set active org (updates both DB and cookie cache)
+		const responseA = await page.request.post(
+			"http://localhost:3000/api/auth/organization/set-active",
+			{ data: { organizationId: orgId } },
+		);
+		if (!responseA.ok()) {
+			throw new Error(
+				`Failed to set active org A: ${responseA.status()} ${await responseA.text()}`,
+			);
+		}
 
 		// Provide fixture data
 		await use({
@@ -213,11 +218,16 @@ export const test = base.extend<MultiOrgFixtures>({
 			},
 		});
 
-		// Set activeOrganizationId on user's session
-		await prisma.session.updateMany({
-			where: { userId },
-			data: { activeOrganizationId: orgId },
-		});
+		// Use Better Auth's API to set active org (updates both DB and cookie cache)
+		const responseB = await page.request.post(
+			"http://localhost:3000/api/auth/organization/set-active",
+			{ data: { organizationId: orgId } },
+		);
+		if (!responseB.ok()) {
+			throw new Error(
+				`Failed to set active org B: ${responseB.status()} ${await responseB.text()}`,
+			);
+		}
 
 		// Provide fixture data
 		await use({

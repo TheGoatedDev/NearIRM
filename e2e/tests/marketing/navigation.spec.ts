@@ -64,7 +64,9 @@ test.describe("Marketing Navigation", () => {
 
 		// Assert home page loaded
 		await expect(
-			page.getByRole("heading", { name: /on-call that doesn.*wake the wrong person/i }),
+			page.getByRole("heading", {
+				name: /on-call that doesn.*wake the wrong person/i,
+			}),
 		).toBeVisible();
 	});
 

@@ -78,9 +78,9 @@ test.describe("Schedule CRUD", () => {
 		// Fill required fields
 		await page.getByLabel(/^name/i).fill("Engineering On-Call");
 
-		// Select timezone (should be pre-filled with user timezone, but we can verify)
-		const timezoneSelect = page.locator("#schedule-timezone");
-		await expect(timezoneSelect).toBeVisible();
+		// Explicitly select a known timezone to avoid browser default issues
+		await page.locator("#schedule-timezone").click();
+		await page.getByRole("option", { name: "America/New_York" }).click();
 
 		// Fill handoff time (default is 09:00:00)
 		await page.getByLabel(/handoff time/i).fill("09:00:00");
@@ -123,6 +123,8 @@ test.describe("Schedule CRUD", () => {
 		await expect(page.getByRole("dialog")).toBeVisible();
 
 		await page.getByLabel(/^name/i).fill("Test Schedule for Calendar");
+		await page.locator("#schedule-timezone").click();
+		await page.getByRole("option", { name: "America/New_York" }).click();
 		await page.locator(`#team-${orgContext.teamId}`).check();
 		await page.getByRole("button", { name: /^create$/i }).click();
 
