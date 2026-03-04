@@ -11,7 +11,7 @@ test.describe("Contact Page", () => {
 
 		// Assert description text is visible
 		await expect(
-			page.getByText(/have a question.*send us a message/i),
+			page.getByText(/questions about pricing.*drop us a message/i),
 		).toBeVisible();
 	});
 

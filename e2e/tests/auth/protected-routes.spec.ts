@@ -63,7 +63,7 @@ test.describe("Protected Route Redirects", () => {
 		// Verify features page content is visible
 		await expect(
 			page.getByRole("heading", {
-				name: "Everything you need for reliable on-call",
+				name: /what nearirm actually does/i,
 			}),
 		).toBeVisible();
 	});

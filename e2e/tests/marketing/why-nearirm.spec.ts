@@ -7,7 +7,7 @@ test.describe("Why NearIRM Page", () => {
 		// Assert hero heading is visible
 		await expect(
 			page.getByRole("heading", {
-				name: /on-call doesn.*have to be painful/i,
+				name: /shouldn.*need a certification.*on-call/i,
 			}),
 		).toBeVisible();
 	});
@@ -41,17 +41,17 @@ test.describe("Why NearIRM Page", () => {
 		await page.goto("/why-nearirm");
 
 		// Assert benefit titles are visible
-		await expect(page.getByText("Simple", { exact: true })).toBeVisible();
-		await expect(page.getByText("Affordable", { exact: true })).toBeVisible();
-		await expect(page.getByText("Reliable", { exact: true })).toBeVisible();
+		await expect(page.getByText("Setup in minutes")).toBeVisible();
+		await expect(page.getByText("$29/mo for everyone")).toBeVisible();
+		await expect(page.getByText("Alerts that arrive")).toBeVisible();
 	});
 
 	test("displays CTA", async ({ page }) => {
 		await page.goto("/why-nearirm");
 
-		// Assert "Get started free" link is visible
+		// Assert "Try NearIRM free" link is visible
 		await expect(
-			page.getByRole("link", { name: /get started free/i }),
+			page.getByRole("link", { name: /try nearirm free/i }),
 		).toBeVisible();
 	});
 });
