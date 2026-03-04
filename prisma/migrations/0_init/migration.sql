@@ -372,7 +372,7 @@ CREATE TABLE `subscription` (
     `reference_id` TEXT NOT NULL,
     `stripe_customer_id` TEXT NULL,
     `stripe_subscription_id` TEXT NULL,
-    `status` TEXT NULL DEFAULT (_utf8mb4\'incomplete\'),
+    `status` TEXT NULL,
     `period_start` TIMESTAMP(3) NULL,
     `period_end` TIMESTAMP(3) NULL,
     `trial_start` TIMESTAMP(3) NULL,

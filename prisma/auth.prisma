@@ -142,7 +142,7 @@ model Subscription {
   referenceId          String    @map("reference_id") @db.Text
   stripeCustomerId     String?   @map("stripe_customer_id") @db.Text
   stripeSubscriptionId String?   @map("stripe_subscription_id") @db.Text
-  status               String?   @default(dbgenerated("(_utf8mb4\\'incomplete\\')")) @db.Text
+  status               String?   @default("incomplete") @db.VarChar(255)
   periodStart          DateTime? @map("period_start") @db.Timestamp(3)
   periodEnd            DateTime? @map("period_end") @db.Timestamp(3)
   trialStart           DateTime? @map("trial_start") @db.Timestamp(3)
