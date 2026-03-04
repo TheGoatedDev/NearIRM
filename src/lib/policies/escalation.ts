@@ -31,6 +31,17 @@ const DEFAULT_RE_ESCALATION_TIMEOUT_MINUTES = 30;
 const DEFAULT_MAX_RE_ESCALATION_CYCLES = 3;
 
 // ============================================================================
+// Helpers
+// ============================================================================
+
+async function markEscalationExhausted(escalationId: string) {
+	await db.alertEscalation.update({
+		where: { id: escalationId },
+		data: { escalationStatus: "exhausted" },
+	});
+}
+
+// ============================================================================
 // Types
 // ============================================================================
 
@@ -130,12 +141,7 @@ export async function executeEscalationStep(
 
 	// 3. If step doesn't exist, mark as exhausted
 	if (!step) {
-		await db.alertEscalation.update({
-			where: { id: escalationId },
-			data: {
-				escalationStatus: "exhausted",
-			},
-		});
+		await markEscalationExhausted(escalationId);
 		return;
 	}
 
@@ -189,13 +195,45 @@ export async function executeEscalationStep(
 			},
 		);
 	} else {
-		// No more steps - mark as exhausted
-		await db.alertEscalation.update({
-			where: { id: escalationId },
-			data: {
-				escalationStatus: "exhausted",
-			},
+		// No more steps — check if repeat is configured
+		const policy = await db.notificationPolicy.findFirst({
+			where: { id: policyId },
+			select: { repeatIntervalMinutes: true },
 		});
+
+		if (policy?.repeatIntervalMinutes) {
+			// Schedule repeat of the last step until acknowledged
+			const delayMs = policy.repeatIntervalMinutes * 60 * 1000;
+			await Promise.all([
+				escalationQueue.add(
+					"escalation-timeout",
+					{
+						alertId,
+						escalationId,
+						policyId,
+						stepNumber,
+						organizationId,
+					},
+					{
+						delay: delayMs,
+						jobId: `${escalationId}_repeat`,
+					},
+				),
+				db.alertAuditLog.create({
+					data: {
+						alertId,
+						action: "escalation_repeat_scheduled",
+						actorId: null,
+						metadata: JSON.stringify({
+							stepNumber,
+							repeatIntervalMinutes: policy.repeatIntervalMinutes,
+						}),
+					},
+				}),
+			]);
+		} else {
+			await markEscalationExhausted(escalationId);
+		}
 	}
 }
 
@@ -421,6 +459,11 @@ export async function stopEscalation(escalationId: string): Promise<void> {
 		}
 	}
 
+	// Remove repeat job if exists
+	const repeatJob = await escalationQueue.getJob(`${escalationId}_repeat`);
+	if (repeatJob) {
+		await repeatJob.remove();
+	}
 }
 
 /**
@@ -538,12 +581,7 @@ export async function executeReEscalation(
 		});
 	} else {
 		// 4. Max cycles reached - mark escalation as exhausted
-		await db.alertEscalation.update({
-			where: { id: escalationId },
-			data: {
-				escalationStatus: "exhausted",
-			},
-		});
+		await markEscalationExhausted(escalationId);
 
 		// Log exhaustion
 		await db.alertAuditLog.create({

@@ -29,6 +29,14 @@ export const escalationStepSchema = z.object({
 	notificationTier: NotificationTierSchema.default("standard"),
 });
 
+export const repeatIntervalMinutesSchema = z
+	.number()
+	.int()
+	.min(1)
+	.max(1440)
+	.nullable()
+	.optional();
+
 export type LabelMatcher = z.infer<typeof labelMatcherSchema>;
 export type MatchingRules = z.infer<typeof matchingRulesSchema>;
 export type EscalationStep = z.infer<typeof escalationStepSchema>;
