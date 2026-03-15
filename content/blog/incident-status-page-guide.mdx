@@ -1,0 +1,142 @@
+---
+title: "How to Run a Status Page That Customers Actually Trust"
+description: "A practical guide to incident status pages: what to say, when to say it, and how to avoid the common mistakes that erode customer trust."
+date: 2026-03-15
+author: team
+categories:
+  - incident-response
+  - engineering
+published: true
+---
+
+A status page is often the first thing a customer checks when your product feels slow or broken. What they find there shapes how they feel about you for the rest of the incident, and sometimes long after.
+
+Most status pages fail not because the tool is wrong but because teams treat them as an afterthought. They get updated too late, say too little, or flip to "operational" before the problem is actually gone. Customers notice all of this.
+
+Here's how to run a status page that earns trust instead of destroying it.
+
+## Post early, even when you don't know anything yet
+
+The most common mistake is waiting until you have a diagnosis before posting an update. By the time your team has a root cause, customers have already been burned for 20 minutes and have no idea why.
+
+Post within the first five minutes of detecting something real. You don't need a full explanation:
+
+> **Investigating**: We're seeing elevated error rates for API requests. We're investigating and will update in 15 minutes.
+
+That's enough. It tells customers you know something is wrong and that you're working on it. The silence before that post is what causes people to assume the worst.
+
+Set a rule for your team: if the incident has a severity level (anything P1 or P2), a status page update goes out before the internal Slack war room gets loud.
+
+## Match your language to the severity
+
+Not every blip deserves a three-paragraph post. Calibrate the update length to how bad things actually are.
+
+| Severity | Update cadence | Typical length |
+|---|---|---|
+| Investigating (unknown scope) | Every 15 minutes | 2-3 sentences |
+| Confirmed degradation | Every 20-30 minutes | Short paragraph |
+| Major outage | Every 30 minutes | Paragraph + what's affected |
+| Post-resolution | Once, after stable | Full summary |
+
+Short updates are fine during fast-moving incidents. You don't have time to write essays, and customers don't have time to read them. What matters is the cadence, not the word count.
+
+## Write updates for the customer, not for yourself
+
+Internal incident language is full of system names, hostnames, and jargon that mean nothing to the person trying to file a support ticket or explain a delay to their boss.
+
+Compare these two updates:
+
+**Bad**: `db-replica-03 is experiencing replication lag causing elevated p99 latency on read queries for users in the us-east-1 region`
+
+**Better**: `Users in North America may see slow load times when viewing dashboards or running reports. Data is safe; this is a performance issue only.`
+
+The second version tells customers what they're experiencing, whether their data is at risk, and who's affected. That's what they need to know.
+
+A few rules of thumb:
+- Name the affected features, not the internal components
+- Say whether data is safe if there's any chance a customer would wonder
+- Specify regions or customer segments if the impact is partial
+- Avoid "some users" if you can be more specific
+
+## Don't mark resolved until it's actually resolved
+
+Flipping the status to "Operational" 10 minutes too early is one of the most damaging things you can do. If customers see the green light and then hit errors again, you've traded one incident for a trust problem.
+
+Before resolving:
+
+1. Confirm error rates are back to baseline, not just trending down
+2. Check that any caches, queues, or downstream dependencies have recovered
+3. Give it 10 minutes of clean signal before closing
+
+<Callout>
+If you're unsure whether recovery is complete, post an update saying you're monitoring before marking resolved. "Monitoring" is a legitimate status, not a sign of weakness.
+</Callout>
+
+## The post-incident summary matters more than you think
+
+Once the incident is closed, post a brief summary directly on the status page. Not a link to an internal doc, not "more info to follow." A short summary, right there.
+
+It should cover:
+- What happened (plain language)
+- How long it lasted
+- What was affected
+- What you're doing to prevent it
+
+You don't need a full postmortem here. Three to five sentences is fine. The goal is to close the loop for anyone who was watching your status page during the incident. They followed along, and they deserve an ending.
+
+```
+Resolved: Between 14:23 and 15:41 UTC, users in North America experienced
+errors when loading reports. This was caused by a misconfigured database
+index following a routine maintenance window. We've corrected the
+configuration and added automated validation to our deployment process
+to prevent this class of issue in the future.
+```
+
+That's it. Short, honest, specific.
+
+## Automate the parts you can
+
+Writing updates during a live incident is hard. The on-call engineer is already context-switching between debugging, coordinating with teammates, and fielding questions. Adding "remember to update the status page" to that list means it gets skipped.
+
+A few things that help:
+
+**Templated updates**: Keep a set of fill-in-the-blank templates for common incident types. During an outage is not the time to compose prose.
+
+**Automated detection updates**: If your monitoring fires a P1 alert, your incident platform can post an initial "Investigating" update automatically. This removes the manual step that teams consistently miss in the first five minutes.
+
+**Reminders**: Configure a timer that pings the incident commander if no status page update has been posted in the last 20 minutes. The reminder is annoying; a dark status page during an active incident is worse.
+
+**Integration with your alerting tool**: Platforms like NearIRM can tie status page updates directly to your incident workflow so updates are part of the process rather than a separate thing to remember.
+
+## Subscriber notifications are worth the friction
+
+Email and SMS subscribers get notified the moment you post. For enterprise customers especially, this is genuinely useful. Their IT team gets the update before their support ticket queue starts filling up.
+
+The friction of setting up subscriptions is front-loaded. After that, every update you post reaches the right people automatically. Encourage customers to subscribe, especially during customer success calls or in your support docs.
+
+## Audit your status page after every major incident
+
+After each significant incident, spend five minutes reviewing how the status page performed:
+
+- Was the first update posted within 5 minutes of detection?
+- Were updates spaced no more than 30 minutes apart?
+- Did the language reflect what customers were actually experiencing?
+- Was the resolved status accurate and not premature?
+- Did the post-incident summary get posted?
+
+Most teams skip this entirely because the postmortem is focused on the technical failure. But status page communication is a skill that gets better with deliberate review. Keep a short log. Patterns emerge fast.
+
+## A note on third-party status pages
+
+If you're using Statuspage, Instatus, or similar tools, the technical setup is the easy part. What matters is who has permission to post updates and whether that workflow is documented and practiced.
+
+Define this clearly:
+- Who can post updates? (Incident commander? On-call engineer? Communications lead?)
+- What triggers a status page update? (Any P1? Any customer-facing impact?)
+- Is there a review step, or can one person post directly?
+
+The answers depend on your team size and incident volume, but they should be written down somewhere and not decided during an active outage.
+
+A status page that gets updated consistently, accurately, and in plain language is a genuine competitive advantage. Customers forgive outages. What they don't forgive is finding out something was broken after the fact, or watching a green status page while their users hit errors.
+
+Get the communication right, and the technical recovery becomes the only thing you're measured on.
