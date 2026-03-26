@@ -1,0 +1,89 @@
+---
+title: "ChatOps for Incident Response: What Works and What Doesn't"
+description: "How to use chat platforms like Slack to coordinate incidents without turning your #incidents channel into chaos."
+date: 2026-03-26
+author: team
+categories:
+  - incident-response
+  - engineering
+published: true
+---
+
+When a production incident hits at 2am, the last thing you want is your team hunting through email threads or jumping between five different tools to figure out what's happening. This is why most on-call teams end up doing most of their incident coordination in chat. Done well, it works. Done poorly, it's noise on top of noise.
+
+ChatOps, the practice of running operations work through a chat platform, has become the default for incident response at engineering teams of almost every size. But there's a big gap between "we use Slack for incidents" and actually having a system that helps your team respond faster and communicate clearly.
+
+## The case for chat-first incident coordination
+
+Chat platforms give you something no other tool does during an incident: a shared, real-time, searchable record of what happened and who said what. When you're trying to understand a timeline after the fact, the incident channel often becomes your primary source of truth.
+
+The secondary benefit is coordination. Instead of paging someone and then waiting for them to catch up, everyone joins the same channel and sees the same information. No one is working from stale context.
+
+The problems start when teams treat their incident channel like a group chat instead of a coordination space.
+
+## Setting up your incident channels
+
+The most common mistake is using a single `#incidents` channel for everything. One major outage and the channel becomes unusable: alerts firing, engineers asking questions, customers being updated, executives asking for status, all mixed together.
+
+A better pattern is to create a dedicated channel per incident. When an incident is declared, your tooling automatically creates `#incident-2026-03-26-api-latency` (or similar), invites the relevant responders, and pins a summary with the incident severity, current status, and incident commander.
+
+| Channel | Purpose |
+|---|---|
+| `#incidents` | New incident announcements only |
+| `#incident-<id>` | Per-incident coordination |
+| `#incident-comms` | External status updates, customer-facing messages |
+| `#incidents-postmortems` | Post-incident review links and follow-ups |
+
+This keeps each space focused. The people who need to track all incidents watch `#incidents`. The people actually working the incident stay in the dedicated channel. Customer-facing communication lives in a separate space so it can be reviewed before going out.
+
+## What your bot should actually do
+
+Bots are where ChatOps gets interesting and also where teams waste a lot of time building things nobody uses. The useful bot actions during an incident are narrow.
+
+**Incident creation.** A `/incident` slash command that creates the channel, sets the topic with severity and status, pages the on-call, and posts the initial summary. This should take seconds, not require someone to fill out a form.
+
+**Status updates.** A command like `/incident status "Identified root cause, rolling back deployment"` that updates the channel topic, posts a timestamped message, and optionally updates your status page. This creates the timeline automatically without anyone having to manually document what happened.
+
+**Role assignment.** `/incident commander @alice` posts who's running the incident so there's no ambiguity. Same for communications lead, subject matter experts, and anyone else with a specific role.
+
+**Escalation.** `/incident escalate @backend-team` that pages the next person without leaving the channel.
+
+What bots shouldn't do: flood the channel with alert noise. Your monitoring alerts should go to a separate `#alerts` channel, not into the incident channel. The incident channel is for humans coordinating response, not raw alert output.
+
+<Callout>
+One thing that consistently causes problems: auto-posting every alert acknowledgment and escalation into the incident channel. It buries the actual conversation. Keep bot messages in the incident channel to high-signal events only: incident created, severity changed, status updated, incident resolved.
+</Callout>
+
+## Keeping the channel useful during a long incident
+
+For incidents that run longer than 30 minutes, channels tend to degrade. People ask the same questions because they missed earlier messages. Context gets lost. The incident commander spends time re-explaining things instead of actually coordinating response.
+
+A few things help:
+
+**Pin the current status.** Update a single pinned message with the current status, what's been tried, and what's being investigated. Anyone joining the channel mid-incident can get up to speed from the pin without scrolling.
+
+**Use threads.** When someone needs to go deep on a specific theory, take it to a thread. The main channel should stay high-level. "Investigating database connection pool exhaustion" in the main channel, the actual debug output in a thread.
+
+**Regular status pulses.** Every 15-30 minutes, post a brief update even if nothing has changed: "Still investigating. No customer impact beyond what was already reported. Next update in 15 min." This is especially important if leadership or a communications person is watching the channel.
+
+**Name your responders.** "The team is looking at this" is less useful than "@bob is checking query plans, @carol is reviewing recent deploys." Named ownership means less duplication of effort.
+
+## After the incident
+
+The channel's job isn't done when the incident is resolved. A few things to do before archiving:
+
+Post a brief wrap-up message with the timeline, root cause, and any immediate mitigations applied. This gives anyone who'll write the postmortem a starting point and creates a summary for anyone who needs to catch up.
+
+Export or link the channel in your incident tracking tool. If you're using NearIRM or a similar platform, attach the channel link to the incident record so the full conversation is accessible during the retrospective.
+
+Create follow-up tickets for any action items mentioned in the channel. It's easy to agree in chat that "we should add monitoring for X" and then lose track of it. Those agreements need to leave the channel and enter your work tracking system.
+
+## The tooling question
+
+You don't need purpose-built ChatOps tooling to start. Most teams begin with a few slash commands built on Slack's API and a webhook or two from their monitoring stack.
+
+The friction point is usually incident creation and status page updates. Doing those manually during an incident is error-prone and slow. If you find your team skipping those steps because they're too cumbersome, that's a sign to automate them.
+
+NearIRM handles the incident lifecycle side of this, including creating channels automatically when incidents are declared and syncing status updates to your status page. But even without a dedicated tool, you can get 80% of the value by setting up a few simple bot commands and enforcing the channel structure above.
+
+The pattern that matters most isn't the tooling. It's the discipline of keeping your incident channels signal-rich, giving responders clear roles, and building the habit of posting updates even when there's nothing new to report. That's what makes ChatOps actually work under pressure.
