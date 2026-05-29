@@ -8,6 +8,7 @@ import { logger } from "@/lib/logger";
 
 import { stopEscalation } from "@/lib/policies/escalation";
 import { db } from "@/server/db";
+import { cancelAlertPushoverRetries } from "@/server/notifications/pushover";
 import { escalationQueue } from "@/server/queue/queues";
 import { consumeAckToken, validateAckToken } from "./tokens";
 
@@ -198,6 +199,7 @@ export async function acknowledgeAlert(
 			// Stop escalation AFTER transaction commits (per RESEARCH.md)
 			if (result.success && result.escalationId) {
 				await stopEscalation(result.escalationId);
+				await cancelAlertPushoverRetries(alertId);
 
 				// Schedule auto-resolution (business logic belongs here, not in API layer)
 				const escalation = await db.alertEscalation.findFirst({
@@ -309,6 +311,7 @@ export async function acknowledgeAlertByToken(
 		.then(async (result: TransactionResult) => {
 			if (result.success && result.escalationId) {
 				await stopEscalation(result.escalationId);
+				await cancelAlertPushoverRetries(alertId);
 
 				// Schedule auto-resolution (business logic belongs here, not in API layer)
 				// Get alert for organizationId

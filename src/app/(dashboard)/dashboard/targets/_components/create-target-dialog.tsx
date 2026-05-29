@@ -27,7 +27,13 @@ interface CreateTargetDialogProps {
 	organizationId: string;
 }
 
-type TargetType = "email" | "slack" | "webhook" | "webpush" | "discord";
+type TargetType =
+	| "email"
+	| "slack"
+	| "webhook"
+	| "webpush"
+	| "discord"
+	| "pushover";
 
 interface FormState {
 	name: string;
@@ -39,6 +45,8 @@ interface FormState {
 	p256dh: string;
 	auth: string;
 	discordWebhookUrl: string;
+	pushoverAppToken: string;
+	pushoverUserKey: string;
 }
 
 type FormAction =
@@ -51,6 +59,8 @@ type FormAction =
 	| { type: "SET_P256DH"; value: string }
 	| { type: "SET_AUTH"; value: string }
 	| { type: "SET_DISCORD_WEBHOOK_URL"; value: string }
+	| { type: "SET_PUSHOVER_APP_TOKEN"; value: string }
+	| { type: "SET_PUSHOVER_USER_KEY"; value: string }
 	| { type: "RESET" };
 
 const initialFormState: FormState = {
@@ -63,6 +73,8 @@ const initialFormState: FormState = {
 	p256dh: "",
 	auth: "",
 	discordWebhookUrl: "",
+	pushoverAppToken: "",
+	pushoverUserKey: "",
 };
 
 function formReducer(state: FormState, action: FormAction): FormState {
@@ -85,6 +97,10 @@ function formReducer(state: FormState, action: FormAction): FormState {
 			return { ...state, auth: action.value };
 		case "SET_DISCORD_WEBHOOK_URL":
 			return { ...state, discordWebhookUrl: action.value };
+		case "SET_PUSHOVER_APP_TOKEN":
+			return { ...state, pushoverAppToken: action.value };
+		case "SET_PUSHOVER_USER_KEY":
+			return { ...state, pushoverUserKey: action.value };
 		case "RESET":
 			return initialFormState;
 	}
@@ -178,6 +194,20 @@ export function CreateTargetDialog({
 				type: "discord",
 				config: { webhookUrl: form.discordWebhookUrl },
 			});
+		} else if (form.type === "pushover") {
+			if (!form.pushoverAppToken || !form.pushoverUserKey) {
+				toast.error("Pushover app token and user/group key are required");
+				return;
+			}
+			createMutation.mutate({
+				organizationId,
+				name: form.name.trim(),
+				type: "pushover",
+				config: {
+					appToken: form.pushoverAppToken.trim(),
+					userKey: form.pushoverUserKey.trim(),
+				},
+			});
 		}
 	};
 
@@ -221,6 +251,7 @@ export function CreateTargetDialog({
 								<SelectItem value="email">Email</SelectItem>
 								<SelectItem value="slack">Slack</SelectItem>
 								<SelectItem value="discord">Discord</SelectItem>
+								<SelectItem value="pushover">Pushover</SelectItem>
 								<SelectItem value="webhook">Webhook</SelectItem>
 								<SelectItem value="webpush">Web Push</SelectItem>
 							</SelectContent>
@@ -289,6 +320,40 @@ export function CreateTargetDialog({
 								value={form.url}
 							/>
 						</div>
+					)}
+
+					{form.type === "pushover" && (
+						<>
+							<div className="space-y-2">
+								<Label htmlFor="pushoverAppToken">Pushover App Token</Label>
+								<Input
+									id="pushoverAppToken"
+									onChange={(e) =>
+										dispatch({
+											type: "SET_PUSHOVER_APP_TOKEN",
+											value: e.target.value,
+										})
+									}
+									placeholder="30-character application token"
+									type="password"
+									value={form.pushoverAppToken}
+								/>
+							</div>
+							<div className="space-y-2">
+								<Label htmlFor="pushoverUserKey">Pushover User/Group Key</Label>
+								<Input
+									id="pushoverUserKey"
+									onChange={(e) =>
+										dispatch({
+											type: "SET_PUSHOVER_USER_KEY",
+											value: e.target.value,
+										})
+									}
+									placeholder="30-character user or group key"
+									value={form.pushoverUserKey}
+								/>
+							</div>
+						</>
 					)}
 
 					{form.type === "webpush" && (

@@ -11,6 +11,7 @@ const ALL_TARGET_CHANNELS = [
 	"slack",
 	"webhook",
 	"discord",
+	"pushover",
 ] as const;
 
 let _disabledChannels: Set<string> | null = null;

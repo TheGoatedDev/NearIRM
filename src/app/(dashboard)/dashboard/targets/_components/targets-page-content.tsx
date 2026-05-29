@@ -70,8 +70,8 @@ export function TargetsPageContent() {
 							No notification targets yet
 						</h2>
 						<p className="mt-2 mb-4 text-muted-foreground">
-							Create notification targets for direct email, Slack, webhook, or
-							push notifications.
+							Create notification targets for email, Slack, Discord, Pushover,
+							webhook, or push notifications.
 						</p>
 						<Button onClick={() => setDialogOpen(true)}>
 							<Plus className="mr-2 size-4" />

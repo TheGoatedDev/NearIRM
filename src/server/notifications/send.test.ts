@@ -8,6 +8,10 @@ const sendGenericWebhookMock = vi.fn(async () => {});
 const sendSlackWebhookMock = vi.fn(async () => {});
 const sendDiscordEmbedMock = vi.fn(async () => {});
 const sendWebPushMock = vi.fn(async () => {});
+const sendPushoverMessageMock = vi.fn(async () => ({
+	requestId: "request-1",
+	receipt: "receipt-1",
+}));
 
 const dbMock = {
 	notificationDelivery: {
@@ -65,6 +69,10 @@ vi.mock("./senders", () => ({
 	sendWebPush: sendWebPushMock,
 }));
 
+vi.mock("./pushover", () => ({
+	sendPushoverMessage: sendPushoverMessageMock,
+}));
+
 describe("notification send utilities", () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
@@ -92,6 +100,64 @@ describe("notification send utilities", () => {
 		expect(emailParams.html).toContain("Resolved manually");
 		expect(emailParams.html).not.toContain("Acknowledge Alert");
 		expect(emailParams.text).toContain("Resolved manually");
+		expect(generateAckTokenMock).not.toHaveBeenCalled();
+	});
+
+	test("sendNotification maps critical Pushover alerts to emergency priority", async () => {
+		const { sendNotification } = await import("./send");
+
+		await sendNotification({
+			alertId: "alert-1",
+			userId: "user-1",
+			channel: "pushover",
+			destination: JSON.stringify({
+				appToken: "a".repeat(30),
+				userKey: "u".repeat(30),
+			}),
+			tier: "critical",
+		});
+
+		expect(sendPushoverMessageMock).toHaveBeenCalledWith(
+			expect.objectContaining({
+				appToken: "a".repeat(30),
+				userKey: "u".repeat(30),
+				priority: 2,
+				url: "http://localhost:3000/api/alerts/alert-1/acknowledge?token=ack-token",
+				urlTitle: "Acknowledge in NearIRM",
+				tags: "alert-1",
+			}),
+		);
+		expect(dbMock.notificationDelivery.update).toHaveBeenLastCalledWith(
+			expect.objectContaining({
+				data: expect.objectContaining({
+					providerMessageId: "receipt-1",
+				}),
+			}),
+		);
+	});
+
+	test("sendNotification maps resolved Pushover alerts to normal priority", async () => {
+		const { sendNotification } = await import("./send");
+
+		await sendNotification({
+			alertId: "alert-1",
+			userId: "user-1",
+			channel: "pushover",
+			destination: JSON.stringify({
+				appToken: "a".repeat(30),
+				userKey: "u".repeat(30),
+			}),
+			tier: "standard",
+			notificationType: "resolved",
+			resolutionSource: "external",
+		});
+
+		expect(sendPushoverMessageMock).toHaveBeenCalledWith(
+			expect.objectContaining({
+				title: "[RESOLVED] CPU High",
+				priority: 0,
+			}),
+		);
 		expect(generateAckTokenMock).not.toHaveBeenCalled();
 	});
 

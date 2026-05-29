@@ -15,6 +15,7 @@ import type {
 import {
 	discordConfigSchema,
 	emailConfigSchema,
+	pushoverConfigSchema,
 	slackConfigSchema,
 	webhookConfigSchema,
 	webpushConfigSchema,
@@ -406,6 +407,12 @@ export async function resolveEscalationTarget(
 				const config = discordConfigSchema.parse(target.config);
 				channel = "discord";
 				destination = config.webhookUrl;
+				break;
+			}
+			case "pushover": {
+				const config = pushoverConfigSchema.parse(target.config);
+				channel = "pushover";
+				destination = JSON.stringify(config);
 				break;
 			}
 			default:

@@ -5,6 +5,7 @@ import {
 	MoreHorizontal,
 	Plus,
 	Slack,
+	Smartphone,
 	Trash2,
 	Webhook,
 } from "lucide-react";
@@ -65,7 +66,13 @@ import {
 } from "@/components/ui/tooltip";
 import { api } from "@/trpc/react";
 
-const targetTypes = ["email", "webpush", "slack", "webhook"] as const;
+const targetTypes = [
+	"email",
+	"webpush",
+	"slack",
+	"webhook",
+	"pushover",
+] as const;
 type TargetType = (typeof targetTypes)[number];
 
 const targetTypeIcons: Record<TargetType, typeof Mail> = {
@@ -73,6 +80,7 @@ const targetTypeIcons: Record<TargetType, typeof Mail> = {
 	webpush: Mail,
 	slack: Slack,
 	webhook: Webhook,
+	pushover: Smartphone,
 };
 
 const targetTypeDescriptions: Record<TargetType, string> = {
@@ -80,6 +88,7 @@ const targetTypeDescriptions: Record<TargetType, string> = {
 	webpush: "Browser push notifications",
 	slack: "Post to Slack channel",
 	webhook: "HTTP webhook endpoint",
+	pushover: "Pushover mobile push",
 };
 
 const toUint8Array = (base64String: string) => {
@@ -108,6 +117,7 @@ export function TargetsSection({ organizationId }: TargetsSectionProps) {
 	const [targetName, setTargetName] = useState("");
 	const [targetType, setTargetType] = useState<TargetType>("email");
 	const [targetValue, setTargetValue] = useState("");
+	const [pushoverUserKey, setPushoverUserKey] = useState("");
 
 	const targetsQuery = api.target.list.useQuery(
 		{ organizationId },
@@ -119,6 +129,7 @@ export function TargetsSection({ organizationId }: TargetsSectionProps) {
 			await targetsQuery.refetch();
 			setTargetName("");
 			setTargetValue("");
+			setPushoverUserKey("");
 			setDialogOpen(false);
 			toast.success("Target added successfully");
 		},
@@ -147,6 +158,8 @@ export function TargetsSection({ organizationId }: TargetsSectionProps) {
 				return "Slack webhook URL";
 			case "webhook":
 				return "Webhook URL";
+			case "pushover":
+				return "Pushover app token";
 			default:
 				return "Value";
 		}
@@ -184,6 +197,20 @@ export function TargetsSection({ organizationId }: TargetsSectionProps) {
 				name: targetName.trim(),
 				type: "webhook",
 				config: { url: targetValue.trim() },
+			});
+			return;
+		}
+
+		if (targetType === "pushover") {
+			if (!targetValue.trim() || !pushoverUserKey.trim()) return;
+			createTarget.mutate({
+				organizationId,
+				name: targetName.trim(),
+				type: "pushover",
+				config: {
+					appToken: targetValue.trim(),
+					userKey: pushoverUserKey.trim(),
+				},
 			});
 			return;
 		}
@@ -314,7 +341,21 @@ export function TargetsSection({ organizationId }: TargetsSectionProps) {
 											id="target-value"
 											onChange={(e) => setTargetValue(e.target.value)}
 											placeholder={targetValueLabel}
+											type={targetType === "pushover" ? "password" : "text"}
 											value={targetValue}
+										/>
+									</div>
+								)}
+								{targetType === "pushover" && (
+									<div className="grid gap-2">
+										<Label htmlFor="pushover-user-key">
+											Pushover user/group key
+										</Label>
+										<Input
+											id="pushover-user-key"
+											onChange={(e) => setPushoverUserKey(e.target.value)}
+											placeholder="30-character user or group key"
+											value={pushoverUserKey}
 										/>
 									</div>
 								)}
@@ -328,6 +369,7 @@ export function TargetsSection({ organizationId }: TargetsSectionProps) {
 										!organizationId ||
 										!targetName.trim() ||
 										(targetType !== "webpush" && !targetValue.trim()) ||
+										(targetType === "pushover" && !pushoverUserKey.trim()) ||
 										createTarget.isPending
 									}
 									onClick={handleCreateTarget}

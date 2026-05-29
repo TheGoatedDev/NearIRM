@@ -459,6 +459,7 @@ enum NotificationTargetType {
   slack
   webhook
   discord
+  pushover
 }
 
 enum EscalationTargetType {

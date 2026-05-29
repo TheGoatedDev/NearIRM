@@ -8,10 +8,14 @@
 import { env } from "@/env";
 import { logger } from "@/lib/logger";
 import { isChannelDisabled } from "@/lib/notifications";
-import { webpushConfigSchema } from "@/lib/schemas/targets";
+import {
+	pushoverConfigSchema,
+	webpushConfigSchema,
+} from "@/lib/schemas/targets";
 import { generateAckToken } from "@/server/alerts/tokens";
 import { db } from "@/server/db";
 import { notificationQueue } from "@/server/queue/queues";
+import { sendPushoverMessage } from "./pushover";
 import {
 	sendDiscordEmbed,
 	sendEmailSMTP,
@@ -44,6 +48,14 @@ function getResolutionSourceText(source: ResolutionSource | undefined): string {
 		default:
 			return "Resolved";
 	}
+}
+
+function getPushoverPriority(
+	tier: "standard" | "important" | "critical",
+): 0 | 1 | 2 {
+	if (tier === "critical") return 2;
+	if (tier === "important") return 1;
+	return 0;
 }
 
 interface SendNotificationParams {
@@ -263,6 +275,19 @@ export async function sendNotification(
 					break;
 				}
 
+				case "pushover": {
+					const config = pushoverConfigSchema.parse(JSON.parse(destination));
+					const result = await sendPushoverMessage({
+						appToken: config.appToken,
+						userKey: config.userKey,
+						title: `[RESOLVED] ${title}`,
+						message: `${resolutionText}: ${body}`,
+						priority: 0,
+					});
+					providerMessageId = result.requestId;
+					break;
+				}
+
 				case "whatsapp":
 				case "whatsapp_message":
 				case "whatsapp_call": {
@@ -380,6 +405,25 @@ export async function sendNotification(
 							organizationId: alert.organizationId,
 						},
 					});
+					break;
+				}
+
+				case "pushover": {
+					const config = pushoverConfigSchema.parse(JSON.parse(destination));
+					const result = await sendPushoverMessage({
+						appToken: config.appToken,
+						userKey: config.userKey,
+						title,
+						message: `${severity.toUpperCase()}: ${body}`,
+						priority: getPushoverPriority(tier),
+						url: ackUrl,
+						urlTitle: "Acknowledge in NearIRM",
+						tags: alertId,
+					});
+					if (tier === "critical" && !result.receipt) {
+						throw new Error("Pushover emergency notification missing receipt");
+					}
+					providerMessageId = result.receipt ?? result.requestId;
 					break;
 				}
 

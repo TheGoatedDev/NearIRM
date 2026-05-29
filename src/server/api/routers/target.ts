@@ -4,6 +4,7 @@ import { isChannelDisabled } from "@/lib/notifications";
 import {
 	discordConfigSchema,
 	emailConfigSchema,
+	pushoverConfigSchema,
 	slackConfigSchema,
 	targetConfigSchema,
 	webhookConfigSchema,
@@ -14,6 +15,10 @@ import {
 	orgGuardWithSubscription,
 } from "@/server/api/routers/org-guard";
 import { createTRPCRouter } from "@/server/api/trpc";
+import {
+	sendPushoverMessage,
+	validatePushoverUser,
+} from "@/server/notifications/pushover";
 import {
 	sendDiscordEmbed,
 	sendEmailSMTP,
@@ -29,11 +34,24 @@ const createTargetSchema = z
 	})
 	.and(targetConfigSchema);
 
+function redactPushoverAppToken<T extends { type: string; config: unknown }>(
+	target: T,
+): T {
+	if (target.type !== "pushover") return target;
+
+	const config = pushoverConfigSchema.parse(target.config);
+	return {
+		...target,
+		config: { userKey: config.userKey },
+	};
+}
+
 export const targetRouter = createTRPCRouter({
 	list: orgGuard.query(async ({ ctx, input }) => {
-		return ctx.db.notificationTarget.findMany({
+		const targets = await ctx.db.notificationTarget.findMany({
 			where: { organizationId: input.organizationId },
 		});
+		return targets.map(redactPushoverAppToken);
 	}),
 
 	getById: orgGuard
@@ -53,7 +71,7 @@ export const targetRouter = createTRPCRouter({
 			if (!target) {
 				throw new TRPCError({ code: "NOT_FOUND" });
 			}
-			return target;
+			return redactPushoverAppToken(target);
 		}),
 
 	create: orgGuardWithSubscription
@@ -64,6 +82,20 @@ export const targetRouter = createTRPCRouter({
 					code: "BAD_REQUEST",
 					message: `The ${input.type} channel is currently disabled by the administrator.`,
 				});
+			}
+
+			if (input.type === "pushover") {
+				try {
+					await validatePushoverUser(input.config);
+				} catch (error) {
+					throw new TRPCError({
+						code: "BAD_REQUEST",
+						message:
+							error instanceof Error
+								? error.message
+								: "Invalid Pushover credentials",
+					});
+				}
 			}
 
 			await ctx.db.notificationTarget.create({
@@ -229,6 +261,18 @@ export const targetRouter = createTRPCRouter({
 								keys: config.keys,
 							},
 							payload: testPayload,
+						});
+						break;
+					}
+					case "pushover": {
+						const config = pushoverConfigSchema.parse(target.config);
+						await validatePushoverUser(config);
+						await sendPushoverMessage({
+							appToken: config.appToken,
+							userKey: config.userKey,
+							title: testPayload.title,
+							message: testPayload.body,
+							priority: 0,
 						});
 						break;
 					}

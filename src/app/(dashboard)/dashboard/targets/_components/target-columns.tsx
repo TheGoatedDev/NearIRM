@@ -17,7 +17,7 @@ import { api } from "@/trpc/react";
 export interface TargetListItem {
 	id: string;
 	name: string;
-	type: "email" | "webpush" | "slack" | "webhook" | "discord";
+	type: "email" | "webpush" | "slack" | "webhook" | "discord" | "pushover";
 	config: unknown;
 	enabled: boolean;
 	createdAt: Date;
@@ -81,6 +81,13 @@ export const targetColumns: ColumnDef<TargetListItem>[] = [
 				case "webpush":
 					destination = "(Web Push)";
 					break;
+				case "pushover": {
+					const userKey = (config as { userKey?: string }).userKey ?? "";
+					destination = userKey
+						? `${userKey.slice(0, 4)}...${userKey.slice(-4)}`
+						: "(Pushover)";
+					break;
+				}
 			}
 
 			return (

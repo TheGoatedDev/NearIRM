@@ -10,6 +10,7 @@
  */
 
 import { db } from "@/server/db";
+import { cancelAlertPushoverRetries } from "@/server/notifications/pushover";
 import { sendResolveNotification } from "@/server/notifications/send";
 import { resolutionQueue } from "@/server/queue/queues";
 
@@ -92,6 +93,7 @@ export async function resolveAlert(
 			if (result.success && !result.alreadyResolved) {
 				// Cancel any pending auto-resolution job (idempotent)
 				await cancelAutoResolution(alertId);
+				await cancelAlertPushoverRetries(alertId);
 				// Notify everyone who was previously notified
 				await sendResolveNotification({
 					alertId,
