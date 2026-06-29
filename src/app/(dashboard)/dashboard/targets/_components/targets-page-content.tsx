@@ -8,11 +8,13 @@ import { authClient } from "@/server/better-auth/client";
 import { api } from "@/trpc/react";
 import { useSetPageHeader } from "../../../_components/page-header-context";
 import { CreateTargetDialog } from "./create-target-dialog";
+import { EditTargetDialog } from "./edit-target-dialog";
 import { TargetsTable } from "./targets-table";
 
 export function TargetsPageContent() {
 	const { data: activeOrganization } = authClient.useActiveOrganization();
 	const [dialogOpen, setDialogOpen] = useState(false);
+	const [editTargetId, setEditTargetId] = useState<string | null>(null);
 
 	// Set page header
 	useSetPageHeader({
@@ -26,6 +28,14 @@ export function TargetsPageContent() {
 	const { data: targets, isPending } = api.target.list.useQuery(
 		{ organizationId: activeOrganization?.id ?? "" },
 		{ enabled: Boolean(activeOrganization?.id) },
+	);
+
+	const { data: editTarget } = api.target.getById.useQuery(
+		{
+			organizationId: activeOrganization?.id ?? "",
+			id: editTargetId ?? "",
+		},
+		{ enabled: Boolean(activeOrganization?.id && editTargetId) },
 	);
 
 	// No organization selected
@@ -62,7 +72,7 @@ export function TargetsPageContent() {
 					<Skeleton className="h-16 w-full" />
 				</div>
 			) : targets && targets.length > 0 ? (
-				<TargetsTable data={targets} />
+				<TargetsTable data={targets} onEdit={(id) => setEditTargetId(id)} />
 			) : (
 				<div className="flex flex-1 items-center justify-center rounded-lg border border-dashed p-12">
 					<div className="text-center">
@@ -87,6 +97,18 @@ export function TargetsPageContent() {
 				open={dialogOpen}
 				organizationId={activeOrganization.id}
 			/>
+
+			{/* Edit target dialog */}
+			{editTargetId && editTarget && (
+				<EditTargetDialog
+					onOpenChange={(open) => {
+						if (!open) setEditTargetId(null);
+					}}
+					open={true}
+					organizationId={activeOrganization.id}
+					target={editTarget}
+				/>
+			)}
 		</div>
 	);
 }

@@ -24,118 +24,131 @@ export interface TargetListItem {
 	organizationId: string;
 }
 
-export const targetColumns: ColumnDef<TargetListItem>[] = [
-	{
-		accessorKey: "name",
-		header: ({ column }) => {
-			return (
-				<Button
-					className="h-auto p-0 hover:bg-transparent"
-					onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-					variant="ghost"
-				>
-					Name
-					<ArrowUpDown className="ml-2 size-4" />
-				</Button>
-			);
-		},
-		cell: ({ row }) => {
-			return <div className="font-medium">{row.getValue("name")}</div>;
-		},
-	},
-	{
-		accessorKey: "type",
-		header: "Type",
-		cell: ({ row }) => {
-			const type = row.getValue("type") as string;
-			return (
-				<Badge variant="secondary">
-					{type.charAt(0).toUpperCase() + type.slice(1)}
-				</Badge>
-			);
-		},
-	},
-	{
-		id: "destination",
-		header: "Destination",
-		cell: ({ row }) => {
-			const type = row.original.type;
-			const config = row.original.config as Record<string, unknown>;
-			let destination = "";
+interface GetTargetColumnsParams {
+	onEdit: (targetId: string) => void;
+}
 
-			switch (type) {
-				case "email":
-					destination = (config as { email: string }).email;
-					break;
-				case "slack":
-					destination = "(Slack Webhook)";
-					break;
-				case "discord":
-					destination = "(Discord Webhook)";
-					break;
-				case "webhook":
-					destination =
-						((config as { url: string }).url || "").substring(0, 50) +
-						(((config as { url: string }).url || "").length > 50 ? "..." : "");
-					break;
-				case "webpush":
-					destination = "(Web Push)";
-					break;
-				case "pushover": {
-					const userKey = (config as { userKey?: string }).userKey ?? "";
-					destination = userKey
-						? `${userKey.slice(0, 4)}...${userKey.slice(-4)}`
-						: "(Pushover)";
-					break;
+export function getTargetColumns(
+	params: GetTargetColumnsParams,
+): ColumnDef<TargetListItem>[] {
+	return [
+		{
+			accessorKey: "name",
+			header: ({ column }) => {
+				return (
+					<Button
+						className="h-auto p-0 hover:bg-transparent"
+						onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
+						variant="ghost"
+					>
+						Name
+						<ArrowUpDown className="ml-2 size-4" />
+					</Button>
+				);
+			},
+			cell: ({ row }) => {
+				return <div className="font-medium">{row.getValue("name")}</div>;
+			},
+		},
+		{
+			accessorKey: "type",
+			header: "Type",
+			cell: ({ row }) => {
+				const type = row.getValue("type") as string;
+				return (
+					<Badge variant="secondary">
+						{type.charAt(0).toUpperCase() + type.slice(1)}
+					</Badge>
+				);
+			},
+		},
+		{
+			id: "destination",
+			header: "Destination",
+			cell: ({ row }) => {
+				const type = row.original.type;
+				const config = row.original.config as Record<string, unknown>;
+				let destination = "";
+
+				switch (type) {
+					case "email":
+						destination = (config as { email: string }).email;
+						break;
+					case "slack":
+						destination = "(Slack Webhook)";
+						break;
+					case "discord":
+						destination = "(Discord Webhook)";
+						break;
+					case "webhook":
+						destination =
+							((config as { url: string }).url || "").substring(0, 50) +
+							(((config as { url: string }).url || "").length > 50
+								? "..."
+								: "");
+						break;
+					case "webpush":
+						destination = "(Web Push)";
+						break;
+					case "pushover": {
+						const userKey = (config as { userKey?: string }).userKey ?? "";
+						destination = userKey
+							? `${userKey.slice(0, 4)}...${userKey.slice(-4)}`
+							: "(Pushover)";
+						break;
+					}
 				}
-			}
 
-			return (
-				<span className="text-muted-foreground text-sm">{destination}</span>
-			);
+				return (
+					<span className="text-muted-foreground text-sm">{destination}</span>
+				);
+			},
+			meta: {
+				className: "hidden md:table-cell",
+			},
 		},
-		meta: {
-			className: "hidden md:table-cell",
+		{
+			accessorKey: "enabled",
+			header: "Status",
+			cell: ({ row }) => {
+				const enabled = row.getValue("enabled") as boolean;
+				return (
+					<Badge variant={enabled ? "default" : "outline"}>
+						{enabled ? "Active" : "Inactive"}
+					</Badge>
+				);
+			},
 		},
-	},
-	{
-		accessorKey: "enabled",
-		header: "Status",
-		cell: ({ row }) => {
-			const enabled = row.getValue("enabled") as boolean;
-			return (
-				<Badge variant={enabled ? "default" : "outline"}>
-					{enabled ? "Active" : "Inactive"}
-				</Badge>
-			);
+		{
+			id: "actions",
+			header: "",
+			cell: ({ row }) => {
+				return (
+					<TargetActions
+						enabled={row.original.enabled}
+						onEdit={params.onEdit}
+						organizationId={row.original.organizationId}
+						targetId={row.original.id}
+						targetName={row.original.name}
+					/>
+				);
+			},
 		},
-	},
-	{
-		id: "actions",
-		header: "",
-		cell: ({ row }) => {
-			return (
-				<TargetActions
-					enabled={row.original.enabled}
-					organizationId={row.original.organizationId}
-					targetId={row.original.id}
-					targetName={row.original.name}
-				/>
-			);
-		},
-	},
-];
+	];
+}
 
 function TargetActions({
 	targetId,
 	targetName,
 	enabled,
 	organizationId,
+	onEdit,
 }: {
 	targetId: string;
 	targetName: string;
 	enabled: boolean;
 	organizationId: string;
+	onEdit: (targetId: string) => void;
 }) {
 	const utils = api.useUtils();
 
@@ -182,6 +195,11 @@ function TargetActions({
 		});
 	};
 
+	const handleEdit = (e: React.MouseEvent) => {
+		e.stopPropagation();
+		onEdit(targetId);
+	};
+
 	const handleDelete = (e: React.MouseEvent) => {
 		e.stopPropagation();
 		if (
@@ -209,6 +227,8 @@ function TargetActions({
 				</Button>
 			</DropdownMenuTrigger>
 			<DropdownMenuContent align="end">
+				<DropdownMenuItem onClick={handleEdit}>Edit</DropdownMenuItem>
+				<DropdownMenuSeparator />
 				<DropdownMenuItem
 					disabled={sendTestMutation.isPending}
 					onClick={handleSendTest}

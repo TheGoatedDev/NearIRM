@@ -8,7 +8,7 @@ import {
 	type SortingState,
 	useReactTable,
 } from "@tanstack/react-table";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { DataTablePagination } from "@/components/ui/data-table-pagination";
 import {
 	Table,
@@ -18,18 +18,20 @@ import {
 	TableHeader,
 	TableRow,
 } from "@/components/ui/table";
-import { type TargetListItem, targetColumns } from "./target-columns";
+import { getTargetColumns, type TargetListItem } from "./target-columns";
 
 interface TargetsTableProps {
 	data: TargetListItem[];
+	onEdit: (targetId: string) => void;
 }
 
-export function TargetsTable({ data }: TargetsTableProps) {
+export function TargetsTable({ data, onEdit }: TargetsTableProps) {
 	const [sorting, setSorting] = useState<SortingState>([]);
+	const columns = useMemo(() => getTargetColumns({ onEdit }), [onEdit]);
 
 	const table = useReactTable({
 		data,
-		columns: targetColumns,
+		columns,
 		getCoreRowModel: getCoreRowModel(),
 		getPaginationRowModel: getPaginationRowModel(),
 		getSortedRowModel: getSortedRowModel(),
@@ -101,7 +103,7 @@ export function TargetsTable({ data }: TargetsTableProps) {
 							<TableRow>
 								<TableCell
 									className="h-24 text-center"
-									colSpan={targetColumns.length}
+									colSpan={columns.length}
 								>
 									No results.
 								</TableCell>

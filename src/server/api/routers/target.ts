@@ -34,6 +34,18 @@ const createTargetSchema = z
 	})
 	.and(targetConfigSchema);
 
+const updateTargetSchema = z.object({
+	organizationId: z.string().min(1),
+	id: z.string().min(1),
+	name: z.string().min(1).optional(),
+	enabled: z.boolean().optional(),
+	config: z.unknown().optional(),
+});
+
+const pushoverUpdateConfigSchema = pushoverConfigSchema.extend({
+	appToken: z.string().optional(),
+});
+
 function redactPushoverAppToken<T extends { type: string; config: unknown }>(
 	target: T,
 ): T {
@@ -112,14 +124,7 @@ export const targetRouter = createTRPCRouter({
 		}),
 
 	update: orgGuardWithSubscription
-		.input(
-			z.object({
-				organizationId: z.string().min(1),
-				id: z.string().min(1),
-				name: z.string().min(1).optional(),
-				enabled: z.boolean().optional(),
-			}),
-		)
+		.input(updateTargetSchema)
 		.mutation(async ({ ctx, input }) => {
 			// Verify target belongs to org
 			const existing = await ctx.db.notificationTarget.findFirst({
@@ -135,6 +140,50 @@ export const targetRouter = createTRPCRouter({
 			const updateData: Record<string, unknown> = {};
 			if (input.name !== undefined) updateData.name = input.name;
 			if (input.enabled !== undefined) updateData.enabled = input.enabled;
+			if (input.config !== undefined) {
+				// Type is intentionally immutable; validate config against the stored type.
+				switch (existing.type) {
+					case "email":
+						updateData.config = emailConfigSchema.parse(input.config);
+						break;
+					case "slack":
+						updateData.config = slackConfigSchema.parse(input.config);
+						break;
+					case "discord":
+						updateData.config = discordConfigSchema.parse(input.config);
+						break;
+					case "webhook":
+						updateData.config = webhookConfigSchema.parse(input.config);
+						break;
+					case "webpush":
+						throw new TRPCError({
+							code: "BAD_REQUEST",
+							message:
+								"Web Push subscription config cannot be edited. Delete and recreate the target instead.",
+						});
+					case "pushover": {
+						const existingConfig = pushoverConfigSchema.parse(existing.config);
+						const inputConfig = pushoverUpdateConfigSchema.parse(input.config);
+						const nextConfig = pushoverConfigSchema.parse({
+							appToken: inputConfig.appToken?.trim() || existingConfig.appToken,
+							userKey: inputConfig.userKey,
+						});
+						try {
+							await validatePushoverUser(nextConfig);
+						} catch (error) {
+							throw new TRPCError({
+								code: "BAD_REQUEST",
+								message:
+									error instanceof Error
+										? error.message
+										: "Invalid Pushover credentials",
+							});
+						}
+						updateData.config = nextConfig;
+						break;
+					}
+				}
+			}
 
 			if (Object.keys(updateData).length === 0) {
 				throw new TRPCError({
