@@ -1,5 +1,3 @@
-import { faker } from "@faker-js/faker";
-
 export interface UserData {
 	email: string;
 	name: string;
@@ -8,29 +6,12 @@ export interface UserData {
 	lastName: string;
 }
 
-function hashString(str: string): number {
-	let hash = 0;
-	for (let i = 0; i < str.length; i++) {
-		const char = str.charCodeAt(i);
-		hash = (hash << 5) - hash + char;
-		hash = hash & hash; // Convert to 32bit integer
-	}
-	return Math.abs(hash);
-}
-
 export function generateUserData(
 	workerIndex: number,
 	suffix?: string,
 ): UserData {
-	// Calculate deterministic seed
-	const suffixHash = suffix ? hashString(suffix) : 0;
-	const seed = workerIndex * 1000 + suffixHash;
-
-	// Seed faker for deterministic output
-	faker.seed(seed);
-
-	const firstName = faker.person.firstName();
-	const lastName = faker.person.lastName();
+	const firstName = "Test";
+	const lastName = `Worker ${workerIndex}${suffix ? ` ${suffix}` : ""}`;
 	const name = `${firstName} ${lastName}`;
 
 	// Build email with worker index and optional suffix
