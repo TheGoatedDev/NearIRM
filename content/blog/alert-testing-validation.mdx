@@ -114,7 +114,7 @@ Set up external checks that verify your monitoring is alive:
 
 **Alert on absent metrics.** Prometheus's `absent()` function fires when expected metrics stop appearing:
 
-```promql
+```text
 absent(up{job="api-service"}) == 1
 ```
 
