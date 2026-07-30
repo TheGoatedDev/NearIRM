@@ -1,0 +1,88 @@
+---
+title: "DNS Incidents: Why They're So Painful and How to Respond Faster"
+description: "DNS outages look simple but spread fast and hide behind unrelated symptoms. Here's how to recognize one, triage it, and stop the next one from taking longer than it should."
+date: 2026-07-30
+author: team
+categories:
+  - engineering
+  - incident-response
+published: true
+---
+
+DNS failures have a specific flavor of misery. The system that's actually broken is rarely the one throwing errors. Your checkout service reports timeouts, your mobile app shows a spinner forever, your internal tools go dark all at once, and none of the dashboards for those services show anything wrong. By the time someone says "wait, can we even resolve the domain?" you've already burned fifteen minutes chasing the wrong service.
+
+That delay is the real cost of a DNS incident. The outage itself is often short. The time to recognize it as DNS is what kills your MTTR.
+
+## Why DNS incidents are hard to spot
+
+A few things make DNS different from a typical service outage:
+
+- **The blast radius doesn't match your service map.** DNS sits below almost everything, so a resolution failure can hit five unrelated services at once. Teams start five separate incident channels before anyone connects the dots.
+- **Caching hides and then amplifies the problem.** Some clients have a cached record and work fine. Others don't and fail immediately. This inconsistency makes people assume it's a partial deploy or a load balancer issue, not DNS.
+- **TTLs control your recovery time, not your fix time.** You can push a corrected record in seconds. Getting every resolver and client to pick it up can take minutes to hours, depending on what TTL you set months ago and forgot about.
+- **The provider is usually external.** Whether it's your registrar, your DNS host, or a CDN doing edge resolution, you're often waiting on someone else's status page instead of your own deploy pipeline.
+
+<Callout type="warning">
+If more than one unrelated service starts failing at the same time with connection or timeout errors (not 500s), check DNS resolution before you check anything else. It's a five-second check that saves you from chasing five separate false leads.
+</Callout>
+
+## The first five minutes
+
+Before you open a dozen dashboards, run the boring checks. They're boring because they work.
+
+```bash
+# Can you resolve it at all, and from where?
+dig +short yourapp.com
+dig +short yourapp.com @8.8.8.8
+dig +short yourapp.com @1.1.1.1
+
+# Is the answer what you expect, or stale/empty/wrong?
+dig yourapp.com ANY
+
+# Check from a resolver you don't control, not just localhost
+nslookup yourapp.com 8.8.8.8
+```
+
+What you're looking for:
+
+| Symptom | Likely cause |
+|---|---|
+| NXDOMAIN everywhere | Zone deleted, domain expired, or registrar issue |
+| Resolves fine on public resolvers, fails internally | Internal DNS server or split-horizon config broken |
+| Old IP returned | Stale cache, TTL not respected, or record change didn't propagate |
+| SERVFAIL | Authoritative nameserver down or DNSSEC validation failure |
+| Works from some regions, not others | Anycast routing issue or one of your DNS providers is degraded |
+
+If you get different answers depending on which resolver you query, that alone tells you it's a propagation or provider issue, not something you broke in the app.
+
+## Declare it as DNS, out loud, early
+
+The single highest-leverage thing you can do in a DNS incident is name it correctly in your incident channel the moment you suspect it. Something as blunt as:
+
+> "Seeing timeouts across checkout, auth, and the mobile API at the same time. Checking DNS resolution now before we split into separate incidents."
+
+This does two things. It stops three different engineers from independently spending fifteen minutes proving DNS is fine (or isn't) in three different channels. And it reframes the incident correctly for anyone joining late, so they don't start debugging application code for a network problem.
+
+## Fixing it depends on where it broke
+
+**Wrong or missing record.** Fix the record, but don't declare victory yet. Check the TTL on the old record before you assume the fix is instant. A record with a 3600-second TTL means some fraction of the internet is still holding the old answer for up to an hour.
+
+**Authoritative nameserver down.** If you're multi-provider (see below), fail over. If you're not, you're waiting on your DNS host's status page, and your incident update should say so plainly rather than implying you're actively fixing it.
+
+**Internal resolver or split-horizon DNS broken.** This is the one that hits only your own services and tools while the public internet is fine. Check whatever resolves internal hostnames (Consul, CoreDNS, internal BIND servers) separately from your public DNS. Don't assume they share a root cause just because they share a name.
+
+**DNSSEC validation failure.** Rare, nasty, and usually caused by an expired signature or a key rotation that didn't finish correctly. Symptoms look like SERVFAIL on validating resolvers only, which makes it look regional or client-specific until someone checks DNSSEC status directly.
+
+## Reduce how often this happens
+
+You can't eliminate DNS incidents, but you can cut both their frequency and their blast radius.
+
+- **Set TTLs deliberately, not by default.** A 24-hour TTL on a record you might need to fail over quickly is a decision you're making now about an incident that hasn't happened yet. Lower TTLs on anything that might need fast changes; you can afford slightly more DNS query volume in exchange for faster recovery.
+- **Use two DNS providers for anything critical.** If your DNS host has an outage, having a secondary authoritative provider means you're not fully dependent on one company's status page. This is more setup work up front, but it turns a "we can't do anything but wait" incident into a failover you control.
+- **Alert on DNS directly.** Most teams monitor the services behind DNS and assume resolution itself works. Add a synthetic check that resolves your key domains from multiple public resolvers and regions, and alert when the answers disagree or come back empty. This catches propagation and provider issues before customers do.
+- **Document your DNS topology somewhere your on-call engineer can find at 3am.** Which provider is authoritative, what's using split-horizon, what has abnormally long TTLs and why. During an incident is the worst time to learn your DNS setup for the first time.
+- **Practice the "is it DNS" check until it's automatic.** Add it as the first step in your general triage runbook, not buried in a DNS-specific one nobody opens during a multi-service outage.
+
+## The pattern to remember
+
+DNS incidents waste time in a very specific place: the gap between "multiple things are broken" and "oh, it's DNS." Shrink that gap and the rest of the incident gets a lot more ordinary. Query it directly, from more than one resolver, before you trust any dashboard that sits on top of it.
