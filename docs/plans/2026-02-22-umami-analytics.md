@@ -1,7 +1,5 @@
 # Umami Analytics Implementation Plan
 
-> **Note:** 
-
 **Goal:** Inject the Umami analytics script into all pages via the root Next.js layout.
 
 **Architecture:** Add two optional `NEXT_PUBLIC_*` env vars to `src/env.js`, then conditionally render a `<Script>` tag in `src/app/layout.tsx`. The script is skipped silently when the env vars are absent (dev/CI).

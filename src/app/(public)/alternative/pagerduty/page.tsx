@@ -44,7 +44,7 @@ const painPoints = [
 		icon: Layers,
 		title: "Feature bloat you pay for",
 		description:
-			"Status pages, postmortems, event intelligence, event intelligence — most teams use 20% of PagerDuty's features but pay for 100%.",
+			"Status pages, postmortems, event intelligence — most teams use 20% of PagerDuty's features but pay for 100%.",
 	},
 	{
 		icon: Clock,
@@ -120,7 +120,7 @@ const faqs = [
 	{
 		question: "How does NearIRM compare to PagerDuty?",
 		answer:
-			"NearIRM focuses on the core alert routing features that teams actually use daily — notification policies, escalation, schedules, and multi-channel delivery. No status pages, no postmortems, no event intelligence. Just alerts that reach the right person.",
+			"NearIRM focuses on the core alert routing features that teams actually use daily — notification policies, escalation, schedules, and multi-channel delivery. No status pages, no postmortems, no event-intelligence suite. Just alerts that reach the right person.",
 	},
 	{
 		question: "Can I migrate my PagerDuty configuration?",

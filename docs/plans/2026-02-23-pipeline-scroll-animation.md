@@ -1,7 +1,5 @@
 # Pipeline Scroll Animation Implementation Plan
 
-> **Note:** 
-
 **Goal:** Animate the "From webhook to phone in seconds" pipeline visualization so each stage highlights in sync as the user scrolls through the five left-column steps.
 
 **Architecture:** A new `PipelineSection` client component owns `activeStep` state and mounts one `IntersectionObserver` per step. The right panel (`PipelineVisualization`) is sticky on desktop and receives `activeStep` as a prop, rendering conditional styles for each pipeline stage. Mobile falls back to the existing static + FadeIn behaviour.

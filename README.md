@@ -134,15 +134,6 @@ near-irm/
 │   │       └── senders.ts        # Notification delivery logic
 │   ├── trpc/                     # tRPC client setup
 │   └── env.js                    # Environment validation
-├── docs/                     # Project knowledge base
-│   ├── MASTER_INDEX.md           # Central hub
-│   ├── BACKEND.md                # Backend architecture
-│   ├── DATABASE.md               # Database design
-│   ├── UI.md                     # UI framework
-│   ├── DECISIONS_LOG.md          # Architectural decisions
-│   ├── LEARNINGS.md              # Insights & discoveries
-│   ├── QUESTIONS.md              # Open/resolved questions
-│   └── QUICK_REFERENCE.md        # Common commands
 └── package.json
 ```
 
@@ -417,8 +408,6 @@ Organization has new plan features
 
 The project uses Playwright for end-to-end testing with Testcontainers for database isolation.
 
-**For complete testing documentation, see [TESTING.md](./docs/TESTING.md)**
-
 #### Quick Start
 
 ```bash
@@ -453,13 +442,6 @@ pnpm test:e2e:report
 - Safe parallel execution
 - Automatic cleanup
 
-**See [TESTING.md](./docs/TESTING.md) for:**
-- Why we chose E2E testing over unit tests
-- How Testcontainers eliminates setup friction
-- Writing new tests
-- Troubleshooting guide
-- CI/CD integration details
-
 ---
 
 ## Security
@@ -486,21 +468,6 @@ This is a personal project, but improvements are welcome:
 
 ---
 
-## Documentation
-
-Comprehensive internal documentation is maintained in the `docs/` directory:
-
-- **[MASTER_INDEX.md](./docs/MASTER_INDEX.md)**: Central knowledge hub
-- **[BACKEND.md](./docs/BACKEND.md)**: Backend architecture deep-dive
-- **[DATABASE.md](./docs/DATABASE.md)**: Schema design and relationships
-- **[UI.md](./docs/UI.md)**: UI framework and design system
-- **[DECISIONS_LOG.md](./docs/DECISIONS_LOG.md)**: Why we made certain choices
-- **[QUICK_REFERENCE.md](./docs/QUICK_REFERENCE.md)**: Common commands and patterns
-
-These docs follow the docs system for persistent knowledge across development sessions.
-
----
-
 ## License
 
 MIT (or specify your license)
@@ -509,7 +476,4 @@ MIT (or specify your license)
 
 ## Support
 
-For issues or questions:
-- Check the [docs documentation](./docs/)
-- Open an issue on GitHub
-- Review the [Quick Reference](./docs/QUICK_REFERENCE.md) for common solutions
+For issues or questions, open an issue on GitHub.

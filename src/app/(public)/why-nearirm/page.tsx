@@ -58,7 +58,7 @@ const painPoints = [
 		icon: Layers,
 		title: "Feature bloat",
 		description:
-			"You need alert routing. You're paying for event intelligence, postmortems, status pages, event intelligence, and a dozen features nobody on your team has opened.",
+			"You need alert routing. You're paying for postmortems, status pages, event intelligence, and a dozen features nobody on your team has opened.",
 	},
 	{
 		icon: Building2,

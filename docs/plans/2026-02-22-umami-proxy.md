@@ -1,7 +1,5 @@
 # Umami Analytics Proxy Implementation Plan
 
-> **Note:** 
-
 **Goal:** Proxy Umami analytics traffic through our own domain so ad blockers cannot distinguish it from first-party requests.
 
 **Architecture:** Two Next.js `rewrites` entries forward `/stats/script.js` and `/stats/api/send` to the self-hosted Umami server. The `<Script>` tag in the root layout is updated to load from `/stats/script.js` and includes `data-host-url` pointing to our domain's `/stats` prefix, so Umami POSTs events to `/stats/api/send` on our domain.

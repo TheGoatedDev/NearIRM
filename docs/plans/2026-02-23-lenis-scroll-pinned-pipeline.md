@@ -1,7 +1,5 @@
 # Lenis Scroll-Pinned Pipeline Implementation Plan
 
-> **Note:** 
-
 **Goal:** Replace the IntersectionObserver pipeline animation with a Lenis scroll-pinned section where the visualization stays centred in the viewport while scroll progress drives the active pipeline stage.
 
 **Architecture:** Install `lenis`, add a `"use client"` `LenisProvider` to the public layout, rewrite `PipelineSection` to use a tall scroll container + `position: sticky` inner + `useLenis` progress callback. `PipelineVisualization` and CSS keyframes are unchanged.
