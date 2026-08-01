@@ -1,0 +1,81 @@
+---
+title: "Expired Certificates: The Incident That Tells You It's Coming"
+description: "Certificate expirations are the rare outage you can predict months ahead, yet they still take down production. Here's why, and how to actually stop it."
+date: 2026-08-01
+author: team
+categories:
+  - engineering
+  - incident-response
+published: true
+---
+
+Most incidents surprise you. A dependency you didn't know existed falls over, a deploy interacts badly with a config change from three weeks ago, traffic spikes past a limit nobody tested. An expired certificate isn't like that. The expiration date has been sitting in the certificate itself since the day it was issued. Nothing about the failure is a surprise, and yet teams still get paged at 2am because a TLS handshake started failing across an entire service.
+
+That gap, between "this was fully knowable" and "we still got paged," is what makes cert expirations worth writing a runbook for.
+
+## Why a predictable failure still happens
+
+The date isn't the hard part. Tracking it across every place a certificate actually lives is.
+
+- **Certificates multiply faster than anyone's inventory.** Load balancers, internal service mesh sidecars, API gateways, mobile app pinned certs, third-party integrations, internal admin tools nobody's touched in two years. Each one is a separate expiration date, and there's rarely a single source of truth listing all of them.
+- **Automation covers the certs someone set up automation for.** Let's Encrypt and ACME auto-renewal solved this for the common case. The certificate that breaks is almost always the one issued manually, three years ago, by someone who's since left the company.
+- **Renewal failing silently looks identical to renewal succeeding.** If your ACME client fails to reach the challenge endpoint, or a cron job silently stops running after a host migration, you don't find out until the old cert actually expires. There's no error in between.
+- **Internal certs get less attention than public ones.** A cert on your public login page gets noticed fast because customers hit it directly. A cert on an internal mTLS connection between two services can expire and take down a chain of dependent systems before anyone traces it back.
+
+<Callout type="warning">
+If a service starts failing with TLS handshake errors, certificate verify failed, or unexpected connection resets right after a deploy window or a quiet period, check the certificate expiration before you check anything else in the code. It takes ten seconds and rules out an entire category of debugging.
+</Callout>
+
+## The first checks when you suspect it
+
+Don't guess. Check the actual chain being served.
+
+```bash
+# Check expiration on a live endpoint
+echo | openssl s_client -servername yourapp.com -connect yourapp.com:443 2>/dev/null \
+  | openssl x509 -noout -dates
+
+# Check every cert in the chain, not just the leaf
+echo | openssl s_client -servername yourapp.com -connect yourapp.com:443 -showcerts 2>/dev/null \
+  | openssl x509 -noout -text | grep -A2 Validity
+
+# For internal services, hit them directly rather than through a proxy
+# that might be terminating TLS with a different cert than you think
+openssl s_client -connect internal-service:8443 -showcerts
+```
+
+What you're looking for:
+
+| Symptom | Likely cause |
+|---|---|
+| `certificate has expired` on one specific hostname | Leaf certificate for that service expired, others unaffected |
+| Works from some clients, fails from others | Intermediate certificate expired; some clients cached it, others fetch fresh |
+| Fails only on internal service-to-service calls | mTLS certificate on a sidecar or internal CA expired |
+| Renewal job shows as "succeeded" in logs, cert still old | Renewal wrote the new cert to the wrong path, or the service never reloaded it |
+| Mobile app fails, web app fine | Certificate pinning in the app pointed at a cert that rotated or expired |
+
+That last row catches teams off guard the most. A successful renewal on the server side doesn't help if a mobile client has the old public key pinned and rejects the new one. If you use cert pinning, expiration is only half the problem; rotation planning is the other half.
+
+## Fixing it in the moment
+
+**Public-facing cert expired.** Reissue and deploy immediately, this is usually fast if your ACME setup works. Confirm the new cert actually loaded by checking the live endpoint again, not just the file on disk. A surprising number of "fixed" incidents are actually a service that never reloaded its TLS config after the new cert was written.
+
+**Renewal automation is broken, not just the cert.** Reissue manually to stop the bleeding, then figure out why automation failed before you close the incident. If you don't fix the underlying renewal path, you've bought yourself the same incident again on the same schedule.
+
+**Internal mTLS cert or private CA expired.** This is often worse than a public cert because it can silently break service-to-service auth across many systems at once, and none of your external monitoring catches it. Check whether the CA itself expired, not just leaf certificates, since that failure mode invalidates everything issued under it.
+
+**Certificate pinning caused the failure.** You can't fix this with a server-side reissue alone. You need a client release, which means the incident timeline is now bound by app store review or client update adoption, not your deploy pipeline. Say that plainly in your incident updates.
+
+## Making sure this doesn't happen again
+
+The fix that actually works is boring: know about it before it expires, not when it does.
+
+- **Alert on days-until-expiration, not just on failure.** A check that fires 30 days, 14 days, and 3 days before expiration turns a fire drill into a scheduled task. Set the first threshold far enough out that a manual renewal process, including whatever approval or procurement steps it needs, can actually finish in time.
+- **Inventory every certificate, including the ones nobody remembers issuing.** Scan your infrastructure for certs in load balancers, gateways, internal services, and third-party integrations. The one you don't know about is the one that will page you.
+- **Verify renewal actually worked, don't just check that the job ran.** Add a follow-up check that queries the live endpoint after renewal and confirms the new expiration date is what you expect. A renewal job exiting 0 tells you the script ran, not that the service is serving the new cert.
+- **Treat your internal CA with the same rigor as public certs.** If it expires, everything under it goes with it. Put it on the same monitoring and on a much longer runway for renewal, since replacing a root or intermediate CA usually touches more systems than replacing a single leaf cert.
+- **If you use pinning, plan rotation as a release, not a config change.** Ship the new pin alongside the old one, wait for adoption to clear a safe threshold, then retire the old pin. Never rotate a pinned cert on the same day you plan to expire the old one.
+
+## The pattern to remember
+
+A certificate expiration is the one incident where the postmortem writes itself before the incident even happens: you knew the date, you just didn't have a system that acted on it in time. Fix the monitoring gap once, and this entire category of outage goes from "surprise 2am page" to "ticket that got closed three weeks ago."
